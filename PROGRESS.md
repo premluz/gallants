@@ -14,27 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-004 (2026-12-05) Monorepo scaffolded
-
-Task: TASK-005. Agent: Fable 5.2 (architect).
-
-Done: pnpm workspace with the SPEC-002 layout (`apps/web`, `apps/mobile`, `apps/keep`,
-`packages/protocol`, `packages/store`, `packages/ui`, `packages/i18n`, `infra/`). Root
-`tsconfig.json` and `biome.json`. One placeholder function in `packages/protocol`, imported
-and tested from `apps/web` and `apps/keep`. Toolchain choices proposed as ADR-015; versions
-recorded as FACT-012.
-
-Verified: `pnpm run check` ran Biome (14 files, no findings), `tsc --noEmit` (no errors)
-and Vitest ("Test Files 2 passed (2)", "Tests 2 passed (2)"), exit 0. With a probe test
-holding a type error and a failing assertion, the type check exited 1 (TS2322), the tests
-exited 1 (1 failed, 2 passed) and `pnpm run check` exited 1. With a badly formatted probe
-file the lint step exited 1. Both probes were removed and the check passed again.
-
-Not verified: the tools' documentation sites were not read (see FACT-012). Nothing runs
-in a browser or on a Keep yet; `apps/mobile`, `packages/store`, `packages/ui` and
-`packages/i18n` are manifests only and `infra/` is empty. The pre-commit hook does not run
-`pnpm run check`.
-
 ## PROG-005 (2026-12-05) Protocol core built and tested in Node.js; verification is too slow
 
 Task: TASK-008 (EXP-003), not finished. Agent: Fable 5.2 (architect).
@@ -336,3 +315,25 @@ disagreement is wider than 100 m.
 Verified: the comparison passed (FACT-027): every disagreement lies within 51 m of a
 radius boundary or is a swap of Quests within 17 m of each other, from ellipsoid versus
 sphere; bands never disagreed. `pnpm run check` passes (105 tests).
+
+## PROG-019 (2026-12-05) TASK-009: sync tests against a containerized Keep
+
+Task: TASK-009 (EXP-004). Agent: Opus 5.5.
+
+Done: `apps/keep/Dockerfile` (official Node.js 22.22.2 slim image pinned by digest,
+production install of the Keep and its workspace packages; 563 MB, not yet trimmed) and
+a root `.dockerignore`. `pnpm --filter @gallants/keep run test:container` builds the
+image and runs TEST-007, TEST-008 and TEST-009 each against a fresh container on a
+random loopback port, TEST-008 through the cutting proxy, then removes the containers.
+A shared Docker helper replaced the one in the PostGIS comparison.
+
+Verified: all three passed: two offline writes arrived once after a restart; 750
+events, none lost or duplicated, over 33 rounds with 9 cuts towards the Keep and 24
+towards the device; the revoked Warden's change rejected as unauthorized.
+`pnpm run check` passes (106 tests).
+
+Bug found and fixed: scopes were fixed at `hello`, so a new member who wrote to a
+Circle could not read it back for the session. The session now holds only the persona,
+and every pull checks entitlement again, which also ends the stale-revocation gap noted
+in PROG-016. A regression test covers it. TEST-007 here covers what r0 has (writes,
+restart, single arrival); its interface parts wait for r1.

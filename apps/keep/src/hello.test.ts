@@ -58,6 +58,15 @@ describe("hello (SPEC-005)", () => {
     await expect(transport.pull(CIRCLE, null)).rejects.toThrow(/403/);
   });
 
+  test("entitlement is checked per pull, so a first write opens the Circle", async () => {
+    // Regression: scopes used to be fixed at hello, so a new member who wrote to a
+    // Circle could never read it back in that session (found by test:container).
+    const { transport } = await httpFixture(DARA, null);
+    await expect(transport.pull(CIRCLE, null)).rejects.toThrow(/403/);
+    await transport.push([report("first-write", 1)]);
+    expect((await transport.pull(CIRCLE, null)).events).toHaveLength(1);
+  });
+
   test("an expired session fails once, then the client says hello again", async () => {
     const { keepClock, transport } = await httpFixture(DARA, null);
     const scope = `persona:${DARA.publicKey}`;

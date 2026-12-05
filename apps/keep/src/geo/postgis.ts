@@ -1,25 +1,9 @@
-import { execFileSync } from "node:child_process";
+import { docker, REPO_ROOT, sleep } from "../docker.ts";
 
 const IMAGE = "gallants-postgis:dev";
-const DOCKERFILE_DIR = new URL("../../../../infra/postgis", import.meta.url)
-  .pathname;
+const DOCKERFILE_DIR = `${REPO_ROOT}infra/postgis`;
 const READY_ATTEMPTS = 60;
 const READY_WAIT_MS = 500;
-const MAX_OUTPUT_BYTES = 256 * 1024 * 1024;
-
-function docker(args: readonly string[], input?: string): string {
-  return execFileSync("docker", args, {
-    encoding: "utf8",
-    maxBuffer: MAX_OUTPUT_BYTES,
-    // Captured, not printed: a failure carries stderr in its error message.
-    stdio: ["pipe", "pipe", "pipe"],
-    ...(input === undefined ? {} : { input }),
-  });
-}
-
-function sleep(ms: number): void {
-  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
-}
 
 /**
  * A throwaway PostgreSQL with PostGIS (infra/postgis) for EXP-006. Trust auth is safe

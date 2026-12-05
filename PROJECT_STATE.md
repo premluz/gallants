@@ -61,7 +61,8 @@ Chromium and WebKit (PROG-006); web view and phone runs are open; verification s
 unsettled (Q-012).
 
 TASK-009 (local store) started before TASK-008 closed (FACT-022): store, Keep core and
-TEST-007 to TEST-009 pass over HTTP with cuts; 50,000 events in Chromium (PROG-014).
+TEST-007 to TEST-009 pass against a containerized Keep with cuts (PROG-019); 50,000
+events stored in Chromium and Firefox (FACT-024, FACT-025).
 TASK-011 (location) started early: cell matching measured, no positions leak (PROG-017).
 
 ## Waiting on the owner

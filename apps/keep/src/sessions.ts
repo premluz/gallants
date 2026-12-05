@@ -6,11 +6,8 @@ export const SESSION = {
   randomBytes: 32,
 } as const;
 
-export type Session = {
-  persona: Hex;
-  scopes: readonly string[];
-  expires: number;
-};
+/** Who the bearer is. What they may read is decided per request, never cached here. */
+export type Session = { persona: Hex; expires: number };
 
 const HEX_RADIX = 16;
 const HEX_DIGITS = 2;
@@ -24,8 +21,7 @@ function randomHex(): Hex {
 
 /**
  * One-time challenges and bearer sessions for `hello` (SPEC-005). In memory: a Keep
- * restart ends every session and clients say hello again. Scopes are fixed for the
- * life of a session, so a revoked role keeps read access until it expires (PROG-016).
+ * restart ends every session and clients say hello again.
  */
 export class Sessions {
   private readonly challenges = new Map<string, number>();
@@ -44,17 +40,17 @@ export class Sessions {
   }
 
   /** Consumes the challenge whatever the outcome, so a proof can never be replayed. */
-  open(
-    proof: { persona: Hex; challenge: Hex; signature: Hex },
-    scopesFor: (persona: Hex) => string[],
-  ): { token: string; session: Session } | null {
+  open(proof: {
+    persona: Hex;
+    challenge: Hex;
+    signature: Hex;
+  }): { token: string; session: Session } | null {
     this.prune();
     const known = this.challenges.delete(proof.challenge);
     if (!known || !verifyHello(proof.challenge, proof.persona, proof.signature))
       return null;
     const session = {
       persona: proof.persona,
-      scopes: scopesFor(proof.persona),
       expires: this.now() + SESSION.sessionTtlMs,
     };
     const token = randomHex();

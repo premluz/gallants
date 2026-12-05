@@ -59,7 +59,7 @@
     "DOC-003"
    ],
    "summary": "The next concrete action for whoever picks up the work, and what the last session left unfinished.",
-   "sha256": "62cf6609bb50062c2d41201d9e756e471f6b1decbfb05d5df18fb83024235e44",
+   "sha256": "bdfd564c57885981d668c118ee42f938b4e2dd4105137764236ef5a27dbdc0bd",
    "defines": [
     "DOC-005"
    ]
@@ -81,10 +81,9 @@
     "DOC-008"
    ],
    "summary": "Append-only log of what was done and what was verified. Newest last. Older entries are archived automatically.",
-   "sha256": "45ec30ecaccbfa1aedfe34c5b7a7cbbb38812143f0b39f174ded934fa2f014fc",
+   "sha256": "04dc0e5c354c26cd95f7b1473e1ca4e85037bb32d6d51ceb2bad28c7dbaa9d05",
    "defines": [
     "DOC-004",
-    "PROG-004",
     "PROG-005",
     "PROG-006",
     "PROG-007",
@@ -98,7 +97,8 @@
     "PROG-015",
     "PROG-016",
     "PROG-017",
-    "PROG-018"
+    "PROG-018",
+    "PROG-019"
    ]
   },
   {
@@ -122,7 +122,7 @@
     "SPEC-001"
    ],
    "summary": "Where Gallants is right now: phase, what exists, what is decided, what is only proposed, risks and where to look next.",
-   "sha256": "7f21aceb022a48198f12178b709fe9bb1cb90ae92e87c580b4f512c237c2f2cd",
+   "sha256": "f45ab7b020fac17c00593f70405b3e3412c27d2f25aa5807381968f6e1062fb1",
    "defines": [
     "DOC-002"
    ]
@@ -170,7 +170,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "ed20e8c97999b2e667b9717f88ef6c138d9d0a3c987159546b868f11e5f1b9d7",
+   "sha256": "6bba1ad475a825fd4702b0f8597091cee2d92eeee43f79755b0eb07fa5e83d1e",
    "defines": [
     "DOC-003",
     "TASK-001",
@@ -676,11 +676,12 @@
    ],
    "related": [],
    "summary": "Archived progress for 2026-12. Not loaded by default; search with --include-archive.",
-   "sha256": "573b1a60b484b1d1c40b3034963efb371f482845deb2e4080d9a0c4a9116c8d6",
+   "sha256": "ed70069ef446195ecaa7e6c6e660ca2138b58e29d78a3bf7b3ec28cd128ea372",
    "defines": [
     "PROG-001",
     "PROG-002",
-    "PROG-003"
+    "PROG-003",
+    "PROG-004"
    ]
   },
   {

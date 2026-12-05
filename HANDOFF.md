@@ -16,7 +16,7 @@ Rewritten, not appended to, whenever the next action changes. Keep under 60 line
 
 ## Last session
 
-2026-12-05, Opus 5.5: CI workflow (PROG-011); TASK-009 (PROG-012 to 016); TASK-011 (PROG-017, 018).
+2026-12-05, Opus 5.5: CI workflow (PROG-011); TASK-009 (PROG-012 to 019); TASK-011 (PROG-017, 018).
 
 ## Next concrete action
 
@@ -34,8 +34,8 @@ In a fresh clone first run `git config core.hooksPath .githooks` and `pnpm insta
 
 ## Can start without the owner
 
-TASK-009 (PROG-016): containerized Keep (Colima is installed, FACT-027), then Safari,
-phones, `subscribe` (WebSocket dep). TASK-011 (PROG-018): only the phone timing left.
+TASK-009 (PROG-019): storage in real Safari and on phones; `subscribe` (WebSocket dep).
+TASK-011 (PROG-018): only the phone timing left.
 
 ## Watch out
 

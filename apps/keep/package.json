@@ -12,6 +12,7 @@
   },
   "scripts": {
     "start": "node src/main.ts",
-    "compare:postgis": "node src/geo/compare-postgis.ts"
+    "compare:postgis": "node src/geo/compare-postgis.ts",
+    "test:container": "node src/container/container-sync.ts"
   }
 }

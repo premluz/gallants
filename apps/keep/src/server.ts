@@ -26,21 +26,22 @@ async function hello(
   request: IncomingMessage,
 ): Promise<unknown> {
   const body = await readJson(request);
-  const opened = context.sessions.open(
-    {
-      persona: stringField(body, "persona"),
-      challenge: stringField(body, "challenge"),
-      signature: stringField(body, "signature"),
-    },
-    (persona) => context.keep.scopesFor(persona),
-  );
+  const opened = context.sessions.open({
+    persona: stringField(body, "persona"),
+    challenge: stringField(body, "challenge"),
+    signature: stringField(body, "signature"),
+  });
   if (opened === null) {
     throw new HttpError(
       STATUS.unauthorized,
       "hello proof or challenge is not valid",
     );
   }
-  return { token: opened.token, scopes: opened.session.scopes };
+  // A snapshot for the client; every pull checks entitlement again (PROG-019).
+  return {
+    token: opened.token,
+    scopes: context.keep.scopesFor(opened.session.persona),
+  };
 }
 
 function pull(context: Context, request: IncomingMessage, url: URL): unknown {
@@ -52,7 +53,7 @@ function pull(context: Context, request: IncomingMessage, url: URL): unknown {
   if (cursor !== null && !CURSOR.test(cursor)) {
     throw new HttpError(STATUS.badRequest, `cursor ${cursor} is malformed`);
   }
-  if (!session.scopes.includes(scope)) {
+  if (!context.keep.scopesFor(session.persona).includes(scope)) {
     throw new HttpError(
       STATUS.forbidden,
       `scope ${scope} is not readable by this persona`,

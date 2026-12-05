@@ -1,0 +1,7 @@
+**/node_modules
+.git
+.vitest
+**/dist
+docs
+apps/web
+apps/mobile
