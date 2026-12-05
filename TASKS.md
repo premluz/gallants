@@ -107,9 +107,9 @@ automatically.
   - [ ] Cold start and scroll measurements recorded against REQ-142
 
 ### TASK-008: Run EXP-003, protocol core
-- status: todo
+- status: in_progress
 - phase: r0
-- owner: unassigned
+- owner: architect
 - depends: TASK-005
 - implements: EXP-003, ADR-002, ADR-003, ADR-009, ADR-011, REQ-020, REQ-022, REQ-023, REQ-024
 - acceptance:
