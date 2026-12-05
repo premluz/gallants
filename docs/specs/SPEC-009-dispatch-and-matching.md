@@ -1,0 +1,107 @@
+---
+id: SPEC-009
+type: spec
+status: proposed
+owner: architect
+date: 2026-12-05
+summary: The Marshal's dispatch console: matching Gallants to a Call by skills and distance, sending Summons, tracking to a recorded Deed.
+tags: [area/dispatch, area/search, area/admin, phase/r1, phase/r3]
+related: [ADR-013, ADR-014, SPEC-007, SPEC-008, SPEC-013, SPEC-016]
+---
+
+# SPEC-009: Dispatch and matching
+
+The owner's requirement: a dispatch admin area where users with the dispatcher role see
+and match profiles for a particular role, close to the location and with the skills
+needed; the dispatcher notifies them, or later an algorithm does.
+
+## Console layout
+
+1. Queue: open Calls for the Marshal's Circles, sorted by urgency and age, with filters.
+2. Call detail: need, crafts, number of Gallants required, time window, map, history.
+3. Candidates: a ranked list and a map of matching Gallants, each with the reasons for the
+   match.
+4. Summons tracker: who was asked, who accepted or declined, time remaining.
+
+## Matching
+
+Hard filters, applied first:
+
+- member of the Call's Chapter, or of a Fellowship the Marshal chose to include;
+- has every required craft (confirmed, if regulated and the Call is sensitive);
+- status Gallant, and named persona, if the Call is sensitive (REQ-039);
+- available in the Call's time window and not "away";
+- the Call's location is within the Gallant's travel radius, measured between cells;
+- not sanctioned, and not already summoned to this Call.
+
+Ranking of the remaining candidates, as a weighted score whose parts are shown:
+
+| Signal | Effect |
+|---|---|
+| Distance band (same cell, neighbor cell, further) | closer ranks higher |
+| Craft level and optional crafts matched | higher ranks higher |
+| Shared language with the person in need | ranks higher |
+| Means required (for example a car) | ranks higher if present |
+| Recent load (Summons accepted in the last 14 days) | heavier load ranks lower, to spread work |
+| Response history (accept and completion rates) | reliable ranks higher |
+
+Weights are configuration of the Circle, with defaults shipped in the protocol package.
+
+## Requirements
+
+### REQ-085: Matching by skills and location
+For any open Call the console produces the filtered, ranked candidate list above within
+one second for a Chapter of 2,000 members, online or offline. Phase r1. Must. Verified by
+TEST-015.
+
+### REQ-086: Every match is explained
+Each candidate shows why they matched and how the score is composed. A Marshal can adjust
+filters (radius, include a Fellowship, relax an optional craft) and see the list change.
+Phase r1. Must. Verified by TEST-015.
+
+### REQ-087: Candidates are shown with their visor respected
+Masked candidates appear with alias, crest, crafts, distance band and trust marks only. No
+view in the console shows a precise home location for any Gallant. Phase r1. Must.
+Verified by TEST-027.
+
+### REQ-088: The Marshal sends Summons
+The Marshal selects one or more candidates and sends each a Summons containing the redacted
+Call summary and a reply-by time. Summons can be sent to several candidates at once with
+"first to accept" or "need N" rules. Phase r1. Must. Verified by TEST-016.
+
+### REQ-089: Accepting a Summons is an explicit exchange
+A Gallant accepts or declines in one action, online or offline. On acceptance they choose
+what contact details to release; only then do they receive the address and contact of the
+person in need. Declining needs no reason and has no penalty shown to others. Phase r1.
+Must. Verified by TEST-016.
+
+### REQ-090: Over-acceptance is resolved predictably
+If more Gallants accept than are needed, for example after offline replies, the earliest
+acceptances by the conflict rule (REQ-025) are confirmed and the others are thanked and
+released without receiving the address. Phase r1. Must. Verified by TEST-026.
+
+### REQ-091: Unanswered Summons escalate
+When a Summons expires or is declined, the console proposes the next candidates. A Call
+with no assignee after a time set by the Circle is highlighted to all Marshals of the
+Chapter. Phase r1. Must. Verified by TEST-016.
+
+### REQ-092: A Call ends in a Deed
+The Gallant marks the help as done with an optional note; the Marshal, or the feedback of
+the person helped, confirms it. A confirmed Deed is recorded on the persona that acted.
+Phase r1. Must. Verified by TEST-016.
+
+### REQ-093: Dispatch is fully audited
+Who saw a Call, who was shown as a candidate, who was summoned, and every state change are
+recorded and visible to Stewards (SPEC-014). Phase r1. Must. Verified by TEST-021.
+
+### REQ-094: Algorithmic suggestions, then algorithmic dispatch
+In r1 the ranking only orders the list. In r3 the system may pre-select candidates and,
+for Call categories that the owner and the Circle have approved as low-risk, send Summons
+itself, with a Marshal able to override and every automatic action marked as such
+(PRIN-006, ADR-014). Phase r3. Should. Verified by a test to be defined in r3 planning.
+
+## Offline
+
+A Marshal's device holds the Circle's open Calls and coarse roster (REQ-050), so matching
+and writing Summons work offline. Summons are delivered when the device syncs; the console
+shows which Summons have not left the device yet.

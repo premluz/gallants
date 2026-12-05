@@ -1,0 +1,86 @@
+---
+id: SPEC-007
+type: spec
+status: proposed
+owner: architect
+date: 2026-12-05
+summary: Registration, the profile (coat of arms), the skill list (crafts), availability, trust marks and member search.
+tags: [area/profiles, area/identity, area/search, phase/r1]
+related: [SPEC-004, SPEC-009, SPEC-013, DOC-007]
+---
+
+# SPEC-007: Profiles and skills
+
+The owner's requirement: users register with their skills and have profiles.
+
+## Profile fields
+
+| Field | Named persona | Masked persona | Visibility |
+|---|---|---|---|
+| Display name | Real name | Alias | circle |
+| Picture | Photo | Generated crest | circle |
+| Crafts (skills) with level | yes | yes | circle |
+| Languages spoken | yes | yes | circle |
+| Area (coarse cell) and travel radius | yes | yes | circle |
+| Availability (weekly pattern, "available now" switch) | yes | yes | role:marshal |
+| Means (car, van, tools, licence types) | yes | yes | role:marshal |
+| About | yes | yes | circle |
+| Contact details | yes | yes | participants |
+| Trust marks: status, Accolades, Deeds count, since | computed | computed | circle |
+
+## Skill list
+
+A two-level list maintained for the whole Order, for example: Care (company, shopping,
+childcare), Transport (driving, moving), Repair (plumbing, electrical, carpentry), Health
+(first aid, nursing), Knowledge (legal information, translation, tutoring, paperwork),
+Tech (phone and computer help), Shelter and food, Animals. Some crafts are marked
+"regulated" and need a Steward-confirmed credential before they count in matching.
+
+## Requirements
+
+### REQ-065: Registration creates both personas and a first profile
+In one flow a new member generates keys (REQ-030), records the recovery phrase, chooses an
+alias, picks at least one craft and an area, and lands in their profile. It completes
+offline except joining a Circle. Phase r1. Must. Verified by TEST-012.
+
+### REQ-066: Crafts come from the shared list
+Members select crafts from the Order's list and set a level (learning, capable, expert).
+They may suggest a new craft; a Seneschal adds it to the list. Phase r1. Must. Verified by
+TEST-012.
+
+### REQ-067: Regulated crafts need confirmation
+A craft marked regulated is shown as "unconfirmed" and excluded from matching for sensitive
+Calls until a Steward records that a credential was seen. The credential itself is not
+stored. Phase r1. Must. Verified by TEST-015.
+
+### REQ-068: The area is a cell, chosen on a map or by name
+The member picks a place; the client converts it to a coarse cell on the device and only
+the cell is stored (REQ-036). Phase r1. Must. Verified by TEST-027.
+
+### REQ-069: Availability is quick to change
+A weekly pattern plus one switch for "available now" and one for "away until". Changing
+either is a single action and works offline. Phase r1. Must. Verified by TEST-012.
+
+### REQ-070: Each persona has its own profile and history
+Edits, Deeds and trust marks on one persona never appear on the other. Phase r1. Must.
+Verified by TEST-006.
+
+### REQ-071: Trust marks are computed from events
+Status, number of Accolades, number of confirmed Deeds and membership age are derived by
+reducers from signed events, not typed in. Phase r1. Must. Verified by TEST-019.
+
+### REQ-072: Members can find each other within a Circle
+A Circle's roster can be filtered by craft, language and area, online and offline, showing
+only fields with `circle` visibility. Phase r1. Must. Verified by TEST-018.
+
+### REQ-073: A member sees what others see
+The profile screen has a "view as a Circle member" and "view as a Marshal" preview. Phase
+r1. Should. Verified by TEST-006.
+
+### REQ-074: Profiles are portable
+A profile is a set of events signed by the persona, so it moves with the member to any
+Keep that hosts one of their Circles. Phase r2. Must. Verified by TEST-029.
+
+## Offline
+
+All profile edits work offline and sync later. Roster search runs on the local store.

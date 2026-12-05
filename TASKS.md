@@ -1,0 +1,273 @@
+---
+id: DOC-003
+type: tasks
+status: active
+owner: prez
+date: 2026-12-05
+summary: The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.
+tags: [area/process, phase/r0, phase/r1]
+related: [PLAN-001, DOC-008]
+---
+
+# Tasks
+
+Format and rules: DOC-008. Get one task's full context with
+`python3 tools/gmem.py task <TASK-ID>`. Finished tasks beyond the ten newest are archived
+automatically.
+
+## Phase r0: foundations and experiments
+
+### TASK-001: Create the project memory structure and tooling
+- status: done
+- phase: r0
+- owner: architect
+- depends: none
+- implements: ADR-012, DOC-008
+- acceptance:
+  - [x] Instruction, state, handoff, tasks, progress, constitution, rules, tags, facts and questions files exist with valid front matter
+  - [x] `tools/gmem.py` validates, indexes, searches, gives task context and archives
+  - [x] Eight behavioral tests pass
+  - [x] Strict validation of the repository reports zero errors
+- evidence: PROG-001
+- completed: 2026-12-05
+
+### TASK-002: Write the full specification, decisions and first plan
+- status: done
+- phase: r0
+- owner: architect
+- depends: TASK-001
+- implements: SPEC-001, PLAN-001
+- acceptance:
+  - [x] Every module in the owner's brief has a spec with numbered requirements and an offline section
+  - [x] Every requirement names how it is verified
+  - [x] Every architectural choice is an ADR with options, rationale and a validation path
+  - [x] Astryx license and mobile support checked and recorded as facts with sources
+  - [x] Strict validation reports zero errors
+- evidence: PROG-002
+- completed: 2026-12-05
+
+### TASK-003: Owner review of proposals and open questions
+- status: todo
+- phase: r0
+- owner: prez
+- depends: TASK-002
+- implements: DOC-011, DOC-006, DOC-007
+- acceptance:
+  - [ ] Each open question in DOC-011 is answered or its default is confirmed
+  - [ ] The constitution and glossary are accepted or amended
+  - [ ] The owner has said which proposed ADRs they already accept or want changed before experiments
+
+### TASK-004: Create the Git repository and continuous checks
+- status: blocked
+- phase: r0
+- owner: unassigned
+- depends: TASK-001
+- implements: ADR-012
+- acceptance:
+  - [ ] These files are committed to a repository named by the owner (Q-010), history starting from this structure
+  - [ ] A check runs `gmem.py validate --strict` and the tool tests on every change and fails the change on error
+  - [ ] FACT-009 is superseded by a fact naming the repository
+
+### TASK-005: Scaffold the monorepo
+- status: todo
+- phase: r0
+- owner: unassigned
+- depends: TASK-004
+- implements: SPEC-002, ADR-004
+- acceptance:
+  - [ ] Workspace layout of SPEC-002 exists with lint, type check and a test runner wired to one command
+  - [ ] A trivial function in `packages/protocol` is imported and tested from `apps/web` and `apps/keep`
+  - [ ] Tool and dependency versions are pinned and their documentation check is recorded as a fact
+
+### TASK-006: Run EXP-001, Astryx app shell and theme
+- status: todo
+- phase: r0
+- owner: unassigned
+- depends: TASK-005
+- implements: EXP-001, ADR-001, REQ-135, REQ-136, REQ-139, REQ-140
+- acceptance:
+  - [ ] Three screens built only from Astryx components and tokens, in light, dark and high contrast, with screenshots
+  - [ ] Installed PWA starts with the network off, with a recording
+  - [ ] Accessibility scan output attached and clean
+  - [ ] FACT-006 and FACT-010 confirmed or superseded; `AGENTS.md` unchanged by Astryx tooling
+
+### TASK-007: Run EXP-002, the same bundle in a native shell
+- status: todo
+- phase: r0
+- owner: unassigned
+- depends: TASK-006
+- implements: EXP-002, ADR-005, REQ-137
+- acceptance:
+  - [ ] The EXP-001 bundle runs on a real iOS and a real Android device with no screen code in `apps/mobile`
+  - [ ] Secure key storage, native SQLite, background sync tick and push wake-up each demonstrated
+  - [ ] Cold start and scroll measurements recorded against REQ-142
+
+### TASK-008: Run EXP-003, protocol core
+- status: todo
+- phase: r0
+- owner: unassigned
+- depends: TASK-005
+- implements: EXP-003, ADR-002, ADR-003, ADR-009, ADR-011, REQ-020, REQ-022, REQ-023, REQ-024
+- acceptance:
+  - [ ] TEST-001, TEST-002 and TEST-003 pass as property tests in browser, Node.js and web view, with output
+  - [ ] Test vectors published in the repository
+  - [ ] 10,000 events verify and reduce within the time stated in EXP-003, with numbers
+  - [ ] Cryptographic libraries listed with audit references in a new ADR
+
+### TASK-009: Run EXP-004, local store and offline sync
+- status: todo
+- phase: r0
+- owner: unassigned
+- depends: TASK-008
+- implements: EXP-004, ADR-006, REQ-045, REQ-046, REQ-047, REQ-048, REQ-049
+- acceptance:
+  - [ ] TEST-007, TEST-008 and TEST-009 pass against a containerized Keep with random network cuts
+  - [ ] 50,000 events stored and queried in a browser
+  - [ ] Storage behavior per browser measured and recorded as facts
+
+### TASK-010: Run EXP-005, Keep portability
+- status: todo
+- phase: r0
+- owner: unassigned
+- depends: TASK-009
+- implements: EXP-005, ADR-007, ADR-008, REQ-055, REQ-056, REQ-057, REQ-058, REQ-059
+- acceptance:
+  - [ ] Clean host to working Keep with one documented command, timed
+  - [ ] Restore on a second host from backup with clients re-pushing the gap, timed
+  - [ ] Client failover between two addresses demonstrated
+  - [ ] Sizing and cost estimate recorded as a fact; Q-008 answered or narrowed
+
+### TASK-011: Run EXP-006, location matching
+- status: todo
+- phase: r0
+- owner: unassigned
+- depends: TASK-008
+- implements: EXP-006, ADR-013, REQ-085, REQ-104
+- acceptance:
+  - [ ] Cell matching in local SQLite and PostGIS agree within band tolerance on seeded data, with a report
+  - [ ] Matching under one second on a phone, with numbers
+  - [ ] No response contains a member position finer than a cell
+
+### TASK-012: Decision gate for the architecture
+- status: todo
+- phase: r0
+- owner: architect
+- depends: TASK-003, TASK-006, TASK-007, TASK-008, TASK-009, TASK-010, TASK-011
+- implements: PLAN-001, Q-007
+- acceptance:
+  - [ ] Every proposed ADR is accepted, amended or superseded, citing experiment evidence
+  - [ ] Spec statuses updated; REQ-002 checked for every module
+  - [ ] A detailed r1 plan exists with tasks split to session size
+  - [ ] State snapshot taken with `closeout --snapshot`
+
+## Phase r1: beta (outline; split into session-size tasks at TASK-012)
+
+### TASK-013: Identity and onboarding
+- status: todo
+- phase: r1
+- owner: unassigned
+- depends: TASK-012
+- implements: SPEC-004, REQ-030, REQ-031, REQ-032, REQ-033, REQ-065
+- acceptance:
+  - [ ] TEST-004, TEST-005 and TEST-012 pass end to end on web and both mobile shells
+
+### TASK-014: Profiles and skills
+- status: todo
+- phase: r1
+- owner: unassigned
+- depends: TASK-013
+- implements: SPEC-007
+- acceptance:
+  - [ ] TEST-006 and TEST-027 pass; roster search works offline
+
+### TASK-015: Circles and roles
+- status: todo
+- phase: r1
+- owner: unassigned
+- depends: TASK-013
+- implements: SPEC-012, SPEC-013
+- acceptance:
+  - [ ] TEST-019 and TEST-020 pass
+
+### TASK-016: Report form and Report log
+- status: todo
+- phase: r1
+- owner: unassigned
+- depends: TASK-015
+- implements: SPEC-008, REQ-075, REQ-076, REQ-081, REQ-084
+- acceptance:
+  - [ ] TEST-013 passes, including the scripted flood
+
+### TASK-017: Intake console and qualification
+- status: todo
+- phase: r1
+- owner: unassigned
+- depends: TASK-016
+- implements: SPEC-008, REQ-077, REQ-078, REQ-082
+- acceptance:
+  - [ ] TEST-014 passes
+
+### TASK-018: Dispatch console, Summons and Deeds
+- status: todo
+- phase: r1
+- owner: unassigned
+- depends: TASK-017, TASK-014
+- implements: SPEC-009
+- acceptance:
+  - [ ] TEST-015, TEST-016 and TEST-026 pass
+
+### TASK-019: The Chronicle
+- status: todo
+- phase: r1
+- owner: unassigned
+- depends: TASK-015
+- implements: SPEC-010
+- acceptance:
+  - [ ] TEST-017 passes
+
+### TASK-020: Quests and Musters
+- status: todo
+- phase: r1
+- owner: unassigned
+- depends: TASK-015
+- implements: SPEC-011
+- acceptance:
+  - [ ] TEST-018 passes
+
+### TASK-021: Admin and moderation consoles
+- status: todo
+- phase: r1
+- owner: unassigned
+- depends: TASK-015
+- implements: SPEC-014
+- acceptance:
+  - [ ] TEST-021 passes
+
+### TASK-022: Notifications
+- status: todo
+- phase: r1
+- owner: unassigned
+- depends: TASK-018, TASK-019, TASK-020
+- implements: SPEC-016
+- acceptance:
+  - [ ] TEST-024 passes on web and both mobile shells
+
+### TASK-023: Beta hardening and deployment
+- status: todo
+- phase: r1
+- owner: unassigned
+- depends: TASK-021, TASK-022, TASK-024
+- implements: SPEC-006, REQ-006, REQ-017
+- acceptance:
+  - [ ] TEST-010, TEST-011, TEST-022, TEST-023 and TEST-025 pass on the production Keep
+  - [ ] Load check at the REQ-006 scale and a log audit for personal data, with results
+  - [ ] Restore drill completed inside the REQ-057 limits
+
+### TASK-024: Threat model and data protection assessment
+- status: todo
+- phase: r1
+- owner: architect
+- depends: TASK-012
+- implements: REQ-044, SPEC-004
+- acceptance:
+  - [ ] Threat model and impact assessment written, reviewed by the owner, and every high risk has an owner and a mitigation task

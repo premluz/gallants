@@ -1,0 +1,1460 @@
+{
+ "version": 1,
+ "documents": [
+  {
+   "path": "AGENTS.md",
+   "id": "DOC-001",
+   "title": "Gallants: agent instructions",
+   "type": "instructions",
+   "status": "active",
+   "owner": "prez",
+   "date": "2026-12-05",
+   "updated": "",
+   "tags": [
+    "area/process",
+    "area/memory"
+   ],
+   "related": [
+    "DOC-002",
+    "DOC-005",
+    "DOC-006",
+    "DOC-008"
+   ],
+   "summary": "Working rules for every agent (Anthropic and OpenAI) on Gallants. Read first, then PROJECT_STATE.md.",
+   "sha256": "3135c5399c800565f74343cb9e355256c1a8e126d8a9616c84f3dc007c7ce0f4",
+   "defines": [
+    "DOC-001"
+   ]
+  },
+  {
+   "path": "CLAUDE.md",
+   "id": "",
+   "title": "",
+   "type": "",
+   "status": "",
+   "owner": "",
+   "date": "",
+   "updated": "",
+   "tags": [],
+   "related": [],
+   "summary": "",
+   "sha256": "336cc4fbf19beaada7ccf9986414fa91851a8d7a07dfb3ccbe800a69eed0ab49",
+   "defines": []
+  },
+  {
+   "path": "HANDOFF.md",
+   "id": "DOC-005",
+   "title": "Handoff",
+   "type": "handoff",
+   "status": "active",
+   "owner": "architect",
+   "date": "2026-12-05",
+   "updated": "2026-12-05",
+   "tags": [
+    "area/process",
+    "phase/r0"
+   ],
+   "related": [
+    "DOC-002",
+    "DOC-003"
+   ],
+   "summary": "The next concrete action for whoever picks up the work, and what the last session left unfinished.",
+   "sha256": "dbb8a7a7b71f5fae5daf2a21ea1d78a9620bb4743ed31040c7bbbc9bef257dce",
+   "defines": [
+    "DOC-005"
+   ]
+  },
+  {
+   "path": "PROGRESS.md",
+   "id": "DOC-004",
+   "title": "Progress",
+   "type": "progress",
+   "status": "active",
+   "owner": "prez",
+   "date": "2026-12-05",
+   "updated": "",
+   "tags": [
+    "area/process"
+   ],
+   "related": [
+    "DOC-003",
+    "DOC-008"
+   ],
+   "summary": "Append-only log of what was done and what was verified. Newest last. Older entries are archived automatically.",
+   "sha256": "420dc467694203eee12305d2882c8ceddb4e91eb4cfa1618ceb4e548a0e32f92",
+   "defines": [
+    "DOC-004",
+    "PROG-001",
+    "PROG-002"
+   ]
+  },
+  {
+   "path": "PROJECT_STATE.md",
+   "id": "DOC-002",
+   "title": "Project state",
+   "type": "state",
+   "status": "active",
+   "owner": "prez",
+   "date": "2026-12-05",
+   "updated": "2026-12-05",
+   "tags": [
+    "area/process",
+    "area/product",
+    "phase/r0"
+   ],
+   "related": [
+    "DOC-005",
+    "DOC-003",
+    "PLAN-001",
+    "SPEC-001"
+   ],
+   "summary": "Where Gallants is right now: phase, what exists, what is decided, what is only proposed, risks and where to look next.",
+   "sha256": "35acc3e7dbec95d147f414deac8a94ddf17baa6d3c8f440098368f748f182fa7",
+   "defines": [
+    "DOC-002"
+   ]
+  },
+  {
+   "path": "README.md",
+   "id": "DOC-013",
+   "title": "Gallants",
+   "type": "reference",
+   "status": "active",
+   "owner": "prez",
+   "date": "2026-12-05",
+   "updated": "",
+   "tags": [
+    "area/product",
+    "area/memory"
+   ],
+   "related": [
+    "DOC-001",
+    "DOC-002",
+    "SPEC-001"
+   ],
+   "summary": "Entry point for humans. Explains what Gallants is and how the repository memory is laid out.",
+   "sha256": "bf807351bdb6c217c13e50c6eb28ab00de4d4a11d605da2404c4660845f7fa70",
+   "defines": [
+    "DOC-013"
+   ]
+  },
+  {
+   "path": "TASKS.md",
+   "id": "DOC-003",
+   "title": "Tasks",
+   "type": "tasks",
+   "status": "active",
+   "owner": "prez",
+   "date": "2026-12-05",
+   "updated": "",
+   "tags": [
+    "area/process",
+    "phase/r0",
+    "phase/r1"
+   ],
+   "related": [
+    "PLAN-001",
+    "DOC-008"
+   ],
+   "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
+   "sha256": "d393c003c2dd75ca5bcc8e40bc18eb0c513c0447bff44f381318bd9dd63500c3",
+   "defines": [
+    "DOC-003",
+    "TASK-001",
+    "TASK-002",
+    "TASK-003",
+    "TASK-004",
+    "TASK-005",
+    "TASK-006",
+    "TASK-007",
+    "TASK-008",
+    "TASK-009",
+    "TASK-010",
+    "TASK-011",
+    "TASK-012",
+    "TASK-013",
+    "TASK-014",
+    "TASK-015",
+    "TASK-016",
+    "TASK-017",
+    "TASK-018",
+    "TASK-019",
+    "TASK-020",
+    "TASK-021",
+    "TASK-022",
+    "TASK-023",
+    "TASK-024"
+   ]
+  },
+  {
+   "path": "docs/adr/ADR-001-design-system-astryx.md",
+   "id": "ADR-001",
+   "title": "ADR-001: The design system is Astryx",
+   "type": "adr",
+   "status": "accepted",
+   "owner": "prez",
+   "date": "2026-12-05",
+   "updated": "",
+   "tags": [
+    "area/design",
+    "area/web",
+    "phase/r0"
+   ],
+   "related": [
+    "SPEC-015",
+    "FACT-001",
+    "FACT-002",
+    "FACT-003",
+    "FACT-004",
+    "ADR-005"
+   ],
+   "summary": "The design system is Astryx (React 19 and StyleX). Decided by the owner.",
+   "sha256": "310ba6316de4862ecd06c66e308059c7bf3fa43104ecc7e8b208963cc61f42d1",
+   "defines": [
+    "ADR-001"
+   ]
+  },
+  {
+   "path": "docs/adr/ADR-002-signed-event-log.md",
+   "id": "ADR-002",
+   "title": "ADR-002: A signed, append-only event log is the source of truth",
+   "type": "adr",
+   "status": "proposed",
+   "owner": "architect",
+   "date": "2026-12-05",
+   "updated": "",
+   "tags": [
+    "area/architecture",
+    "area/data-model",
+    "area/decentralization",
+    "phase/r0"
+   ],
+   "related": [
+    "SPEC-002",
+    "SPEC-003",
+    "ADR-003",
+    "ADR-011"
+   ],
+   "summary": "Proposed: all state is derived from an append-only log of events signed by user-held keys.",
+   "sha256": "ce0e1e297d73832afea0eb36d59f378101ed87711faa90a1d69225873a77466c",
+   "defines": [
+    "ADR-002"
+   ]
+  },
+  {
+   "path": "docs/adr/ADR-003-user-held-keys-and-personas.md",
+   "id": "ADR-003",
+   "title": "ADR-003: User-held keys with a named and a masked persona",
+   "type": "adr",
+   "status": "proposed",
+   "owner": "architect",
+   "date": "2026-12-05",
+   "updated": "",
+   "tags": [
+    "area/identity",
+    "area/privacy",
+    "area/security",
+    "phase/r1"
+   ],
+   "related": [
+    "SPEC-004",
+    "ADR-002"
+   ],
+   "summary": "Proposed: identity is a user-held root secret with two derived personas, named and masked.",
+   "sha256": "f9c0348dfec978ef63517ab8a3646d6b220585e3ce9527b85cfdec2543e9165b",
+   "defines": [
+    "ADR-003"
+   ]
+  },
+  {
+   "path": "docs/adr/ADR-004-typescript-monorepo-shared-core.md",
+   "id": "ADR-004",
+   "title": "ADR-004: A TypeScript monorepo with one shared protocol core",
+   "type": "adr",
+   "status": "proposed",
+   "owner": "architect",
+   "date": "2026-12-05",
+   "updated": "",
+   "tags": [
+    "area/architecture",
+    "area/process",
+    "phase/r0"
+   ],
+   "related": [
+    "SPEC-002",
+    "ADR-001",
+    "ADR-005"
+   ],
+   "summary": "Proposed: one TypeScript monorepo with a shared protocol core, instead of a Rust core.",
+   "sha256": "c38eb5997ae894147187af3fcb7f979f4489411d3c284695f4b3aef158c4229b",
+   "defines": [
+    "ADR-004"
+   ]
+  },
+  {
+   "path": "docs/adr/ADR-005-mobile-capacitor-pwa-first.md",
+   "id": "ADR-005",
+   "title": "ADR-005: PWA first, native apps as a Capacitor shell around the same interface",
+   "type": "adr",
+   "status": "proposed",
+   "owner": "architect",
+   "date": "2026-12-05",
+   "updated": "",
+   "tags": [
+    "area/mobile",
+    "area/web",
+    "area/design",
+    "phase/r0",
+    "phase/r1"
+   ],
+   "related": [
+    "SPEC-015",
+    "ADR-001",
+    "FACT-004"
+   ],
+   "summary": "Proposed: PWA first; native iOS and Android apps are a Capacitor shell around the same Astryx web interface.",
+   "sha256": "53327344d3e22212294757f4b931fbaad5814cd6c153ec4505d5cddb76116b32",
+   "defines": [
+    "ADR-005"
+   ]
+  },
+  {
+   "path": "docs/adr/ADR-006-local-first-sqlite-store.md",
+   "id": "ADR-006",
+   "title": "ADR-006: Local-first clients on SQLite with an outbox",
+   "type": "adr",
+   "status": "proposed",
+   "owner": "architect",
+   "date": "2026-12-05",
+   "updated": "",
+   "tags": [
+    "area/sync",
+    "area/offline",
+    "area/architecture",
+    "phase/r0",
+    "phase/r1"
+   ],
+   "related": [
+    "SPEC-005",
+    "ADR-002",
+    "ADR-005"
+   ],
+   "summary": "Proposed: every client keeps its scopes in a local SQLite database and syncs through an outbox.",
+   "sha256": "938460de7006864e8d95275cccde1096f7d4a333d3802b84c70077bd80bee5ac",
+   "defines": [
+    "ADR-006"
+   ]
+  },
+  {
+   "path": "docs/adr/ADR-007-keep-node-stack.md",
+   "id": "ADR-007",
+   "title": "ADR-007: The Keep is a portable container stack",
+   "type": "adr",
+   "status": "proposed",
+   "owner": "architect",
+   "date": "2026-12-05",
+   "updated": "",
+   "tags": [
+    "area/hosting",
+    "area/architecture",
+    "phase/r1"
+   ],
+   "related": [
+    "SPEC-002",
+    "SPEC-006",
+    "ADR-004",
+    "ADR-008"
+   ],
+   "summary": "Proposed: a Keep is a Node.js service with PostgreSQL and PostGIS and an S3-compatible store, shipped as Docker Compose.",
+   "sha256": "ad20a380a94eb21ac92950286be2858656fe93dbf50a5fed576a93166be95b0e",
+   "defines": [
+    "ADR-007"
+   ]
+  },
+  {
+   "path": "docs/adr/ADR-008-hosting-and-staged-decentralization.md",
+   "id": "ADR-008",
+   "title": "ADR-008: Start on one Keep, decentralize in stages D0 to D3",
+   "type": "adr",
+   "status": "proposed",
+   "owner": "architect",
+   "date": "2026-12-05",
+   "updated": "",
+   "tags": [
+    "area/hosting",
+    "area/decentralization",
+    "phase/r1",
+    "phase/r2",
+    "phase/r3"
+   ],
+   "related": [
+    "SPEC-006",
+    "ADR-002",
+    "ADR-007",
+    "ADR-010"
+   ],
+   "summary": "Proposed: beta on one EU server; decentralize in measured stages D0 to D3 instead of starting peer-to-peer.",
+   "sha256": "880f21db223c060237424661595e5a909e2d9027ae3207c222b1aaa947429e31",
+   "defines": [
+    "ADR-008"
+   ]
+  },
+  {
+   "path": "docs/adr/ADR-009-redactable-payloads.md",
+   "id": "ADR-009",
+   "title": "ADR-009: Detachable payloads make an append-only log erasable",
+   "type": "adr",
+   "status": "proposed",
+   "owner": "architect",
+   "date": "2026-12-05",
+   "updated": "",
+   "tags": [
+    "area/privacy",
+    "area/data-model",
+    "phase/r0"
+   ],
+   "related": [
+    "SPEC-003",
+    "SPEC-004",
+    "ADR-002"
+   ],
+   "summary": "Proposed: events sign a header containing the payload hash, so payloads can be erased without breaking the log.",
+   "sha256": "a8962a062cc8c470965ac8f81c38cd7ca541f4b0e33ea9f287b4723cd8a8aa19",
+   "defines": [
+    "ADR-009"
+   ]
+  },
+  {
+   "path": "docs/adr/ADR-010-own-protocol-not-existing-network.md",
+   "id": "ADR-010",
+   "title": "ADR-010: A small own protocol now, with bridges left possible",
+   "type": "adr",
+   "status": "proposed",
+   "owner": "architect",
+   "date": "2026-12-05",
+   "updated": "",
+   "tags": [
+    "area/architecture",
+    "area/decentralization",
+    "phase/r0"
+   ],
+   "related": [
+    "SPEC-002",
+    "SPEC-003",
+    "ADR-002",
+    "ADR-008"
+   ],
+   "summary": "Proposed: a small project-specific protocol in the beta instead of adopting Nostr, AT Protocol, Matrix or ActivityPub.",
+   "sha256": "99c756526ca201e04396acb2e95f3ad66a4ae5e5e52595e9738c1901a1d07eea",
+   "defines": [
+    "ADR-010"
+   ]
+  },
+  {
+   "path": "docs/adr/ADR-011-deterministic-reducers.md",
+   "id": "ADR-011",
+   "title": "ADR-011: Deterministic reducers per entity type, not a general CRDT library",
+   "type": "adr",
+   "status": "proposed",
+   "owner": "architect",
+   "date": "2026-12-05",
+   "updated": "",
+   "tags": [
+    "area/data-model",
+    "area/sync",
+    "phase/r0"
+   ],
+   "related": [
+    "SPEC-003",
+    "ADR-002"
+   ],
+   "summary": "Proposed: per-entity deterministic reducers (last-write-wins fields, sets, state machines) instead of a general CRDT library.",
+   "sha256": "75282907480112a3832be78a9b60d99714b8cd5d70c5d8561d1b52f6526c8f6c",
+   "defines": [
+    "ADR-011"
+   ]
+  },
+  {
+   "path": "docs/adr/ADR-012-markdown-project-memory.md",
+   "id": "ADR-012",
+   "title": "ADR-012: Structured Markdown memory with tooling and automatic archiving",
+   "type": "adr",
+   "status": "accepted",
+   "owner": "prez",
+   "date": "2026-12-05",
+   "updated": "",
+   "tags": [
+    "area/memory",
+    "area/process",
+    "phase/r0"
+   ],
+   "related": [
+    "DOC-008",
+    "DOC-001",
+    "DOC-012"
+   ],
+   "summary": "Project memory is structured Markdown with stable IDs, tags, validation and automatic archiving. Required by the owner.",
+   "sha256": "5d916dcf37aa547a129337d2408decc0066e0eace2e12d4cdd2b9bd82707c1d5",
+   "defines": [
+    "ADR-012"
+   ]
+  },
+  {
+   "path": "docs/adr/ADR-013-coarse-location-cells.md",
+   "id": "ADR-013",
+   "title": "ADR-013: Coarse location as geohash cells",
+   "type": "adr",
+   "status": "proposed",
+   "owner": "architect",
+   "date": "2026-12-05",
+   "updated": "",
+   "tags": [
+    "area/privacy",
+    "area/search",
+    "area/dispatch",
+    "phase/r1"
+   ],
+   "related": [
+    "SPEC-004",
+    "SPEC-009",
+    "SPEC-011"
+   ],
+   "summary": "Proposed: members' locations are stored only as coarse geohash cells; matching and search work on cells.",
+   "sha256": "0526d0a962d1557ac8f700f5e327485eb880f601fd27a95c6d7f52464087dec3",
+   "defines": [
+    "ADR-013"
+   ]
+  },
+  {
+   "path": "docs/adr/ADR-014-human-dispatch-first.md",
+   "id": "ADR-014",
+   "title": "ADR-014: Human dispatch first, algorithmic assistance later",
+   "type": "adr",
+   "status": "proposed",
+   "owner": "architect",
+   "date": "2026-12-05",
+   "updated": "",
+   "tags": [
+    "area/dispatch",
+    "area/product",
+    "phase/r1",
+    "phase/r3"
+   ],
+   "related": [
+    "SPEC-009",
+    "SPEC-013"
+   ],
+   "summary": "Proposed: in the beta a Marshal decides every dispatch; the algorithm only ranks and explains. Automation comes in r3.",
+   "sha256": "13bba34fdaa36d69296aba0ef061811d873ddcf97d757a060167567a2b391bee",
+   "defines": [
+    "ADR-014"
+   ]
+  },
+  {
+   "path": "docs/archive/README.md",
+   "id": "DOC-014",
+   "title": "Archive",
+   "type": "reference",
+   "status": "active",
+   "owner": "gmem",
+   "date": "2026-12-05",
+   "updated": "",
+   "tags": [
+    "area/memory"
+   ],
+   "related": [
+    "DOC-008"
+   ],
+   "summary": "Explains the archive folder. Files here are written by gmem and are not loaded by default.",
+   "sha256": "c8047972df66a04fd8ac510bc7ed2cfc62db4446e3e98c95783e962215b4ac44",
+   "defines": [
+    "DOC-014"
+   ]
+  },
+  {
+   "path": "docs/constitution.md",
+   "id": "DOC-006",
+   "title": "Constitution",
+   "type": "constitution",
+   "status": "proposed",
+   "owner": "prez",
+   "date": "2026-12-05",
+   "updated": "",
+   "tags": [
+    "area/product",
+    "area/process"
+   ],
+   "related": [
+    "SPEC-001",
+    "DOC-001"
+   ],
+   "summary": "The principles every requirement, decision and task must respect. Derived from the owner's brief; awaiting acceptance.",
+   "sha256": "cfb34bc63d9376c8e85a52b5924fc975509f4500e1f935b05f65574ed5d7886d",
+   "defines": [
+    "DOC-006",
+    "PRIN-001",
+    "PRIN-002",
+    "PRIN-003",
+    "PRIN-004",
+    "PRIN-005",
+    "PRIN-006",
+    "PRIN-007",
+    "PRIN-008",
+    "PRIN-009",
+    "PRIN-010",
+    "PRIN-011",
+    "PRIN-012"
+   ]
+  },
+  {
+   "path": "docs/glossary.md",
+   "id": "DOC-007",
+   "title": "Glossary: the knightly convention",
+   "type": "reference",
+   "status": "proposed",
+   "owner": "architect",
+   "date": "2026-12-05",
+   "updated": "",
+   "tags": [
+    "area/product",
+    "area/design"
+   ],
+   "related": [
+    "SPEC-001",
+    "SPEC-013"
+   ],
+   "summary": "The knightly vocabulary: each product term, its meaning, and the plain name used in code and schemas.",
+   "sha256": "a5a38fe217efef31deae0123b03fda96ea2db7e3cf1b400810a6c259daef0666",
+   "defines": [
+    "DOC-007"
+   ]
+  },
+  {
+   "path": "docs/memory/FACTS.md",
+   "id": "DOC-010",
+   "title": "Facts",
+   "type": "facts",
+   "status": "active",
+   "owner": "architect",
+   "date": "2026-12-05",
+   "updated": "",
+   "tags": [
+    "area/memory",
+    "area/design"
+   ],
+   "related": [
+    "DOC-008",
+    "ADR-001",
+    "ADR-005"
+   ],
+   "summary": "Verified findings with source, retrieval date and confidence. Only facts with provenance belong here.",
+   "sha256": "f0d3a83ae5f37cf2c4d2d85d5f879a99ba5c26c86fa21e46938e8967db5a89fb",
+   "defines": [
+    "DOC-010",
+    "FACT-001",
+    "FACT-002",
+    "FACT-003",
+    "FACT-004",
+    "FACT-005",
+    "FACT-006",
+    "FACT-007",
+    "FACT-008",
+    "FACT-009",
+    "FACT-010"
+   ]
+  },
+  {
+   "path": "docs/memory/MEMORY_RULES.md",
+   "id": "DOC-008",
+   "title": "Memory rules",
+   "type": "rules",
+   "status": "active",
+   "owner": "prez",
+   "date": "2026-12-05",
+   "updated": "",
+   "tags": [
+    "area/memory",
+    "area/process"
+   ],
+   "related": [
+    "DOC-001",
+    "DOC-009",
+    "DOC-012",
+    "ADR-012"
+   ],
+   "summary": "How project memory is structured, tagged, validated, kept small and auto-archived. The contract gmem.py enforces.",
+   "sha256": "d1e8b06dfad140ffd25690be720f090980de90754b02e1b9b5eccbf93ec7d984",
+   "defines": [
+    "DOC-008"
+   ]
+  },
+  {
+   "path": "docs/memory/QUESTIONS.md",
+   "id": "DOC-011",
+   "title": "Questions",
+   "type": "questions",
+   "status": "active",
+   "owner": "prez",
+   "date": "2026-12-05",
+   "updated": "",
+   "tags": [
+    "area/memory",
+    "area/product"
+   ],
+   "related": [
+    "DOC-008",
+    "DOC-002"
+   ],
+   "summary": "Open questions for the owner, each with the default agents take until it is answered.",
+   "sha256": "59094cc5595c08ddd53b1e5e4804786fc8cc1312026c183d37a64fe5940ff54f",
+   "defines": [
+    "DOC-011",
+    "Q-001",
+    "Q-002",
+    "Q-003",
+    "Q-004",
+    "Q-005",
+    "Q-006",
+    "Q-007",
+    "Q-008",
+    "Q-009",
+    "Q-010",
+    "Q-011"
+   ]
+  },
+  {
+   "path": "docs/memory/TAGS.md",
+   "id": "DOC-009",
+   "title": "Controlled tags",
+   "type": "reference",
+   "status": "active",
+   "owner": "prez",
+   "date": "2026-12-05",
+   "updated": "",
+   "tags": [
+    "area/memory"
+   ],
+   "related": [
+    "DOC-008"
+   ],
+   "summary": "The controlled tag vocabulary. Front matter tags must come from this list; gmem rejects others.",
+   "sha256": "68d797ae0b33f369fdd670007f5c954661ab8c73f30fa7d123cbb3b4324e2f76",
+   "defines": [
+    "DOC-009"
+   ]
+  },
+  {
+   "path": "docs/memory/mcp-proposal.md",
+   "id": "DOC-012",
+   "title": "Proposed MCP access layer for project memory",
+   "type": "proposal",
+   "status": "proposed",
+   "owner": "architect",
+   "date": "2026-12-05",
+   "updated": "",
+   "tags": [
+    "area/memory",
+    "area/process"
+   ],
+   "related": [
+    "DOC-008",
+    "ADR-012"
+   ],
+   "summary": "Proposed read-only MCP server exposing memory search, reads and task context with source references. Not installed.",
+   "sha256": "bb0ca9a77c184f654781302212d56dc6a175560e074af71cbb14982562036887",
+   "defines": [
+    "DOC-012"
+   ]
+  },
+  {
+   "path": "docs/plans/PLAN-001-first-implementation-plan.md",
+   "id": "PLAN-001",
+   "title": "PLAN-001: First implementation plan",
+   "type": "plan",
+   "status": "proposed",
+   "owner": "architect",
+   "date": "2026-12-05",
+   "updated": "",
+   "tags": [
+    "area/process",
+    "area/architecture",
+    "phase/r0",
+    "phase/r1"
+   ],
+   "related": [
+    "SPEC-001",
+    "SPEC-017",
+    "DOC-003",
+    "ADR-002",
+    "ADR-005",
+    "ADR-006"
+   ],
+   "summary": "The first work plan: phase r0 experiments that test the proposed architecture, the decision gate, and the order of r1 feature work.",
+   "sha256": "132a3217156c4d8b4be06eb22a1fdab29d838e0d23950cff83966d41bcb2f422",
+   "defines": [
+    "EXP-001",
+    "EXP-002",
+    "EXP-003",
+    "EXP-004",
+    "EXP-005",
+    "EXP-006",
+    "PLAN-001"
+   ]
+  },
+  {
+   "path": "docs/specs/SPEC-001-product-overview.md",
+   "id": "SPEC-001",
+   "title": "SPEC-001: Product overview and scope",
+   "type": "spec",
+   "status": "proposed",
+   "owner": "architect",
+   "date": "2026-12-05",
+   "updated": "",
+   "tags": [
+    "area/product",
+    "phase/r0",
+    "phase/r1",
+    "phase/r2",
+    "phase/r3"
+   ],
+   "related": [
+    "DOC-006",
+    "DOC-007",
+    "SPEC-002",
+    "PLAN-001"
+   ],
+   "summary": "What Gallants is, who uses it, the module map, release phases r0 to r3 and what is out of scope.",
+   "sha256": "dc79cf14240007c0bae78e61540230b110c824e3a9244864d2932e1f182659e7",
+   "defines": [
+    "REQ-001",
+    "REQ-002",
+    "REQ-003",
+    "REQ-004",
+    "REQ-005",
+    "REQ-006",
+    "SPEC-001"
+   ]
+  },
+  {
+   "path": "docs/specs/SPEC-002-architecture.md",
+   "id": "SPEC-002",
+   "title": "SPEC-002: Architecture",
+   "type": "spec",
+   "status": "proposed",
+   "owner": "architect",
+   "date": "2026-12-05",
+   "updated": "",
+   "tags": [
+    "area/architecture",
+    "phase/r0",
+    "phase/r1"
+   ],
+   "related": [
+    "ADR-002",
+    "ADR-004",
+    "ADR-005",
+    "ADR-006",
+    "ADR-007",
+    "ADR-010",
+    "SPEC-003",
+    "SPEC-005",
+    "SPEC-006"
+   ],
+   "summary": "System architecture: signed event log, local-first clients, replaceable Keep nodes, monorepo layout and technology stack.",
+   "sha256": "47ff3e16aa7464e68549d518179528c993dcf6ee827a2e76e23dc93b5dd467bf",
+   "defines": [
+    "REQ-010",
+    "REQ-011",
+    "REQ-012",
+    "REQ-013",
+    "REQ-014",
+    "REQ-015",
+    "REQ-016",
+    "REQ-017",
+    "SPEC-002"
+   ]
+  },
+  {
+   "path": "docs/specs/SPEC-003-data-and-event-model.md",
+   "id": "SPEC-003",
+   "title": "SPEC-003: Data and event model",
+   "type": "spec",
+   "status": "proposed",
+   "owner": "architect",
+   "date": "2026-12-05",
+   "updated": "",
+   "tags": [
+    "area/data-model",
+    "area/architecture",
+    "area/sync",
+    "phase/r0",
+    "phase/r1"
+   ],
+   "related": [
+    "ADR-002",
+    "ADR-009",
+    "ADR-011",
+    "SPEC-002",
+    "SPEC-004",
+    "SPEC-005"
+   ],
+   "summary": "The signed event envelope, scopes and visibility, entity catalog, deterministic reducers, conflict rules and redaction.",
+   "sha256": "33da23bb7fe6dd56187ad766e1c240b45a6ac07cb380ed1c21b8ea6156c94a1f",
+   "defines": [
+    "REQ-020",
+    "REQ-021",
+    "REQ-022",
+    "REQ-023",
+    "REQ-024",
+    "REQ-025",
+    "REQ-026",
+    "REQ-027",
+    "REQ-028",
+    "REQ-029",
+    "SPEC-003"
+   ]
+  },
+  {
+   "path": "docs/specs/SPEC-004-identity-anonymity-privacy.md",
+   "id": "SPEC-004",
+   "title": "SPEC-004: Identity, anonymity and privacy",
+   "type": "spec",
+   "status": "proposed",
+   "owner": "architect",
+   "date": "2026-12-05",
+   "updated": "",
+   "tags": [
+    "area/identity",
+    "area/privacy",
+    "area/security",
+    "phase/r1",
+    "phase/r2"
+   ],
+   "related": [
+    "ADR-003",
+    "ADR-009",
+    "ADR-013",
+    "SPEC-003",
+    "SPEC-007",
+    "SPEC-013"
+   ],
+   "summary": "User-held keys, named and masked personas, recovery, verification of Gallants, coarse location, erasure, and the threat model.",
+   "sha256": "b3573a7770c52bd3063b28a491d2279a9075984f4974eb6bbbce5340fa06ccbf",
+   "defines": [
+    "REQ-030",
+    "REQ-031",
+    "REQ-032",
+    "REQ-033",
+    "REQ-034",
+    "REQ-035",
+    "REQ-036",
+    "REQ-037",
+    "REQ-038",
+    "REQ-039",
+    "REQ-040",
+    "REQ-041",
+    "REQ-042",
+    "REQ-043",
+    "REQ-044",
+    "SPEC-004"
+   ]
+  },
+  {
+   "path": "docs/specs/SPEC-005-sync-and-offline.md",
+   "id": "SPEC-005",
+   "title": "SPEC-005: Sync and offline",
+   "type": "spec",
+   "status": "proposed",
+   "owner": "architect",
+   "date": "2026-12-05",
+   "updated": "",
+   "tags": [
+    "area/sync",
+    "area/offline",
+    "area/architecture",
+    "phase/r1",
+    "phase/r2",
+    "phase/r3"
+   ],
+   "related": [
+    "ADR-006",
+    "ADR-011",
+    "SPEC-002",
+    "SPEC-003",
+    "SPEC-006"
+   ],
+   "summary": "Local store, outbox, the scope-based sync protocol, offline capability by phase, local Keeps and device-to-device exchange.",
+   "sha256": "a478488c1b6aa2e6160175df192f7df301e016e92d8597e000990ab0048c8027",
+   "defines": [
+    "REQ-045",
+    "REQ-046",
+    "REQ-047",
+    "REQ-048",
+    "REQ-049",
+    "REQ-050",
+    "REQ-051",
+    "REQ-052",
+    "REQ-053",
+    "REQ-054",
+    "SPEC-005"
+   ]
+  },
+  {
+   "path": "docs/specs/SPEC-006-hosting-and-decentralization.md",
+   "id": "SPEC-006",
+   "title": "SPEC-006: Hosting and decentralization",
+   "type": "spec",
+   "status": "proposed",
+   "owner": "architect",
+   "date": "2026-12-05",
+   "updated": "",
+   "tags": [
+    "area/hosting",
+    "area/decentralization",
+    "area/security",
+    "phase/r1",
+    "phase/r2",
+    "phase/r3"
+   ],
+   "related": [
+    "ADR-007",
+    "ADR-008",
+    "ADR-010",
+    "SPEC-002",
+    "SPEC-005"
+   ],
+   "summary": "Where Gallants runs in the beta and how it moves through stages D0 to D3 toward a network that cannot be shut down.",
+   "sha256": "702d4797c8d8b4dc18298d8836d7c5bc293f50efe638afdda6079722400d200b",
+   "defines": [
+    "REQ-055",
+    "REQ-056",
+    "REQ-057",
+    "REQ-058",
+    "REQ-059",
+    "REQ-060",
+    "REQ-061",
+    "REQ-062",
+    "REQ-063",
+    "REQ-064",
+    "SPEC-006"
+   ]
+  },
+  {
+   "path": "docs/specs/SPEC-007-profiles-and-skills.md",
+   "id": "SPEC-007",
+   "title": "SPEC-007: Profiles and skills",
+   "type": "spec",
+   "status": "proposed",
+   "owner": "architect",
+   "date": "2026-12-05",
+   "updated": "",
+   "tags": [
+    "area/profiles",
+    "area/identity",
+    "area/search",
+    "phase/r1"
+   ],
+   "related": [
+    "SPEC-004",
+    "SPEC-009",
+    "SPEC-013",
+    "DOC-007"
+   ],
+   "summary": "Registration, the profile (coat of arms), the skill list (crafts), availability, trust marks and member search.",
+   "sha256": "421a14a2c32c5573b8c6028d140ebda9b20798b63814ab14a7ea0937958e3227",
+   "defines": [
+    "REQ-065",
+    "REQ-066",
+    "REQ-067",
+    "REQ-068",
+    "REQ-069",
+    "REQ-070",
+    "REQ-071",
+    "REQ-072",
+    "REQ-073",
+    "REQ-074",
+    "SPEC-007"
+   ]
+  },
+  {
+   "path": "docs/specs/SPEC-008-intake-reports-and-calls.md",
+   "id": "SPEC-008",
+   "title": "SPEC-008: Intake: Reports and Calls for Aid",
+   "type": "spec",
+   "status": "proposed",
+   "owner": "architect",
+   "date": "2026-12-05",
+   "updated": "",
+   "tags": [
+    "area/intake",
+    "area/privacy",
+    "area/moderation",
+    "phase/r1"
+   ],
+   "related": [
+    "SPEC-004",
+    "SPEC-009",
+    "SPEC-013",
+    "SPEC-014",
+    "DOC-007"
+   ],
+   "summary": "The front end for submitting someone who needs help, the Report log, and qualification of Reports into Calls for Aid by Wardens.",
+   "sha256": "4d9227da4f80da10525671144b59a81a1e439465ae06a8c27cc751d8c21accc0",
+   "defines": [
+    "REQ-075",
+    "REQ-076",
+    "REQ-077",
+    "REQ-078",
+    "REQ-079",
+    "REQ-080",
+    "REQ-081",
+    "REQ-082",
+    "REQ-083",
+    "REQ-084",
+    "SPEC-008"
+   ]
+  },
+  {
+   "path": "docs/specs/SPEC-009-dispatch-and-matching.md",
+   "id": "SPEC-009",
+   "title": "SPEC-009: Dispatch and matching",
+   "type": "spec",
+   "status": "proposed",
+   "owner": "architect",
+   "date": "2026-12-05",
+   "updated": "",
+   "tags": [
+    "area/dispatch",
+    "area/search",
+    "area/admin",
+    "phase/r1",
+    "phase/r3"
+   ],
+   "related": [
+    "ADR-013",
+    "ADR-014",
+    "SPEC-007",
+    "SPEC-008",
+    "SPEC-013",
+    "SPEC-016"
+   ],
+   "summary": "The Marshal's dispatch console: matching Gallants to a Call by skills and distance, sending Summons, tracking to a recorded Deed.",
+   "sha256": "11e854f0982d92f532e41bcb553e74c37db6ab129099534bd47d1dd7360ea432",
+   "defines": [
+    "REQ-085",
+    "REQ-086",
+    "REQ-087",
+    "REQ-088",
+    "REQ-089",
+    "REQ-090",
+    "REQ-091",
+    "REQ-092",
+    "REQ-093",
+    "REQ-094",
+    "SPEC-009"
+   ]
+  },
+  {
+   "path": "docs/specs/SPEC-010-chronicle-wall.md",
+   "id": "SPEC-010",
+   "title": "SPEC-010: The Chronicle (wall)",
+   "type": "spec",
+   "status": "proposed",
+   "owner": "architect",
+   "date": "2026-12-05",
+   "updated": "",
+   "tags": [
+    "area/wall",
+    "area/moderation",
+    "phase/r1"
+   ],
+   "related": [
+    "SPEC-003",
+    "SPEC-012",
+    "SPEC-013",
+    "SPEC-014",
+    "DOC-007"
+   ],
+   "summary": "The Chronicle: a news wall of posts from Circles and the Order, with comments, reactions and system announcements.",
+   "sha256": "9a7921be6ac32f446b8d3095d389ce20cbcbac78b5c53b699865d30aefdbbf82",
+   "defines": [
+    "REQ-095",
+    "REQ-096",
+    "REQ-097",
+    "REQ-098",
+    "REQ-099",
+    "REQ-100",
+    "REQ-101",
+    "REQ-102",
+    "SPEC-010"
+   ]
+  },
+  {
+   "path": "docs/specs/SPEC-011-quests-and-musters.md",
+   "id": "SPEC-011",
+   "title": "SPEC-011: Quests and Musters (projects grid)",
+   "type": "spec",
+   "status": "proposed",
+   "owner": "architect",
+   "date": "2026-12-05",
+   "updated": "",
+   "tags": [
+    "area/quests",
+    "area/search",
+    "phase/r1"
+   ],
+   "related": [
+    "ADR-013",
+    "SPEC-003",
+    "SPEC-012",
+    "SPEC-016",
+    "DOC-007"
+   ],
+   "summary": "The projects grid: Quests (projects) and Musters (events) with search by location, date, craft and Circle, like a meetup directory.",
+   "sha256": "30cf003921404506189044a23f591fb61ccc26ac87bb2706da476f7c97db7c97",
+   "defines": [
+    "REQ-103",
+    "REQ-104",
+    "REQ-105",
+    "REQ-106",
+    "REQ-107",
+    "REQ-108",
+    "REQ-109",
+    "REQ-110",
+    "SPEC-011"
+   ]
+  },
+  {
+   "path": "docs/specs/SPEC-012-circles.md",
+   "id": "SPEC-012",
+   "title": "SPEC-012: Circles",
+   "type": "spec",
+   "status": "proposed",
+   "owner": "architect",
+   "date": "2026-12-05",
+   "updated": "",
+   "tags": [
+    "area/circles",
+    "area/roles",
+    "phase/r1",
+    "phase/r2"
+   ],
+   "related": [
+    "SPEC-003",
+    "SPEC-006",
+    "SPEC-013",
+    "SPEC-014",
+    "DOC-007"
+   ],
+   "summary": "Circles: Chapters (local groups) and Fellowships (tribes), their Charter, membership, areas and autonomy.",
+   "sha256": "9b6f26e9ebf152c953fdca318424ff8a638d8d4ece4694d92bc7a64202fd82c8",
+   "defines": [
+    "REQ-111",
+    "REQ-112",
+    "REQ-113",
+    "REQ-114",
+    "REQ-115",
+    "REQ-116",
+    "REQ-117",
+    "REQ-118",
+    "SPEC-012"
+   ]
+  },
+  {
+   "path": "docs/specs/SPEC-013-roles-and-permissions.md",
+   "id": "SPEC-013",
+   "title": "SPEC-013: Roles and permissions",
+   "type": "spec",
+   "status": "proposed",
+   "owner": "architect",
+   "date": "2026-12-05",
+   "updated": "",
+   "tags": [
+    "area/roles",
+    "area/security",
+    "phase/r1"
+   ],
+   "related": [
+    "SPEC-003",
+    "SPEC-004",
+    "SPEC-014",
+    "DOC-007"
+   ],
+   "summary": "The roles from Visitor to Seneschal, how they are granted and revoked, and the permission matrix enforced by client and Keep.",
+   "sha256": "4a427d1aecbdbca8ba798bc8571662c9965134c024049ff9848798494f656136",
+   "defines": [
+    "REQ-119",
+    "REQ-120",
+    "REQ-121",
+    "REQ-122",
+    "REQ-123",
+    "REQ-124",
+    "SPEC-013"
+   ]
+  },
+  {
+   "path": "docs/specs/SPEC-014-admin-and-moderation.md",
+   "id": "SPEC-014",
+   "title": "SPEC-014: Admin and moderation tools",
+   "type": "spec",
+   "status": "proposed",
+   "owner": "architect",
+   "date": "2026-12-05",
+   "updated": "",
+   "tags": [
+    "area/admin",
+    "area/moderation",
+    "area/roles",
+    "phase/r1"
+   ],
+   "related": [
+    "SPEC-008",
+    "SPEC-009",
+    "SPEC-012",
+    "SPEC-013",
+    "SPEC-006"
+   ],
+   "summary": "Admin tools: Steward console for members, roles, Musters and settings; Seneschal console for the Keep; flags, sanctions and the audit log.",
+   "sha256": "c63546a1a8cdcfade8c91b4b4623ac3b89b4d1ca3983e66d0695f9d05ce292b4",
+   "defines": [
+    "REQ-125",
+    "REQ-126",
+    "REQ-127",
+    "REQ-128",
+    "REQ-129",
+    "REQ-130",
+    "REQ-131",
+    "REQ-132",
+    "REQ-133",
+    "REQ-134",
+    "SPEC-014"
+   ]
+  },
+  {
+   "path": "docs/specs/SPEC-015-design-system-and-clients.md",
+   "id": "SPEC-015",
+   "title": "SPEC-015: Design system and clients",
+   "type": "spec",
+   "status": "proposed",
+   "owner": "architect",
+   "date": "2026-12-05",
+   "updated": "",
+   "tags": [
+    "area/design",
+    "area/web",
+    "area/mobile",
+    "phase/r0",
+    "phase/r1"
+   ],
+   "related": [
+    "ADR-001",
+    "ADR-005",
+    "SPEC-002",
+    "DOC-007",
+    "DOC-010"
+   ],
+   "summary": "Astryx as the design system, the Gallants theme, the PWA and Capacitor mobile clients, accessibility, languages and performance.",
+   "sha256": "1aca9a03ebe89d762e98b319beffd5539b36edb02ad50150da0491c184aa4fe5",
+   "defines": [
+    "REQ-135",
+    "REQ-136",
+    "REQ-137",
+    "REQ-138",
+    "REQ-139",
+    "REQ-140",
+    "REQ-141",
+    "REQ-142",
+    "SPEC-015"
+   ]
+  },
+  {
+   "path": "docs/specs/SPEC-016-notifications-and-communication.md",
+   "id": "SPEC-016",
+   "title": "SPEC-016: Notifications and communication",
+   "type": "spec",
+   "status": "proposed",
+   "owner": "architect",
+   "date": "2026-12-05",
+   "updated": "",
+   "tags": [
+    "area/notifications",
+    "area/offline",
+    "phase/r1",
+    "phase/r3"
+   ],
+   "related": [
+    "SPEC-005",
+    "SPEC-009",
+    "SPEC-010",
+    "SPEC-011",
+    "DOC-011"
+   ],
+   "summary": "Notifications for Summons, news and reminders, their delivery channels and fallbacks, and the limited member communication in the beta.",
+   "sha256": "25fada686a27362d01d5200eb5325be473f2727ae726cc57a416839cd4ec80e7",
+   "defines": [
+    "REQ-143",
+    "REQ-144",
+    "REQ-145",
+    "REQ-146",
+    "REQ-147",
+    "REQ-148",
+    "SPEC-016"
+   ]
+  },
+  {
+   "path": "docs/specs/SPEC-017-verification.md",
+   "id": "SPEC-017",
+   "title": "SPEC-017: Verification",
+   "type": "spec",
+   "status": "proposed",
+   "owner": "architect",
+   "date": "2026-12-05",
+   "updated": "",
+   "tags": [
+    "area/quality",
+    "phase/r0",
+    "phase/r1",
+    "phase/r2"
+   ],
+   "related": [
+    "SPEC-001",
+    "PLAN-001",
+    "DOC-008"
+   ],
+   "summary": "Test strategy and the TEST scenarios that requirements cite. Each scenario names the observable result that proves it.",
+   "sha256": "ba78a24a54b9bb3fa467280884ed09674d80faca7f7cd58cf7f9c3c14e6b2f7c",
+   "defines": [
+    "SPEC-017",
+    "TEST-001",
+    "TEST-002",
+    "TEST-003",
+    "TEST-004",
+    "TEST-005",
+    "TEST-006",
+    "TEST-007",
+    "TEST-008",
+    "TEST-009",
+    "TEST-010",
+    "TEST-011",
+    "TEST-012",
+    "TEST-013",
+    "TEST-014",
+    "TEST-015",
+    "TEST-016",
+    "TEST-017",
+    "TEST-018",
+    "TEST-019",
+    "TEST-020",
+    "TEST-021",
+    "TEST-022",
+    "TEST-023",
+    "TEST-024",
+    "TEST-025",
+    "TEST-026",
+    "TEST-027",
+    "TEST-028",
+    "TEST-029"
+   ]
+  }
+ ]
+}

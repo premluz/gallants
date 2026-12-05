@@ -1,0 +1,66 @@
+---
+id: SPEC-010
+type: spec
+status: proposed
+owner: architect
+date: 2026-12-05
+summary: The Chronicle: a news wall of posts from Circles and the Order, with comments, reactions and system announcements.
+tags: [area/wall, area/moderation, phase/r1]
+related: [SPEC-003, SPEC-012, SPEC-013, SPEC-014, DOC-007]
+---
+
+# SPEC-010: The Chronicle (wall)
+
+The owner's requirement: a wall, like a Facebook wall, where news goes on.
+
+## What appears
+
+| Item | Author | Scope |
+|---|---|---|
+| News post (text, images, link) | Herald, Steward | Circle or Order |
+| Member post | Gallant (Squires if the Circle allows) | Circle |
+| Announcement of a new Quest or Muster | generated when one is published | its Circle or Order |
+| Deed notice ("3 Gallants helped with a move in the north area") | generated, with no personal details of the person helped, shown only if the Circle enables it | Circle |
+| Open Call teaser (category, coarse area) asking for volunteers | Marshal | Circle |
+
+## Requirements
+
+### REQ-095: One feed, built from the member's scopes
+The Chronicle shows posts from the Order and from the member's Circles in reverse time
+order, with filters by Circle and by kind. There is no engagement-based ranking. Phase r1.
+Must. Verified by TEST-017.
+
+### REQ-096: Posting respects roles and the visor
+Who may post where follows SPEC-013. A post is signed by the persona active in that
+Circle and shown under that persona. Phase r1. Must. Verified by TEST-017 and TEST-020.
+
+### REQ-097: Comments and reactions
+Members can comment on and react to posts in scopes they can read. An author can edit or
+delete their own post or comment; edits are marked, deletions leave a tombstone. Phase r1.
+Must. Verified by TEST-017.
+
+### REQ-098: Pinned and urgent news
+A Herald or Steward can pin a post to the top of a Circle's feed and mark it urgent, which
+sends a notification to the Circle (SPEC-016). Phase r1. Must. Verified by TEST-024.
+
+### REQ-099: The Chronicle works offline
+The last 90 days of each scope are readable offline, including images already viewed.
+Posts, comments and reactions written offline are queued. Phase r1. Must. Verified by
+TEST-017.
+
+### REQ-100: No personal data of people in need on the wall
+Generated notices and Call teasers contain category, coarse area and time only. The
+composer warns when a member's post appears to contain a phone number or address. Phase
+r1. Must. Verified by TEST-017.
+
+### REQ-101: Any item can be flagged
+Every post and comment has a "flag" action that creates a flag for the Circle's Wardens
+(SPEC-014). Phase r1. Must. Verified by TEST-021.
+
+### REQ-102: Images are resized on the device
+Images are compressed and stripped of location metadata on the device before upload.
+Phase r1. Must. Verified by TEST-017.
+
+## Offline
+
+See REQ-099.

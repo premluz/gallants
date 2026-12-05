@@ -1,0 +1,72 @@
+---
+id: DOC-002
+type: state
+status: active
+owner: prez
+date: 2026-12-05
+updated: 2026-12-05
+summary: Where Gallants is right now: phase, what exists, what is decided, what is only proposed, risks and where to look next.
+tags: [area/process, area/product, phase/r0]
+related: [DOC-005, DOC-003, PLAN-001, SPEC-001]
+---
+
+# Project state
+
+Read this first, then DOC-005 (handoff). Keep under 100 lines.
+
+## Now
+
+- Phase: r0, foundations. Specification written; nothing built; no users.
+- No Git repository yet. Files live in the shared project folder (FACT-009). TASK-004
+  moves them once the owner names a repository (Q-010).
+- No product code exists. The only code is the memory tool in `tools/`.
+
+## What exists and is verified
+
+- Project memory structure and tool: 8 tests pass, strict validation clean (PROG-001).
+- Full specification: SPEC-001 to SPEC-017, 143 requirements, 29 test scenarios
+  (PROG-002). Start from the module map in SPEC-001.
+
+## Decided (binding)
+
+- ADR-001: the design system is Astryx.
+- ADR-012: project memory is structured Markdown with tooling and auto-archive.
+- Fable 5.2 does architecture work; agents (Opus and Fable) build (FACT-008).
+
+## Proposed (not binding until accepted)
+
+ADR-002 to ADR-011, ADR-013 and ADR-014, the constitution (DOC-006) and the glossary
+(DOC-007). One-line texts are in the decision register of the generated index. In short:
+signed event log, user-held keys with a named and a masked persona, TypeScript monorepo,
+PWA plus Capacitor shell, local SQLite with outbox sync, portable Keep on one EU server,
+staged decentralization D0 to D3.
+
+## Active work
+
+Nothing in progress. Next actions are in DOC-005.
+
+## Waiting on the owner
+
+- TASK-003: answers to DOC-011, most urgently Q-010 (repository), Q-007 (accept the
+  proposals or name changes), Q-002 (country and operator), Q-001 (communication scope).
+
+## Top risks
+
+1. Astryx is in beta and web-only (FACT-003, FACT-004). Mitigation: EXP-001, EXP-002,
+   pinned versions, composites behind `packages/ui`.
+2. An own protocol (ADR-010) is the largest design bet. Mitigation: keep it small,
+   property tests, EXP-003, review at TASK-012.
+3. Personal data of vulnerable people from day one. Mitigation: SPEC-004, TASK-024 before
+   any real user.
+4. Browser storage limits may undermine offline on the web. Mitigation: EXP-004, the
+   mobile shell, recovery bundle.
+5. "Cannot be shut down" needs governance and legal answers that code cannot give.
+   Mitigation: decide before stage D1 (SPEC-006).
+6. Web view performance on modest phones. Mitigation: EXP-002 measurements.
+
+## Finding things
+
+- By topic: `python3 tools/gmem.py search --tag area/dispatch`
+- By ID: `python3 tools/gmem.py search --id REQ-085`
+- For a task: `python3 tools/gmem.py task TASK-008`
+- Everything: the generated index in `docs/memory/INDEX.md`
