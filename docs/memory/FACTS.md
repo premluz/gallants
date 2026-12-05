@@ -78,14 +78,6 @@ source only). Re-verify any fact older than 90 days before relying on it for a d
   memory structure and auto-archive rules now recorded in DOC-008. (5) The uploaded food
   waste document is not a source for this project.
 
-### FACT-009: No repository or Markdown existed before this specification
-- status: current
-- source: Inspection of the project files on 2026-12-05
-- retrieved: 2026-12-05
-- confidence: high
-- note: The structure was created from scratch in the shared project folder. No product
-  code exists. TASK-004 moves it into a Git repository.
-
 ### FACT-010: The Astryx repository is linked from its site as github.com/meta/astryx
 - status: current
 - source: https://astryx.atmeta.com/
@@ -93,3 +85,13 @@ source only). Re-verify any fact older than 90 days before relying on it for a d
 - confidence: medium
 - note: Search results also show the path facebook/astryx. Confirm the canonical location
   and package scope in TASK-006.
+
+### FACT-011: The project is a local Git repository in the project folder, with no remote
+- status: current
+- source: Owner instruction of 2026-12-05 to set up Git; `git log --oneline` and
+  `git remote -v` run in the project root
+- retrieved: 2026-12-05
+- confidence: high
+- note: Supersedes FACT-009. Branch `main`. The first commit holds the structure of
+  TASK-001 and TASK-002 unchanged. No remote is configured; hosting is still Q-010. The
+  check in `.githooks/pre-commit` runs only in a clone where `core.hooksPath` is set.

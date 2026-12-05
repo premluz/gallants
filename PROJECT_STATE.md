@@ -17,8 +17,8 @@ Read this first, then DOC-005 (handoff). Keep under 100 lines.
 ## Now
 
 - Phase: r0, foundations. Specification written; nothing built; no users.
-- No Git repository yet. Files live in the shared project folder (FACT-009). TASK-004
-  moves them once the owner names a repository (Q-010).
+- Local Git repository on branch `main`, no remote yet (FACT-011, Q-010). Every commit
+  is checked by `.githooks/pre-commit` (PROG-003).
 - No product code exists. The only code is the memory tool in `tools/`.
 
 ## What exists and is verified
@@ -47,7 +47,7 @@ Nothing in progress. Next actions are in DOC-005.
 
 ## Waiting on the owner
 
-- TASK-003: answers to DOC-011, most urgently Q-010 (repository), Q-007 (accept the
+- TASK-003: answers to DOC-011, most urgently Q-007 (accept the
   proposals or name changes), Q-002 (country and operator), Q-001 (communication scope).
 
 ## Top risks

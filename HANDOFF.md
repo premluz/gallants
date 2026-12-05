@@ -16,23 +16,21 @@ Rewritten, not appended to, whenever the next action changes. Keep under 60 line
 
 ## Last session
 
-2026-12-05, Fable 5.2 (architect): created the memory structure and tool (TASK-001) and
-wrote the full specification, ADRs and first plan (TASK-002). See PROG-001 and PROG-002.
+2026-12-05, Fable 5.2 (architect): created the local Git repository and the pre-commit
+check (TASK-004). See PROG-003.
 
 ## Next concrete action
 
-1. Owner: do TASK-003. The fastest useful answer is Q-010, a repository to put this in.
-2. Then any agent: TASK-004. Commit this tree unchanged as the first commit, add a check
-   that runs `python3 tools/gmem.py validate --strict` and
-   `python3 -m unittest discover -s tools/tests`, and supersede FACT-009.
-3. Then TASK-005, after which TASK-006 and TASK-008 can run in parallel in separate
-   sessions.
+1. Any agent: TASK-005, scaffold the monorepo. In a fresh clone first run
+   `git config core.hooksPath .githooks`.
+2. Then TASK-006 and TASK-008 can run in parallel in separate sessions.
+3. Owner: do TASK-003. Most useful now: Q-007 (accept the proposals or name changes) and
+   Q-010 (where the remote lives). When a remote exists, add a server-side check that
+   runs the same two commands as the hook.
 
 ## Can start without the owner
 
-Nothing in the task list is unblocked today: TASK-004 needs the repository. An agent with
-spare time may draft the test vectors' format for EXP-003 as a proposal under SPEC-003,
-without creating product code outside a repository.
+TASK-005 and the r0 experiments after it. Feature work may not start (see below).
 
 ## Watch out
 
@@ -45,5 +43,5 @@ without creating product code outside a repository.
 
 ## Open questions touching the next tasks
 
-Q-010 blocks TASK-004. Q-008 is needed by TASK-010. Q-005 is needed by TASK-006 only for
+Q-010 (remote only) blocks nothing today. Q-008 is needed by TASK-010. Q-005 is needed by TASK-006 only for
 the second language; default to English and Polish.

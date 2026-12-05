@@ -47,3 +47,22 @@ Not verified: nothing in the specification is built or tested. Every ADR except 
 and ADR-012 is a proposal. The comparison of existing networks in ADR-010 is the
 architect's understanding and is marked as unverified there. Two Astryx facts rest on a
 secondary source (FACT-006, FACT-007).
+
+## PROG-003 (2026-12-05) Local Git repository and pre-commit check created
+
+Task: TASK-004. Agent: Fable 5.2 (architect).
+
+Done: on the owner's instruction, initialised a Git repository in the project folder on
+branch `main`. First commit 5de32d4 holds the 51 files of TASK-001 and TASK-002 unchanged.
+Added `.gitignore`, and `.githooks/pre-commit`, which runs
+`python3 tools/gmem.py validate --strict` and `python3 -m unittest discover -s tools/tests`.
+Set `core.hooksPath` to `.githooks` in this clone. FACT-009 superseded by FACT-011.
+
+Verified: the hook run by hand printed "0 error(s), 0 warning(s)" and "Ran 8 tests ... OK",
+exit 0. A commit that staged a Markdown file without front matter under `docs/` was
+rejected: the hook printed 2 errors (front-matter, stale-index), `git commit` exited 1 and
+the history stayed at one commit. The probe file was then removed.
+
+Not verified: no remote exists, so nothing checks changes on a server (Q-010). The hook
+can be skipped with `--no-verify` and is inactive in a clone until `core.hooksPath` is set.
+It checks the working tree, not the staged content.

@@ -72,7 +72,10 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
 ### Q-010: Where should the Git repository live?
 - status: open
 - asked: 2026-12-05
-- default: A private GitHub repository created by the owner; TASK-004 waits for it.
+- context: On 2026-12-05 the owner had a local repository created in the project folder
+  (FACT-011). Still open: where the remote lives.
+- default: A private GitHub repository created by the owner. Until then work is committed
+  locally and checked by the pre-commit hook; a server-side check is added with the remote.
 
 ### Q-011: Is emergency escalation in scope?
 - status: open

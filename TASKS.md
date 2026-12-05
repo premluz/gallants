@@ -58,15 +58,17 @@ automatically.
   - [ ] The owner has said which proposed ADRs they already accept or want changed before experiments
 
 ### TASK-004: Create the Git repository and continuous checks
-- status: blocked
+- status: done
 - phase: r0
-- owner: unassigned
+- owner: architect
 - depends: TASK-001
 - implements: ADR-012
 - acceptance:
-  - [ ] These files are committed to a repository named by the owner (Q-010), history starting from this structure
-  - [ ] A check runs `gmem.py validate --strict` and the tool tests on every change and fails the change on error
-  - [ ] FACT-009 is superseded by a fact naming the repository
+  - [x] These files are committed to a repository named by the owner (Q-010), history starting from this structure
+  - [x] A check runs `gmem.py validate --strict` and the tool tests on every change and fails the change on error
+  - [x] FACT-009 is superseded by a fact naming the repository
+- evidence: PROG-003
+- completed: 2026-12-05
 
 ### TASK-005: Scaffold the monorepo
 - status: todo

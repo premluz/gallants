@@ -59,7 +59,7 @@
     "DOC-003"
    ],
    "summary": "The next concrete action for whoever picks up the work, and what the last session left unfinished.",
-   "sha256": "dbb8a7a7b71f5fae5daf2a21ea1d78a9620bb4743ed31040c7bbbc9bef257dce",
+   "sha256": "20a9eed1d36977cd0fbd4f7a212b158469ba6c2b2516eadb69c98b3bbc367f81",
    "defines": [
     "DOC-005"
    ]
@@ -81,11 +81,12 @@
     "DOC-008"
    ],
    "summary": "Append-only log of what was done and what was verified. Newest last. Older entries are archived automatically.",
-   "sha256": "420dc467694203eee12305d2882c8ceddb4e91eb4cfa1618ceb4e548a0e32f92",
+   "sha256": "d4cada73cd629badd12ae27cc143e1a3b01e94c232a1d3780f1f40ab0ce5e0c3",
    "defines": [
     "DOC-004",
     "PROG-001",
-    "PROG-002"
+    "PROG-002",
+    "PROG-003"
    ]
   },
   {
@@ -109,7 +110,7 @@
     "SPEC-001"
    ],
    "summary": "Where Gallants is right now: phase, what exists, what is decided, what is only proposed, risks and where to look next.",
-   "sha256": "35acc3e7dbec95d147f414deac8a94ddf17baa6d3c8f440098368f748f182fa7",
+   "sha256": "b3000b9658689fd04bbd292d18169f6d58ac07172627b49eb9e9d4549cd0b54d",
    "defines": [
     "DOC-002"
    ]
@@ -133,7 +134,7 @@
     "SPEC-001"
    ],
    "summary": "Entry point for humans. Explains what Gallants is and how the repository memory is laid out.",
-   "sha256": "bf807351bdb6c217c13e50c6eb28ab00de4d4a11d605da2404c4660845f7fa70",
+   "sha256": "d07cbc6bf3242f41c46d2959a45c344c591ef55d10294425da462f5173e03415",
    "defines": [
     "DOC-013"
    ]
@@ -157,7 +158,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "d393c003c2dd75ca5bcc8e40bc18eb0c513c0447bff44f381318bd9dd63500c3",
+   "sha256": "0a465c56e940f58fef8e1c1298dc928611999dc594e99cb80198dcdf1eb4d7a1",
    "defines": [
     "DOC-003",
     "TASK-001",
@@ -572,6 +573,25 @@
    ]
   },
   {
+   "path": "docs/archive/facts/FACTS-2026.md",
+   "id": "ARC-FACTS-2026",
+   "title": "Archived facts, 2026",
+   "type": "archive",
+   "status": "archived",
+   "owner": "gmem",
+   "date": "2026-12-05",
+   "updated": "",
+   "tags": [
+    "area/memory"
+   ],
+   "related": [],
+   "summary": "Archived facts for 2026. Not loaded by default; search with --include-archive.",
+   "sha256": "6bb5af38a3718686de966edc62641f7cef9d6b1c609aa635dc07465519afa1d3",
+   "defines": [
+    "FACT-009"
+   ]
+  },
+  {
    "path": "docs/constitution.md",
    "id": "DOC-006",
    "title": "Constitution",
@@ -648,7 +668,7 @@
     "ADR-005"
    ],
    "summary": "Verified findings with source, retrieval date and confidence. Only facts with provenance belong here.",
-   "sha256": "f0d3a83ae5f37cf2c4d2d85d5f879a99ba5c26c86fa21e46938e8967db5a89fb",
+   "sha256": "95610f4ff0a56f2b38fb9c89811b96a9a63948d8f8c085681b44765dad56e19e",
    "defines": [
     "DOC-010",
     "FACT-001",
@@ -659,8 +679,8 @@
     "FACT-006",
     "FACT-007",
     "FACT-008",
-    "FACT-009",
-    "FACT-010"
+    "FACT-010",
+    "FACT-011"
    ]
   },
   {
@@ -706,7 +726,7 @@
     "DOC-002"
    ],
    "summary": "Open questions for the owner, each with the default agents take until it is answered.",
-   "sha256": "59094cc5595c08ddd53b1e5e4804786fc8cc1312026c183d37a64fe5940ff54f",
+   "sha256": "feb13d52cbd67d2f685b9e43d16d92cb26a884dd4f3992f63afad4f7b0a31267",
    "defines": [
     "DOC-011",
     "Q-001",
