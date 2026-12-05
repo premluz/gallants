@@ -259,3 +259,15 @@ source only). Re-verify any fact older than 90 days before relying on it for a d
   origin private file system: `navigator.storage.getDirectory()` fails with
   UnknownError in a worker. This says nothing yet about real Safari, which needs its
   own run, nor about Firefox or mobile browsers.
+
+### FACT-025: Browser storage measured for EXP-004 (headless Firefox), 2026-12-05
+- status: current
+- source: `pnpm run probe:store` on the build machine, headless Firefox 159.0 from
+  Playwright 1.65.2 (build firefox-1572), same run as a repeat of FACT-024's Chromium
+- retrieved: 2026-12-05
+- confidence: medium (one run, headless, desktop)
+- note: Firefox, OPFS `opfs-sahpool` in a dedicated worker, 50,000 report events:
+  signing 44.2 s; pull, verify and store 79.6 s (about 1.6 ms per event); count 34 ms;
+  count by type 4 ms; entity lookup 1 ms; read model rebuild 0.6 s; all 50,000 present
+  after reopening; usage grew by about 62 MB; quota reported 10.7 GB; `persisted()`
+  false. The repeat Chromium run matched FACT-024 within 0.1% (ingest 42,968 ms).

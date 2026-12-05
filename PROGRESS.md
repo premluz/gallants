@@ -319,3 +319,14 @@ in Chromium; the measurements are FACT-024.
 Finding: Playwright's WebKit has no OPFS at all, so OPFS tests run in Chromium only
 (reason in `vitest.config.ts`). Still open for the storage criterion: real Safari,
 Firefox and mobile browsers, persistence requests and eviction behavior.
+
+## PROG-015 (2026-12-05) TASK-009: storage probe in Firefox
+
+Task: TASK-009 (EXP-004). Agent: Opus 5.5. The owner approved downloading Playwright's
+Firefox build (firefox-1572, Firefox 159.0).
+
+Done: OPFS tests and the probe run in Chromium and Firefox; CI installs Firefox too.
+
+Verified: the 1,000-event OPFS test passes in both; `pnpm run probe:store` passed in
+both with 50,000 events (FACT-025). Still open: real Safari, mobile browsers, and the
+behavior of persistence requests and eviction.

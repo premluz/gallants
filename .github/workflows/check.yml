@@ -36,7 +36,8 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      # The protocol tests also run in Chromium and WebKit (TASK-008).
-      - run: pnpm exec playwright install --with-deps chromium webkit
+      # Protocol tests run in Chromium and WebKit (TASK-008); store tests in Chromium
+      # and Firefox (TASK-009).
+      - run: pnpm exec playwright install --with-deps chromium firefox webkit
 
       - run: pnpm run check

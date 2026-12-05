@@ -59,7 +59,7 @@
     "DOC-003"
    ],
    "summary": "The next concrete action for whoever picks up the work, and what the last session left unfinished.",
-   "sha256": "965b9e326853e917c1a1416ce522e79d586a6266df75b1a9e583d3cb3d3fa998",
+   "sha256": "068605826ca9d192cd8804d9181cea1fc5070b9e20f38e233b2d653cea8e162b",
    "defines": [
     "DOC-005"
    ]
@@ -81,7 +81,7 @@
     "DOC-008"
    ],
    "summary": "Append-only log of what was done and what was verified. Newest last. Older entries are archived automatically.",
-   "sha256": "cf348eb454663ea591d2ba6c0c7cbed61ff2b03205689145e98bbd57a62c2037",
+   "sha256": "b5fb2eda9cf5e882c0501a1cf3db2a9903f4f513613cec34ca0e8d47574fd42c",
    "defines": [
     "DOC-004",
     "PROG-001",
@@ -97,7 +97,8 @@
     "PROG-011",
     "PROG-012",
     "PROG-013",
-    "PROG-014"
+    "PROG-014",
+    "PROG-015"
    ]
   },
   {
@@ -169,7 +170,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "a74bb232c6bdf97d3fec864c805ef70559fe71c83d0a8c5f8ff1fb5a459d0210",
+   "sha256": "698cc35c029214b30061ac29e3be81b45cc0fad3b4b41fe6425c5636f0b2493f",
    "defines": [
     "DOC-003",
     "TASK-001",
@@ -791,7 +792,7 @@
     "ADR-005"
    ],
    "summary": "Verified findings with source, retrieval date and confidence. Only facts with provenance belong here.",
-   "sha256": "866462b0b53822c9ba2c08a8707ceb93e41a8105224d5c054047c73971937eff",
+   "sha256": "c251394e726244faafdba8678b2eabf79882b91176a907a7d2a2038cc484e801",
    "defines": [
     "DOC-010",
     "FACT-001",
@@ -814,7 +815,8 @@
     "FACT-021",
     "FACT-022",
     "FACT-023",
-    "FACT-024"
+    "FACT-024",
+    "FACT-025"
    ]
   },
   {

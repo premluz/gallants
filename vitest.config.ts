@@ -7,7 +7,7 @@ const BROWSER_TESTS = "**/src/**/*.browser.test.ts";
 const TEST_TIMEOUT_MS = 60_000;
 const SQLITE_WASM = "@sqlite.org/sqlite-wasm";
 
-type Engine = "chromium" | "webkit";
+type Engine = "chromium" | "firefox" | "webkit";
 
 /** A fresh object per project: Vitest names instances after the project. */
 const browsers = (engines: readonly Engine[]) => ({
@@ -19,8 +19,8 @@ const browsers = (engines: readonly Engine[]) => ({
 
 // Playwright's WebKit runs in an ephemeral context with no origin private file system:
 // navigator.storage.getDirectory() itself fails (PROG-014). OPFS tests therefore run in
-// Chromium here; Safari is measured in the real browser.
-const OPFS_ENGINES: readonly Engine[] = ["chromium"];
+// Chromium and Firefox here; Safari is measured in the real browser.
+const OPFS_ENGINES: readonly Engine[] = ["chromium", "firefox"];
 
 export default defineConfig({
   test: {

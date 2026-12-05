@@ -41,7 +41,7 @@ TASK-009 (FACT-022, PROG-014): storage in Firefox, real Safari and phones; Keep
 
 - Verifying 10,000 events: 9.3 s in Node.js, 2.6 to 3.9 s in desktop browsers, budget
   5 s on a phone (PROG-006). Do not verify on every rebuild.
-- New machine: `pnpm exec playwright install chromium webkit` before `pnpm run check`.
+- New machine: `pnpm exec playwright install chromium firefox webkit` first.
 - Protocol authority and redaction rules (SPEC-003) need review at TASK-012.
 - After protocol changes run `pnpm --filter @gallants/protocol run vectors`.
 - Interface code: read DOC-015 first; never run `astryx init` (REQ-140). After a build,
