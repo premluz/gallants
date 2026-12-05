@@ -45,4 +45,6 @@ python3 tools/gmem.py task TASK-008       # context for one task
 python3 tools/gmem.py closeout            # archive + index + strict validate
 python3 -m unittest discover -s tools/tests -v
 git config core.hooksPath .githooks       # once per clone: check every commit
+pnpm install                              # once per clone: install the toolchain
+pnpm run check                            # lint, type check and tests
 ```

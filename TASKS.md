@@ -71,15 +71,17 @@ automatically.
 - completed: 2026-12-05
 
 ### TASK-005: Scaffold the monorepo
-- status: todo
+- status: done
 - phase: r0
-- owner: unassigned
+- owner: architect
 - depends: TASK-004
-- implements: SPEC-002, ADR-004
+- implements: SPEC-002, ADR-004, ADR-015
 - acceptance:
-  - [ ] Workspace layout of SPEC-002 exists with lint, type check and a test runner wired to one command
-  - [ ] A trivial function in `packages/protocol` is imported and tested from `apps/web` and `apps/keep`
-  - [ ] Tool and dependency versions are pinned and their documentation check is recorded as a fact
+  - [x] Workspace layout of SPEC-002 exists with lint, type check and a test runner wired to one command
+  - [x] A trivial function in `packages/protocol` is imported and tested from `apps/web` and `apps/keep`
+  - [x] Tool and dependency versions are pinned and their documentation check is recorded as a fact
+- evidence: PROG-004
+- completed: 2026-12-05
 
 ### TASK-006: Run EXP-001, Astryx app shell and theme
 - status: todo

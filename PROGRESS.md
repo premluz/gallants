@@ -66,3 +66,24 @@ the history stayed at one commit. The probe file was then removed.
 Not verified: no remote exists, so nothing checks changes on a server (Q-010). The hook
 can be skipped with `--no-verify` and is inactive in a clone until `core.hooksPath` is set.
 It checks the working tree, not the staged content.
+
+## PROG-004 (2026-12-05) Monorepo scaffolded
+
+Task: TASK-005. Agent: Fable 5.2 (architect).
+
+Done: pnpm workspace with the SPEC-002 layout (`apps/web`, `apps/mobile`, `apps/keep`,
+`packages/protocol`, `packages/store`, `packages/ui`, `packages/i18n`, `infra/`). Root
+`tsconfig.json` and `biome.json`. One placeholder function in `packages/protocol`, imported
+and tested from `apps/web` and `apps/keep`. Toolchain choices proposed as ADR-015; versions
+recorded as FACT-012.
+
+Verified: `pnpm run check` ran Biome (14 files, no findings), `tsc --noEmit` (no errors)
+and Vitest ("Test Files 2 passed (2)", "Tests 2 passed (2)"), exit 0. With a probe test
+holding a type error and a failing assertion, the type check exited 1 (TS2322), the tests
+exited 1 (1 failed, 2 passed) and `pnpm run check` exited 1. With a badly formatted probe
+file the lint step exited 1. Both probes were removed and the check passed again.
+
+Not verified: the tools' documentation sites were not read (see FACT-012). Nothing runs
+in a browser or on a Keep yet; `apps/mobile`, `packages/store`, `packages/ui` and
+`packages/i18n` are manifests only and `infra/` is empty. The pre-commit hook does not run
+`pnpm run check`.

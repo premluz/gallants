@@ -95,3 +95,18 @@ source only). Re-verify any fact older than 90 days before relying on it for a d
 - note: Supersedes FACT-009. Branch `main`. The first commit holds the structure of
   TASK-001 and TASK-002 unchanged. No remote is configured; hosting is still Q-010. The
   check in `.githooks/pre-commit` runs only in a clone where `core.hooksPath` is set.
+
+### FACT-012: Workspace toolchain versions pinned on 2026-12-05
+- status: current
+- source: npm registry metadata (`npm view <package>`) for versions, release dates,
+  engines and peer dependencies; the default configuration each installed tool generates
+  (`tsc --init`, `biome init`); `pnpm-lock.yaml`
+- retrieved: 2026-12-05
+- confidence: medium
+- note: Node.js 22.22.2 and pnpm 11.1.3 were installed on the build machine. Pinned:
+  TypeScript 7.0.2 (released 2026-07-08, registry tag `latest`), Vitest 5.1.2 (2026-11-25;
+  needs Node.js 22.12 or later and Vite as a required peer, resolved to Vite 8.4.1),
+  Biome 2.6.10 (2026-12-03). Biome 2.6 formats Markdown unless it is excluded. pnpm
+  12.26.0 exists; the project stays on 11.1.3 until someone checks the upgrade. Medium
+  confidence because the tools' documentation sites were not read: the check was the
+  registry, the generated defaults and a passing run (PROG-004).

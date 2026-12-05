@@ -59,7 +59,7 @@
     "DOC-003"
    ],
    "summary": "The next concrete action for whoever picks up the work, and what the last session left unfinished.",
-   "sha256": "20a9eed1d36977cd0fbd4f7a212b158469ba6c2b2516eadb69c98b3bbc367f81",
+   "sha256": "dcee063a6a9662e5a3329f21650bac2f0e459725a7ddf08a49339e7edc26139b",
    "defines": [
     "DOC-005"
    ]
@@ -81,12 +81,13 @@
     "DOC-008"
    ],
    "summary": "Append-only log of what was done and what was verified. Newest last. Older entries are archived automatically.",
-   "sha256": "d4cada73cd629badd12ae27cc143e1a3b01e94c232a1d3780f1f40ab0ce5e0c3",
+   "sha256": "2070defab970779bb9e58a35406911549599911f82a9db18480956923f3356eb",
    "defines": [
     "DOC-004",
     "PROG-001",
     "PROG-002",
-    "PROG-003"
+    "PROG-003",
+    "PROG-004"
    ]
   },
   {
@@ -110,7 +111,7 @@
     "SPEC-001"
    ],
    "summary": "Where Gallants is right now: phase, what exists, what is decided, what is only proposed, risks and where to look next.",
-   "sha256": "b3000b9658689fd04bbd292d18169f6d58ac07172627b49eb9e9d4549cd0b54d",
+   "sha256": "12d285de93888e148e0c7524cd63c5e73b03ecbf9f8ab8bc5102aa3c66d85baf",
    "defines": [
     "DOC-002"
    ]
@@ -134,7 +135,7 @@
     "SPEC-001"
    ],
    "summary": "Entry point for humans. Explains what Gallants is and how the repository memory is laid out.",
-   "sha256": "d07cbc6bf3242f41c46d2959a45c344c591ef55d10294425da462f5173e03415",
+   "sha256": "0dd6f91284a6d3628b1499836e2a3a6dce523b6014334abd7ece9fd3ede02eee",
    "defines": [
     "DOC-013"
    ]
@@ -158,7 +159,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "0a465c56e940f58fef8e1c1298dc928611999dc594e99cb80198dcdf1eb4d7a1",
+   "sha256": "b21ab3d791d34dc7426275dc41d2c7bfb8c9ec9602eb07c8f217982f785c0b40",
    "defines": [
     "DOC-003",
     "TASK-001",
@@ -552,6 +553,32 @@
    ]
   },
   {
+   "path": "docs/adr/ADR-015-workspace-toolchain.md",
+   "id": "ADR-015",
+   "title": "ADR-015: Workspace toolchain",
+   "type": "adr",
+   "status": "proposed",
+   "owner": "architect",
+   "date": "2026-12-05",
+   "updated": "",
+   "tags": [
+    "area/architecture",
+    "area/process",
+    "phase/r0"
+   ],
+   "related": [
+    "ADR-004",
+    "SPEC-002",
+    "TASK-005",
+    "FACT-012"
+   ],
+   "summary": "Proposed: pnpm workspaces, TypeScript checked from one root config, Vitest and Biome, with packages consumed as TypeScript source.",
+   "sha256": "e96ca8a2aa57e9bb260e16cb869308c5ba447c086f22e143ad462da12116257d",
+   "defines": [
+    "ADR-015"
+   ]
+  },
+  {
    "path": "docs/archive/README.md",
    "id": "DOC-014",
    "title": "Archive",
@@ -668,7 +695,7 @@
     "ADR-005"
    ],
    "summary": "Verified findings with source, retrieval date and confidence. Only facts with provenance belong here.",
-   "sha256": "95610f4ff0a56f2b38fb9c89811b96a9a63948d8f8c085681b44765dad56e19e",
+   "sha256": "a102e13307492953d7df8a6dc08a5c19eca3a06cb29c256e409e337b3c37eb62",
    "defines": [
     "DOC-010",
     "FACT-001",
@@ -680,7 +707,8 @@
     "FACT-007",
     "FACT-008",
     "FACT-010",
-    "FACT-011"
+    "FACT-011",
+    "FACT-012"
    ]
   },
   {

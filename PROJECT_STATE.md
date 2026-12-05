@@ -16,10 +16,11 @@ Read this first, then DOC-005 (handoff). Keep under 100 lines.
 
 ## Now
 
-- Phase: r0, foundations. Specification written; nothing built; no users.
+- Phase: r0, foundations. Specification written; workspace scaffolded; no users.
 - Local Git repository on branch `main`, no remote yet (FACT-011, Q-010). Every commit
   is checked by `.githooks/pre-commit` (PROG-003).
-- No product code exists. The only code is the memory tool in `tools/`.
+- No product code exists beyond a placeholder function. `pnpm run check` runs lint, type
+  check and tests (PROG-004).
 
 ## What exists and is verified
 
@@ -35,7 +36,7 @@ Read this first, then DOC-005 (handoff). Keep under 100 lines.
 
 ## Proposed (not binding until accepted)
 
-ADR-002 to ADR-011, ADR-013 and ADR-014, the constitution (DOC-006) and the glossary
+ADR-002 to ADR-011, ADR-013 to ADR-015, the constitution (DOC-006) and the glossary
 (DOC-007). One-line texts are in the decision register of the generated index. In short:
 signed event log, user-held keys with a named and a masked persona, TypeScript monorepo,
 PWA plus Capacitor shell, local SQLite with outbox sync, portable Keep on one EU server,
