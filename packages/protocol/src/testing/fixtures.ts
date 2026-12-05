@@ -63,3 +63,5 @@ export function makeEvent(spec: EventSpec): SignedEvent {
     spec.by.secretKey,
   );
 }
+
+export { seededRandom } from "./random.ts";

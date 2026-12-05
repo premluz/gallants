@@ -271,3 +271,21 @@ source only). Re-verify any fact older than 90 days before relying on it for a d
   count by type 4 ms; entity lookup 1 ms; read model rebuild 0.6 s; all 50,000 present
   after reopening; usage grew by about 62 MB; quota reported 10.7 GB; `persisted()`
   false. The repeat Chromium run matched FACT-024 within 0.1% (ingest 42,968 ms).
+
+### FACT-026: Geohash cell matching measured for EXP-006, 2026-12-05
+- status: current
+- source: `packages/store/src/geo/matching.test.ts` run in Node.js 22.22.2, headless
+  Chromium 159.0.8154.6 and Playwright WebKit (Version/27.2) on the build machine
+- retrieved: 2026-12-05
+- confidence: medium (one seeded city, desktop runtimes, no phone)
+- note: 2,000 invented members (30% in five clusters) and 500 Quests over Warsaw's
+  extent (about 52° N), precision-5 cells, travel radii 3 to 20 km, 200 Calls. Against
+  exact distances to the true points, identical in all three runtimes: 0 members in
+  reach missed; 13,017 of 54,681 matches (24%) were beyond their radius, at worst by
+  5.39 km, because reach is measured from the cell's nearest edge; 95th-percentile true
+  distance by band: same cell 3.96 km, neighbour 7.97 km, further 21.21 km; 116,295 of
+  3,387,490 candidate pairs (3.4%) ranked against true distance, 43 by more than one
+  cell diagonal, worst 1.2 diagonals. Offline Quest search (cell IN query, then exact
+  distance) gave exactly the brute-force order in 200 searches. Matching time per Call,
+  95th percentile and worst: Node.js 4.9 and 20.6 ms, Chromium 6.7 and 38.6 ms, WebKit
+  4 and 9 ms.

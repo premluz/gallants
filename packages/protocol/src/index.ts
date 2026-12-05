@@ -20,6 +20,23 @@ export {
   headerId,
   type SignedEvent,
 } from "./envelope.ts";
+export {
+  BAND,
+  type Band,
+  bandBetween,
+  cellsWithin,
+  distanceKm,
+  distanceToCellKm,
+} from "./geo/distance.ts";
+export {
+  AREA_PRECISION,
+  type Bounds,
+  cellBounds,
+  cellCenter,
+  encodeCell,
+  neighborCells,
+  type Point,
+} from "./geo/geohash.ts";
 export { HELLO_CONTEXT, signHello, verifyHello } from "./hello.ts";
 export { compareEvents } from "./order.ts";
 export {

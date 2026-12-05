@@ -157,15 +157,16 @@ automatically.
   - [ ] Sizing and cost estimate recorded as a fact; Q-008 answered or narrowed
 
 ### TASK-011: Run EXP-006, location matching
-- status: todo
+- status: in_progress
 - phase: r0
-- owner: unassigned
+- owner: agent (Opus 5.5); started before TASK-008 closed, by owner decision FACT-022
 - depends: TASK-008
 - implements: EXP-006, ADR-013, REQ-085, REQ-104
 - acceptance:
   - [ ] Cell matching in local SQLite and PostGIS agree within band tolerance on seeded data, with a report
   - [ ] Matching under one second on a phone, with numbers
-  - [ ] No response contains a member position finer than a cell
+  - [x] No response contains a member position finer than a cell (PROG-017)
+- evidence: PROG-017 (partial)
 
 ### TASK-012: Decision gate for the architecture
 - status: todo

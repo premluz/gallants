@@ -14,24 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-002 (2026-12-05) Specification, decisions and first plan written
-
-Task: TASK-002. Agent: Fable 5.2 (architect).
-
-Done: 17 specifications (SPEC-001 to SPEC-017) with 143 requirements and 29 verification
-scenarios; 14 decision records (ADR-001 to ADR-014); PLAN-001 with six experiments; 24
-tasks; 11 open questions; 10 facts.
-
-Verified: Astryx license, React and StyleX requirements, beta status and absence of
-stated React Native support were read from its site and repository README on 2026-12-05
-and recorded as FACT-001 to FACT-004. Strict validation passes: every referenced ID
-resolves, every link resolves, tags are controlled, task dependencies are acyclic.
-
-Not verified: nothing in the specification is built or tested. Every ADR except ADR-001
-and ADR-012 is a proposal. The comparison of existing networks in ADR-010 is the
-architect's understanding and is marked as unverified there. Two Astryx facts rest on a
-secondary source (FACT-006, FACT-007).
-
 ## PROG-003 (2026-12-05) Local Git repository and pre-commit check created
 
 Task: TASK-004. Agent: Fable 5.2 (architect).
@@ -336,3 +318,24 @@ identity, so a malicious Keep could relay a challenge from another Keep; Circle
 membership is approximated by role grants and authorship; scopes are fixed for a
 session, so a revoked role keeps read access until the session ends; sessions live in
 memory. `subscribe` is not built: a WebSocket server on Node.js needs a dependency.
+
+## PROG-017 (2026-12-05) TASK-011: cell matching, search and precision scan
+
+Task: TASK-011 (EXP-006), started early by owner decision FACT-022. Agent: Opus 5.5.
+
+Done: geohash cells in the protocol core (encode, bounds, neighbours, distance, cells
+within a radius, SPEC-009 bands), checked against the published reference value.
+`packages/store/src/geo`: local tables (members hold only a cell), candidate matching
+for a Call, offline Quest search, a seeded city generator, a comparison with exact
+distances, and a scan of responses for anything finer than a cell. The seeded random
+generator moved to `@gallants/protocol/testing`.
+
+Verified: `pnpm run check` passes (32 files, 105 tests); the experiment runs in Node.js,
+Chromium and WebKit. Results are FACT-026. The scan of 200 matching responses found no
+position field, no finer cell and no fractional number.
+
+Findings for TASK-012 (ADR-013): a quarter of matches lie slightly outside the member's
+radius because reach is measured from the cell edge; a Marshal sees them in the
+"further" band, so this is visible, not hidden. Bands can invert by up to two cell
+diagonals in theory, 1.2 measured. Not done: the PostGIS comparison (Q-014) and a
+phone timing.

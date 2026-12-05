@@ -16,7 +16,7 @@ Rewritten, not appended to, whenever the next action changes. Keep under 60 line
 
 ## Last session
 
-2026-12-05, Opus 5.5: CI workflow (PROG-011); TASK-009 (PROG-012 to PROG-016).
+2026-12-05, Opus 5.5: CI workflow (PROG-011); TASK-009 (PROG-012 to 016); TASK-011 (PROG-017).
 
 ## Next concrete action
 
@@ -34,8 +34,8 @@ In a fresh clone first run `git config core.hooksPath .githooks` and `pnpm insta
 
 ## Can start without the owner
 
-TASK-009 (FACT-022, PROG-016): real Safari and phones need the owner; `subscribe`
-needs a WebSocket dependency; container needs a runtime. Then TASK-011.
+TASK-009 (PROG-016): Safari, phones, `subscribe` (WebSocket dep), container (Q-014).
+TASK-011 (PROG-017): PostGIS comparison (Q-014) and phone timing.
 
 ## Watch out
 

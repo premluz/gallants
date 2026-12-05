@@ -1,5 +1,5 @@
 import { connect, createServer, type Server, type Socket } from "node:net";
-import { seededRandom } from "./faulty-transport.ts";
+import { seededRandom } from "@gallants/protocol/testing";
 
 export type CuttingProxy = {
   server: Server;

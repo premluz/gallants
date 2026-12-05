@@ -62,6 +62,7 @@ unsettled (Q-012).
 
 TASK-009 (local store) started before TASK-008 closed (FACT-022): store, Keep core and
 TEST-007 to TEST-009 pass over HTTP with cuts; 50,000 events in Chromium (PROG-014).
+TASK-011 (location) started early: cell matching measured, no positions leak (PROG-017).
 
 ## Waiting on the owner
 

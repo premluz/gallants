@@ -37,9 +37,15 @@ export default defineConfig({
         // The protocol core must behave identically in every runtime (REQ-011), so its
         // tests run in Node.js and in two browser engines. WebKit stands in for the iOS
         // web view until the mobile shell exists.
+        // SQLite's WebAssembly build must not be pre-bundled (its README). Location
+        // matching (EXP-006) runs on an in-memory database, so WebKit can run it.
+        optimizeDeps: { exclude: [SQLITE_WASM] },
         test: {
           name: "browser",
-          include: [`packages/protocol/${TESTS}`],
+          include: [
+            `packages/protocol/${TESTS}`,
+            "packages/store/src/geo/**/*.test.ts",
+          ],
           testTimeout: TEST_TIMEOUT_MS,
           browser: browsers(["chromium", "webkit"]),
         },
