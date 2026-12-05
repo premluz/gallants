@@ -59,7 +59,7 @@
     "DOC-003"
    ],
    "summary": "The next concrete action for whoever picks up the work, and what the last session left unfinished.",
-   "sha256": "4c77be8effb284622c58184e3ac3adce8e4484611ff1db864500d5d7aa3c95a7",
+   "sha256": "532e8e7913004260ecb3823b98aaeecc3734db0acb097a187817fa3a4b4aa406",
    "defines": [
     "DOC-005"
    ]
@@ -81,7 +81,7 @@
     "DOC-008"
    ],
    "summary": "Append-only log of what was done and what was verified. Newest last. Older entries are archived automatically.",
-   "sha256": "c721910a4ffed4aca0627681dd2bece9f710a8b5d5f75878c948ff3120c626ca",
+   "sha256": "6789523eff266853e006d244a95539bad2ff0ab6269c5111b4e3788a7b7ad193",
    "defines": [
     "DOC-004",
     "PROG-001",
@@ -89,7 +89,8 @@
     "PROG-003",
     "PROG-004",
     "PROG-005",
-    "PROG-006"
+    "PROG-006",
+    "PROG-007"
    ]
   },
   {
@@ -113,7 +114,7 @@
     "SPEC-001"
    ],
    "summary": "Where Gallants is right now: phase, what exists, what is decided, what is only proposed, risks and where to look next.",
-   "sha256": "5c438b06c41ad1455220b9cb2dead4b5107429f9fe80eeb63a9b71d7a8319a24",
+   "sha256": "c9260b62362ffbe603dbdb3f05e8e127bdbd52f88955a604b42b43f397ee88f0",
    "defines": [
     "DOC-002"
    ]
@@ -161,7 +162,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "0e532f354b0172e7f0e2cc480400fb65220f2495574aff268bef1e5631f5b449",
+   "sha256": "b16dfbf531daf870cfe03a54993f006dbb4b238af9e6b9b42463a478b94e1ae0",
    "defines": [
     "DOC-003",
     "TASK-001",
@@ -646,9 +647,11 @@
    ],
    "related": [],
    "summary": "Archived facts for 2026. Not loaded by default; search with --include-archive.",
-   "sha256": "6bb5af38a3718686de966edc62641f7cef9d6b1c609aa635dc07465519afa1d3",
+   "sha256": "c20ddd58e66415c4cfc3ef78b4b50ff7dded2b63c9c0bde6f3ac492bdc9ec5ba",
    "defines": [
-    "FACT-009"
+    "FACT-006",
+    "FACT-009",
+    "FACT-010"
    ]
   },
   {
@@ -684,6 +687,33 @@
     "PRIN-010",
     "PRIN-011",
     "PRIN-012"
+   ]
+  },
+  {
+   "path": "docs/design/astryx-guide.md",
+   "id": "DOC-015",
+   "title": "Astryx guide (0.7.19)",
+   "type": "reference",
+   "status": "active",
+   "owner": "architect",
+   "date": "2026-12-05",
+   "updated": "",
+   "tags": [
+    "area/design",
+    "area/web",
+    "phase/r0"
+   ],
+   "related": [
+    "REQ-139",
+    "REQ-140",
+    "ADR-001",
+    "EXP-001",
+    "TASK-006"
+   ],
+   "summary": "The Astryx agent guide for version 0.7.19, kept here instead of in AGENTS.md as REQ-140 requires, with how it was produced.",
+   "sha256": "b99bfcade8b553030f705d1a1cdf43fac5d7ac296fb80bd0c6121b749d25d969",
+   "defines": [
+    "DOC-015"
    ]
   },
   {
@@ -728,7 +758,7 @@
     "ADR-005"
    ],
    "summary": "Verified findings with source, retrieval date and confidence. Only facts with provenance belong here.",
-   "sha256": "cf369b5fcdd04c9e7057fb03ba40c897ba539d33de15494a832124b7bcb3ccd7",
+   "sha256": "194843d9320b4a4f98d3beec0eafba284629d071dec941e2baf9703f853a5c0a",
    "defines": [
     "DOC-010",
     "FACT-001",
@@ -736,14 +766,15 @@
     "FACT-003",
     "FACT-004",
     "FACT-005",
-    "FACT-006",
     "FACT-007",
     "FACT-008",
-    "FACT-010",
     "FACT-011",
     "FACT-012",
     "FACT-013",
-    "FACT-014"
+    "FACT-014",
+    "FACT-015",
+    "FACT-016",
+    "FACT-017"
    ]
   },
   {

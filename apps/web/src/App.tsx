@@ -1,0 +1,84 @@
+import { AppShell } from "@astryxdesign/core/AppShell";
+import { Heading } from "@astryxdesign/core/Heading";
+import { HStack } from "@astryxdesign/core/HStack";
+import { Layout, LayoutContent, LayoutHeader } from "@astryxdesign/core/Layout";
+import { Tab, TabList } from "@astryxdesign/core/TabList";
+import { Theme } from "@astryxdesign/core/theme";
+import { VStack } from "@astryxdesign/core/VStack";
+import { type ReactNode, useState } from "react";
+import { AppearanceControls, type ColorMode } from "./AppearanceControls.tsx";
+import { COPY } from "./copy.ts";
+import { CallsScreen } from "./screens/CallsScreen.tsx";
+import { ChronicleScreen } from "./screens/ChronicleScreen.tsx";
+import { ProfileScreen } from "./screens/ProfileScreen.tsx";
+import { gallantsHighContrastTheme, gallantsTheme } from "./theme.ts";
+
+const SCREEN_IDS = ["chronicle", "profile", "calls"] as const;
+type ScreenId = (typeof SCREEN_IDS)[number];
+const SCREENS: Record<ScreenId, () => ReactNode> = {
+  chronicle: ChronicleScreen,
+  profile: ProfileScreen,
+  calls: CallsScreen,
+};
+
+const READABLE_WIDTH = 720;
+const PREFERS_MORE_CONTRAST = "(prefers-contrast: more)";
+
+function isScreenId(value: string): value is ScreenId {
+  return (SCREEN_IDS as readonly string[]).includes(value);
+}
+
+export function App() {
+  const [screen, setScreen] = useState<ScreenId>("chronicle");
+  const [mode, setMode] = useState<ColorMode>("system");
+  const [isHighContrast, setHighContrast] = useState(
+    () => window.matchMedia(PREFERS_MORE_CONTRAST).matches,
+  );
+  const handleScreen = (value: string) => {
+    if (!isScreenId(value)) {
+      throw new Error(`Unknown screen from TabList: ${value}`);
+    }
+    setScreen(value);
+  };
+  const Screen = SCREENS[screen];
+
+  return (
+    <Theme
+      theme={isHighContrast ? gallantsHighContrastTheme : gallantsTheme}
+      mode={mode}
+    >
+      {/* Theme sets tokens but paints no page; AppShell paints the theme's page color. */}
+      <AppShell height="fill">
+        <Layout
+          height="fill"
+          contentWidth={READABLE_WIDTH}
+          header={
+            <LayoutHeader hasDivider label={COPY.appName}>
+              <VStack gap={3}>
+                <HStack gap={3} vAlign="center" hAlign="between" wrap="wrap">
+                  <Heading level={1}>{COPY.appName}</Heading>
+                  <AppearanceControls
+                    mode={mode}
+                    onModeChange={setMode}
+                    isHighContrast={isHighContrast}
+                    onHighContrastChange={setHighContrast}
+                  />
+                </HStack>
+                <TabList value={screen} onChange={handleScreen} role="tablist">
+                  {SCREEN_IDS.map((id) => (
+                    <Tab key={id} value={id} label={COPY.screens[id]} />
+                  ))}
+                </TabList>
+              </VStack>
+            </LayoutHeader>
+          }
+          content={
+            <LayoutContent role="tabpanel" label={COPY.screens[screen]}>
+              <Screen />
+            </LayoutContent>
+          }
+        />
+      </AppShell>
+    </Theme>
+  );
+}

@@ -1,0 +1,95 @@
+{
+  "url": "http://localhost:4173/",
+  "viewport": {
+    "width": 412,
+    "height": 915
+  },
+  "wcagTags": [
+    "wcag2a",
+    "wcag2aa",
+    "wcag21a",
+    "wcag21aa",
+    "wcag22aa"
+  ],
+  "scans": [
+    {
+      "appearance": "light",
+      "screen": "Chronicle",
+      "screenshot": "light-chronicle.png",
+      "violations": []
+    },
+    {
+      "appearance": "light",
+      "screen": "Coat of arms",
+      "screenshot": "light-coat-of-arms.png",
+      "violations": []
+    },
+    {
+      "appearance": "light",
+      "screen": "Calls for Aid",
+      "screenshot": "light-calls-for-aid.png",
+      "violations": []
+    },
+    {
+      "appearance": "dark",
+      "screen": "Chronicle",
+      "screenshot": "dark-chronicle.png",
+      "violations": []
+    },
+    {
+      "appearance": "dark",
+      "screen": "Coat of arms",
+      "screenshot": "dark-coat-of-arms.png",
+      "violations": []
+    },
+    {
+      "appearance": "dark",
+      "screen": "Calls for Aid",
+      "screenshot": "dark-calls-for-aid.png",
+      "violations": []
+    },
+    {
+      "appearance": "high-contrast-light",
+      "screen": "Chronicle",
+      "screenshot": "high-contrast-light-chronicle.png",
+      "violations": []
+    },
+    {
+      "appearance": "high-contrast-light",
+      "screen": "Coat of arms",
+      "screenshot": "high-contrast-light-coat-of-arms.png",
+      "violations": []
+    },
+    {
+      "appearance": "high-contrast-light",
+      "screen": "Calls for Aid",
+      "screenshot": "high-contrast-light-calls-for-aid.png",
+      "violations": []
+    },
+    {
+      "appearance": "high-contrast-dark",
+      "screen": "Chronicle",
+      "screenshot": "high-contrast-dark-chronicle.png",
+      "violations": []
+    },
+    {
+      "appearance": "high-contrast-dark",
+      "screen": "Coat of arms",
+      "screenshot": "high-contrast-dark-coat-of-arms.png",
+      "violations": []
+    },
+    {
+      "appearance": "high-contrast-dark",
+      "screen": "Calls for Aid",
+      "screenshot": "high-contrast-dark-calls-for-aid.png",
+      "violations": []
+    }
+  ],
+  "offline": {
+    "installErrors": [],
+    "isNetworkCut": true,
+    "servedByWorker": true,
+    "startedOffline": true,
+    "video": "offline-start.webm"
+  }
+}

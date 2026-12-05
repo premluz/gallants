@@ -1,3 +1,14 @@
 packages:
   - "apps/*"
   - "packages/*"
+# Astryx's install scripts only print a nudge to run `astryx init`, which must not run
+# here (REQ-140); esbuild's only checks a binary that vite 8 does not use.
+allowBuilds:
+  "@astryxdesign/cli": false
+  "@astryxdesign/core": false
+  esbuild: false
+# Astryx is in beta (FACT-003): exact versions only, upgraded deliberately (REQ-139).
+minimumReleaseAgeExclude:
+  - "@astryxdesign/core@0.7.19"
+  - "@astryxdesign/theme-neutral@0.7.19"
+  - "@astryxdesign/cli@0.7.19"

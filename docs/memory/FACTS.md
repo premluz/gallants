@@ -53,14 +53,6 @@ source only). Re-verify any fact older than 90 days before relying on it for a d
 - confidence: high
 - note: Risk to this repository's instruction files. See REQ-140 for the handling rule.
 
-### FACT-006: Astryx is reported to offer an MCP endpoint for agents
-- status: current
-- source: https://infoq.com/news/2026/09/meta-astryx-design-system
-- retrieved: 2026-12-05
-- confidence: low
-- note: Secondary source. The README mentions the CLI and `astryx docs` but not MCP. Verify
-  in TASK-006 before relying on it.
-
 ### FACT-007: Deep customization of an Astryx component requires ejecting ("swizzling") it
 - status: current
 - source: https://infoq.com/news/2026/09/meta-astryx-design-system
@@ -77,14 +69,6 @@ source only). Re-verify any fact older than 90 days before relying on it for a d
   (3) Fable 5.2 does the architecture work. (4) The repository must follow the ten-point
   memory structure and auto-archive rules now recorded in DOC-008. (5) The uploaded food
   waste document is not a source for this project.
-
-### FACT-010: The Astryx repository is linked from its site as github.com/meta/astryx
-- status: current
-- source: https://astryx.atmeta.com/
-- retrieved: 2026-12-05
-- confidence: medium
-- note: Search results also show the path facebook/astryx. Confirm the canonical location
-  and package scope in TASK-006.
 
 ### FACT-011: The project is a local Git repository in the project folder, with no remote
 - status: current
@@ -136,3 +120,40 @@ source only). Re-verify any fact older than 90 days before relying on it for a d
   and WebKit build 2388 (WebKit 27.2), downloaded to the user's cache, not the
   repository: run `pnpm exec playwright install chromium webkit` on a new machine. The
   owner approved these dependencies on 2026-12-05. Documentation sites were not read.
+
+### FACT-015: Astryx runs a hosted documentation MCP server
+- status: current
+- source: JSON-RPC `tools/list` request to https://astryx.atmeta.com/mcp
+- retrieved: 2026-12-05
+- confidence: high
+- note: Supersedes FACT-006. The server answered with tools including `build` and
+  `component`, which mirror the CLI commands of the same names. It serves documentation
+  only; nothing in this project depends on it.
+
+### FACT-016: The canonical Astryx repository is meta/astryx and its packages use the @astryxdesign scope
+- status: current
+- source: npm registry metadata for `@astryxdesign/core`, `@astryxdesign/theme-neutral`
+  and `@astryxdesign/cli` (field `repository`); README at
+  https://raw.githubusercontent.com/meta/astryx/HEAD/README.md
+- retrieved: 2026-12-05
+- confidence: high
+- note: Supersedes FACT-010. All three packages name `git+https://github.com/meta/astryx.git`.
+  The path facebook/astryx serves an identical README. Latest stable on 2026-12-05 was
+  0.7.19 (released 2026-12-04); core needs `react` and `react-dom` 19 or later and
+  `@stylexjs/stylex` ^0.19.0 as peers.
+
+### FACT-017: Web shell dependency versions pinned on 2026-12-05
+- status: current
+- source: npm registry metadata (versions, release dates, peer dependencies); the
+  Astryx core README (Vite setup) and CLI docs read from the installed 0.7.19 packages;
+  a passing build and evidence run (TASK-006)
+- retrieved: 2026-12-05
+- confidence: medium
+- note: Runtime: `react` and `react-dom` 19.3.1, `@astryxdesign/core` and
+  `@astryxdesign/theme-neutral` 0.7.19, `@stylexjs/stylex` 0.19.2. Development: `vite`
+  8.4.1, `vite-plugin-pwa` 2.0.0, `@astryxdesign/cli` 0.7.19, `@axe-core/playwright`
+  4.14.1, `@types/react` 19.3.3, `@types/react-dom` 19.3.0. The owner approved them on
+  2026-12-05. The Astryx packages were under pnpm's minimum release age, so they are
+  excluded from it by exact version. Their install scripts, and esbuild's, are denied:
+  they only print a nudge to run `init` or check a binary vite 8 does not use. Vite 8
+  needs no React plugin for JSX: its built-in transform takes `oxc.jsx.runtime`.

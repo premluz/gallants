@@ -19,8 +19,8 @@ Read this first, then DOC-005 (handoff). Keep under 100 lines.
 - Phase: r0, foundations. Specification written; workspace scaffolded; no users.
 - Local Git repository on branch `main`, no remote yet (FACT-011, Q-010). Every commit
   is checked by `.githooks/pre-commit` (PROG-003).
-- No product code exists beyond a placeholder function. `pnpm run check` runs lint, type
-  check and tests (PROG-004).
+- Product code: the protocol core and an Astryx web shell with three screens on invented
+  data (PROG-007). `pnpm run check` runs lint, type check and tests (PROG-004).
 
 ## What exists and is verified
 
@@ -29,6 +29,8 @@ Read this first, then DOC-005 (handoff). Keep under 100 lines.
   (PROG-002). Start from the module map in SPEC-001.
 - Protocol core in `packages/protocol`: TEST-001 to TEST-003 pass as property tests in
   Node.js, Chromium and WebKit; test vectors published (PROG-005, PROG-006).
+- Web shell in `apps/web`: light, dark and high contrast; axe scan clean on 12 screens;
+  installable per Chromium; starts offline from its service worker (PROG-007).
 
 ## Decided (binding)
 
@@ -45,6 +47,8 @@ PWA plus Capacitor shell, local SQLite with outbox sync, portable Keep on one EU
 staged decentralization D0 to D3.
 
 ## Active work
+
+TASK-006 (Astryx shell) needs only the owner's recorded start of the installed app.
 
 TASK-008 (protocol core) is part done and blocked on TASK-007: tests pass in Node.js,
 Chromium and WebKit (PROG-006); web view and phone runs are open; verification speed is

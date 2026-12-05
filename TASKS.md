@@ -84,16 +84,20 @@ automatically.
 - completed: 2026-12-05
 
 ### TASK-006: Run EXP-001, Astryx app shell and theme
-- status: todo
+- status: in_progress
 - phase: r0
-- owner: unassigned
+- owner: opus
 - depends: TASK-005
 - implements: EXP-001, ADR-001, REQ-135, REQ-136, REQ-139, REQ-140
 - acceptance:
-  - [ ] Three screens built only from Astryx components and tokens, in light, dark and high contrast, with screenshots
+  - [x] Three screens built only from Astryx components and tokens, in light, dark and high contrast, with screenshots
   - [ ] Installed PWA starts with the network off, with a recording
-  - [ ] Accessibility scan output attached and clean
-  - [ ] FACT-006 and FACT-010 confirmed or superseded; `AGENTS.md` unchanged by Astryx tooling
+  - [x] Accessibility scan output attached and clean
+  - [x] FACT-006 and FACT-010 confirmed or superseded; `AGENTS.md` unchanged by Astryx tooling
+- evidence: PROG-007 (partial)
+- note: Installability (Chromium reports no errors) and an offline start served by the
+  service worker are recorded in a browser tab (PROG-007). Open: install the app and
+  start it with the network off, recorded; a headless browser cannot install a PWA.
 
 ### TASK-007: Run EXP-002, the same bundle in a native shell
 - status: todo

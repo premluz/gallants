@@ -16,13 +16,14 @@ Rewritten, not appended to, whenever the next action changes. Keep under 60 line
 
 ## Last session
 
-2026-12-05, Fable 5.2 (architect): repository (TASK-004), monorepo (TASK-005) and the
-protocol core in Node.js and two browsers (TASK-008, part done). PROG-003 to PROG-006.
+2026-12-05, Opus 5.5: Astryx web shell and PWA (TASK-006, 3 of 4 criteria, PROG-007).
 
 ## Next concrete action
 
-1. Any agent: TASK-006 (EXP-001, Astryx shell), then TASK-007 (native shell). The owner
-   approved the dependencies these need on 2026-12-05; record versions as facts.
+1. Owner, five minutes: finish TASK-006. Run `pnpm --filter @gallants/web run build`
+   and `pnpm --filter @gallants/web run preview`, install the app from Chrome's address
+   bar, stop the preview server, start the installed app and record it. Agents cannot
+   install a PWA headless. Then any agent: TASK-007 on the same build.
 2. TASK-008 cannot finish before TASK-007: run the `packages/protocol` tests and the
    10,000-event benchmark in the shell's web view on a mid-range phone, record the
    numbers, then close or fail it. Node.js, Chromium and WebKit are done (PROG-006).
@@ -34,21 +35,20 @@ In a fresh clone first run `git config core.hooksPath .githooks` and `pnpm insta
 
 ## Can start without the owner
 
-TASK-006. TASK-009 and TASK-011 depend on TASK-008 being done. Feature work may not
-start (see below).
+TASK-007. TASK-009 and TASK-011 wait for TASK-008. No feature work yet (see below).
 
 ## Watch out
 
-- Verifying 10,000 events took about 9.3 s in Node.js and 2.6 to 3.9 s in desktop
-  browsers; the budget is 5 s on a phone (PROG-006). Do not verify on every rebuild.
+- Verifying 10,000 events: 9.3 s in Node.js, 2.6 to 3.9 s in desktop browsers, budget
+  5 s on a phone (PROG-006). Do not verify on every rebuild.
 - New machine: `pnpm exec playwright install chromium webkit` before `pnpm run check`.
-- The authority, revocation and redaction rules in `packages/protocol` are the
-  experiment's own, listed in SPEC-003. They need review at TASK-012 before r1 relies
-  on them.
+- The authority, revocation and redaction rules in `packages/protocol` (SPEC-003) need
+  review at TASK-012 before r1 relies on them.
 - After changing protocol behavior run `pnpm --filter @gallants/protocol run vectors`;
   a test fails if the published vectors are stale.
-- Do not run the Astryx CLI `init` in the repository root (REQ-140).
-- TASK-006 will need browser and JSX compiler settings; see the consequences in ADR-015.
+- Interface code: read DOC-015 first; never run `astryx init` (REQ-140). After a build,
+  `pnpm --filter @gallants/web run evidence` refreshes `docs/evidence/exp-001/`.
+- The service worker skips waiting and claims clients; REQ-136's safe update is r1 work.
 - Every ADR except ADR-001 and ADR-012 is a proposal. Experiments may proceed under them;
   r1 feature work may not start before TASK-012.
 - The protocol comparison in ADR-010 is unverified. Verify before quoting it.
@@ -56,5 +56,5 @@ start (see below).
 
 ## Open questions touching the next tasks
 
-Q-012 decides how TASK-009 treats verification. Q-008 is needed by TASK-010. Q-005 is
-needed by TASK-006 only for the second language; default to English and Polish.
+Q-012 decides how TASK-009 treats verification. Q-008 is needed by TASK-010. Q-005
+(second language) defaults to English and Polish.
