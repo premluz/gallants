@@ -28,7 +28,7 @@ Read this first, then DOC-005 (handoff). Keep under 100 lines.
 - Full specification: SPEC-001 to SPEC-017, 143 requirements, 29 test scenarios
   (PROG-002). Start from the module map in SPEC-001.
 - Protocol core in `packages/protocol`: TEST-001 to TEST-003 pass as property tests in
-  Node.js only; test vectors published (PROG-005).
+  Node.js, Chromium and WebKit; test vectors published (PROG-005, PROG-006).
 
 ## Decided (binding)
 
@@ -46,8 +46,9 @@ staged decentralization D0 to D3.
 
 ## Active work
 
-TASK-008 (protocol core) is part done and blocked: Node.js tests pass, verification is
-slower than the EXP-003 budget (PROG-005, Q-012), browser and phone runs are open.
+TASK-008 (protocol core) is part done and blocked on TASK-007: tests pass in Node.js,
+Chromium and WebKit (PROG-006); web view and phone runs are open; verification speed is
+unsettled (Q-012).
 
 ## Waiting on the owner
 

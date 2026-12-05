@@ -59,7 +59,7 @@
     "DOC-003"
    ],
    "summary": "The next concrete action for whoever picks up the work, and what the last session left unfinished.",
-   "sha256": "02a270793ce9d4d22157108aa07f5a557e8bdc66c9e165150ac3e1a8315de75b",
+   "sha256": "4c77be8effb284622c58184e3ac3adce8e4484611ff1db864500d5d7aa3c95a7",
    "defines": [
     "DOC-005"
    ]
@@ -81,14 +81,15 @@
     "DOC-008"
    ],
    "summary": "Append-only log of what was done and what was verified. Newest last. Older entries are archived automatically.",
-   "sha256": "0329bb4cf746f28fce5f92cd1efa11cece1f31fbe2a6d540e663d0721681cd52",
+   "sha256": "c721910a4ffed4aca0627681dd2bece9f710a8b5d5f75878c948ff3120c626ca",
    "defines": [
     "DOC-004",
     "PROG-001",
     "PROG-002",
     "PROG-003",
     "PROG-004",
-    "PROG-005"
+    "PROG-005",
+    "PROG-006"
    ]
   },
   {
@@ -112,7 +113,7 @@
     "SPEC-001"
    ],
    "summary": "Where Gallants is right now: phase, what exists, what is decided, what is only proposed, risks and where to look next.",
-   "sha256": "33b3ca7b0433f51543d982f7e0ba9deb26b8747e5a986dda42e010e4f6ad1415",
+   "sha256": "5c438b06c41ad1455220b9cb2dead4b5107429f9fe80eeb63a9b71d7a8319a24",
    "defines": [
     "DOC-002"
    ]
@@ -136,7 +137,7 @@
     "SPEC-001"
    ],
    "summary": "Entry point for humans. Explains what Gallants is and how the repository memory is laid out.",
-   "sha256": "0dd6f91284a6d3628b1499836e2a3a6dce523b6014334abd7ece9fd3ede02eee",
+   "sha256": "6532a8d39f077120ee8868a3297ccb9cc44b4d93aea0365ae37658ecdaaede15",
    "defines": [
     "DOC-013"
    ]
@@ -160,7 +161,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "9b285f13d4623330a7f933c390a68aa9404f6ceac35f0faef22ad5d1609d4a0e",
+   "sha256": "0e532f354b0172e7f0e2cc480400fb65220f2495574aff268bef1e5631f5b449",
    "defines": [
     "DOC-003",
     "TASK-001",
@@ -574,7 +575,7 @@
     "FACT-012"
    ],
    "summary": "Proposed: pnpm workspaces, TypeScript checked from one root config, Vitest and Biome, with packages consumed as TypeScript source.",
-   "sha256": "e96ca8a2aa57e9bb260e16cb869308c5ba447c086f22e143ad462da12116257d",
+   "sha256": "5c0ba5f86e1b71dca64fcb4d08b96bf0833615a0c688d1ff595878efd7b64522",
    "defines": [
     "ADR-015"
    ]
@@ -727,7 +728,7 @@
     "ADR-005"
    ],
    "summary": "Verified findings with source, retrieval date and confidence. Only facts with provenance belong here.",
-   "sha256": "415aa49a323308cc67fff014b0fd12ef27a5b18282af92386ca4c9639177f660",
+   "sha256": "cf369b5fcdd04c9e7057fb03ba40c897ba539d33de15494a832124b7bcb3ccd7",
    "defines": [
     "DOC-010",
     "FACT-001",
@@ -741,7 +742,8 @@
     "FACT-010",
     "FACT-011",
     "FACT-012",
-    "FACT-013"
+    "FACT-013",
+    "FACT-014"
    ]
   },
   {
@@ -787,7 +789,7 @@
     "DOC-002"
    ],
    "summary": "Open questions for the owner, each with the default agents take until it is answered.",
-   "sha256": "624c0158f3c442e002ef09c436a0dfacc7f55587a69969082bccdf66c2671028",
+   "sha256": "1609a7dd3e66a7711f4a229ebb4bd8edec3cf376e6d864e8d31f920ed3ee4c9b",
    "defines": [
     "DOC-011",
     "Q-001",

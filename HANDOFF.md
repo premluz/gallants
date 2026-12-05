@@ -17,16 +17,15 @@ Rewritten, not appended to, whenever the next action changes. Keep under 60 line
 ## Last session
 
 2026-12-05, Fable 5.2 (architect): repository (TASK-004), monorepo (TASK-005) and the
-protocol core in Node.js (TASK-008, part done). See PROG-003 to PROG-005.
+protocol core in Node.js and two browsers (TASK-008, part done). PROG-003 to PROG-006.
 
 ## Next concrete action
 
-1. Any agent: TASK-006 (EXP-001, Astryx shell), then TASK-007 (native shell). TASK-008
-   cannot finish without them: its browser and web view runs and its phone timing need
-   a browser test runner (a new dependency, ask the owner first) and the shell.
-2. When TASK-006 has a browser runner: run the `packages/protocol` tests in it, then in
-   the TASK-007 web view, and run `pnpm --filter @gallants/protocol run bench` on a
-   mid-range phone. Record the numbers and close or fail TASK-008.
+1. Any agent: TASK-006 (EXP-001, Astryx shell), then TASK-007 (native shell). The owner
+   approved the dependencies these need on 2026-12-05; record versions as facts.
+2. TASK-008 cannot finish before TASK-007: run the `packages/protocol` tests and the
+   10,000-event benchmark in the shell's web view on a mid-range phone, record the
+   numbers, then close or fail it. Node.js, Chromium and WebKit are done (PROG-006).
 3. Owner: TASK-003. Most useful now: Q-007 (accept the proposals or name changes, now
    including ADR-015 and ADR-016), Q-012 (verification speed) and Q-010 (remote).
 
@@ -40,8 +39,9 @@ start (see below).
 
 ## Watch out
 
-- Verification in pure JavaScript took about 9.3 s for 10,000 events on a desktop; the
-  budget is 5 s on a phone (PROG-005). Do not design around verifying on every rebuild.
+- Verifying 10,000 events took about 9.3 s in Node.js and 2.6 to 3.9 s in desktop
+  browsers; the budget is 5 s on a phone (PROG-006). Do not verify on every rebuild.
+- New machine: `pnpm exec playwright install chromium webkit` before `pnpm run check`.
 - The authority, revocation and redaction rules in `packages/protocol` are the
   experiment's own, listed in SPEC-003. They need review at TASK-012 before r1 relies
   on them.

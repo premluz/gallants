@@ -124,3 +124,15 @@ source only). Re-verify any fact older than 90 days before relying on it for a d
   Cure53 (Jan 2022 at 1.0.0). Medium confidence: the audit reports themselves were not
   read, only the libraries' own listing of them. The test-only library fast-check is
   pinned at 4.11.0 (released 2026-11-21). Details in ADR-016.
+
+### FACT-014: Browser test runner versions pinned on 2026-12-05
+- status: current
+- source: npm registry metadata; the README shipped inside `@vitest/browser-playwright`
+  5.1.2 (configuration example); `playwright install --dry-run`; a passing run (PROG-006)
+- retrieved: 2026-12-05
+- confidence: medium
+- note: `@vitest/browser-playwright` 5.1.2 requires `vitest` 5.1.2 exactly and any
+  `playwright`; pinned `playwright` 1.65.2. That Playwright drives Chromium build 1255
+  and WebKit build 2388 (WebKit 27.2), downloaded to the user's cache, not the
+  repository: run `pnpm exec playwright install chromium webkit` on a new machine. The
+  owner approved these dependencies on 2026-12-05. Documentation sites were not read.

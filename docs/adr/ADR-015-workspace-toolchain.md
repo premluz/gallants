@@ -35,6 +35,9 @@ command, with pinned versions.
 5. Workspace packages export their TypeScript source directly (`exports` points at
    `src/index.ts`). There is no build step between packages.
 6. One command runs everything: `pnpm run check`.
+7. Added in TASK-008: the same Vitest run executes the `packages/protocol` tests in
+   headless Chromium and WebKit through Playwright (FACT-014), because the core must
+   behave identically in every runtime (REQ-011).
 
 ## Options considered
 
