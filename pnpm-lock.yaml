@@ -32,6 +32,10 @@ importers:
       '@gallants/store':
         specifier: workspace:*
         version: link:../../packages/store
+    devDependencies:
+      '@types/node':
+        specifier: 26.6.11
+        version: 26.6.11
 
   apps/mobile:
     dependencies:

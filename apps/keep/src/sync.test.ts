@@ -1,9 +1,9 @@
-import { parseEvent } from "@gallants/protocol";
-import { BACKOFF, LocalStore } from "@gallants/store";
+import { LocalStore } from "@gallants/store";
 import { openMemoryDriver } from "@gallants/store/wasm";
 import { describe, expect, test } from "vitest";
 import { Keep } from "./keep.ts";
 import { FaultyTransport } from "./testing/faulty-transport.ts";
+import { allIds, syncUntilSettled } from "./testing/harness.ts";
 import {
   CIRCLE,
   profile,
@@ -16,48 +16,13 @@ import {
   wardenRevoked,
 } from "./testing/scenario.ts";
 
-const MAX_ROUNDS = 500;
-
 async function fixture(options: { seed: number; cutRate: number }) {
   const keep = new Keep(await openMemoryDriver(), ROOT.publicKey);
   const transport = new FaultyTransport(keep, options);
   const driver = await openMemoryDriver();
-  // A test clock, so backoff waits pass instantly and runs replay exactly.
   const clock = { now: 0 };
   const open = () => new LocalStore(driver, ROOT.publicKey, () => clock.now);
   return { keep, transport, clock, open, device: open() };
-}
-
-type Clock = { now: number };
-
-/** Syncs until the outbox is empty and a full pull succeeded, as a device would. */
-async function syncUntilSettled(
-  device: LocalStore,
-  transport: FaultyTransport,
-  clock: Clock,
-) {
-  for (let round = 0; round < MAX_ROUNDS; round += 1) {
-    clock.now += BACKOFF.maxMs;
-    const result = await device.sync(transport, SCOPES);
-    if (result.failed === null && device.status().waiting === 0) return round;
-  }
-  throw new Error(`still not settled after ${MAX_ROUNDS} rounds`);
-}
-
-/** Every event id the Keep holds in a scope, following the cursor to the end. */
-function allIds(keep: Keep, scope: string): string[] {
-  const ids: string[] = [];
-  let cursor: string | null = null;
-  for (;;) {
-    const page = keep.pull(scope, cursor);
-    for (const input of page.events) {
-      const event = parseEvent(input);
-      if (event === null) throw new Error("the Keep served a malformed event");
-      ids.push(event.id);
-    }
-    if (!page.more) return ids;
-    cursor = page.cursor;
-  }
 }
 
 describe("TEST-007: work offline, sync later", () => {

@@ -59,7 +59,7 @@
     "DOC-003"
    ],
    "summary": "The next concrete action for whoever picks up the work, and what the last session left unfinished.",
-   "sha256": "05916a65575f7a54c0ddb3b0020b2a8590f2d0318edb0c0e391f9625f0f9c6b7",
+   "sha256": "9aaaeea9967b613b7cf66845c7ef6fb41e3f62ca9ca7d285396ab5b4edd5e375",
    "defines": [
     "DOC-005"
    ]
@@ -81,7 +81,7 @@
     "DOC-008"
    ],
    "summary": "Append-only log of what was done and what was verified. Newest last. Older entries are archived automatically.",
-   "sha256": "8d1bedcf851a89da4959b189ccbc5a0e7d303d758f8d2cfaa724e8e19aee7274",
+   "sha256": "ff2980da19f4acdea9dde51a63514517b073a4b4927b558c5fadd3c12bbb4b74",
    "defines": [
     "DOC-004",
     "PROG-001",
@@ -95,7 +95,8 @@
     "PROG-009",
     "PROG-010",
     "PROG-011",
-    "PROG-012"
+    "PROG-012",
+    "PROG-013"
    ]
   },
   {
@@ -119,7 +120,7 @@
     "SPEC-001"
    ],
    "summary": "Where Gallants is right now: phase, what exists, what is decided, what is only proposed, risks and where to look next.",
-   "sha256": "84c0cba7afbdeac0714dd7c7c6d0435604cd644d3f5ba0769a37639b01b70f16",
+   "sha256": "a9b0cf1f5dc6885f816143afc09ff51dc91c3b8af7e666aa73cd9543318fc9d3",
    "defines": [
     "DOC-002"
    ]
@@ -167,7 +168,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "26940ed5c3d86e8bd21c99ddf0b5d2c474d1c49b8f77dd1dac89e250a205e24c",
+   "sha256": "a0d9355718c53c35278514889297e9500a137dcd38e0aee46d50f237fb17ca5f",
    "defines": [
     "DOC-003",
     "TASK-001",

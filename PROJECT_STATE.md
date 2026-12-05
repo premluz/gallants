@@ -61,7 +61,7 @@ Chromium and WebKit (PROG-006); web view and phone runs are open; verification s
 unsettled (Q-012).
 
 TASK-009 (local store) started before TASK-008 closed (FACT-022): store, Keep core and
-TEST-007 to TEST-009 pass in Node.js (PROG-012); server, browser and container are open.
+TEST-007 to TEST-009 pass, also over HTTP with cuts (PROG-013); browser, container open.
 
 ## Waiting on the owner
 

@@ -8,7 +8,7 @@
   },
   "scripts": {
     "lint": "biome check .",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p apps/web",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p apps/web && tsc --noEmit -p apps/keep",
     "test": "vitest run",
     "check": "pnpm run lint && pnpm run typecheck && pnpm run test"
   },

@@ -16,7 +16,7 @@ Rewritten, not appended to, whenever the next action changes. Keep under 60 line
 
 ## Last session
 
-2026-12-05, Opus 5.5: CI workflow (PROG-011); TASK-009 first slice (PROG-012).
+2026-12-05, Opus 5.5: CI workflow (PROG-011); TASK-009 store and Keep (PROG-012, 013).
 
 ## Next concrete action
 
@@ -34,8 +34,8 @@ In a fresh clone first run `git config core.hooksPath .githooks` and `pnpm insta
 
 ## Can start without the owner
 
-TASK-009 (FACT-022, PROG-012): HTTP Keep (needs `@types/node`, unapproved), an OPFS
-worker for 50,000 events, storage measurements. Then TASK-011. No feature work.
+TASK-009 (FACT-022, PROG-013): an OPFS worker for 50,000 events, storage measurements,
+Keep `hello` and `subscribe`. Container waits on a runtime. Then TASK-011.
 
 ## Watch out
 
