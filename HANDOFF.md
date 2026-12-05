@@ -16,7 +16,7 @@ Rewritten, not appended to, whenever the next action changes. Keep under 60 line
 
 ## Last session
 
-2026-12-05, Opus 5.5: TASK-003 with the owner (PROG-010); CI workflow written (PROG-011).
+2026-12-05, Opus 5.5: CI workflow (PROG-011); TASK-009 first slice (PROG-012).
 
 ## Next concrete action
 
@@ -27,15 +27,15 @@ Rewritten, not appended to, whenever the next action changes. Keep under 60 line
    devices, the iOS background tick and measurements (PROG-008, PROG-009).
 3. TASK-008 needs a phone: run the protocol tests and the 10,000-event benchmark in
    the shell's web view, then close or fail it (PROG-006).
-4. Owner: create the private GitHub repository (Q-010). Then add the remote, push and
-   confirm `.github/workflows/check.yml` passes on GitHub (PROG-011, not yet run).
+4. Owner: push `main` (remote premluz/gallants is set); then check CI passes (PROG-011).
 
 In a fresh clone first run `git config core.hooksPath .githooks` and `pnpm install`.
 `pnpm run check` must pass before every commit; the hook does not run it yet.
 
 ## Can start without the owner
 
-Nothing in r0. TASK-009 and TASK-011 wait for TASK-008. No feature work.
+TASK-009 (FACT-022, PROG-012): HTTP Keep (needs `@types/node`, unapproved), an OPFS
+worker for 50,000 events, storage measurements. Then TASK-011. No feature work.
 
 ## Watch out
 

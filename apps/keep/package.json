@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@gallants/protocol": "workspace:*"
+    "@gallants/protocol": "workspace:*",
+    "@gallants/store": "workspace:*"
   }
 }

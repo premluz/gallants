@@ -256,3 +256,28 @@ the pre-commit gates (`gmem.py validate --strict`, the tool tests), installs wit
 
 Verified: the YAML parses; `pnpm run check` passes locally (lint, typecheck, 17 files and
 59 tests). Not verified: the workflow has not run on GitHub, because no remote exists yet.
+
+## PROG-012 (2026-12-05) TASK-009 first slice: local store, minimal Keep, sync tests
+
+Task: TASK-009 (EXP-004), started early by owner decision FACT-022. Agent: Opus 5.5.
+
+Done: `packages/store` holds the event log, the outbox with backoff, per-Keep cursors
+and read models behind one synchronous SQL interface, on SQLite WebAssembly (FACT-023).
+`apps/keep` has a storage-agnostic Keep core: verify, de-duplicate, authorize, and pull
+by cursor. The protocol core gained `parseEvent`, a shape-only check that `verifyEvent`
+now uses, and exports its test fixtures as `@gallants/protocol/testing`.
+
+Verified: `pnpm run check` passes (19 files, 70 tests). In Node.js, against the Keep core
+in the same process: TEST-007 (offline writes, restart, single arrival), TEST-008 (five
+seeds, 1,450 events, 40% of calls cut before or after the Keep, both kinds counted; no
+loss and no duplicates), TEST-009 (a revoked Warden's change rolls back, shows its
+reason, can be discarded).
+
+Findings: read models are rebuilt in memory, not stored, because storing them needs a
+validated schema for ScopeState (decide at TASK-012). The Keep authorizes by reducing
+the event's entity plus the scope's role and redaction events; whole-scope reduction
+was quadratic (64 s for the tests).
+
+Not yet met: no HTTP Keep server, no container (no container runtime installed), no
+browser run, no 50,000-event test, no storage measurements. The acceptance criteria
+stay unchecked.

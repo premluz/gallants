@@ -93,22 +93,37 @@ function checkPayload(event: SignedEvent): Verdict {
   return { status: "valid", event };
 }
 
-/** Checks an event from any source without contacting anyone (REQ-020, REQ-021). */
-export function verifyEvent(input: unknown): Verdict {
-  if (!isRecord(input) || Object.keys(input).length !== EVENT_FIELDS) {
-    return reject("malformed_event");
-  }
-  if (!isRecord(input.header)) return reject("malformed_event");
-  if (isCount(input.header.v) && input.header.v !== ENVELOPE_VERSION) {
-    return { status: "unknown", why: "envelope_version" };
-  }
+/**
+ * Checks shape only: no hashing, no signature. For reading back events this device
+ * already verified; anything from outside goes through `verifyEvent`.
+ */
+export function parseEvent(input: unknown): SignedEvent | null {
+  if (!isRecord(input) || Object.keys(input).length !== EVENT_FIELDS)
+    return null;
+  if (!isRecord(input.header)) return null;
   const header = parseHeader(input.header);
   const payload = parsePayload(input.payload);
   const { id, sig } = input;
-  if (header === null || payload === undefined)
-    return reject("malformed_event");
-  if (!isHex256(id) || !isHex512(sig)) return reject("malformed_event");
-  if (headerId(header) !== id) return reject("id_mismatch");
-  if (!verifyHex(sig, id, header.author)) return reject("bad_signature");
-  return checkPayload({ header, id, sig, payload });
+  if (header === null || payload === undefined) return null;
+  if (!isHex256(id) || !isHex512(sig)) return null;
+  return { header, id, sig, payload };
+}
+
+/** Checks an event from any source without contacting anyone (REQ-020, REQ-021). */
+export function verifyEvent(input: unknown): Verdict {
+  if (
+    isRecord(input) &&
+    isRecord(input.header) &&
+    isCount(input.header.v) &&
+    input.header.v !== ENVELOPE_VERSION
+  ) {
+    return { status: "unknown", why: "envelope_version" };
+  }
+  const event = parseEvent(input);
+  if (event === null) return reject("malformed_event");
+  if (headerId(event.header) !== event.id) return reject("id_mismatch");
+  if (!verifyHex(event.sig, event.id, event.header.author)) {
+    return reject("bad_signature");
+  }
+  return checkPayload(event);
 }

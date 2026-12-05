@@ -133,15 +133,16 @@ automatically.
   timing (need TASK-007), and Q-012.
 
 ### TASK-009: Run EXP-004, local store and offline sync
-- status: todo
+- status: in_progress
 - phase: r0
-- owner: unassigned
+- owner: agent (Opus 5.5); started before TASK-008 closed, by owner decision FACT-022
 - depends: TASK-008
 - implements: EXP-004, ADR-006, REQ-045, REQ-046, REQ-047, REQ-048, REQ-049
 - acceptance:
   - [ ] TEST-007, TEST-008 and TEST-009 pass against a containerized Keep with random network cuts
   - [ ] 50,000 events stored and queried in a browser
   - [ ] Storage behavior per browser measured and recorded as facts
+- evidence: PROG-012 (partial)
 
 ### TASK-010: Run EXP-005, Keep portability
 - status: todo

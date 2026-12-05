@@ -33,4 +33,9 @@ export {
 export { honorRedactions, withoutPayload } from "./redaction.ts";
 export { reduceEvents, type ScopeState } from "./reduce.ts";
 export { EVENT, isKnownType } from "./schemas.ts";
-export { type RejectReason, type Verdict, verifyEvent } from "./verify.ts";
+export {
+  parseEvent,
+  type RejectReason,
+  type Verdict,
+  verifyEvent,
+} from "./verify.ts";

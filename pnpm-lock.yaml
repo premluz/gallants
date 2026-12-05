@@ -29,6 +29,9 @@ importers:
       '@gallants/protocol':
         specifier: workspace:*
         version: link:../../packages/protocol
+      '@gallants/store':
+        specifier: workspace:*
+        version: link:../../packages/store
 
   apps/mobile:
     dependencies:
@@ -122,7 +125,14 @@ importers:
         specifier: 4.11.0
         version: 4.11.0
 
-  packages/store: {}
+  packages/store:
+    dependencies:
+      '@gallants/protocol':
+        specifier: workspace:*
+        version: link:../protocol
+      '@sqlite.org/sqlite-wasm':
+        specifier: 3.54.1-build1
+        version: 3.54.1-build1
 
   packages/ui: {}
 
@@ -1429,6 +1439,10 @@ packages:
     resolution: {integrity: sha512-ejNOwS5znjb+RDwxFUs5TEbegNKJKdjOIshIdfkrOwCFnbkANohWViT/7b3FNNimvaW13eevzrzFZrmBJ2IPIg==}
     cpu: [x64]
     os: [win32]
+
+  '@sqlite.org/sqlite-wasm@3.54.1-build1':
+    resolution: {integrity: sha512-foW427VBLJ3G87bsnvQTZCc9zYe0Fq1wH0pz1I6BlKLKXcArIAyTkHtq0iT2llmhcMQt9T/p6l5PpQQh+6O8uQ==}
+    engines: {node: '>=22'}
 
   '@stencil/core@4.45.6':
     resolution: {integrity: sha512-nmg+4zTPOc691c4+ZJvjuGBghGWLS98H23CtHWrry9tWWhCzXIsXnB3qwNB3Mr1xJcTDNiWitMclW7jxD7H1+g==}
@@ -5265,6 +5279,8 @@ snapshots:
 
   '@rollup/rollup-win32-x64-msvc@4.70.0':
     optional: true
+
+  '@sqlite.org/sqlite-wasm@3.54.1-build1': {}
 
   '@stencil/core@4.45.6':
     optionalDependencies:

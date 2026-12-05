@@ -2,5 +2,13 @@
   "name": "@gallants/store",
   "version": "0.0.0",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./wasm": "./src/wasm-driver.ts"
+  },
+  "dependencies": {
+    "@gallants/protocol": "workspace:*",
+    "@sqlite.org/sqlite-wasm": "3.54.1-build1"
+  }
 }

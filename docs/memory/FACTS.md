@@ -219,3 +219,27 @@ source only). Re-verify any fact older than 90 days before relying on it for a d
   All three run on node24. pnpm/action-setup's `version` input is optional and the
   workflow relies on the `packageManager` field instead. setup-node accepts `cache: pnpm`.
   The workflow pins full commit SHAs. It has not run on GitHub yet: no remote (Q-010).
+
+### FACT-022: TASK-009 and TASK-011 may start before TASK-008 closes, 2026-12-05
+- status: current
+- source: Prez, answer given in the agent session of 2026-12-05
+- retrieved: 2026-12-05
+- confidence: high
+- note: TASK-008's code and tests are complete; only the mid-range phone run is
+  missing. The owner accepted the risk that the phone result may force protocol changes
+  that TASK-009 and TASK-011 then have to follow. The dependency in TASKS.md stays as
+  written; TASK-008 still has to close before TASK-012.
+
+### FACT-023: SQLite WebAssembly package for the browser store, 2026-12-05
+- status: current
+- source: `npm view @sqlite.org/sqlite-wasm`; the package's README and `dist/index.d.mts`
+  at 3.54.1-build1; a run of its Node.js build on the build machine
+- retrieved: 2026-12-05
+- confidence: high
+- note: Version 3.54.1-build1 (SQLite 3.54.1), published 2026-10-19, Apache-2.0, 3.0 MB
+  unpacked, published by the SQLite project. Approved by the owner on 2026-12-05 and
+  pinned exactly in `packages/store`. Its Node.js build supports only in-memory
+  databases. Persistent browser storage uses the `opfs-sahpool` VFS
+  (`installOpfsSAHPoolVfs`), which works only in a dedicated worker and needs no
+  cross-origin isolation headers; the plain `opfs` VFS needs COOP/COEP headers. The
+  README asks Vite users to exclude the package from dependency pre-bundling.

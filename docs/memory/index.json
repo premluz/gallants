@@ -59,7 +59,7 @@
     "DOC-003"
    ],
    "summary": "The next concrete action for whoever picks up the work, and what the last session left unfinished.",
-   "sha256": "47780e029051ca152d289fd44a2ca70bd4e034fe41c805a30a698feaaccce4b6",
+   "sha256": "05916a65575f7a54c0ddb3b0020b2a8590f2d0318edb0c0e391f9625f0f9c6b7",
    "defines": [
     "DOC-005"
    ]
@@ -81,7 +81,7 @@
     "DOC-008"
    ],
    "summary": "Append-only log of what was done and what was verified. Newest last. Older entries are archived automatically.",
-   "sha256": "30ad043098a5181cb815e90a51e334265ebd01ad0e3f0a13415b289cdcbdae4b",
+   "sha256": "8d1bedcf851a89da4959b189ccbc5a0e7d303d758f8d2cfaa724e8e19aee7274",
    "defines": [
     "DOC-004",
     "PROG-001",
@@ -94,7 +94,8 @@
     "PROG-008",
     "PROG-009",
     "PROG-010",
-    "PROG-011"
+    "PROG-011",
+    "PROG-012"
    ]
   },
   {
@@ -118,7 +119,7 @@
     "SPEC-001"
    ],
    "summary": "Where Gallants is right now: phase, what exists, what is decided, what is only proposed, risks and where to look next.",
-   "sha256": "735dc37c6ac17558df00b2ed45ad90cb2b61b04d6a6dd9f9f952aa374f493069",
+   "sha256": "84c0cba7afbdeac0714dd7c7c6d0435604cd644d3f5ba0769a37639b01b70f16",
    "defines": [
     "DOC-002"
    ]
@@ -166,7 +167,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "ff9ecbc1d1763fac9b136cb47fcba8ce312ef6229206d89dea2247ef64f06dc6",
+   "sha256": "26940ed5c3d86e8bd21c99ddf0b5d2c474d1c49b8f77dd1dac89e250a205e24c",
    "defines": [
     "DOC-003",
     "TASK-001",
@@ -788,7 +789,7 @@
     "ADR-005"
    ],
    "summary": "Verified findings with source, retrieval date and confidence. Only facts with provenance belong here.",
-   "sha256": "73414ea84f84ceafda315b75dedcd54f86530e1da38d93b1a206baa932f71749",
+   "sha256": "beb42b9af5bf51c44b408f4befc7dec1165bef39ccb32793334987cc4ecedb78",
    "defines": [
     "DOC-010",
     "FACT-001",
@@ -808,7 +809,9 @@
     "FACT-018",
     "FACT-019",
     "FACT-020",
-    "FACT-021"
+    "FACT-021",
+    "FACT-022",
+    "FACT-023"
    ]
   },
   {

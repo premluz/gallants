@@ -60,10 +60,13 @@ TASK-008 (protocol core) is part done and blocked on TASK-007: tests pass in Nod
 Chromium and WebKit (PROG-006); web view and phone runs are open; verification speed is
 unsettled (Q-012).
 
+TASK-009 (local store) started before TASK-008 closed (FACT-022): store, Keep core and
+TEST-007 to TEST-009 pass in Node.js (PROG-012); server, browser and container are open.
+
 ## Waiting on the owner
 
 - Record the installed PWA starting offline (TASK-006).
-- Create the private GitHub repository (Q-010); Apple signing and a Firebase project
+- Push `main` to github.com/premluz/gallants (remote set); Apple signing and a Firebase project
   (TASK-007); a mid-range phone run (TASK-008).
 
 ## Top risks
