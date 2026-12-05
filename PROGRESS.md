@@ -14,25 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-003 (2026-12-05) Local Git repository and pre-commit check created
-
-Task: TASK-004. Agent: Fable 5.2 (architect).
-
-Done: on the owner's instruction, initialised a Git repository in the project folder on
-branch `main`. First commit 5de32d4 holds the 51 files of TASK-001 and TASK-002 unchanged.
-Added `.gitignore`, and `.githooks/pre-commit`, which runs
-`python3 tools/gmem.py validate --strict` and `python3 -m unittest discover -s tools/tests`.
-Set `core.hooksPath` to `.githooks` in this clone. FACT-009 superseded by FACT-011.
-
-Verified: the hook run by hand printed "0 error(s), 0 warning(s)" and "Ran 8 tests ... OK",
-exit 0. A commit that staged a Markdown file without front matter under `docs/` was
-rejected: the hook printed 2 errors (front-matter, stale-index), `git commit` exited 1 and
-the history stayed at one commit. The probe file was then removed.
-
-Not verified: no remote exists, so nothing checks changes on a server (Q-010). The hook
-can be skipped with `--no-verify` and is inactive in a clone until `core.hooksPath` is set.
-It checks the working tree, not the staged content.
-
 ## PROG-004 (2026-12-05) Monorepo scaffolded
 
 Task: TASK-005. Agent: Fable 5.2 (architect).
@@ -339,3 +320,19 @@ radius because reach is measured from the cell edge; a Marshal sees them in the
 "further" band, so this is visible, not hidden. Bands can invert by up to two cell
 diagonals in theory, 1.2 measured. Not done: the PostGIS comparison (Q-014) and a
 phone timing.
+
+## PROG-018 (2026-12-05) TASK-011: local matching compared with PostGIS
+
+Task: TASK-011 (EXP-006). Agent: Opus 5.5. The owner chose Colima (Q-014); Colima and
+the Docker CLI were installed with Homebrew.
+
+Done: `infra/postgis/Dockerfile` (official postgres image plus PostGIS from the
+PostgreSQL apt repository, because the PostGIS image is amd64 only).
+`pnpm --filter @gallants/keep run compare:postgis` builds it, starts a throwaway
+container with no published port, loads the seeded city, runs PostGIS's matching and
+Quest search, compares with the local code and removes the container. It fails if any
+disagreement is wider than 100 m.
+
+Verified: the comparison passed (FACT-027): every disagreement lies within 51 m of a
+radius boundary or is a swap of Quests within 17 m of each other, from ellipsoid versus
+sphere; bands never disagreed. `pnpm run check` passes (105 tests).

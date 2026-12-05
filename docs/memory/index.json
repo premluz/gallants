@@ -59,7 +59,7 @@
     "DOC-003"
    ],
    "summary": "The next concrete action for whoever picks up the work, and what the last session left unfinished.",
-   "sha256": "628008f41870dbf6a640e27e66a4a7d46087a9440f5065439115405fed464b07",
+   "sha256": "62cf6609bb50062c2d41201d9e756e471f6b1decbfb05d5df18fb83024235e44",
    "defines": [
     "DOC-005"
    ]
@@ -81,10 +81,9 @@
     "DOC-008"
    ],
    "summary": "Append-only log of what was done and what was verified. Newest last. Older entries are archived automatically.",
-   "sha256": "9caea766ad3166c6fcc2b67c9456478d693b703b4c148077d42305cce2f400be",
+   "sha256": "45ec30ecaccbfa1aedfe34c5b7a7cbbb38812143f0b39f174ded934fa2f014fc",
    "defines": [
     "DOC-004",
-    "PROG-003",
     "PROG-004",
     "PROG-005",
     "PROG-006",
@@ -98,7 +97,8 @@
     "PROG-014",
     "PROG-015",
     "PROG-016",
-    "PROG-017"
+    "PROG-017",
+    "PROG-018"
    ]
   },
   {
@@ -170,7 +170,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "f0ffe87c736677a673c8cdc16e833e9538859ae4cfa7a72f2b3d241b8ea0e1a8",
+   "sha256": "ed20e8c97999b2e667b9717f88ef6c138d9d0a3c987159546b868f11e5f1b9d7",
    "defines": [
     "DOC-003",
     "TASK-001",
@@ -676,10 +676,11 @@
    ],
    "related": [],
    "summary": "Archived progress for 2026-12. Not loaded by default; search with --include-archive.",
-   "sha256": "2358def9634068f5b5da0a9b5a87b1b44ffb6bfd50e5c4019bb2a863aeeeff8a",
+   "sha256": "573b1a60b484b1d1c40b3034963efb371f482845deb2e4080d9a0c4a9116c8d6",
    "defines": [
     "PROG-001",
-    "PROG-002"
+    "PROG-002",
+    "PROG-003"
    ]
   },
   {
@@ -696,7 +697,7 @@
    ],
    "related": [],
    "summary": "Archived questions for 2026. Not loaded by default; search with --include-archive.",
-   "sha256": "a909184db4b94bfa9ad88d50a102fd8939fc768e15bec29cbd2b0db416afcd15",
+   "sha256": "d930b736a7d24a2ffecad43be3665125a4338d2feb818213514dbfcc42e2837e",
    "defines": [
     "Q-001",
     "Q-002",
@@ -705,7 +706,8 @@
     "Q-005",
     "Q-006",
     "Q-007",
-    "Q-008"
+    "Q-008",
+    "Q-009"
    ]
   },
   {
@@ -812,7 +814,7 @@
     "ADR-005"
    ],
    "summary": "Verified findings with source, retrieval date and confidence. Only facts with provenance belong here.",
-   "sha256": "f70a623a7426fa32304f14745d65a24d8e0fa1a19b2feb0459f6ea7786365d57",
+   "sha256": "d10dc8c6969996d5d3a138c341d92818b5af46e3b2173d44d5268471c3442cb4",
    "defines": [
     "DOC-010",
     "FACT-001",
@@ -837,7 +839,8 @@
     "FACT-023",
     "FACT-024",
     "FACT-025",
-    "FACT-026"
+    "FACT-026",
+    "FACT-027"
    ]
   },
   {
@@ -883,10 +886,9 @@
     "DOC-002"
    ],
    "summary": "Open questions for the owner, each with the default agents take until it is answered.",
-   "sha256": "f0d85ef3814b0362ec06eea435c970b5a8ad502e24bae2381667ec3a3476693d",
+   "sha256": "06a1e1d1360be3b5dd7987b66ae567782aa353b3fb5d598bbe0be626a437b20b",
    "defines": [
     "DOC-011",
-    "Q-009",
     "Q-010",
     "Q-011",
     "Q-012",

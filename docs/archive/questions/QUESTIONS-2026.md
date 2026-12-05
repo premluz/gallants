@@ -78,3 +78,10 @@ Moved here by `tools/gmem.py archive`. IDs stay valid. Do not edit.
 - default: Any EU provider of ordinary virtual servers; nothing provider-specific is used,
   so the choice can be made at TASK-010. See SPEC-006.
 
+### Q-009: Is the beta invite-only, and where is the pilot area?
+- status: answered
+- answered: 2026-12-05
+- resolution: FACT-020
+- asked: 2026-12-05
+- default: Invite-only, one pilot Chapter, opened wider after the first review.
+

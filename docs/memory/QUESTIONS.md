@@ -15,13 +15,6 @@ An open question keeps its uncertainty visible. Each one states the default that
 proceeds on. To answer: record the answer in an ADR, fact or spec, then set
 `status: answered`, `answered: <date>` and `resolution: <ID>`.
 
-### Q-009: Is the beta invite-only, and where is the pilot area?
-- status: answered
-- answered: 2026-12-05
-- resolution: FACT-020
-- asked: 2026-12-05
-- default: Invite-only, one pilot Chapter, opened wider after the first review.
-
 ### Q-010: Where should the Git repository live?
 - status: answered
 - answered: 2026-12-05
@@ -73,7 +66,9 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
   reviewed plugin offers Ed25519.
 
 ### Q-014: How should a PostgreSQL with PostGIS be provided for EXP-004 and EXP-006?
-- status: open
+- status: answered
+- answered: 2026-12-05
+- resolution: FACT-027
 - asked: 2026-12-05
 - context: TASK-011 must compare local cell matching with PostGIS, and TASK-009 needs a
   containerized Keep. The build machine has no container runtime and no PostgreSQL.

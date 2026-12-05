@@ -16,7 +16,7 @@ Rewritten, not appended to, whenever the next action changes. Keep under 60 line
 
 ## Last session
 
-2026-12-05, Opus 5.5: CI workflow (PROG-011); TASK-009 (PROG-012 to 016); TASK-011 (PROG-017).
+2026-12-05, Opus 5.5: CI workflow (PROG-011); TASK-009 (PROG-012 to 016); TASK-011 (PROG-017, 018).
 
 ## Next concrete action
 
@@ -34,14 +34,14 @@ In a fresh clone first run `git config core.hooksPath .githooks` and `pnpm insta
 
 ## Can start without the owner
 
-TASK-009 (PROG-016): Safari, phones, `subscribe` (WebSocket dep), container (Q-014).
-TASK-011 (PROG-017): PostGIS comparison (Q-014) and phone timing.
+TASK-009 (PROG-016): containerized Keep (Colima is installed, FACT-027), then Safari,
+phones, `subscribe` (WebSocket dep). TASK-011 (PROG-018): only the phone timing left.
 
 ## Watch out
 
 - Verifying 10,000 events: 9.3 s in Node.js, 2.6 to 3.9 s in desktop browsers, budget
   5 s on a phone (PROG-006). Do not verify on every rebuild.
-- New machine: `pnpm exec playwright install chromium firefox webkit` first.
+- New machine: `pnpm exec playwright install chromium firefox webkit`; Docker: `colima start`.
 - Protocol authority and redaction rules (SPEC-003) need review at TASK-012.
 - After protocol changes run `pnpm --filter @gallants/protocol run vectors`.
 - Interface code: read DOC-015 first; never run `astryx init` (REQ-140). After a build,

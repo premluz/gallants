@@ -289,3 +289,21 @@ source only). Re-verify any fact older than 90 days before relying on it for a d
   distance) gave exactly the brute-force order in 200 searches. Matching time per Call,
   95th percentile and worst: Node.js 4.9 and 20.6 ms, Chromium 6.7 and 38.6 ms, WebKit
   4 and 9 ms.
+
+### FACT-027: Container runtime installed; PostGIS agrees with local matching, 2026-12-05
+- status: current
+- source: Prez chose Colima in the agent session of 2026-12-05 (Q-014); `brew install
+  colima docker`; Docker Hub tag metadata for postgis/postgis and postgres;
+  `pnpm --filter @gallants/keep run compare:postgis` on the build machine
+- retrieved: 2026-12-05
+- confidence: high for the setup, medium for the comparison (one seeded city)
+- note: Colima 0.10.3 (aarch64 VM, 2 CPUs, 2 GiB), Docker client 29.10.1, engine
+  29.5.2; started by hand, not as a login service. postgis/postgis:18-3.7 is published
+  for amd64 only, so `infra/postgis/Dockerfile` adds `postgresql-18-postgis-3` from the
+  PostgreSQL apt repository to the official multi-architecture `postgres:18-bookworm`
+  (pinned by digest sha256:e742a266...); it runs PostGIS 3.7.0 natively. Comparison on
+  FACT-026's seeded city, 200 Calls and 200 Quest searches: PostGIS (WGS84 ellipsoid,
+  `ST_GeomFromGeoHash`, bands from cell equality and `ST_Touches`) and the local code
+  (sphere) differ in 108 member and 69 Quest memberships, all within 50.7 m of the
+  radius boundary; 136 searches order near-equal Quests differently, by at most 17.4 m;
+  no band disagreed.

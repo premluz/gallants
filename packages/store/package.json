@@ -5,7 +5,9 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./wasm": "./src/wasm-driver.ts"
+    "./wasm": "./src/wasm-driver.ts",
+    "./geo": "./src/geo/index.ts",
+    "./geo-testing": "./src/geo/testing/index.ts"
   },
   "dependencies": {
     "@gallants/protocol": "workspace:*",

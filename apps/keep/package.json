@@ -11,6 +11,7 @@
     "@types/node": "26.6.11"
   },
   "scripts": {
-    "start": "node src/main.ts"
+    "start": "node src/main.ts",
+    "compare:postgis": "node src/geo/compare-postgis.ts"
   }
 }
