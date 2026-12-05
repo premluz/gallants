@@ -18,3 +18,13 @@ createRoot(container).render(
     <App />
   </StrictMode>,
 );
+
+// A build-time constant: ordinary builds drop the self-check and its plugins entirely.
+if (import.meta.env.VITE_SHELL_SELFCHECK === "1") {
+  import("./platform/shellSelfCheck.ts")
+    .then(({ runShellSelfCheck }) => runShellSelfCheck())
+    .catch((error: unknown) => {
+      console.error("[exp002] self-check failed", error);
+      throw error;
+    });
+}

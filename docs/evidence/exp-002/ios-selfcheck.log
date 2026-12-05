@@ -1,0 +1,14 @@
+# EXP-002 iOS self-check, 2026-12-05T20:37:13Z
+# simulator: iPhone SE (3rd generation), iOS 17.5; Xcode 27.2
+## uninstalled
+## installed
+## launch 1
+⚡️  [info] - [exp002] platform=ios
+⚡️  [info] - [exp002] secure-storage found fingerprint=4de388ea5739618c
+⚡️  [info] - [exp002] sqlite launches=1
+⚡️  [info] - [exp002] done
+## launch 2
+⚡️  [info] - [exp002] platform=ios
+⚡️  [info] - [exp002] secure-storage found fingerprint=4de388ea5739618c
+⚡️  [info] - [exp002] sqlite launches=2
+⚡️  [info] - [exp002] done

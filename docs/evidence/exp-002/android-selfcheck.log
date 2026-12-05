@@ -1,0 +1,23 @@
+# EXP-002 Android self-check, 2026-12-05T20:50:01Z
+# emulator: sdk_gphone64_arm64, Android 14, system WebView versionName=113.0.5672.136
+## installed (after uninstall)
+## launch 1
+Displayed org.gallants.exp002/.MainActivity for user 0: +1s422ms
+[exp002] platform=android
+[exp002] secure-storage created fingerprint=f4144ef8598f0334
+[exp002] sqlite launches=1
+[exp002] done
+## launch 2
+Displayed org.gallants.exp002/.MainActivity for user 0: +906ms
+[exp002] platform=android
+[exp002] secure-storage found fingerprint=f4144ef8598f0334
+[exp002] sqlite launches=2
+[exp002] done
+## uninstalled
+## reinstalled
+## launch 3
+Displayed org.gallants.exp002/.MainActivity for user 0: +1s462ms
+[exp002] platform=android
+[exp002] secure-storage created fingerprint=bd71ef2983bb7824
+[exp002] sqlite launches=1
+[exp002] done

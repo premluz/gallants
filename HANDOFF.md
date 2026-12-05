@@ -16,41 +16,41 @@ Rewritten, not appended to, whenever the next action changes. Keep under 60 line
 
 ## Last session
 
-2026-12-05, Opus 5.5: Astryx web shell and PWA (TASK-006, 3 of 4 criteria, PROG-007).
+2026-12-05, Opus 5.5: TASK-006 (PROG-007), TASK-007 on simulators (PROG-008).
 
 ## Next concrete action
 
-1. Owner, five minutes: finish TASK-006. Run `pnpm --filter @gallants/web run build`
-   and `pnpm --filter @gallants/web run preview`, install the app from Chrome's address
-   bar, stop the preview server, start the installed app and record it. Agents cannot
-   install a PWA headless. Then any agent: TASK-007 on the same build.
-2. TASK-008 cannot finish before TASK-007: run the `packages/protocol` tests and the
-   10,000-event benchmark in the shell's web view on a mid-range phone, record the
-   numbers, then close or fail it. Node.js, Chromium and WebKit are done (PROG-006).
-3. Owner: TASK-003. Most useful now: Q-007 (accept the proposals or name changes, now
-   including ADR-015 and ADR-016), Q-012 (verification speed) and Q-010 (remote).
+1. Owner, five minutes, to finish TASK-006: build and `preview` `apps/web`, install the
+   app from Chrome, stop the server, start the installed app and record it. Agents
+   cannot install a PWA headless.
+2. TASK-007: background sync tick (`@capacitor/background-runner`), then push and real
+   devices once the owner provides Apple signing and a Firebase project (PROG-008).
+3. TASK-008 needs a phone: run the protocol tests and the 10,000-event benchmark in
+   the shell's web view, then close or fail it (PROG-006).
+4. Owner: TASK-003. Most useful: Q-007 (accept proposals, ADR-015 and ADR-016 too),
+   Q-013 (key handling), Q-012 (verification speed) and Q-010 (remote).
 
 In a fresh clone first run `git config core.hooksPath .githooks` and `pnpm install`.
 `pnpm run check` must pass before every commit; the hook does not run it yet.
 
 ## Can start without the owner
 
-TASK-007. TASK-009 and TASK-011 wait for TASK-008. No feature work yet (see below).
+TASK-007's background tick. TASK-009 and TASK-011 wait for TASK-008. No feature work.
 
 ## Watch out
 
 - Verifying 10,000 events: 9.3 s in Node.js, 2.6 to 3.9 s in desktop browsers, budget
   5 s on a phone (PROG-006). Do not verify on every rebuild.
 - New machine: `pnpm exec playwright install chromium webkit` before `pnpm run check`.
-- The authority, revocation and redaction rules in `packages/protocol` (SPEC-003) need
-  review at TASK-012 before r1 relies on them.
-- After changing protocol behavior run `pnpm --filter @gallants/protocol run vectors`;
-  a test fails if the published vectors are stale.
+- Protocol authority and redaction rules (SPEC-003) need review at TASK-012.
+- After protocol changes run `pnpm --filter @gallants/protocol run vectors`.
 - Interface code: read DOC-015 first; never run `astryx init` (REQ-140). After a build,
   `pnpm --filter @gallants/web run evidence` refreshes `docs/evidence/exp-001/`.
 - The service worker skips waiting and claims clients; REQ-136's safe update is r1 work.
-- Every ADR except ADR-001 and ADR-012 is a proposal. Experiments may proceed under them;
-  r1 feature work may not start before TASK-012.
+- Shell: build web with `VITE_SHELL_SELFCHECK=1`, then `pnpm exec cap sync` in
+  `apps/mobile`. Android needs `JAVA_HOME=/opt/homebrew/opt/openjdk@21`. Debug builds
+  log plugin arguments, secrets included (PROG-008).
+- Only ADR-001 and ADR-012 are accepted; r1 feature work waits for TASK-012.
 - The protocol comparison in ADR-010 is unverified. Verify before quoting it.
 - Use invented people and places in every fixture.
 

@@ -97,3 +97,16 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
   without verifying them again. Measure on a phone before choosing anything heavier.
   The owner said on 2026-12-05 to proceed on best judgment, so work continues on this
   default; it is not yet a recorded decision.
+
+### Q-013: Must the private key stay out of the web layer, and survive an uninstall?
+- status: open
+- asked: 2026-12-05
+- context: EXP-002 expects a key that "is not readable from the web layer", but the
+  protocol core signs in JavaScript (ADR-016), so the web layer must read the key to
+  sign. Ed25519 is not offered by the iOS Secure Enclave. Measured in PROG-008: the iOS
+  Keychain kept the stored value after an uninstall, Android removed it with the app.
+  Decide at TASK-012 with SPEC-004 (privacy) and the recovery bundle.
+- default: For r0 the key is held by the secure storage plugin and read into the web
+  layer only to sign. Treat survival across an uninstall as unwanted: the app clears its
+  Keychain items on the first launch after an install. Revisit native signing if a
+  reviewed plugin offers Ed25519.

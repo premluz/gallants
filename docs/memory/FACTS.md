@@ -157,3 +157,19 @@ source only). Re-verify any fact older than 90 days before relying on it for a d
   excluded from it by exact version. Their install scripts, and esbuild's, are denied:
   they only print a nudge to run `init` or check a binary vite 8 does not use. Vite 8
   needs no React plugin for JSX: its built-in transform takes `oxc.jsx.runtime`.
+
+### FACT-018: Native shell versions pinned on 2026-12-05
+- status: current
+- source: npm registry metadata (versions, release dates, peer and regular dependencies);
+  the READMEs of `capacitor-secure-storage-plugin` and `@capacitor-community/sqlite` on
+  GitHub; builds and runs recorded in PROG-008
+- retrieved: 2026-12-05
+- confidence: medium
+- note: `@capacitor/core`, `cli`, `ios` and `android` 8.3.7; `capacitor-secure-storage-plugin`
+  0.14.2 (iOS Keychain, Android Keystore with SharedPreferences); `@capacitor-community/sqlite`
+  8.1.1 (uses SQLCipher, which carries Apple export-compliance reporting). Capacitor 9.0.0
+  was not chosen: the SQLite plugin targets 8, `@aparajita/capacitor-secure-storage` 8.0.1
+  pulls Capacitor 8 as a regular dependency, and 9.1.0 was under the release-age gate.
+  The Capacitor CLI cannot read a `capacitor.config.ts` with TypeScript 7, so the config
+  is JSON. Android builds use OpenJDK 21 from Homebrew via JAVA_HOME; Gradle itself
+  installed SDK Build-Tools 35. The owner approved these on 2026-12-05.

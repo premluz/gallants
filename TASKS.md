@@ -100,15 +100,19 @@ automatically.
   start it with the network off, recorded; a headless browser cannot install a PWA.
 
 ### TASK-007: Run EXP-002, the same bundle in a native shell
-- status: todo
+- status: in_progress
 - phase: r0
-- owner: unassigned
+- owner: opus
 - depends: TASK-006
 - implements: EXP-002, ADR-005, REQ-137
 - acceptance:
   - [ ] The EXP-001 bundle runs on a real iOS and a real Android device with no screen code in `apps/mobile`
   - [ ] Secure key storage, native SQLite, background sync tick and push wake-up each demonstrated
   - [ ] Cold start and scroll measurements recorded against REQ-142
+- evidence: PROG-008 (partial)
+- note: The bundle runs unchanged on iOS simulators and an Android emulator; secure
+  storage and SQLite work and persist (PROG-008). Open: real devices, background sync
+  tick, push wake-up (needs Apple signing and a Firebase project), measurements, Q-013.
 
 ### TASK-008: Run EXP-003, protocol core
 - status: blocked

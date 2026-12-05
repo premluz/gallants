@@ -1,0 +1,8 @@
+{
+  "appId": "org.gallants.exp002",
+  "appName": "Gallants",
+  "webDir": "../web/dist",
+  "ios": {
+    "contentInset": "always"
+  }
+}
