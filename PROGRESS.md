@@ -301,3 +301,21 @@ Verified: `pnpm run check` passes (20 files, 73 tests). Over real HTTP through t
 Finding: HTTP clients reuse connections, so cutting once per connection almost never
 fired; the proxy cuts per chunk. Open: `hello` (signed challenge, scope list) and
 `subscribe` (WebSocket) are not built; no container; no browser run yet.
+
+## PROG-014 (2026-12-05) TASK-009: 50,000 events stored and queried in Chromium
+
+Task: TASK-009 (EXP-004). Agent: Opus 5.5.
+
+Done: a storage probe runs in a dedicated worker on OPFS (`opfs-sahpool`): it signs
+events, stores them through `LocalStore.sync` from a paged source, times queries and
+the read model, closes, reopens and counts, and reads the storage estimate. A
+1,000-event run is part of `pnpm run check` (project `browser-opfs`); the 50,000-event
+run is `pnpm run probe:store`. SQL drivers gained `close()`; the WebAssembly module and
+the pool are initialized once per worker.
+
+Verified: `pnpm run check` passes (21 files, 74 tests). `pnpm run probe:store` passed
+in Chromium; the measurements are FACT-024.
+
+Finding: Playwright's WebKit has no OPFS at all, so OPFS tests run in Chromium only
+(reason in `vitest.config.ts`). Still open for the storage criterion: real Safari,
+Firefox and mobile browsers, persistence requests and eviction behavior.

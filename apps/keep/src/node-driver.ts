@@ -44,5 +44,6 @@ export function openNodeDriver(path: string): SqlDriver {
         throw error;
       }
     },
+    close: () => db.close(),
   };
 }

@@ -9,7 +9,8 @@
   "scripts": {
     "lint": "biome check .",
     "typecheck": "tsc --noEmit && tsc --noEmit -p apps/web && tsc --noEmit -p apps/keep",
-    "test": "vitest run",
+    "test": "vitest run --project node --project browser --project browser-opfs",
+    "probe:store": "vitest run --project store-probe --silent=false",
     "check": "pnpm run lint && pnpm run typecheck && pnpm run test"
   },
   "devDependencies": {

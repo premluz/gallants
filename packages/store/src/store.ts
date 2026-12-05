@@ -72,6 +72,14 @@ export class LocalStore {
     return row === undefined ? 0 : integer(row, "n");
   }
 
+  countEntity(entity: string): number {
+    const [row] = this.db.all(
+      "select count(*) as n from events where entity = ?",
+      [entity],
+    );
+    return row === undefined ? 0 : integer(row, "n");
+  }
+
   /** Push first so the Keep sees this device's changes, then pull every scope. */
   async sync(
     transport: KeepTransport,

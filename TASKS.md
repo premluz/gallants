@@ -140,9 +140,9 @@ automatically.
 - implements: EXP-004, ADR-006, REQ-045, REQ-046, REQ-047, REQ-048, REQ-049
 - acceptance:
   - [ ] TEST-007, TEST-008 and TEST-009 pass against a containerized Keep with random network cuts
-  - [ ] 50,000 events stored and queried in a browser
+  - [x] 50,000 events stored and queried in a browser (PROG-014, FACT-024)
   - [ ] Storage behavior per browser measured and recorded as facts
-- evidence: PROG-012, PROG-013 (partial)
+- evidence: PROG-012, PROG-013, PROG-014 (partial)
 
 ### TASK-010: Run EXP-005, Keep portability
 - status: todo

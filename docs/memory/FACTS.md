@@ -243,3 +243,19 @@ source only). Re-verify any fact older than 90 days before relying on it for a d
   (`installOpfsSAHPoolVfs`), which works only in a dedicated worker and needs no
   cross-origin isolation headers; the plain `opfs` VFS needs COOP/COEP headers. The
   README asks Vite users to exclude the package from dependency pre-bundling.
+
+### FACT-024: Browser storage measured for EXP-004 (headless Chromium), 2026-12-05
+- status: current
+- source: `pnpm run probe:store` on the build machine (Apple silicon Mac), headless
+  Chromium 159.0.8154.6 from Playwright 1.65.2; diagnostic in Playwright WebKit 2388
+- retrieved: 2026-12-05
+- confidence: medium (one run, headless, desktop)
+- note: Chromium, OPFS `opfs-sahpool` in a dedicated worker, 50,000 report events:
+  signing 13.9 s; pull, verify and store through `LocalStore.sync` in 500-event pages
+  42.9 s (about 0.86 ms per event); count 46 ms; count by type 4 ms; entity lookup
+  1 ms; read model rebuild 1.1 s; all 50,000 present after closing and reopening;
+  usage grew by about 62 MB (about 1.2 KB per event); quota reported 10.8 GB;
+  `persisted()` false (no persistence requested, headless). Playwright's WebKit has no
+  origin private file system: `navigator.storage.getDirectory()` fails with
+  UnknownError in a worker. This says nothing yet about real Safari, which needs its
+  own run, nor about Firefox or mobile browsers.

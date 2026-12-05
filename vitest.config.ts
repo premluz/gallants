@@ -2,29 +2,65 @@ import { playwright } from "@vitest/browser-playwright";
 import { defineConfig } from "vitest/config";
 
 const TESTS = "**/src/**/*.test.ts";
+const BROWSER_TESTS = "**/src/**/*.browser.test.ts";
 // Property tests sign thousands of events in pure JavaScript, about 0.6 ms each.
 const TEST_TIMEOUT_MS = 60_000;
+const SQLITE_WASM = "@sqlite.org/sqlite-wasm";
 
-// The protocol core must behave identically in every runtime (REQ-011), so its tests
-// run in Node.js and in two browser engines. WebKit stands in for the iOS web view
-// until the mobile shell exists.
+type Engine = "chromium" | "webkit";
+
+/** A fresh object per project: Vitest names instances after the project. */
+const browsers = (engines: readonly Engine[]) => ({
+  enabled: true,
+  headless: true,
+  provider: playwright(),
+  instances: engines.map((browser) => ({ browser })),
+});
+
+// Playwright's WebKit runs in an ephemeral context with no origin private file system:
+// navigator.storage.getDirectory() itself fails (PROG-014). OPFS tests therefore run in
+// Chromium here; Safari is measured in the real browser.
+const OPFS_ENGINES: readonly Engine[] = ["chromium"];
+
 export default defineConfig({
   test: {
     projects: [
       {
-        test: { name: "node", include: [TESTS], testTimeout: TEST_TIMEOUT_MS },
+        test: {
+          name: "node",
+          include: [TESTS],
+          exclude: [BROWSER_TESTS, "**/node_modules/**"],
+          testTimeout: TEST_TIMEOUT_MS,
+        },
       },
       {
+        // The protocol core must behave identically in every runtime (REQ-011), so its
+        // tests run in Node.js and in two browser engines. WebKit stands in for the iOS
+        // web view until the mobile shell exists.
         test: {
           name: "browser",
           include: [`packages/protocol/${TESTS}`],
           testTimeout: TEST_TIMEOUT_MS,
-          browser: {
-            enabled: true,
-            headless: true,
-            provider: playwright(),
-            instances: [{ browser: "chromium" }, { browser: "webkit" }],
-          },
+          browser: browsers(["chromium", "webkit"]),
+        },
+      },
+      {
+        // SQLite's WebAssembly build must not be pre-bundled (its README).
+        optimizeDeps: { exclude: [SQLITE_WASM] },
+        test: {
+          name: "browser-opfs",
+          include: [`packages/store/${BROWSER_TESTS}`],
+          testTimeout: TEST_TIMEOUT_MS,
+          browser: browsers(OPFS_ENGINES),
+        },
+      },
+      {
+        // EXP-004's 50,000-event storage probe; run on purpose with `pnpm run probe:store`.
+        optimizeDeps: { exclude: [SQLITE_WASM] },
+        test: {
+          name: "store-probe",
+          include: ["packages/store/src/**/*.probe.ts"],
+          browser: browsers(OPFS_ENGINES),
         },
       },
     ],

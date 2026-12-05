@@ -12,6 +12,7 @@ export interface SqlDriver {
   run(sql: string, params?: readonly SqlValue[]): void;
   all(sql: string, params?: readonly SqlValue[]): Row[];
   transaction<T>(work: () => T): T;
+  close(): void;
 }
 
 export function text(row: Row, column: string): string {
