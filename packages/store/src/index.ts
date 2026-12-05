@@ -13,6 +13,7 @@ export {
 export type { Rejection, SyncStatus } from "./status.ts";
 export { LocalStore, type SyncReport } from "./store.ts";
 export {
+  type HelloSession,
   type KeepTransport,
   type PullPage,
   type PushOutcome,

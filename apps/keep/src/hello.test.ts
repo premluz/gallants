@@ -1,0 +1,69 @@
+import { signHello } from "@gallants/protocol";
+import { BRAN, DARA, EDDA } from "@gallants/protocol/testing";
+import { afterEach, describe, expect, test } from "vitest";
+import { SESSION } from "./sessions.ts";
+import { closeAll, httpFixture } from "./testing/http-fixture.ts";
+import { CIRCLE, report, steward, warden } from "./testing/scenario.ts";
+
+afterEach(closeAll);
+
+async function challengeFrom(keep: string): Promise<string> {
+  const body: unknown = await (await fetch(`${keep}/hello`)).json();
+  if (typeof body !== "object" || body === null || !("challenge" in body)) {
+    throw new Error("no challenge");
+  }
+  return String(body.challenge);
+}
+
+function postHello(keep: string, proof: object): Promise<Response> {
+  return fetch(`${keep}/hello`, {
+    method: "POST",
+    body: JSON.stringify(proof),
+  });
+}
+
+describe("hello (SPEC-005)", () => {
+  test("a wrong signature and a reused challenge are both refused", async () => {
+    const { transport } = await httpFixture(DARA, null);
+    const challenge = await challengeFrom(transport.keep);
+    const forged = {
+      persona: DARA.publicKey,
+      challenge,
+      signature: signHello(challenge, EDDA.secretKey),
+    };
+    expect((await postHello(transport.keep, forged)).status).toBe(401);
+    const genuine = {
+      ...forged,
+      signature: signHello(challenge, DARA.secretKey),
+    };
+    expect((await postHello(transport.keep, genuine)).status).toBe(401);
+    const fresh = await challengeFrom(transport.keep);
+    const proof = {
+      ...genuine,
+      challenge: fresh,
+      signature: signHello(fresh, DARA.secretKey),
+    };
+    expect((await postHello(transport.keep, proof)).status).toBe(200);
+  });
+
+  test("scopes come from roles and authorship; other Circles are refused", async () => {
+    const { keep, transport } = await httpFixture(EDDA, null);
+    keep.push([steward, warden, report("hello-scopes", 1)]);
+    expect(keep.scopesFor(BRAN.publicKey)).toContain(CIRCLE);
+    expect(keep.scopesFor(DARA.publicKey)).toContain(CIRCLE);
+    expect(await transport.scopes()).toEqual([
+      "order",
+      `persona:${EDDA.publicKey}`,
+    ]);
+    await expect(transport.pull(CIRCLE, null)).rejects.toThrow(/403/);
+  });
+
+  test("an expired session fails once, then the client says hello again", async () => {
+    const { keepClock, transport } = await httpFixture(DARA, null);
+    const scope = `persona:${DARA.publicKey}`;
+    await transport.pull(scope, null);
+    keepClock.now += SESSION.sessionTtlMs;
+    await expect(transport.pull(scope, null)).rejects.toThrow(/401/);
+    expect((await transport.pull(scope, null)).events).toEqual([]);
+  });
+});

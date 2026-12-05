@@ -46,3 +46,27 @@ export function parsePullPage(input: unknown): PullPage {
   if (typeof more !== "boolean") throw new Error("pull answer lacks more");
   return { events, cursor, more };
 }
+
+/** The Keep's answer to `hello`: a bearer token and the scopes it may read. */
+export type HelloSession = { token: string; scopes: string[] };
+
+export function parseChallenge(input: unknown): string {
+  if (!isRecord(input) || typeof input.challenge !== "string") {
+    throw new Error("hello answer lacks a challenge");
+  }
+  return input.challenge;
+}
+
+export function parseHelloSession(input: unknown): HelloSession {
+  if (!isRecord(input) || typeof input.token !== "string") {
+    throw new Error("hello answer lacks a token");
+  }
+  const { scopes } = input;
+  if (
+    !Array.isArray(scopes) ||
+    !scopes.every((scope) => typeof scope === "string")
+  ) {
+    throw new Error("hello answer lacks a scope list");
+  }
+  return { token: input.token, scopes };
+}

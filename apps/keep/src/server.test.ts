@@ -1,17 +1,9 @@
-import { once } from "node:events";
-import { Server as HttpServer } from "node:http";
-import type { Server } from "node:net";
-import { HttpTransport, LocalStore } from "@gallants/store";
-import { openMemoryDriver } from "@gallants/store/wasm";
+import { DARA } from "@gallants/protocol/testing";
 import { afterEach, describe, expect, test } from "vitest";
-import { Keep } from "./keep.ts";
-import { openNodeDriver } from "./node-driver.ts";
-import { createKeepServer } from "./server.ts";
-import { startCuttingProxy } from "./testing/cutting-proxy.ts";
 import { allIds, syncUntilSettled } from "./testing/harness.ts";
+import { closeAll, httpFixture } from "./testing/http-fixture.ts";
 import {
   CIRCLE,
-  ROOT,
   report,
   reviewByBran,
   steward,
@@ -19,47 +11,10 @@ import {
   wardenRevoked,
 } from "./testing/scenario.ts";
 
-const LOOPBACK = "127.0.0.1";
-const open: Server[] = [];
+afterEach(closeAll);
 
-async function listen(server: Server): Promise<number> {
-  server.listen(0, LOOPBACK);
-  await once(server, "listening");
-  open.push(server);
-  const address = server.address();
-  if (address === null || typeof address === "string") {
-    throw new Error("server is not listening on a TCP port");
-  }
-  return address.port;
-}
-
-afterEach(async () => {
-  for (const server of open.splice(0)) {
-    server.close();
-    if (server instanceof HttpServer) server.closeAllConnections();
-  }
-});
-
-async function fixture(cut: { seed: number; cutRate: number } | null) {
-  const keep = new Keep(openNodeDriver(":memory:"), ROOT.publicKey);
-  const log: string[] = [];
-  const keepPort = await listen(
-    createKeepServer(keep, (line) => log.push(line)),
-  );
-  const proxy =
-    cut === null
-      ? null
-      : startCuttingProxy({ host: LOOPBACK, port: keepPort }, cut);
-  const port = proxy === null ? keepPort : await listen(proxy.server);
-  const clock = { now: 0 };
-  const device = new LocalStore(
-    await openMemoryDriver(),
-    ROOT.publicKey,
-    () => clock.now,
-  );
-  const transport = new HttpTransport(`http://${LOOPBACK}:${port}`);
-  return { keep, log, proxy, clock, device, transport };
-}
+const fixture = (cut: { seed: number; cutRate: number } | null) =>
+  httpFixture(DARA, cut);
 
 describe("the Keep over HTTP", () => {
   test("TEST-008 over a TCP proxy that cuts connections mid-stream", async () => {
@@ -98,14 +53,14 @@ describe("the Keep over HTTP", () => {
     ]);
   });
 
-  test("bad requests get an error status and are logged, not ignored", async () => {
+  test("bad or unauthenticated requests get an error status and are logged", async () => {
     const { log, transport } = await fixture(null);
     await expect(transport.pull(CIRCLE, "not-a-cursor")).rejects.toThrow(/400/);
     const response = await fetch(`${transport.keep}/push`, {
       method: "POST",
       body: "{",
     });
-    expect(response.status).toBe(400);
+    expect(response.status).toBe(401);
     expect(log).toHaveLength(2);
   });
 });

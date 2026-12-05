@@ -20,6 +20,7 @@ export {
   headerId,
   type SignedEvent,
 } from "./envelope.ts";
+export { HELLO_CONTEXT, signHello, verifyHello } from "./hello.ts";
 export { compareEvents } from "./order.ts";
 export {
   type Action,

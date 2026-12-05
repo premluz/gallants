@@ -29,11 +29,13 @@ const SCHEMA: readonly string[] = [
      scope text not null,
      type text not null,
      entity text not null,
+     author text not null,
      body text not null
    )`,
   "create index if not exists keep_events_scope on keep_events (scope, seq)",
   "create index if not exists keep_events_entity on keep_events (scope, entity)",
   "create index if not exists keep_events_type on keep_events (scope, type)",
+  "create index if not exists keep_events_author on keep_events (author)",
 ];
 
 function idOf(input: unknown): string {
@@ -64,6 +66,23 @@ export class Keep {
     return inputs.map((input) =>
       this.db.transaction(() => this.pushOne(input)),
     );
+  }
+
+  /**
+   * The scopes a persona may read, for `hello`. Circle membership is not modelled yet,
+   * so a Circle counts when the persona was granted a role in it or wrote to it.
+   */
+  scopesFor(persona: Hex): string[] {
+    const circles = this.db
+      .all(
+        `select distinct scope from keep_events
+         where scope like 'circle:%'
+           and (author = ? or (type = ? and json_extract(body, '$.payload.grantee') = ?))
+         order by scope`,
+        [persona, EVENT.roleGranted, persona],
+      )
+      .map((row) => text(row, "scope"));
+    return ["order", `persona:${persona}`, ...circles];
   }
 
   pull(scope: string, cursor: string | null): PullPage {
@@ -108,12 +127,13 @@ export class Keep {
     if (refusal !== null)
       return { id: event.id, status: "rejected", reason: refusal };
     this.db.run(
-      "insert into keep_events (id, scope, type, entity, body) values (?, ?, ?, ?, ?)",
+      "insert into keep_events (id, scope, type, entity, author, body) values (?, ?, ?, ?, ?, ?)",
       [
         event.id,
         event.header.scope,
         event.header.type,
         event.header.entity,
+        event.header.author,
         JSON.stringify(event),
       ],
     );

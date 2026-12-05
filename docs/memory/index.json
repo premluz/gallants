@@ -59,7 +59,7 @@
     "DOC-003"
    ],
    "summary": "The next concrete action for whoever picks up the work, and what the last session left unfinished.",
-   "sha256": "068605826ca9d192cd8804d9181cea1fc5070b9e20f38e233b2d653cea8e162b",
+   "sha256": "8bc471d7db407041db94c44f7c780c5d9ef87215005f90a56d1d8cb73ff1241d",
    "defines": [
     "DOC-005"
    ]
@@ -81,10 +81,9 @@
     "DOC-008"
    ],
    "summary": "Append-only log of what was done and what was verified. Newest last. Older entries are archived automatically.",
-   "sha256": "b5fb2eda9cf5e882c0501a1cf3db2a9903f4f513613cec34ca0e8d47574fd42c",
+   "sha256": "8c05826e0ee6d4a7ca779a025f2fbf1b2495ad64f00bf695a75f6fa9f654f595",
    "defines": [
     "DOC-004",
-    "PROG-001",
     "PROG-002",
     "PROG-003",
     "PROG-004",
@@ -98,7 +97,8 @@
     "PROG-012",
     "PROG-013",
     "PROG-014",
-    "PROG-015"
+    "PROG-015",
+    "PROG-016"
    ]
   },
   {
@@ -170,7 +170,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "698cc35c029214b30061ac29e3be81b45cc0fad3b4b41fe6425c5636f0b2493f",
+   "sha256": "81a91debce7fa8dc01fe0f8d03003fee0d03bdddf32122fa638b27535050295b",
    "defines": [
     "DOC-003",
     "TASK-001",
@@ -660,6 +660,25 @@
     "FACT-006",
     "FACT-009",
     "FACT-010"
+   ]
+  },
+  {
+   "path": "docs/archive/progress/PROGRESS-2026-12.md",
+   "id": "ARC-PROGRESS-2026-12",
+   "title": "Archived progress, 2026-12",
+   "type": "archive",
+   "status": "archived",
+   "owner": "gmem",
+   "date": "2026-12-05",
+   "updated": "",
+   "tags": [
+    "area/memory"
+   ],
+   "related": [],
+   "summary": "Archived progress for 2026-12. Not loaded by default; search with --include-archive.",
+   "sha256": "aba12a07302dc22746f30832d2c3fb213f8d230f18bad36d67d54f04ccf093e6",
+   "defines": [
+    "PROG-001"
    ]
   },
   {

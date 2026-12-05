@@ -1,98 +1,105 @@
-import {
-  createServer,
-  type IncomingMessage,
-  type Server,
-  type ServerResponse,
-} from "node:http";
+import { createServer, type IncomingMessage, type Server } from "node:http";
+import { HttpError, readJson, STATUS, send, stringField } from "./http-util.ts";
 import type { Keep } from "./keep.ts";
-
-/** Larger pushes must be split by the client; the outbox sends batches of 100. */
-export const MAX_BODY_BYTES = 4 * 1024 * 1024;
-
-const STATUS = {
-  ok: 200,
-  badRequest: 400,
-  notFound: 404,
-  tooLarge: 413,
-  internal: 500,
-} as const;
+import { type Session, Sessions } from "./sessions.ts";
 
 const CURSOR = /^\d+$/;
+const BEARER = /^Bearer ([0-9a-f]+)$/;
 
-class HttpError extends Error {
-  readonly status: number;
-  constructor(status: number, message: string) {
-    super(message);
-    this.status = status;
-  }
-}
+type Context = { keep: Keep; sessions: Sessions };
 
-async function readJson(request: IncomingMessage): Promise<unknown> {
-  const chunks: Buffer[] = [];
-  let size = 0;
-  for await (const chunk of request) {
-    if (!(chunk instanceof Buffer))
-      throw new HttpError(STATUS.badRequest, "unexpected body");
-    size += chunk.length;
-    if (size > MAX_BODY_BYTES)
-      throw new HttpError(STATUS.tooLarge, "body too large");
-    chunks.push(chunk);
-  }
-  try {
-    return JSON.parse(Buffer.concat(chunks).toString("utf8"));
-  } catch (error) {
+function sessionOf(context: Context, request: IncomingMessage): Session {
+  const match = BEARER.exec(request.headers.authorization ?? "");
+  const session =
+    match?.[1] === undefined ? null : context.sessions.check(match[1]);
+  if (session === null) {
     throw new HttpError(
-      STATUS.badRequest,
-      `body is not JSON: ${String(error)}`,
+      STATUS.unauthorized,
+      "say hello first: no valid session",
     );
   }
+  return session;
 }
 
-function send(response: ServerResponse, status: number, body: unknown): void {
-  response.writeHead(status, { "content-type": "application/json" });
-  response.end(JSON.stringify(body));
+async function hello(
+  context: Context,
+  request: IncomingMessage,
+): Promise<unknown> {
+  const body = await readJson(request);
+  const opened = context.sessions.open(
+    {
+      persona: stringField(body, "persona"),
+      challenge: stringField(body, "challenge"),
+      signature: stringField(body, "signature"),
+    },
+    (persona) => context.keep.scopesFor(persona),
+  );
+  if (opened === null) {
+    throw new HttpError(
+      STATUS.unauthorized,
+      "hello proof or challenge is not valid",
+    );
+  }
+  return { token: opened.token, scopes: opened.session.scopes };
 }
 
-async function route(keep: Keep, request: IncomingMessage): Promise<unknown> {
+function pull(context: Context, request: IncomingMessage, url: URL): unknown {
+  const session = sessionOf(context, request);
+  const scope = url.searchParams.get("scope");
+  const cursor = url.searchParams.get("cursor");
+  if (scope === null)
+    throw new HttpError(STATUS.badRequest, "pull needs a scope");
+  if (cursor !== null && !CURSOR.test(cursor)) {
+    throw new HttpError(STATUS.badRequest, `cursor ${cursor} is malformed`);
+  }
+  if (!session.scopes.includes(scope)) {
+    throw new HttpError(
+      STATUS.forbidden,
+      `scope ${scope} is not readable by this persona`,
+    );
+  }
+  return context.keep.pull(scope, cursor);
+}
+
+async function route(
+  context: Context,
+  request: IncomingMessage,
+): Promise<unknown> {
   const url = new URL(request.url ?? "/", "http://keep.invalid");
-  if (request.method === "POST" && url.pathname === "/push") {
+  const where = `${request.method} ${url.pathname}`;
+  if (where === "GET /hello")
+    return { challenge: context.sessions.challenge() };
+  if (where === "POST /hello") return hello(context, request);
+  if (where === "GET /pull") return pull(context, request, url);
+  if (where === "POST /push") {
+    sessionOf(context, request);
     const body = await readJson(request);
     if (!Array.isArray(body))
       throw new HttpError(STATUS.badRequest, "push takes a list");
-    return keep.push(body);
+    return context.keep.push(body);
   }
-  if (request.method === "GET" && url.pathname === "/pull") {
-    const scope = url.searchParams.get("scope");
-    const cursor = url.searchParams.get("cursor");
-    if (scope === null)
-      throw new HttpError(STATUS.badRequest, "pull needs a scope");
-    if (cursor !== null && !CURSOR.test(cursor)) {
-      throw new HttpError(STATUS.badRequest, `cursor ${cursor} is malformed`);
-    }
-    return keep.pull(scope, cursor);
-  }
-  throw new HttpError(
-    STATUS.notFound,
-    `no route ${request.method} ${url.pathname}`,
-  );
+  throw new HttpError(STATUS.notFound, `no route ${where}`);
 }
 
 /**
- * The sync endpoints of SPEC-005 over HTTP: push and pull. `hello` (proof of key
- * control and scope list) and `subscribe` (WebSocket) are not built yet (PROG-013).
+ * The SPEC-005 endpoints over HTTP: hello, push and pull. `subscribe` (WebSocket) is
+ * not built: Node.js has no WebSocket server without a new dependency (PROG-016).
  */
 export function createKeepServer(
   keep: Keep,
-  log: (line: string) => void,
+  options: { log: (line: string) => void; now: () => number },
 ): Server {
+  const context: Context = { keep, sessions: new Sessions(options.now) };
   return createServer((request, response) => {
-    route(keep, request).then(
+    route(context, request).then(
       (body) => send(response, STATUS.ok, body),
       (error: unknown) => {
         const status =
           error instanceof HttpError ? error.status : STATUS.internal;
         const message = error instanceof Error ? error.message : String(error);
-        log(`${request.method} ${request.url} -> ${status}: ${message}`);
+        options.log(
+          `${request.method} ${request.url} -> ${status}: ${message}`,
+        );
         send(response, status, { error: message });
       },
     );

@@ -14,22 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-001 (2026-12-05) Memory structure and tooling created
-
-Task: TASK-001. Agent: Fable 5.2 (architect).
-
-Done: created the instruction, state, handoff, task, progress, constitution, glossary,
-rules, tags, facts, questions and MCP proposal files, and the memory tool with validate,
-index, search, task, next-id, archive and closeout commands.
-
-Verified: `python3 -m unittest discover -s tools/tests` ran 8 tests, all passed.
-`python3 tools/gmem.py closeout` reported 0 errors and 0 warnings on this repository.
-`python3 tools/gmem.py task TASK-008` printed the task with its dependencies and the
-requirements and decisions to read, with file and line references.
-
-Not verified: behavior on Windows; behavior inside a Git repository with continuous
-checks (TASK-004). No MCP server exists; DOC-012 is a proposal only.
-
 ## PROG-002 (2026-12-05) Specification, decisions and first plan written
 
 Task: TASK-002. Agent: Fable 5.2 (architect).
@@ -330,3 +314,25 @@ Done: OPFS tests and the probe run in Chromium and Firefox; CI installs Firefox 
 Verified: the 1,000-event OPFS test passes in both; `pnpm run probe:store` passed in
 both with 50,000 events (FACT-025). Still open: real Safari, mobile browsers, and the
 behavior of persistence requests and eviction.
+
+## PROG-016 (2026-12-05) TASK-009: Keep `hello` and sessions
+
+Task: TASK-009 (EXP-004). Agent: Opus 5.5.
+
+Done: `GET /hello` issues a one-time challenge (60 s); `POST /hello` checks the
+persona's signature over a domain-separated digest (`signHello`, `verifyHello` in the
+protocol core, label `gallants/hello/v1`) and returns a bearer token (1 h) and the
+scopes the persona may read. Push and pull need the token; pull refuses other scopes
+with 403. `HttpTransport` takes the persona's key pair, says hello on first use and
+again after a 401.
+
+Verified: `pnpm run check` passes. Tests: a forged signature and a reused challenge
+are refused; scopes follow role grants and authorship, another Circle gets 403; an
+expired session fails once and the client recovers with a new hello. TEST-007 to
+TEST-009 still pass over HTTP with cuts.
+
+For TASK-012 (experimental choices, not decisions): the proof is not bound to a Keep
+identity, so a malicious Keep could relay a challenge from another Keep; Circle
+membership is approximated by role grants and authorship; scopes are fixed for a
+session, so a revoked role keeps read access until the session ends; sessions live in
+memory. `subscribe` is not built: a WebSocket server on Node.js needs a dependency.

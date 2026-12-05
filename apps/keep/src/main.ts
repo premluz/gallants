@@ -16,5 +16,8 @@ const keep = new Keep(
   openNodeDriver(required("KEEP_DB")),
   required("KEEP_ROOT"),
 );
-const server = createKeepServer(keep, (line) => console.error(line));
+const server = createKeepServer(keep, {
+  log: (line) => console.error(line),
+  now: Date.now,
+});
 server.listen(port, () => console.error(`Keep listening on port ${port}`));

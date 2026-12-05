@@ -1,14 +1,19 @@
-import type { SignedEvent } from "@gallants/protocol";
+import { type KeyPair, type SignedEvent, signHello } from "@gallants/protocol";
 import {
+  type HelloSession,
   type KeepTransport,
   type PullPage,
   type PushOutcome,
+  parseChallenge,
+  parseHelloSession,
   parsePullPage,
   parsePushOutcomes,
 } from "./wire.ts";
 
 /** A cut connection can hang rather than fail; this turns it into an error. */
 export const REQUEST_TIMEOUT_MS = 15_000;
+
+const UNAUTHORIZED = 401;
 
 async function answer(response: Response, what: string): Promise<unknown> {
   if (!response.ok) {
@@ -19,32 +24,80 @@ async function answer(response: Response, what: string): Promise<unknown> {
   return response.json();
 }
 
-/** The SPEC-005 batch endpoints over HTTPS. `keep` is the base URL, used for cursors. */
+/**
+ * The SPEC-005 endpoints over HTTPS. Says `hello` with the persona's key before the
+ * first request and again after the Keep ends the session. `keep` is the base URL,
+ * used for cursors.
+ */
 export class HttpTransport implements KeepTransport {
   readonly keep: string;
+  private readonly identity: KeyPair;
   private readonly fetcher: typeof fetch;
+  private session: HelloSession | null = null;
 
-  constructor(baseUrl: string, fetcher: typeof fetch = fetch) {
+  constructor(
+    baseUrl: string,
+    identity: KeyPair,
+    fetcher: typeof fetch = fetch,
+  ) {
     this.keep = baseUrl.replace(/\/$/, "");
+    this.identity = identity;
     this.fetcher = fetcher;
   }
 
+  /** The scopes the Keep lets this persona read; says hello if needed. */
+  async scopes(): Promise<string[]> {
+    return (await this.hello()).scopes;
+  }
+
   async push(events: readonly SignedEvent[]): Promise<PushOutcome[]> {
-    const response = await this.fetcher(`${this.keep}/push`, {
+    const body = await this.request("/push", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify(events),
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
-    return parsePushOutcomes(await answer(response, "push"));
+    return parsePushOutcomes(body);
   }
 
   async pull(scope: string, cursor: string | null): Promise<PullPage> {
     const query = new URLSearchParams({ scope });
     if (cursor !== null) query.set("cursor", cursor);
-    const response = await this.fetcher(`${this.keep}/pull?${query}`, {
+    return parsePullPage(await this.request(`/pull?${query}`, {}));
+  }
+
+  private async hello(): Promise<HelloSession> {
+    if (this.session !== null) return this.session;
+    const signal = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
+    const challenge = parseChallenge(
+      await answer(
+        await this.fetcher(`${this.keep}/hello`, { signal }),
+        "hello",
+      ),
+    );
+    const proof = {
+      persona: this.identity.publicKey,
+      challenge,
+      signature: signHello(challenge, this.identity.secretKey),
+    };
+    const response = await this.fetcher(`${this.keep}/hello`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(proof),
+      signal,
+    });
+    this.session = parseHelloSession(await answer(response, "hello"));
+    return this.session;
+  }
+
+  private async request(path: string, init: RequestInit): Promise<unknown> {
+    const { token } = await this.hello();
+    const response = await this.fetcher(`${this.keep}${path}`, {
+      ...init,
+      headers: { ...init.headers, authorization: `Bearer ${token}` },
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
-    return parsePullPage(await answer(response, "pull"));
+    // The Keep forgot the session (restart or expiry): the next call says hello again.
+    if (response.status === UNAUTHORIZED) this.session = null;
+    return answer(response, path.split("?")[0] ?? path);
   }
 }
