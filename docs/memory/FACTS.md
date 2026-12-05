@@ -187,3 +187,23 @@ source only). Re-verify any fact older than 90 days before relying on it for a d
   the debug APK. The iOS simulator refuses BGTaskScheduler requests
   (BGTaskSchedulerErrorDomain code 1); Android's WorkManager refuses a forced run before
   the first interval has passed.
+
+### FACT-020: Owner answers to the open questions (TASK-003), 2026-12-05
+- status: current
+- source: Prez, answers given in the agent session of 2026-12-05, choosing among options
+  that each stated the default from DOC-011
+- retrieved: 2026-12-05
+- confidence: high
+- note: Every default in DOC-011 was confirmed as written. Q-001: no direct messaging in
+  the beta. Q-002: design to GDPR and host in the EU; country and operator decided before
+  real users (TASK-024). Q-003: anyone may report, through a public form with abuse
+  limits, as may members. Q-004: Accolade vouching plus Steward approval, no identity
+  documents, sensitive Calls need a named verified Gallant. Q-005: English and Polish.
+  Q-006: the glossary DOC-007 is accepted. Q-007: the proposed ADRs are endorsed as the
+  working direction; each is accepted or changed at the TASK-012 gate on experiment
+  evidence. Q-008: hosting chosen at TASK-010. Q-009: invite-only, one pilot Chapter, place
+  named later. Q-010: a private GitHub repository created by the owner. Q-011: not an
+  emergency service; refer out. Q-012: verify each event once on arrival in a background
+  worker and store the result. Q-013: the key is read into the web layer only to sign;
+  the app clears leftover Keychain items on first launch after an install. The
+  constitution DOC-006 is accepted as written.

@@ -59,7 +59,7 @@
     "DOC-003"
    ],
    "summary": "The next concrete action for whoever picks up the work, and what the last session left unfinished.",
-   "sha256": "8951468a9d1ae56f91912236e720168baf138919ea2ab815221df8ea34c301e6",
+   "sha256": "75c5f24f3238b7a01e07097e1bd886b1005ca5cdce4be184fe49a0a5987e75e1",
    "defines": [
     "DOC-005"
    ]
@@ -81,7 +81,7 @@
     "DOC-008"
    ],
    "summary": "Append-only log of what was done and what was verified. Newest last. Older entries are archived automatically.",
-   "sha256": "559d458cc900101ffbcf065d051fc8d8dc294573a8f6893b711a1dbaeac08877",
+   "sha256": "4f91a95d248c428522c03f3eb9d59075eda15364ac37f86e3b4cb9173a458be8",
    "defines": [
     "DOC-004",
     "PROG-001",
@@ -92,7 +92,8 @@
     "PROG-006",
     "PROG-007",
     "PROG-008",
-    "PROG-009"
+    "PROG-009",
+    "PROG-010"
    ]
   },
   {
@@ -116,7 +117,7 @@
     "SPEC-001"
    ],
    "summary": "Where Gallants is right now: phase, what exists, what is decided, what is only proposed, risks and where to look next.",
-   "sha256": "84a7d250e081ac605d1fe076d0285591f4c5c622c411d057a15cfdce92797e0d",
+   "sha256": "735dc37c6ac17558df00b2ed45ad90cb2b61b04d6a6dd9f9f952aa374f493069",
    "defines": [
     "DOC-002"
    ]
@@ -164,7 +165,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "d364bb80746b7a29e8e6889a6ceb561e3ea9209cd568b0b327b3ba421a1bd5b5",
+   "sha256": "ff9ecbc1d1763fac9b136cb47fcba8ce312ef6229206d89dea2247ef64f06dc6",
    "defines": [
     "DOC-003",
     "TASK-001",
@@ -657,11 +658,37 @@
    ]
   },
   {
+   "path": "docs/archive/questions/QUESTIONS-2026.md",
+   "id": "ARC-QUESTIONS-2026",
+   "title": "Archived questions, 2026",
+   "type": "archive",
+   "status": "archived",
+   "owner": "gmem",
+   "date": "2026-12-05",
+   "updated": "",
+   "tags": [
+    "area/memory"
+   ],
+   "related": [],
+   "summary": "Archived questions for 2026. Not loaded by default; search with --include-archive.",
+   "sha256": "a909184db4b94bfa9ad88d50a102fd8939fc768e15bec29cbd2b0db416afcd15",
+   "defines": [
+    "Q-001",
+    "Q-002",
+    "Q-003",
+    "Q-004",
+    "Q-005",
+    "Q-006",
+    "Q-007",
+    "Q-008"
+   ]
+  },
+  {
    "path": "docs/constitution.md",
    "id": "DOC-006",
    "title": "Constitution",
    "type": "constitution",
-   "status": "proposed",
+   "status": "accepted",
    "owner": "prez",
    "date": "2026-12-05",
    "updated": "",
@@ -673,8 +700,8 @@
     "SPEC-001",
     "DOC-001"
    ],
-   "summary": "The principles every requirement, decision and task must respect. Derived from the owner's brief; awaiting acceptance.",
-   "sha256": "cfb34bc63d9376c8e85a52b5924fc975509f4500e1f935b05f65574ed5d7886d",
+   "summary": "The principles every requirement, decision and task must respect. Derived from the owner's brief; accepted by the owner on 2026-12-05 (FACT-020).",
+   "sha256": "f4467d8f2d1865819d5bb6cbbe25d8a5f0d7306dcf8e12f968791a257bd6a190",
    "defines": [
     "DOC-006",
     "PRIN-001",
@@ -723,7 +750,7 @@
    "id": "DOC-007",
    "title": "Glossary: the knightly convention",
    "type": "reference",
-   "status": "proposed",
+   "status": "accepted",
    "owner": "architect",
    "date": "2026-12-05",
    "updated": "",
@@ -736,7 +763,7 @@
     "SPEC-013"
    ],
    "summary": "The knightly vocabulary: each product term, its meaning, and the plain name used in code and schemas.",
-   "sha256": "a5a38fe217efef31deae0123b03fda96ea2db7e3cf1b400810a6c259daef0666",
+   "sha256": "f24a990e4986aafa54281f6e6ca2108d22f92799405e603c1e0e4611b3c66df4",
    "defines": [
     "DOC-007"
    ]
@@ -760,7 +787,7 @@
     "ADR-005"
    ],
    "summary": "Verified findings with source, retrieval date and confidence. Only facts with provenance belong here.",
-   "sha256": "8242baaa47a6c34eab069d474f669c3c17a70744ef40b1792e49a4708e4bd2b5",
+   "sha256": "4b1ecb427a87d48ebec4050da81b4a4bb1f5cbcb8eb639558dca114835e2f4a0",
    "defines": [
     "DOC-010",
     "FACT-001",
@@ -778,7 +805,8 @@
     "FACT-016",
     "FACT-017",
     "FACT-018",
-    "FACT-019"
+    "FACT-019",
+    "FACT-020"
    ]
   },
   {
@@ -824,17 +852,9 @@
     "DOC-002"
    ],
    "summary": "Open questions for the owner, each with the default agents take until it is answered.",
-   "sha256": "4b3cf65fcdbb1a09e7148dcfa2bd7a71ed2b5c2f6ae94f042efe467419d221b6",
+   "sha256": "cc8eef8a18de9ae140003b19df36e46204eb6d20e8855c72d3de9be51a35f773",
    "defines": [
     "DOC-011",
-    "Q-001",
-    "Q-002",
-    "Q-003",
-    "Q-004",
-    "Q-005",
-    "Q-006",
-    "Q-007",
-    "Q-008",
     "Q-009",
     "Q-010",
     "Q-011",

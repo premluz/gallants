@@ -16,7 +16,7 @@ Rewritten, not appended to, whenever the next action changes. Keep under 60 line
 
 ## Last session
 
-2026-12-05, Opus 5.5: TASK-006 (PROG-007), TASK-007 on simulators (PROG-008, 009).
+2026-12-05, Opus 5.5: TASK-006, TASK-007 in part, TASK-003 with the owner (PROG-010).
 
 ## Next concrete action
 
@@ -27,8 +27,8 @@ Rewritten, not appended to, whenever the next action changes. Keep under 60 line
    devices, the iOS background tick and measurements (PROG-008, PROG-009).
 3. TASK-008 needs a phone: run the protocol tests and the 10,000-event benchmark in
    the shell's web view, then close or fail it (PROG-006).
-4. Owner: TASK-003. Most useful: Q-007 (accept proposals, ADR-015 and ADR-016 too),
-   Q-013 (key handling), Q-012 (verification speed) and Q-010 (remote).
+4. Owner: create the private GitHub repository (Q-010); then add the remote and a CI
+   check. All open questions are answered (FACT-020).
 
 In a fresh clone first run `git config core.hooksPath .githooks` and `pnpm install`.
 `pnpm run check` must pass before every commit; the hook does not run it yet.
@@ -56,5 +56,5 @@ Nothing in r0. TASK-009 and TASK-011 wait for TASK-008. No feature work.
 
 ## Open questions touching the next tasks
 
-Q-012 decides how TASK-009 treats verification. Q-008 is needed by TASK-010. Q-005
-(second language) defaults to English and Polish.
+None open. TASK-009 verifies each event once on arrival (Q-012); TASK-010 chooses the
+host (Q-008).

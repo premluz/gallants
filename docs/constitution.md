@@ -1,10 +1,10 @@
 ---
 id: DOC-006
 type: constitution
-status: proposed
+status: accepted
 owner: prez
 date: 2026-12-05
-summary: The principles every requirement, decision and task must respect. Derived from the owner's brief; awaiting acceptance.
+summary: The principles every requirement, decision and task must respect. Derived from the owner's brief; accepted by the owner on 2026-12-05 (FACT-020).
 tags: [area/product, area/process]
 related: [SPEC-001, DOC-001]
 ---

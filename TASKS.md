@@ -47,15 +47,17 @@ automatically.
 - completed: 2026-12-05
 
 ### TASK-003: Owner review of proposals and open questions
-- status: todo
+- status: done
 - phase: r0
 - owner: prez
 - depends: TASK-002
 - implements: DOC-011, DOC-006, DOC-007
 - acceptance:
-  - [ ] Each open question in DOC-011 is answered or its default is confirmed
-  - [ ] The constitution and glossary are accepted or amended
-  - [ ] The owner has said which proposed ADRs they already accept or want changed before experiments
+  - [x] Each open question in DOC-011 is answered or its default is confirmed
+  - [x] The constitution and glossary are accepted or amended
+  - [x] The owner has said which proposed ADRs they already accept or want changed before experiments
+- evidence: PROG-010
+- completed: 2026-12-05
 
 ### TASK-004: Create the Git repository and continuous checks
 - status: done

@@ -40,11 +40,13 @@ Read this first, then DOC-005 (handoff). Keep under 100 lines.
 - ADR-001: the design system is Astryx.
 - ADR-012: project memory is structured Markdown with tooling and auto-archive.
 - Fable 5.2 does architecture work; agents (Opus and Fable) build (FACT-008).
+- The constitution (DOC-006), the glossary (DOC-007) and the owner's answers to every
+  open question (FACT-020).
 
 ## Proposed (not binding until accepted)
 
-ADR-002 to ADR-011, ADR-013 to ADR-016, the constitution (DOC-006) and the glossary
-(DOC-007). One-line texts are in the decision register of the generated index. In short:
+ADR-002 to ADR-011 and ADR-013 to ADR-016, endorsed by the owner as the working
+direction and decided one by one at the TASK-012 gate (FACT-020). One-line texts are in the decision register of the generated index. In short:
 signed event log, user-held keys with a named and a masked persona, TypeScript monorepo,
 PWA plus Capacitor shell, local SQLite with outbox sync, portable Keep on one EU server,
 staged decentralization D0 to D3.
@@ -60,8 +62,9 @@ unsettled (Q-012).
 
 ## Waiting on the owner
 
-- TASK-003: answers to DOC-011, most urgently Q-007 (accept the
-  proposals or name changes), Q-002 (country and operator), Q-001 (communication scope).
+- Record the installed PWA starting offline (TASK-006).
+- Create the private GitHub repository (Q-010); Apple signing and a Firebase project
+  (TASK-007); a mid-range phone run (TASK-008).
 
 ## Top risks
 

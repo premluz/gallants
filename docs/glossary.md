@@ -1,7 +1,7 @@
 ---
 id: DOC-007
 type: reference
-status: proposed
+status: accepted
 owner: architect
 date: 2026-12-05
 summary: The knightly vocabulary: each product term, its meaning, and the plain name used in code and schemas.
