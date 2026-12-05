@@ -7,7 +7,13 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "includes": ["**", "!docs", "!tools", "!**/*.md"]
+    "includes": [
+      "**",
+      "!docs",
+      "!tools",
+      "!**/*.md",
+      "!packages/protocol/vectors"
+    ]
   },
   "formatter": {
     "enabled": true,

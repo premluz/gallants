@@ -107,16 +107,19 @@ automatically.
   - [ ] Cold start and scroll measurements recorded against REQ-142
 
 ### TASK-008: Run EXP-003, protocol core
-- status: in_progress
+- status: blocked
 - phase: r0
 - owner: architect
 - depends: TASK-005
 - implements: EXP-003, ADR-002, ADR-003, ADR-009, ADR-011, REQ-020, REQ-022, REQ-023, REQ-024
 - acceptance:
   - [ ] TEST-001, TEST-002 and TEST-003 pass as property tests in browser, Node.js and web view, with output
-  - [ ] Test vectors published in the repository
+  - [x] Test vectors published in the repository
   - [ ] 10,000 events verify and reduce within the time stated in EXP-003, with numbers
-  - [ ] Cryptographic libraries listed with audit references in a new ADR
+  - [x] Cryptographic libraries listed with audit references in a new ADR
+- evidence: PROG-005 (partial)
+- note: Node.js run done. Open: browser run (needs a browser test runner, a new
+  dependency), web view run and phone timing (need TASK-007), and Q-012.
 
 ### TASK-009: Run EXP-004, local store and offline sync
 - status: todo

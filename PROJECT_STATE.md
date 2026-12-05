@@ -27,6 +27,8 @@ Read this first, then DOC-005 (handoff). Keep under 100 lines.
 - Project memory structure and tool: 8 tests pass, strict validation clean (PROG-001).
 - Full specification: SPEC-001 to SPEC-017, 143 requirements, 29 test scenarios
   (PROG-002). Start from the module map in SPEC-001.
+- Protocol core in `packages/protocol`: TEST-001 to TEST-003 pass as property tests in
+  Node.js only; test vectors published (PROG-005).
 
 ## Decided (binding)
 
@@ -36,7 +38,7 @@ Read this first, then DOC-005 (handoff). Keep under 100 lines.
 
 ## Proposed (not binding until accepted)
 
-ADR-002 to ADR-011, ADR-013 to ADR-015, the constitution (DOC-006) and the glossary
+ADR-002 to ADR-011, ADR-013 to ADR-016, the constitution (DOC-006) and the glossary
 (DOC-007). One-line texts are in the decision register of the generated index. In short:
 signed event log, user-held keys with a named and a masked persona, TypeScript monorepo,
 PWA plus Capacitor shell, local SQLite with outbox sync, portable Keep on one EU server,
@@ -44,7 +46,8 @@ staged decentralization D0 to D3.
 
 ## Active work
 
-Nothing in progress. Next actions are in DOC-005.
+TASK-008 (protocol core) is part done and blocked: Node.js tests pass, verification is
+slower than the EXP-003 budget (PROG-005, Q-012), browser and phone runs are open.
 
 ## Waiting on the owner
 

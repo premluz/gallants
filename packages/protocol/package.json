@@ -5,5 +5,16 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@noble/curves": "2.4.0",
+    "@noble/hashes": "2.4.0"
+  },
+  "devDependencies": {
+    "fast-check": "4.11.0"
+  },
+  "scripts": {
+    "vectors": "node src/vectors/print.ts > vectors/v1.json",
+    "bench": "node src/bench/verify-reduce.ts"
   }
 }

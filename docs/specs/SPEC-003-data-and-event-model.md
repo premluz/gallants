@@ -39,6 +39,24 @@ payload { type-specific fields }     canonical JSON, stored separately, may be r
 Canonical bytes are produced with the JSON Canonicalization Scheme (RFC 8785). Entity IDs
 are random 128-bit values chosen by the creating device, so they can be created offline.
 
+### Encoding choices made in EXP-003 (proposed)
+
+These were needed to implement the envelope and are open to review at TASK-012.
+
+- Keys, IDs, hashes and signatures are lowercase hexadecimal text. `auth` is `null` when
+  no grant is cited. `created_at` is whole milliseconds. Libraries and constructions:
+  ADR-016.
+- Numbers anywhere in an event are whole numbers within the safe integer range. This
+  avoids the number formatting rules of RFC 8785, the part other languages get wrong.
+- Every payload has a `salt` field of 128 random bits (ADR-009).
+- A breaking change to a payload gets a new type name. There is no per-type version
+  number in the envelope; an older client sees an unknown type (REQ-022).
+- A role revocation stops events of the revoked holder whose lamport is higher than the
+  revocation's. Earlier events stay valid, so past decisions do not vanish.
+- In the experiment only the author of an event can redact it, and a redaction cannot be
+  redacted. Erasure by Wardens and Stewards (REQ-041) is still to be designed.
+- Test vectors for a second implementation: `packages/protocol/vectors/v1.json`.
+
 ## Scopes and visibility
 
 | Visibility | Who may read | Examples |

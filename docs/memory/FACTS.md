@@ -110,3 +110,17 @@ source only). Re-verify any fact older than 90 days before relying on it for a d
   12.26.0 exists; the project stays on 11.1.3 until someone checks the upgrade. Medium
   confidence because the tools' documentation sites were not read: the check was the
   registry, the generated defaults and a passing run (PROG-004).
+
+### FACT-013: The noble cryptography libraries pinned for the protocol core are audited
+- status: current
+- source: The README files shipped inside `@noble/curves` 2.4.0 and `@noble/hashes` 2.4.0
+  (section "Security"), read from the installed packages; npm registry metadata for
+  versions and release dates
+- retrieved: 2026-12-05
+- confidence: medium
+- note: Both 2.4.0 were released 2026-08-27 and need Node.js 20.19 or later. Curves lists
+  audits by Trail of Bits (Aug 2026 at 2.3.0, scope everything; Feb 2023), Cure53 (Sep
+  2024 at 1.6.0, scope includes ed25519) and Kudelski Security (Sep 2023). Hashes lists
+  Cure53 (Jan 2022 at 1.0.0). Medium confidence: the audit reports themselves were not
+  read, only the libraries' own listing of them. The test-only library fast-check is
+  pinned at 4.11.0 (released 2026-11-21). Details in ADR-016.

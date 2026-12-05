@@ -1,0 +1,114 @@
+import { isJson, isRecord, type JsonObject } from "./canonical.ts";
+import { isHex128, isHex256, isHex512, verifyHex } from "./crypto.ts";
+import {
+  ENVELOPE_VERSION,
+  type Header,
+  hashPayload,
+  headerId,
+  type PayloadEncoding,
+  type SignedEvent,
+} from "./envelope.ts";
+import { isKnownType, payloadMatchesSchema } from "./schemas.ts";
+
+export type RejectReason =
+  | "malformed_event"
+  | "id_mismatch"
+  | "bad_signature"
+  | "payload_hash_mismatch"
+  | "schema_violation";
+
+/** "unknown" events are kept and relayed but never applied (REQ-022). */
+export type Verdict =
+  | { status: "valid"; event: SignedEvent }
+  | { status: "unknown"; why: "envelope_version" | "event_type" }
+  | { status: "rejected"; reason: RejectReason };
+
+const HEADER_FIELDS = 12;
+const EVENT_FIELDS = 4;
+const SCOPE = /^(order|persona:[0-9a-f]{64}|circle:[0-9a-f]{32})$/;
+const VISIBILITY = /^(public|order|circle|participants|role:[a-z_]+)$/;
+const TYPE = /^[a-z_]+(\.[a-z_]+)+$/;
+
+function isCount(value: unknown): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+}
+
+function isEncoding(value: unknown): value is PayloadEncoding {
+  return value === "none" || value === "scope-key-v1";
+}
+
+function isIdList(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every(isHex256);
+}
+
+function parseHeader(input: Record<string, unknown>): Header | null {
+  if (Object.keys(input).length !== HEADER_FIELDS) return null;
+  const { v, type, scope, entity, author, auth, lamport, parents } = input;
+  const { created_at, visibility, payload_hash, payload_enc } = input;
+  if (v !== ENVELOPE_VERSION) return null;
+  if (typeof type !== "string" || !TYPE.test(type)) return null;
+  if (typeof scope !== "string" || !SCOPE.test(scope)) return null;
+  if (!isHex128(entity) || !isHex256(author)) return null;
+  if (auth !== null && !isHex256(auth)) return null;
+  if (!isCount(lamport) || !isCount(created_at) || !isIdList(parents))
+    return null;
+  if (typeof visibility !== "string" || !VISIBILITY.test(visibility))
+    return null;
+  if (!isHex256(payload_hash) || !isEncoding(payload_enc)) return null;
+  return {
+    v,
+    type,
+    scope,
+    entity,
+    author,
+    auth,
+    lamport,
+    parents,
+    created_at,
+    visibility,
+    payload_hash,
+    payload_enc,
+  };
+}
+
+function parsePayload(input: unknown): JsonObject | null | undefined {
+  if (input === null) return null;
+  return isRecord(input) && isJson(input) ? input : undefined;
+}
+
+function reject(reason: RejectReason): Verdict {
+  return { status: "rejected", reason };
+}
+
+function checkPayload(event: SignedEvent): Verdict {
+  const { header, payload } = event;
+  if (payload !== null && hashPayload(payload) !== header.payload_hash) {
+    return reject("payload_hash_mismatch");
+  }
+  if (!isKnownType(header.type))
+    return { status: "unknown", why: "event_type" };
+  if (payload !== null && !payloadMatchesSchema(header.type, payload)) {
+    return reject("schema_violation");
+  }
+  return { status: "valid", event };
+}
+
+/** Checks an event from any source without contacting anyone (REQ-020, REQ-021). */
+export function verifyEvent(input: unknown): Verdict {
+  if (!isRecord(input) || Object.keys(input).length !== EVENT_FIELDS) {
+    return reject("malformed_event");
+  }
+  if (!isRecord(input.header)) return reject("malformed_event");
+  if (isCount(input.header.v) && input.header.v !== ENVELOPE_VERSION) {
+    return { status: "unknown", why: "envelope_version" };
+  }
+  const header = parseHeader(input.header);
+  const payload = parsePayload(input.payload);
+  const { id, sig } = input;
+  if (header === null || payload === undefined)
+    return reject("malformed_event");
+  if (!isHex256(id) || !isHex512(sig)) return reject("malformed_event");
+  if (headerId(header) !== id) return reject("id_mismatch");
+  if (!verifyHex(sig, id, header.author)) return reject("bad_signature");
+  return checkPayload({ header, id, sig, payload });
+}

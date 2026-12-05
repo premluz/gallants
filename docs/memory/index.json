@@ -59,7 +59,7 @@
     "DOC-003"
    ],
    "summary": "The next concrete action for whoever picks up the work, and what the last session left unfinished.",
-   "sha256": "dcee063a6a9662e5a3329f21650bac2f0e459725a7ddf08a49339e7edc26139b",
+   "sha256": "02a270793ce9d4d22157108aa07f5a557e8bdc66c9e165150ac3e1a8315de75b",
    "defines": [
     "DOC-005"
    ]
@@ -81,13 +81,14 @@
     "DOC-008"
    ],
    "summary": "Append-only log of what was done and what was verified. Newest last. Older entries are archived automatically.",
-   "sha256": "2070defab970779bb9e58a35406911549599911f82a9db18480956923f3356eb",
+   "sha256": "0329bb4cf746f28fce5f92cd1efa11cece1f31fbe2a6d540e663d0721681cd52",
    "defines": [
     "DOC-004",
     "PROG-001",
     "PROG-002",
     "PROG-003",
-    "PROG-004"
+    "PROG-004",
+    "PROG-005"
    ]
   },
   {
@@ -111,7 +112,7 @@
     "SPEC-001"
    ],
    "summary": "Where Gallants is right now: phase, what exists, what is decided, what is only proposed, risks and where to look next.",
-   "sha256": "12d285de93888e148e0c7524cd63c5e73b03ecbf9f8ab8bc5102aa3c66d85baf",
+   "sha256": "33b3ca7b0433f51543d982f7e0ba9deb26b8747e5a986dda42e010e4f6ad1415",
    "defines": [
     "DOC-002"
    ]
@@ -159,7 +160,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "d6f484b85515681ec67961d9c183a74b5b2a8d8ae9453a1cba77b9b0af944142",
+   "sha256": "9b285f13d4623330a7f933c390a68aa9404f6ceac35f0faef22ad5d1609d4a0e",
    "defines": [
     "DOC-003",
     "TASK-001",
@@ -579,6 +580,37 @@
    ]
   },
   {
+   "path": "docs/adr/ADR-016-cryptographic-libraries.md",
+   "id": "ADR-016",
+   "title": "ADR-016: Cryptographic libraries and constructions",
+   "type": "adr",
+   "status": "proposed",
+   "owner": "architect",
+   "date": "2026-12-05",
+   "updated": "",
+   "tags": [
+    "area/security",
+    "area/identity",
+    "area/data-model",
+    "phase/r0"
+   ],
+   "related": [
+    "ADR-002",
+    "ADR-003",
+    "ADR-004",
+    "ADR-009",
+    "SPEC-003",
+    "TASK-008",
+    "FACT-013",
+    "Q-012"
+   ],
+   "summary": "Proposed: Ed25519, SHA-256 and HKDF come from the audited noble libraries; lists the constructions the protocol core builds from them.",
+   "sha256": "0e29dca65790390e68ffd53e42a0a75635570126af244968d3d74f66783aae36",
+   "defines": [
+    "ADR-016"
+   ]
+  },
+  {
    "path": "docs/archive/README.md",
    "id": "DOC-014",
    "title": "Archive",
@@ -695,7 +727,7 @@
     "ADR-005"
    ],
    "summary": "Verified findings with source, retrieval date and confidence. Only facts with provenance belong here.",
-   "sha256": "a102e13307492953d7df8a6dc08a5c19eca3a06cb29c256e409e337b3c37eb62",
+   "sha256": "415aa49a323308cc67fff014b0fd12ef27a5b18282af92386ca4c9639177f660",
    "defines": [
     "DOC-010",
     "FACT-001",
@@ -708,7 +740,8 @@
     "FACT-008",
     "FACT-010",
     "FACT-011",
-    "FACT-012"
+    "FACT-012",
+    "FACT-013"
    ]
   },
   {
@@ -754,7 +787,7 @@
     "DOC-002"
    ],
    "summary": "Open questions for the owner, each with the default agents take until it is answered.",
-   "sha256": "feb13d52cbd67d2f685b9e43d16d92cb26a884dd4f3992f63afad4f7b0a31267",
+   "sha256": "624c0158f3c442e002ef09c436a0dfacc7f55587a69969082bccdf66c2671028",
    "defines": [
     "DOC-011",
     "Q-001",
@@ -767,7 +800,8 @@
     "Q-008",
     "Q-009",
     "Q-010",
-    "Q-011"
+    "Q-011",
+    "Q-012"
    ]
   },
   {
@@ -947,7 +981,7 @@
     "SPEC-005"
    ],
    "summary": "The signed event envelope, scopes and visibility, entity catalog, deterministic reducers, conflict rules and redaction.",
-   "sha256": "33da23bb7fe6dd56187ad766e1c240b45a6ac07cb380ed1c21b8ea6156c94a1f",
+   "sha256": "8fcf7e44ed3a15ce1f55e9b575b0b038f48507a052789224add8ce693c77603c",
    "defines": [
     "REQ-020",
     "REQ-021",

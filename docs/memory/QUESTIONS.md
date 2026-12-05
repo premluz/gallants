@@ -83,3 +83,14 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
 - context: Reports may describe emergencies the network cannot handle.
 - default: No. Gallants is not an emergency service (PRIN-011); intake shows the local
   emergency number and Wardens can mark a report as referred. See REQ-079.
+
+### Q-012: How should signature verification meet the time budget of EXP-003?
+- status: open
+- asked: 2026-12-05
+- context: Pure JavaScript verification of 10,000 events took about 9.3 s on a desktop
+  processor against a budget of 5 s on a mid-range phone; reducing them took about 20 ms
+  (PROG-005). The platform's own Ed25519 checked the same signatures in about 1 s but is
+  asynchronous. Decide at TASK-012.
+- default: Keep the synchronous core. Verify each event once, when it arrives, in a
+  background worker, and store the result, so a cold rebuild of state reduces events
+  without verifying them again. Measure on a phone before choosing anything heavier.
