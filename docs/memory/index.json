@@ -59,7 +59,7 @@
     "DOC-003"
    ],
    "summary": "The next concrete action for whoever picks up the work, and what the last session left unfinished.",
-   "sha256": "75c5f24f3238b7a01e07097e1bd886b1005ca5cdce4be184fe49a0a5987e75e1",
+   "sha256": "47780e029051ca152d289fd44a2ca70bd4e034fe41c805a30a698feaaccce4b6",
    "defines": [
     "DOC-005"
    ]
@@ -81,7 +81,7 @@
     "DOC-008"
    ],
    "summary": "Append-only log of what was done and what was verified. Newest last. Older entries are archived automatically.",
-   "sha256": "4f91a95d248c428522c03f3eb9d59075eda15364ac37f86e3b4cb9173a458be8",
+   "sha256": "30ad043098a5181cb815e90a51e334265ebd01ad0e3f0a13415b289cdcbdae4b",
    "defines": [
     "DOC-004",
     "PROG-001",
@@ -93,7 +93,8 @@
     "PROG-007",
     "PROG-008",
     "PROG-009",
-    "PROG-010"
+    "PROG-010",
+    "PROG-011"
    ]
   },
   {
@@ -787,7 +788,7 @@
     "ADR-005"
    ],
    "summary": "Verified findings with source, retrieval date and confidence. Only facts with provenance belong here.",
-   "sha256": "4b1ecb427a87d48ebec4050da81b4a4bb1f5cbcb8eb639558dca114835e2f4a0",
+   "sha256": "73414ea84f84ceafda315b75dedcd54f86530e1da38d93b1a206baa932f71749",
    "defines": [
     "DOC-010",
     "FACT-001",
@@ -806,7 +807,8 @@
     "FACT-017",
     "FACT-018",
     "FACT-019",
-    "FACT-020"
+    "FACT-020",
+    "FACT-021"
    ]
   },
   {

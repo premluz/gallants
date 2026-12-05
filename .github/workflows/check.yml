@@ -1,0 +1,42 @@
+# Runs the same gates as .githooks/pre-commit plus the workspace check, on every change,
+# so a clone without core.hooksPath set cannot land invalid memory or failing code.
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      # Actions are pinned to commit SHAs so a moved tag cannot change what runs.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Project memory
+        run: python3 tools/gmem.py validate --strict
+
+      - name: Memory tool tests
+        run: python3 -m unittest discover -s tools/tests
+
+      # The pnpm version comes from packageManager in package.json.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      # Same Node.js version as the build machine (FACT-012).
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22.22.2
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # The protocol tests also run in Chromium and WebKit (TASK-008).
+      - run: pnpm exec playwright install --with-deps chromium webkit
+
+      - run: pnpm run check

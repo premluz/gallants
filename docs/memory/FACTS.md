@@ -207,3 +207,15 @@ source only). Re-verify any fact older than 90 days before relying on it for a d
   worker and store the result. Q-013: the key is read into the web layer only to sign;
   the app clears leftover Keychain items on first launch after an install. The
   constitution DOC-006 is accepted as written.
+
+### FACT-021: GitHub Actions versions pinned for the CI check, 2026-12-05
+- status: current
+- source: `git ls-remote --tags` on the three action repositories and each tag's
+  `action.yml` from raw.githubusercontent.com
+- retrieved: 2026-12-05
+- confidence: high
+- note: Latest release tags: actions/checkout v7.0.1 (commit 3d3c42e5), actions/setup-node
+  v7.2.0 (commit 8fccf151), pnpm/action-setup v6.1.1 (annotated tag; commit 73e46992).
+  All three run on node24. pnpm/action-setup's `version` input is optional and the
+  workflow relies on the `packageManager` field instead. setup-node accepts `cache: pnpm`.
+  The workflow pins full commit SHAs. It has not run on GitHub yet: no remote (Q-010).

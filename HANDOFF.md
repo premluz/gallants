@@ -16,7 +16,7 @@ Rewritten, not appended to, whenever the next action changes. Keep under 60 line
 
 ## Last session
 
-2026-12-05, Opus 5.5: TASK-006, TASK-007 in part, TASK-003 with the owner (PROG-010).
+2026-12-05, Opus 5.5: TASK-003 with the owner (PROG-010); CI workflow written (PROG-011).
 
 ## Next concrete action
 
@@ -27,8 +27,8 @@ Rewritten, not appended to, whenever the next action changes. Keep under 60 line
    devices, the iOS background tick and measurements (PROG-008, PROG-009).
 3. TASK-008 needs a phone: run the protocol tests and the 10,000-event benchmark in
    the shell's web view, then close or fail it (PROG-006).
-4. Owner: create the private GitHub repository (Q-010); then add the remote and a CI
-   check. All open questions are answered (FACT-020).
+4. Owner: create the private GitHub repository (Q-010). Then add the remote, push and
+   confirm `.github/workflows/check.yml` passes on GitHub (PROG-011, not yet run).
 
 In a fresh clone first run `git config core.hooksPath .githooks` and `pnpm install`.
 `pnpm run check` must pass before every commit; the hook does not run it yet.

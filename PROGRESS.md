@@ -244,3 +244,15 @@ is marked answered with that resolution. The constitution (DOC-006) and the glos
 proposed until the TASK-012 gate.
 
 Verified: `python3 tools/gmem.py closeout` reported 0 errors after the changes.
+
+## PROG-011 (2026-12-05) CI workflow written ahead of the remote
+
+Task: TASK-004 follow-up (Q-010). Agent: Opus 5.5, at the owner's request.
+
+Done: committed the answers from PROG-010 and wrote `.github/workflows/check.yml`. It runs
+the pre-commit gates (`gmem.py validate --strict`, the tool tests), installs with
+`pnpm install --frozen-lockfile`, installs Chromium and WebKit, then runs
+`pnpm run check`. Actions are pinned by commit SHA (FACT-021).
+
+Verified: the YAML parses; `pnpm run check` passes locally (lint, typecheck, 17 files and
+59 tests). Not verified: the workflow has not run on GitHub, because no remote exists yet.
