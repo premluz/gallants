@@ -32,7 +32,8 @@ Read this first, then DOC-005 (handoff). Keep under 100 lines.
 - Web shell in `apps/web`: light, dark and high contrast; axe scan clean on 12 screens;
   installable per Chromium; starts offline from its service worker (PROG-007).
 - Native shell in `apps/mobile` (Capacitor 8): same bundle on iOS and Android
-  simulators; secure storage and SQLite persist across launches (PROG-008).
+  simulators; secure storage and SQLite persist; background tick woken by Android
+  (PROG-008, PROG-009).
 
 ## Decided (binding)
 
@@ -51,7 +52,7 @@ staged decentralization D0 to D3.
 ## Active work
 
 TASK-006 (Astryx shell) needs only the owner's recorded start of the installed app.
-TASK-007 (native shell) is part done: devices, background sync and push are open.
+TASK-007 (native shell) is part done: devices, the iOS background tick and push are open.
 
 TASK-008 (protocol core) is part done and blocked on TASK-007: tests pass in Node.js,
 Chromium and WebKit (PROG-006); web view and phone runs are open; verification speed is

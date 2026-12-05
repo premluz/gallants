@@ -38,6 +38,9 @@ importers:
       '@capacitor/android':
         specifier: 8.3.7
         version: 8.3.7(@capacitor/core@8.3.7)
+      '@capacitor/background-runner':
+        specifier: 3.0.0
+        version: 3.0.0(@capacitor/core@8.3.7)
       '@capacitor/core':
         specifier: 8.3.7
         version: 8.3.7
@@ -63,6 +66,9 @@ importers:
       '@capacitor-community/sqlite':
         specifier: 8.1.1
         version: 8.1.1(@capacitor/core@8.3.7)
+      '@capacitor/background-runner':
+        specifier: 3.0.0
+        version: 3.0.0(@capacitor/core@8.3.7)
       '@capacitor/core':
         specifier: 8.3.7
         version: 8.3.7
@@ -813,6 +819,11 @@ packages:
     resolution: {integrity: sha512-tcXDuUOla8Tfx3rAuCQJvKpkWjieEBhH3iaiinjkjYyaxE6NrV8oivfhv3T95gqLxNgm0uOotekbTRqmJ3HUYQ==}
     peerDependencies:
       '@capacitor/core': ^8.3.0
+
+  '@capacitor/background-runner@3.0.0':
+    resolution: {integrity: sha512-BSUypHc9P7p8A8O7a686ifzUWq6W03n384C+WVpUrXHvwZdtpvm7gJO3NIXACb9mvYuKv+bh4CYv7YfB4rBIcg==}
+    peerDependencies:
+      '@capacitor/core': '>=8.0.0'
 
   '@capacitor/cli@8.3.7':
     resolution: {integrity: sha512-0PRUiPSdiA0bDrigbYCWclsTaqatfq6K6jfUeznUzJ+/u6u3BFIWvHVR1E6DJjuJm9l1Of5HEltPsn+Gdw8DQQ==}
@@ -4811,6 +4822,10 @@ snapshots:
       jeep-sqlite: 2.8.0
 
   '@capacitor/android@8.3.7(@capacitor/core@8.3.7)':
+    dependencies:
+      '@capacitor/core': 8.3.7
+
+  '@capacitor/background-runner@3.0.0(@capacitor/core@8.3.7)':
     dependencies:
       '@capacitor/core': 8.3.7
 

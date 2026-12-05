@@ -16,15 +16,15 @@ Rewritten, not appended to, whenever the next action changes. Keep under 60 line
 
 ## Last session
 
-2026-12-05, Opus 5.5: TASK-006 (PROG-007), TASK-007 on simulators (PROG-008).
+2026-12-05, Opus 5.5: TASK-006 (PROG-007), TASK-007 on simulators (PROG-008, 009).
 
 ## Next concrete action
 
 1. Owner, five minutes, to finish TASK-006: build and `preview` `apps/web`, install the
    app from Chrome, stop the server, start the installed app and record it. Agents
    cannot install a PWA headless.
-2. TASK-007: background sync tick (`@capacitor/background-runner`), then push and real
-   devices once the owner provides Apple signing and a Firebase project (PROG-008).
+2. TASK-007 needs the owner: Apple signing and a Firebase project, then push, real
+   devices, the iOS background tick and measurements (PROG-008, PROG-009).
 3. TASK-008 needs a phone: run the protocol tests and the 10,000-event benchmark in
    the shell's web view, then close or fail it (PROG-006).
 4. Owner: TASK-003. Most useful: Q-007 (accept proposals, ADR-015 and ADR-016 too),
@@ -35,7 +35,7 @@ In a fresh clone first run `git config core.hooksPath .githooks` and `pnpm insta
 
 ## Can start without the owner
 
-TASK-007's background tick. TASK-009 and TASK-011 wait for TASK-008. No feature work.
+Nothing in r0. TASK-009 and TASK-011 wait for TASK-008. No feature work.
 
 ## Watch out
 

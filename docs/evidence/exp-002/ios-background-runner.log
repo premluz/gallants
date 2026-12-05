@@ -1,0 +1,19 @@
+# EXP-002 iOS background runner, 2026-12-05T20:59:25Z
+# simulator: iPhone SE (3rd generation), iOS 17.5; @capacitor/background-runner 3.0.0
+## launch 1 (foreground dispatch)
+[exp002] platform=ios
+[exp002] secure-storage found fingerprint=4de388ea5739618c
+[exp002] sqlite launches=1
+[exp002] tick n=1 source=foreground
+[exp002] background-runner dispatched n=1
+[exp002] done
+## launch 2 (foreground dispatch)
+[exp002] platform=ios
+[exp002] secure-storage found fingerprint=4de388ea5739618c
+[exp002] sqlite launches=2
+[exp002] tick n=2 source=foreground
+[exp002] background-runner dispatched n=2
+[exp002] done
+## app sent to background, then BGTaskScheduler _simulateLaunchForTaskWithIdentifier via lldb
+Scheduling org.gallants.exp002.sync
+could not schedule background task: Error Domain=BGTaskSchedulerErrorDomain Code=1 "(null)"

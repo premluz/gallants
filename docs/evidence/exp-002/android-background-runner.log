@@ -1,0 +1,9 @@
+# EXP-002 Android background runner, recorded 2026-12-05
+# emulator: sdk_gphone64_arm64, Android 14; @capacitor/background-runner 3.0.0 (WorkManager, interval 15 min)
+## launch: foreground dispatch from the self-check
+[exp002] tick n=1 source=foreground
+## 20:58:31 app on Home screen; forced job run refused by WorkManager:
+12-05 20:58:31.618  2457  2872 D WM-WorkerWrapper: Delaying execution for io.ionic.backgroundrunner.plugin.RunnerWorker because it is being executed before schedule.
+12-05 21:16:21.815  2457  2457 D WM-WorkerWrapper: Starting work for io.ionic.backgroundrunner.plugin.RunnerWorker
+12-05 21:16:21.823  2457  5298 I Runner Context org.gallants.exp002.sync: [exp002] tick n=2 source=os
+12-05 21:16:21.825  2457  2873 I WM-WorkerWrapper: Worker result SUCCESS for Work [ id=76a325f2-7749-438d-ad66-98514885160a, tags={ io.ionic.backgroundrunner.plugin.RunnerWorker,org.gallants.exp002.sy

@@ -173,3 +173,17 @@ source only). Re-verify any fact older than 90 days before relying on it for a d
   The Capacitor CLI cannot read a `capacitor.config.ts` with TypeScript 7, so the config
   is JSON. Android builds use OpenJDK 21 from Homebrew via JAVA_HOME; Gradle itself
   installed SDK Build-Tools 35. The owner approved these on 2026-12-05.
+
+### FACT-019: Background Runner 3.0.0 setup and platform limits, checked 2026-12-05
+- status: current
+- source: README of `ionic-team/capacitor-background-runner` (main branch); npm registry
+  metadata; builds and runs recorded in PROG-009
+- retrieved: 2026-12-05
+- confidence: medium
+- note: `@capacitor/background-runner` 3.0.0 (2025-12-10) is the last stable release for
+  Capacitor 8; 3.1.0 exists only as dev builds. Unlike the README, 3.0.0 still needs its
+  local `android-js-engine-release.aar` added to `flatDir` in `android/app/build.gradle`
+  (its install script, denied here, would edit that file). The engine adds about 8 MB to
+  the debug APK. The iOS simulator refuses BGTaskScheduler requests
+  (BGTaskSchedulerErrorDomain code 1); Android's WorkManager refuses a forced run before
+  the first interval has passed.

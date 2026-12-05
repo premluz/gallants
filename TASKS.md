@@ -109,10 +109,11 @@ automatically.
   - [ ] The EXP-001 bundle runs on a real iOS and a real Android device with no screen code in `apps/mobile`
   - [ ] Secure key storage, native SQLite, background sync tick and push wake-up each demonstrated
   - [ ] Cold start and scroll measurements recorded against REQ-142
-- evidence: PROG-008 (partial)
+- evidence: PROG-008, PROG-009 (partial)
 - note: The bundle runs unchanged on iOS simulators and an Android emulator; secure
-  storage and SQLite work and persist (PROG-008). Open: real devices, background sync
-  tick, push wake-up (needs Apple signing and a Firebase project), measurements, Q-013.
+  storage and SQLite persist (PROG-008); the background tick ran by OS schedule on
+  Android and in the foreground on iOS (PROG-009). Open: real devices, the OS-triggered
+  iOS tick, push wake-up (needs Apple signing and a Firebase project), measurements.
 
 ### TASK-008: Run EXP-003, protocol core
 - status: blocked

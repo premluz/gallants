@@ -4,5 +4,15 @@
   "webDir": "../web/dist",
   "ios": {
     "contentInset": "always"
+  },
+  "plugins": {
+    "BackgroundRunner": {
+      "label": "org.gallants.exp002.sync",
+      "src": "runners/sync-tick.js",
+      "event": "syncTick",
+      "repeat": true,
+      "interval": 15,
+      "autoStart": true
+    }
   }
 }

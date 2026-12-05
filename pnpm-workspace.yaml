@@ -6,6 +6,8 @@ packages:
 allowBuilds:
   "@astryxdesign/cli": false
   "@astryxdesign/core": false
+  # Its script edits android/app/build.gradle in place; the shell owns that file.
+  "@capacitor/background-runner": false
   esbuild: false
 # Astryx is in beta (FACT-003): exact versions only, upgraded deliberately (REQ-139).
 minimumReleaseAgeExclude:

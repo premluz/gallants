@@ -1,8 +1,9 @@
-// EXP-002 self-check for the native shell: proves secure key storage and native SQLite
-// work, and persist across a restart, from inside the unchanged web bundle. Compiled in
+// EXP-002 self-check for the native shell: proves secure key storage, native SQLite and
+// the background runner work, and persist across a restart, from inside the unchanged web bundle. Compiled in
 // only when VITE_SHELL_SELFCHECK=1 (see main.tsx); results go to the console, which the
 // shell forwards to the device log. Not product code: TASK-007 evidence only.
 
+import { BackgroundRunner } from "@capacitor/background-runner";
 import { Capacitor } from "@capacitor/core";
 import { CapacitorSQLite, SQLiteConnection } from "@capacitor-community/sqlite";
 import { SecureStoragePlugin } from "capacitor-secure-storage-plugin";
@@ -13,6 +14,9 @@ const KEY_BYTES = 32;
 const FINGERPRINT_HEX_CHARS = 16;
 const DB_NAME = "exp002";
 const DB_VERSION = 1;
+// Must match apps/mobile/capacitor.config.json and public/runners/sync-tick.js.
+const RUNNER_LABEL = "org.gallants.exp002.sync";
+const RUNNER_EVENT = "syncTick";
 
 function toHex(bytes: Uint8Array): string {
   return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
@@ -72,6 +76,20 @@ async function checkSqlite(): Promise<string> {
   }
 }
 
+// Dispatching runs the same runner file the OS wakes in the background, in its headless
+// context; it proves the runner code works, not that the OS schedules it.
+async function checkBackgroundRunner(): Promise<string> {
+  const result: unknown = await BackgroundRunner.dispatchEvent({
+    label: RUNNER_LABEL,
+    event: RUNNER_EVENT,
+    details: { source: "foreground" },
+  });
+  if (typeof result === "object" && result !== null && "n" in result) {
+    return `background-runner dispatched n=${String(result.n)}`;
+  }
+  throw new Error(`${TAG} runner returned ${JSON.stringify(result)}`);
+}
+
 export async function runShellSelfCheck(): Promise<void> {
   const platform = Capacitor.getPlatform();
   if (!Capacitor.isNativePlatform()) {
@@ -81,5 +99,6 @@ export async function runShellSelfCheck(): Promise<void> {
   console.info(`${TAG} platform=${platform}`);
   console.info(`${TAG} ${await checkSecureStorage()}`);
   console.info(`${TAG} ${await checkSqlite()}`);
+  console.info(`${TAG} ${await checkBackgroundRunner()}`);
   console.info(`${TAG} done`);
 }
