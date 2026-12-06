@@ -13,6 +13,7 @@
   "scripts": {
     "start": "node src/main.ts",
     "compare:postgis": "node src/geo/compare-postgis.ts",
-    "test:container": "node src/container/container-sync.ts"
+    "test:container": "node src/container/container-sync.ts",
+    "test:safari": "node src/probe/safari-probe.ts"
   }
 }

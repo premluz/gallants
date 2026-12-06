@@ -4,7 +4,7 @@ type: state
 status: active
 owner: prez
 date: 2026-12-05
-updated: 2026-12-05
+updated: 2026-12-06
 summary: Where Gallants is right now: phase, what exists, what is decided, what is only proposed, risks and where to look next.
 tags: [area/process, area/product, phase/r0]
 related: [DOC-005, DOC-003, PLAN-001, SPEC-001]
@@ -62,7 +62,7 @@ unsettled (Q-012).
 
 TASK-009 (local store) started before TASK-008 closed (FACT-022): store, Keep core and
 TEST-007 to TEST-009 pass against a containerized Keep with cuts (PROG-019); 50,000
-events stored in Chromium and Firefox (FACT-024, FACT-025).
+events stored in Chromium, Firefox and Safari (FACT-024, 025, 028).
 TASK-011 (location) started early: cell matching measured, no positions leak (PROG-017).
 
 ## Waiting on the owner

@@ -307,3 +307,17 @@ source only). Re-verify any fact older than 90 days before relying on it for a d
   (sphere) differ in 108 member and 69 Quest memberships, all within 50.7 m of the
   radius boundary; 136 searches order near-equal Quests differently, by at most 17.4 m;
   no band disagreed.
+
+### FACT-028: Browser storage measured for EXP-004 (Safari 26.6.2, desktop), 2026-12-06
+- status: current
+- source: `pnpm --filter @gallants/keep run test:safari` on the build machine: the probe
+  page opened in the owner's Safari 26.6.2 (21624.5.1.11.3), result posted back
+- retrieved: 2026-12-06
+- confidence: medium (one run, desktop, normal profile)
+- note: OPFS `opfs-sahpool` in a dedicated worker works in Safari. 50,000 report
+  events: signing 18.9 s; pull, verify and store 51.5 s (about 1.0 ms per event); count
+  65 ms; count by type 9 ms; entity lookup 1 ms; read model rebuild 0.9 s; all 50,000
+  present after reopening; reported usage grew from 6.3 MB to 109 MB (Safari reports
+  in coarse steps, so about 103 MB, against about 62 MB in Chromium and Firefox); quota
+  reported 82.5 GB; `persisted()` false. `safaridriver` (enabled) could not create a
+  session: it timed out "finding or launching a compatible local Safari" three times.

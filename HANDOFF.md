@@ -4,7 +4,7 @@ type: handoff
 status: active
 owner: architect
 date: 2026-12-05
-updated: 2026-12-05
+updated: 2026-12-06
 summary: The next concrete action for whoever picks up the work, and what the last session left unfinished.
 tags: [area/process, phase/r0]
 related: [DOC-002, DOC-003]
@@ -16,7 +16,7 @@ Rewritten, not appended to, whenever the next action changes. Keep under 60 line
 
 ## Last session
 
-2026-12-05, Opus 5.5: CI workflow (PROG-011); TASK-009 (PROG-012 to 019); TASK-011 (PROG-017, 018).
+2026-12-05, Opus 5.5: CI workflow (PROG-011); TASK-009 (PROG-012 to 020); TASK-011 (PROG-017, 018).
 
 ## Next concrete action
 
@@ -34,7 +34,7 @@ In a fresh clone first run `git config core.hooksPath .githooks` and `pnpm insta
 
 ## Can start without the owner
 
-TASK-009 (PROG-019): storage in real Safari and on phones; `subscribe` (WebSocket dep).
+TASK-009 (PROG-020): phones, persistence and eviction; `subscribe` (WebSocket dep).
 TASK-011 (PROG-018): only the phone timing left.
 
 ## Watch out

@@ -49,7 +49,7 @@
    "status": "active",
    "owner": "architect",
    "date": "2026-12-05",
-   "updated": "2026-12-05",
+   "updated": "2026-12-06",
    "tags": [
     "area/process",
     "phase/r0"
@@ -59,7 +59,7 @@
     "DOC-003"
    ],
    "summary": "The next concrete action for whoever picks up the work, and what the last session left unfinished.",
-   "sha256": "bdfd564c57885981d668c118ee42f938b4e2dd4105137764236ef5a27dbdc0bd",
+   "sha256": "f65d95ef991b1889165e040d33e5a3b7d52824d13adfd5201c9b8f80f0aebe80",
    "defines": [
     "DOC-005"
    ]
@@ -81,10 +81,9 @@
     "DOC-008"
    ],
    "summary": "Append-only log of what was done and what was verified. Newest last. Older entries are archived automatically.",
-   "sha256": "04dc0e5c354c26cd95f7b1473e1ca4e85037bb32d6d51ceb2bad28c7dbaa9d05",
+   "sha256": "6a0b46d010687f88b11722e799ab2663b2328290a224d00577a29d411ec3eb18",
    "defines": [
     "DOC-004",
-    "PROG-005",
     "PROG-006",
     "PROG-007",
     "PROG-008",
@@ -98,7 +97,8 @@
     "PROG-016",
     "PROG-017",
     "PROG-018",
-    "PROG-019"
+    "PROG-019",
+    "PROG-020"
    ]
   },
   {
@@ -109,7 +109,7 @@
    "status": "active",
    "owner": "prez",
    "date": "2026-12-05",
-   "updated": "2026-12-05",
+   "updated": "2026-12-06",
    "tags": [
     "area/process",
     "area/product",
@@ -122,7 +122,7 @@
     "SPEC-001"
    ],
    "summary": "Where Gallants is right now: phase, what exists, what is decided, what is only proposed, risks and where to look next.",
-   "sha256": "f45ab7b020fac17c00593f70405b3e3412c27d2f25aa5807381968f6e1062fb1",
+   "sha256": "1ccaa4d52d8a621e9672a595d97fadb25ab4e084da2abf5f759598cd20b3f0f9",
    "defines": [
     "DOC-002"
    ]
@@ -170,7 +170,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "6bba1ad475a825fd4702b0f8597091cee2d92eeee43f79755b0eb07fa5e83d1e",
+   "sha256": "b86061584a44c8419a065ee958ec77fccb18899d3a9a308e730995c9f87db411",
    "defines": [
     "DOC-003",
     "TASK-001",
@@ -676,12 +676,13 @@
    ],
    "related": [],
    "summary": "Archived progress for 2026-12. Not loaded by default; search with --include-archive.",
-   "sha256": "ed70069ef446195ecaa7e6c6e660ca2138b58e29d78a3bf7b3ec28cd128ea372",
+   "sha256": "e2a7c8f95ac9c7053437d83b059469d080bcf71aba6ed10fc0de23775bd36c74",
    "defines": [
     "PROG-001",
     "PROG-002",
     "PROG-003",
-    "PROG-004"
+    "PROG-004",
+    "PROG-005"
    ]
   },
   {
@@ -815,7 +816,7 @@
     "ADR-005"
    ],
    "summary": "Verified findings with source, retrieval date and confidence. Only facts with provenance belong here.",
-   "sha256": "d10dc8c6969996d5d3a138c341d92818b5af46e3b2173d44d5268471c3442cb4",
+   "sha256": "21aae41a4cd3cae9c5a55ce83dfc7c740b7fefb5b89acd98c774f3e2e4809cbb",
    "defines": [
     "DOC-010",
     "FACT-001",
@@ -841,7 +842,8 @@
     "FACT-024",
     "FACT-025",
     "FACT-026",
-    "FACT-027"
+    "FACT-027",
+    "FACT-028"
    ]
   },
   {

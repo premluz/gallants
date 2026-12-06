@@ -14,38 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-005 (2026-12-05) Protocol core built and tested in Node.js; verification is too slow
-
-Task: TASK-008 (EXP-003), not finished. Agent: Fable 5.2 (architect).
-
-Done: `packages/protocol` now holds canonical encoding, the envelope, signing and
-verification with machine-readable reject reasons, persona derivation, payload schemas,
-the permission matrix of SPEC-013 as data, redaction, authority derived from role grants,
-and reducers for `profile`, `role_grant`, `report` and `summons`. Test vectors published
-as `packages/protocol/vectors/v1.json`. Libraries and constructions proposed in ADR-016,
-audit references in FACT-013, encoding choices added to SPEC-003, Q-012 opened.
-
-Verified, in Node.js 22.22.2 only: `pnpm run check` exit 0, "Test Files 7 passed (7)",
-"Tests 21 passed (21)". TEST-001: 600 generated tamperings of header fields, payload, ID
-and signature all rejected, with reasons `id_mismatch`, `bad_signature` and
-`payload_hash_mismatch`; malformed inputs rejected as `malformed_event`. TEST-002: every
-generated event verifies after its payload is removed, and a redacted Report reduces to
-`removed` with its text absent from the log. TEST-003: 300 generated event sets reduced
-to the same state in a shuffled order, with duplicates and with already-redacted copies;
-the run reached 916 authorized grants, 126 revoked grants, 81 Reports moved past
-`submitted`, 146 Summonses and 71 removed Reports, so the pass is not vacuous.
-
-Measured on an Apple M3 Max, one thread, three runs of
-`pnpm --filter @gallants/protocol run bench` with 10,000 events: verify 9,294 to 9,392 ms,
-reduce 17 to 19 ms, signing 5,901 to 6,159 ms. The platform's own Ed25519 checked the
-same 10,000 signatures in 1,011 to 1,194 ms. The budget in EXP-003 is 5,000 ms on a
-mid-range phone, so verification fails it even on a desktop; reducing does not.
-
-Not verified: nothing ran in a browser or a web view, and nothing was timed on a phone.
-The first generator for TEST-003 passed while exercising almost no rules; the coverage
-assertion now in the test is what caught it. Authority and redaction rules are the
-experiment's own (see SPEC-003) and have had no second review.
-
 ## PROG-006 (2026-12-05) Protocol tests pass in Chromium and WebKit; browser timings
 
 Task: TASK-008 (EXP-003), not finished. Agent: Fable 5.2 (architect).
@@ -337,3 +305,17 @@ Circle could not read it back for the session. The session now holds only the pe
 and every pull checks entitlement again, which also ends the stale-revocation gap noted
 in PROG-016. A regression test covers it. TEST-007 here covers what r0 has (writes,
 restart, single arrival); its interface parts wait for r1.
+
+## PROG-020 (2026-12-06) TASK-009: storage probe in real Safari
+
+Task: TASK-009 (EXP-004). Agent: Opus 5.5, with the owner's approval to open Safari.
+
+Done: `packages/store/probe.html` runs the storage probe in any browser and shows the
+result; `pnpm --filter @gallants/keep run test:safari [events]` serves it with Vite (via
+`vitest/node`, no new dependency), opens it in Safari and waits for the page to post
+its result. WebDriver was tried first: `safaridriver` sessions timed out three times,
+so the script does not use it.
+
+Verified: 1,000 and 50,000 events passed in Safari 26.6.2 (FACT-028). `pnpm run check`
+passes. Still open for the storage criterion: mobile browsers, and what persistence
+requests and eviction do (nothing requested persistence yet).

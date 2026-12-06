@@ -142,7 +142,7 @@ automatically.
   - [x] TEST-007, TEST-008 and TEST-009 pass against a containerized Keep with random network cuts (PROG-019)
   - [x] 50,000 events stored and queried in a browser (PROG-014, FACT-024)
   - [ ] Storage behavior per browser measured and recorded as facts
-- evidence: PROG-012 to PROG-016, PROG-019 (partial)
+- evidence: PROG-012 to PROG-016, PROG-019, PROG-020 (partial)
 
 ### TASK-010: Run EXP-005, Keep portability
 - status: todo
