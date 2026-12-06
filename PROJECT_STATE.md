@@ -62,7 +62,8 @@ unsettled (Q-012).
 
 TASK-009 (local store) started before TASK-008 closed (FACT-022): store, Keep core and
 TEST-007 to TEST-009 pass against a containerized Keep with cuts (PROG-019); 50,000
-events stored in Chromium, Firefox and Safari (FACT-024, 025, 028).
+events stored in Chromium, Firefox and Safari (FACT-024, 025, 028); live `subscribe`
+over WebSocket works and survives cuts (PROG-021).
 TASK-011 (location) started early: cell matching measured, no positions leak (PROG-017).
 
 ## Waiting on the owner

@@ -321,3 +321,15 @@ source only). Re-verify any fact older than 90 days before relying on it for a d
   in coarse steps, so about 103 MB, against about 62 MB in Chromium and Firefox); quota
   reported 82.5 GB; `persisted()` false. `safaridriver` (enabled) could not create a
   session: it timed out "finding or launching a compatible local Safari" three times.
+
+### FACT-029: WebSocket library for the Keep (ws 8.23.1, @types/ws 8.18.2), 2026-12-06
+- status: current
+- source: npm registry metadata for `ws` and `@types/ws`; owner approval in the session
+  of 2026-12-06
+- retrieved: 2026-12-06
+- confidence: high
+- note: ws 8.23.1, released 2026-11-27, MIT, no runtime dependencies, already in the
+  lockfile through @vitest/browser. @types/ws 8.18.2, released 2026-09-29, depends only
+  on @types/node. Both added to apps/keep only; devices use the platform WebSocket.
+  Node.js 22's built-in WebSocket can fire `error` without a following `close` when a
+  handshake is cut (PROG-021), so the client treats either event as the end.

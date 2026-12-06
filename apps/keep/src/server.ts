@@ -2,6 +2,7 @@ import { createServer, type IncomingMessage, type Server } from "node:http";
 import { HttpError, readJson, STATUS, send, stringField } from "./http-util.ts";
 import type { Keep } from "./keep.ts";
 import { type Session, Sessions } from "./sessions.ts";
+import { attachSubscriptions } from "./subscribe.ts";
 
 const CURSOR = /^\d+$/;
 const BEARER = /^Bearer ([0-9a-f]+)$/;
@@ -83,15 +84,14 @@ async function route(
 }
 
 /**
- * The SPEC-005 endpoints over HTTP: hello, push and pull. `subscribe` (WebSocket) is
- * not built: Node.js has no WebSocket server without a new dependency (PROG-016).
+ * The SPEC-005 endpoints: hello, push and pull over HTTP, subscribe over WebSocket.
  */
 export function createKeepServer(
   keep: Keep,
   options: { log: (line: string) => void; now: () => number },
 ): Server {
   const context: Context = { keep, sessions: new Sessions(options.now) };
-  return createServer((request, response) => {
+  const server = createServer((request, response) => {
     route(context, request).then(
       (body) => send(response, STATUS.ok, body),
       (error: unknown) => {
@@ -105,4 +105,6 @@ export function createKeepServer(
       },
     );
   });
+  attachSubscriptions(server, context, options.log);
+  return server;
 }

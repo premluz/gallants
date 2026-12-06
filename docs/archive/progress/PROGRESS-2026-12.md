@@ -119,3 +119,26 @@ The first generator for TEST-003 passed while exercising almost no rules; the co
 assertion now in the test is what caught it. Authority and redaction rules are the
 experiment's own (see SPEC-003) and have had no second review.
 
+## PROG-006 (2026-12-05) Protocol tests pass in Chromium and WebKit; browser timings
+
+Task: TASK-008 (EXP-003), not finished. Agent: Fable 5.2 (architect).
+
+Done: added a browser test project (`vitest.config.ts`, FACT-014). `pnpm run check` now
+runs the `packages/protocol` tests in Node.js, headless Chromium and headless WebKit.
+
+Verified: `pnpm run check` exit 0, "Test Files 17 passed (17)", "Tests 59 passed (59)".
+The verbose run shows TEST-001, TEST-002 and TEST-003 passing under each of `node`,
+`browser (chromium)` and `browser (webkit)`, with TEST-003 coverage counts of the same
+size in each (for example 931 to 963 authorized grants, 77 to 82 Reports moved).
+
+Measured on an Apple M3 Max with a temporary test that ran the 10,000-event benchmark in
+all three runtimes at once, three runs: verify 2,601 to 3,835 ms in WebKit, 2,684 to
+3,939 ms in Chromium, 9,322 to 9,686 ms in Node.js 22.22.2; reduce 13 to 21 ms
+everywhere. The temporary test was removed; the three runtimes competed for the
+processor, so these are upper bounds for this machine.
+
+Not verified: desktop WebKit is not the iOS web view, and nothing ran in an Android web
+view or on a phone. The 5,000 ms budget is for a mid-range phone, which these numbers
+do not settle. The slow Node.js figure matters for the Keep, which verifies every event
+it accepts.
+

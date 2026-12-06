@@ -5,10 +5,12 @@
   "type": "module",
   "dependencies": {
     "@gallants/protocol": "workspace:*",
-    "@gallants/store": "workspace:*"
+    "@gallants/store": "workspace:*",
+    "ws": "8.23.1"
   },
   "devDependencies": {
-    "@types/node": "26.6.11"
+    "@types/node": "26.6.11",
+    "@types/ws": "8.18.2"
   },
   "scripts": {
     "start": "node src/main.ts",

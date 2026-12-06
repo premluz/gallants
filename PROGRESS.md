@@ -14,29 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-006 (2026-12-05) Protocol tests pass in Chromium and WebKit; browser timings
-
-Task: TASK-008 (EXP-003), not finished. Agent: Fable 5.2 (architect).
-
-Done: added a browser test project (`vitest.config.ts`, FACT-014). `pnpm run check` now
-runs the `packages/protocol` tests in Node.js, headless Chromium and headless WebKit.
-
-Verified: `pnpm run check` exit 0, "Test Files 17 passed (17)", "Tests 59 passed (59)".
-The verbose run shows TEST-001, TEST-002 and TEST-003 passing under each of `node`,
-`browser (chromium)` and `browser (webkit)`, with TEST-003 coverage counts of the same
-size in each (for example 931 to 963 authorized grants, 77 to 82 Reports moved).
-
-Measured on an Apple M3 Max with a temporary test that ran the 10,000-event benchmark in
-all three runtimes at once, three runs: verify 2,601 to 3,835 ms in WebKit, 2,684 to
-3,939 ms in Chromium, 9,322 to 9,686 ms in Node.js 22.22.2; reduce 13 to 21 ms
-everywhere. The temporary test was removed; the three runtimes competed for the
-processor, so these are upper bounds for this machine.
-
-Not verified: desktop WebKit is not the iOS web view, and nothing ran in an Android web
-view or on a phone. The 5,000 ms budget is for a mid-range phone, which these numbers
-do not settle. The slow Node.js figure matters for the Keep, which verifies every event
-it accepts.
-
 ## PROG-007 (2026-12-05) Astryx web shell, theme, three screens, PWA and evidence
 
 Task: TASK-006 (EXP-001), not finished. Agent: Opus 5.5.
@@ -319,3 +296,18 @@ so the script does not use it.
 Verified: 1,000 and 50,000 events passed in Safari 26.6.2 (FACT-028). `pnpm run check`
 passes. Still open for the storage criterion: mobile browsers, and what persistence
 requests and eviction do (nothing requested persistence yet).
+
+## PROG-021 (2026-12-06) TASK-009: `subscribe` over WebSocket
+
+Task: TASK-009 (SPEC-005). Agent: Opus 5.5, with the owner's approval of ws (FACT-029).
+
+Done: the Keep accepts a WebSocket at `/subscribe?token=…&scope=…` and announces
+`{scope, cursor}` after each committed push. Session and entitlement are checked at the
+upgrade (401, 403) and again before every announcement (close 1008). On the device,
+`startLiveSync` pulls on each announcement, one sync at a time, and reports the close.
+
+Verified: `apps/keep/src/subscribe.test.ts`, 3 tests: a push reaches a subscribed device
+without polling; a forged session and a forbidden scope are refused at the upgrade;
+TEST-008 through the cutting proxy (seed 21, cut rate 0.2): 3 sockets cut, then a pull
+recovered all 20 events. `pnpm run check` passes (109 tests). Found on the way: `?.`
+skipped a sync whose result fed an optional handler.

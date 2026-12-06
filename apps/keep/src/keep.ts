@@ -50,9 +50,13 @@ function idOf(input: unknown): string {
  * and serves them back per scope in arrival order. Authorization reduces the whole
  * scope per event, which is fine for the experiment and too slow for production.
  */
+/** A scope gained events; `cursor` is its newest position (SPEC-005 `subscribe`). */
+export type Arrival = { scope: string; cursor: string };
+
 export class Keep {
   private readonly db: SqlDriver;
   private readonly root: Hex;
+  private readonly listeners = new Set<(arrival: Arrival) => void>();
 
   constructor(db: SqlDriver, root: Hex) {
     db.transaction(() => {
@@ -62,10 +66,21 @@ export class Keep {
     this.root = root;
   }
 
+  /** Listeners run after the events are committed and must not throw. */
+  onArrival(listener: (arrival: Arrival) => void): () => void {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  }
+
   push(inputs: readonly unknown[]): PushOutcome[] {
-    return inputs.map((input) =>
-      this.db.transaction(() => this.pushOne(input)),
+    const arrivals = new Map<string, string>();
+    const outcomes = inputs.map((input) =>
+      this.db.transaction(() => this.pushOne(input, arrivals)),
     );
+    for (const [scope, cursor] of arrivals) {
+      for (const listener of this.listeners) listener({ scope, cursor });
+    }
+    return outcomes;
   }
 
   /**
@@ -103,7 +118,7 @@ export class Keep {
     };
   }
 
-  private pushOne(input: unknown): PushOutcome {
+  private pushOne(input: unknown, arrivals: Map<string, string>): PushOutcome {
     const verdict = verifyEvent(input);
     if (verdict.status === "rejected") {
       return { id: idOf(input), status: "rejected", reason: verdict.reason };
@@ -137,6 +152,12 @@ export class Keep {
         JSON.stringify(event),
       ],
     );
+    const [row] = this.db.all("select seq from keep_events where id = ?", [
+      event.id,
+    ]);
+    if (row === undefined)
+      throw new Error(`event ${event.id} vanished on insert`);
+    arrivals.set(event.header.scope, String(integer(row, "seq")));
     return { id: event.id, status: "accepted" };
   }
 

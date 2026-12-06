@@ -45,6 +45,14 @@ export class HttpTransport implements KeepTransport {
     this.fetcher = fetcher;
   }
 
+  /** The WebSocket address for `subscribe` (SPEC-005), carrying a fresh session. */
+  async subscribeUrl(scopes: readonly string[]): Promise<string> {
+    const { token } = await this.hello();
+    const query = new URLSearchParams({ token });
+    for (const scope of scopes) query.append("scope", scope);
+    return `${this.keep.replace(/^http/, "ws")}/subscribe?${query}`;
+  }
+
   /** The scopes the Keep lets this persona read; says hello if needed. */
   async scopes(): Promise<string[]> {
     return (await this.hello()).scopes;

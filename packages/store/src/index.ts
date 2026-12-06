@@ -1,4 +1,9 @@
 export { HttpTransport, REQUEST_TIMEOUT_MS } from "./http-transport.ts";
+export {
+  type LiveSync,
+  type LiveSyncHandlers,
+  startLiveSync,
+} from "./live-sync.ts";
 export { discard, type EventStatus, type IngestResult } from "./log.ts";
 export { BACKOFF, backoffMs, type DrainResult } from "./outbox.ts";
 export { SCHEMA_VERSION } from "./schema.ts";
