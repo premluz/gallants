@@ -34,7 +34,7 @@ In a fresh clone first run `git config core.hooksPath .githooks` and `pnpm insta
 
 ## Can start without the owner
 
-TASK-009: phones, eviction (FACT-030). TASK-010: Compose stack next (PROG-023).
+TASK-009: phones, eviction (FACT-030). TASK-010: sizing and cost need a provider (Q-008).
 TASK-011 (PROG-018): only the phone timing left.
 
 ## Watch out
@@ -56,5 +56,5 @@ TASK-011 (PROG-018): only the phone timing left.
 
 ## Open questions touching the next tasks
 
-None open. TASK-009 verifies each event once on arrival (Q-012); TASK-010 chooses the
-host (Q-008).
+Q-015 (open): how devices notice a restored Keep; the lineage default runs in EXP-005.
+TASK-009 verifies each event once on arrival (Q-012); TASK-010 chooses the host (Q-008).

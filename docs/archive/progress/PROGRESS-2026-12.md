@@ -210,3 +210,25 @@ Not verified: real devices, background sync, push, scroll frame times, cold star
 mid-range phone, the 500-item feed. The status bar strip on iOS stays white rather than
 the page color.
 
+## PROG-009 (2026-12-05) Background sync tick: runner on iOS and Android, OS wake on Android
+
+Task: TASK-007 (EXP-002), not finished. Agent: Opus 5.5.
+
+Done: added `@capacitor/background-runner` 3.0.0 (FACT-019) with a runner,
+`apps/web/public/runners/sync-tick.js`, that counts ticks in the runner's key-value store;
+configured as `org.gallants.exp002.sync`, every 15 minutes, started automatically. iOS:
+background modes `fetch` and `processing`, the task identifier in `Info.plist`, and the
+two registration calls in `AppDelegate.swift`. The self-check also dispatches the runner
+once in the foreground.
+
+Verified: `docs/evidence/exp-002/ios-background-runner.log` (iPhone SE 3rd generation,
+iOS 17.5 simulator): the runner ran in its headless context and its count persisted, n=1
+then n=2 over two launches. `android-background-runner.log` (Android 14 emulator):
+foreground dispatch n=1; with the app on the Home screen, WorkManager started the runner
+by itself 18 minutes later and logged `tick n=2 source=os`, "Worker result SUCCESS".
+`pnpm run check` exit 0, 59 tests; Xcode and Gradle builds succeeded.
+
+Not verified: an OS-triggered tick on iOS. The simulator refused to schedule the task
+(BGTaskSchedulerErrorDomain code 1), so it needs a device. Nothing synchronizes yet: the
+tick is a counter; real work belongs to TASK-009. Push wake-up is not started.
+

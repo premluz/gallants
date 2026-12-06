@@ -65,7 +65,8 @@ TEST-007 to TEST-009 pass against a containerized Keep with cuts (PROG-019); 50,
 events stored in Chromium, Firefox and Safari (FACT-024, 025, 028); live `subscribe`
 over WebSocket works and survives cuts (PROG-021). Safari and Brave deny persistence
 to an uninstalled site; Chrome grants it, Firefox asks the user (FACT-030).
-TASK-010 (portability) started early (FACT-031): the Keep runs on PostgreSQL (PROG-023).
+TASK-010 (portability) started early (FACT-031): Compose stack up in 48 s on a clean host,
+restored elsewhere with devices refilling the gap (PROG-024); sizing and cost open.
 TASK-011 (location) started early: cell matching measured, no positions leak (PROG-017).
 
 ## Waiting on the owner

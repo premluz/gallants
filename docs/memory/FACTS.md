@@ -369,3 +369,19 @@ source only). Re-verify any fact older than 90 days before relying on it for a d
   AGPL-3.0, run unmodified. age v1.4.0, released 2026-12-01, BSD-3-Clause, for backup
   encryption to a public key. Images are pinned by digest when added.
 
+### FACT-033: EXP-005 measured on two local hosts, 2026-12-06
+- status: current
+- source: `pnpm --filter @gallants/keep run exp005` on the build machine: two Colima
+  virtual machines (2 CPUs, 2 and 4 GB), each with its own checkout of commit 456c219
+- retrieved: 2026-12-06
+- confidence: medium (one run; both hosts on one computer and one network, so neither
+  a second provider nor real network latency is tested)
+- note: Starting the second machine took 24.2 s. `infra/keep/up.sh` on it, with no
+  cached images, brought up a working Keep with TLS in 48.0 s. A backup of 1,002 events
+  took 0.4 s. After host A was wiped, `restore.sh` on host B took 37.0 s, including
+  building the backup image there. Two devices, through FailoverTransport, moved to
+  host B, saw the new lineage and re-pushed the 300-event gap: settled in 6.1 s. Host B
+  then served all 1,302 events, each verifying; both devices held 1,302. Idle after the
+  load: Caddy 57 MB, Keep 76 MB, Garage 17 MB, PostgreSQL 33 MB of memory. The object
+  store held no objects, so its restore is exercised but not checked for content.
+

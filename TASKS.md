@@ -151,11 +151,11 @@ automatically.
 - depends: TASK-009
 - implements: EXP-005, ADR-007, ADR-008, REQ-055, REQ-056, REQ-057, REQ-058, REQ-059
 - acceptance:
-  - [ ] Clean host to working Keep with one documented command, timed
-  - [ ] Restore on a second host from backup with clients re-pushing the gap, timed
-  - [ ] Client failover between two addresses demonstrated
+  - [x] Clean host to working Keep with one documented command, timed (PROG-024, FACT-033)
+  - [x] Restore on a second host from backup with clients re-pushing the gap, timed (PROG-024)
+  - [x] Client failover between two addresses demonstrated (PROG-024)
   - [ ] Sizing and cost estimate recorded as a fact; Q-008 answered or narrowed
-- evidence: PROG-023 (partial)
+- evidence: PROG-023, PROG-024 (partial: sizing and cost open)
 
 ### TASK-011: Run EXP-006, location matching
 - status: in_progress
