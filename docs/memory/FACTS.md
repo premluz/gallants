@@ -431,3 +431,19 @@ source only). Re-verify any fact older than 90 days before relying on it for a d
   184 MB of memory (118 MB before). Steady use unchanged at 2 to 12 % of one core. A
   CX23 (2 vCPU) now carries the burst; the CX33 estimate in FACT-035 keeps headroom.
 
+### FACT-037: First phone run: protocol, storage and matching on Android, 2026-12-06
+- status: current
+- source: `docs/evidence/phones/2026-12-06T12-11-30.574Z.json`, saved by `phone:serve`
+  from the phone page (DOC-016) run by the owner over local Wi-Fi
+- retrieved: 2026-12-06
+- confidence: medium (one run on one phone; the model was not recorded, the browser
+  reports Android 10 and Chrome 158 mobile; page served over a self-signed certificate)
+- note: Signing 10,000 events took 7,519 ms, verifying them 7,092 ms against the 5,000 ms
+  budget (1.4 times over; 3.1 times the 2,305 ms of desktop Chrome on an M3), reducing
+  48 ms. Persistence was denied. Storing 10,000 events: ingest 12,621 ms (1.26 ms per
+  event, 4 times desktop), count 4 ms, count by type 3 ms, entity lookup 1 ms, read
+  model rebuild 258 ms, all 10,000 present after reopening, usage grew by 21 MB, quota
+  10.8 GB. Matching 200 Calls against 2,000 members: p95 12 ms, worst 42 ms against the
+  1,000 ms budget. Verifying on arrival, once, as the Q-012 default says, spreads the
+  7 s over the first sync; a cold rebuild must not verify again.
+

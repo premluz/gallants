@@ -1,0 +1,45 @@
+{
+  "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36",
+  "steps": {
+    "protocol": {
+      "ok": true,
+      "result": {
+        "events": 10000,
+        "signMs": 7519,
+        "verifyMs": 7092,
+        "reduceMs": 48,
+        "budgetMs": 5000
+      }
+    },
+    "persistence": {
+      "ok": true,
+      "result": "denied"
+    },
+    "storage": {
+      "ok": true,
+      "result": {
+        "events": 10000,
+        "signMs": 7731,
+        "ingestMs": 12621,
+        "countMs": 4,
+        "countByTypeMs": 3,
+        "entityLookupMs": 1,
+        "readModelMs": 258,
+        "reopenedCount": 10000,
+        "persisted": false,
+        "usageBeforeBytes": 6292800,
+        "usageAfterBytes": 27264320,
+        "quotaBytes": 10764682560
+      }
+    },
+    "matching": {
+      "ok": true,
+      "result": {
+        "calls": 200,
+        "p95Ms": 12,
+        "maxMs": 42.2,
+        "budgetMs": 1000
+      }
+    }
+  }
+}

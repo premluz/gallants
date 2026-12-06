@@ -281,3 +281,23 @@ Not yet met: no HTTP Keep server, no container (no container runtime installed),
 browser run, no 50,000-event test, no storage measurements. The acceptance criteria
 stay unchecked.
 
+## PROG-013 (2026-12-05) TASK-009: Keep over HTTP, tested through a cutting proxy
+
+Task: TASK-009 (EXP-004). Agent: Opus 5.5. `@types/node` 26.6.11 declared in
+`apps/keep` with the owner's approval; `apps/keep` has its own tsconfig with Node.js
+types and is part of `pnpm run typecheck`.
+
+Done: the Keep serves `POST /push` and `GET /pull` over HTTP on Node.js's built-in
+SQLite (`pnpm --filter @gallants/keep start`, configured by KEEP_PORT, KEEP_DB and
+KEEP_ROOT; it refuses to start without them). The store gained `HttpTransport` with a
+request timeout. A TCP proxy cuts a share of data chunks partway in either direction.
+
+Verified: `pnpm run check` passes (20 files, 73 tests). Over real HTTP through the proxy
+(30% of chunks cut, cuts counted both ways): 750 events, none lost or duplicated
+(TEST-008); the rejection reason reaches the device (TEST-009); bad requests get 400 or
+404 and are logged. A manual start answered a pull and a 404 and logged both.
+
+Finding: HTTP clients reuse connections, so cutting once per connection almost never
+fired; the proxy cuts per chunk. Open: `hello` (signed challenge, scope list) and
+`subscribe` (WebSocket) are not built; no container; no browser run yet.
+

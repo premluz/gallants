@@ -14,26 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-013 (2026-12-05) TASK-009: Keep over HTTP, tested through a cutting proxy
-
-Task: TASK-009 (EXP-004). Agent: Opus 5.5. `@types/node` 26.6.11 declared in
-`apps/keep` with the owner's approval; `apps/keep` has its own tsconfig with Node.js
-types and is part of `pnpm run typecheck`.
-
-Done: the Keep serves `POST /push` and `GET /pull` over HTTP on Node.js's built-in
-SQLite (`pnpm --filter @gallants/keep start`, configured by KEEP_PORT, KEEP_DB and
-KEEP_ROOT; it refuses to start without them). The store gained `HttpTransport` with a
-request timeout. A TCP proxy cuts a share of data chunks partway in either direction.
-
-Verified: `pnpm run check` passes (20 files, 73 tests). Over real HTTP through the proxy
-(30% of chunks cut, cuts counted both ways): 750 events, none lost or duplicated
-(TEST-008); the rejection reason reaches the device (TEST-009); bad requests get 400 or
-404 and are logged. A manual start answered a pull and a 404 and logged both.
-
-Finding: HTTP clients reuse connections, so cutting once per connection almost never
-fired; the proxy cuts per chunk. Open: `hello` (signed challenge, scope list) and
-`subscribe` (WebSocket) are not built; no container; no browser run yet.
-
 ## PROG-014 (2026-12-05) TASK-009: 50,000 events stored and queried in Chromium
 
 Task: TASK-009 (EXP-004). Agent: Opus 5.5.
@@ -271,3 +251,22 @@ Verified: the page in desktop Chrome over localhost: all four steps ok (10,000 e
 verified in 2,305 ms, persistence granted, 1,000 of 1,000 events reopened, matching p95
 4.1 ms). `phone:serve` answered 200 over HTTPS on localhost and on the network address.
 `pnpm run check` passes (115 tests). No phone has run it yet.
+
+## PROG-028 (2026-12-06) First phone run
+
+Tasks: TASK-008, TASK-009, TASK-011. Agent: Opus 5.5, then Sonnet 5.5; the owner ran
+the page (DOC-016, Part A) on an Android phone.
+
+Done: the phone reached `phone:serve` and its result was saved (FACT-037). The first
+attempt showed "empty response": the address had been opened as plain http on the
+HTTPS port, reproduced with curl (exit 52). It worked once opened as https. A fix that
+redirects plain http to https on the same port is written (`tls-or-redirect.ts`) but not
+yet run, so it is not committed.
+
+Verified: the saved JSON. Verify of 10,000 events missed the budget (7.1 s against 5 s);
+matching met it (p95 12 ms against 1 s). The owner's first paste was the Mac's own
+Chrome tab from a smoke test, not the phone; the file in `docs/evidence/phones/` is the
+phone's, told apart by its user agent and timings.
+
+Not done: an iPhone, other Android browsers, eviction over days, the protocol property
+tests on the phone, the native shell on a device (DOC-016 Part B).

@@ -25,8 +25,8 @@ Rewritten, not appended to, whenever the next action changes. Keep under 60 line
    cannot install a PWA headless.
 2. TASK-007 needs the owner: Apple signing and a Firebase project, then push, real
    devices, the iOS background tick and measurements (PROG-008, PROG-009).
-3. Phones (TASK-007, 008, 009, 011): the owner follows DOC-016; results land in
-   `docs/evidence/phones/`. Then record them as facts and close what they settle.
+3. Phones: one Android done (FACT-037). Still to run, per DOC-016: an iPhone, other
+   browsers, Part B. Results land in `docs/evidence/phones/`. Verify missed 5 s (7.1 s).
 4. Owner: push `main` (remote premluz/gallants is set); then check CI passes (PROG-011).
 
 In a fresh clone first run `git config core.hooksPath .githooks` and `pnpm install`.
@@ -35,7 +35,7 @@ In a fresh clone first run `git config core.hooksPath .githooks` and `pnpm insta
 ## Can start without the owner
 
 TASK-009: phones, eviction (FACT-030). TASK-010 criteria met, closes with TASK-009.
-TASK-011 (PROG-018): only the phone timing left.
+TASK-011: criteria met (PROG-028); closes with TASK-008.
 
 ## Watch out
 

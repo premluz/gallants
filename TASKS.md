@@ -128,7 +128,7 @@ automatically.
   - [x] Test vectors published in the repository
   - [ ] 10,000 events verify and reduce within the time stated in EXP-003, with numbers
   - [x] Cryptographic libraries listed with audit references in a new ADR
-- evidence: PROG-005, PROG-006 (partial)
+- evidence: PROG-005, PROG-006, PROG-028 (partial; verify missed the budget on one phone)
 - note: Node.js, Chromium and WebKit runs done (PROG-006). Open: web view run and phone
   timing (need TASK-007), and Q-012.
 
@@ -142,7 +142,7 @@ automatically.
   - [x] TEST-007, TEST-008 and TEST-009 pass against a containerized Keep with random network cuts (PROG-019)
   - [x] 50,000 events stored and queried in a browser (PROG-014, FACT-024)
   - [ ] Storage behavior per browser measured and recorded as facts
-- evidence: PROG-012 to PROG-016, PROG-019 to PROG-022 (partial)
+- evidence: PROG-012 to PROG-016, PROG-019 to PROG-022, PROG-028 (partial)
 
 ### TASK-010: Run EXP-005, Keep portability
 - status: in_progress
@@ -165,9 +165,9 @@ automatically.
 - implements: EXP-006, ADR-013, REQ-085, REQ-104
 - acceptance:
   - [x] Cell matching in local SQLite and PostGIS agree within band tolerance on seeded data, with a report (PROG-018)
-  - [ ] Matching under one second on a phone, with numbers
+  - [x] Matching under one second on a phone, with numbers (PROG-028, FACT-037)
   - [x] No response contains a member position finer than a cell (PROG-017)
-- evidence: PROG-017, PROG-018 (partial)
+- evidence: PROG-017, PROG-018, PROG-028 (all criteria met; closes when TASK-008 does)
 
 ### TASK-012: Decision gate for the architecture
 - status: todo
