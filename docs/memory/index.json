@@ -59,7 +59,7 @@
     "DOC-003"
    ],
    "summary": "The next concrete action for whoever picks up the work, and what the last session left unfinished.",
-   "sha256": "20efe36c04801301d671e5117a7f501a273f575c1d0102c775251a83905e3246",
+   "sha256": "39b3b9a6fa689f98ad4f61ee508dd4e8bb031790391b25d244b37b8853dd03de",
    "defines": [
     "DOC-005"
    ]
@@ -81,10 +81,9 @@
     "DOC-008"
    ],
    "summary": "Append-only log of what was done and what was verified. Newest last. Older entries are archived automatically.",
-   "sha256": "71f299c1b4fb3b8275216b2d8be5885d26ef7c1aa8ee154b6152dd0527dc817e",
+   "sha256": "9811c70d9b27ce51a61802fa37c67b32f1ae33b6d05c1a082477fa75178c0487",
    "defines": [
     "DOC-004",
-    "PROG-018",
     "PROG-019",
     "PROG-020",
     "PROG-021",
@@ -98,7 +97,8 @@
     "PROG-029",
     "PROG-030",
     "PROG-031",
-    "PROG-032"
+    "PROG-032",
+    "PROG-033"
    ]
   },
   {
@@ -122,7 +122,7 @@
     "SPEC-001"
    ],
    "summary": "Where Gallants is right now: phase, what exists, what is decided, what was accepted before the gate, risks and where to look next.",
-   "sha256": "4a2d1d7e37ca5a0a6a52737dd68d9ac1e7648e486ea4831ffe515a1f495ecf10",
+   "sha256": "cada5825f8f84a6332c10829ccfcea02eb158ddd33e71ae36023aab557775b58",
    "defines": [
     "DOC-002"
    ]
@@ -170,7 +170,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "55db393bcd01f7e26c251d09e5a4e9a4dadfc2a6a5c4b41cc4e503abd96bd142",
+   "sha256": "90c4b81d0568b9ce181eac34a5d48aa611403614c8dc4d68b8a1cb341fd438a5",
    "defines": [
     "DOC-003",
     "TASK-001",
@@ -629,6 +629,35 @@
    ]
   },
   {
+   "path": "docs/adr/ADR-017-recovery-phrase-bip39.md",
+   "id": "ADR-017",
+   "title": "ADR-017: The recovery phrase is BIP-39 over the root secret",
+   "type": "adr",
+   "status": "accepted",
+   "owner": "architect",
+   "date": "2026-12-06",
+   "updated": "",
+   "tags": [
+    "area/security",
+    "area/identity",
+    "phase/r1"
+   ],
+   "related": [
+    "ADR-003",
+    "ADR-016",
+    "SPEC-004",
+    "REQ-032",
+    "TASK-029",
+    "FACT-039",
+    "Q-017"
+   ],
+   "summary": "The recovery phrase is the root secret written as 24 BIP-39 English words, encoded by the audited library @scure/bip39.",
+   "sha256": "2b26120a3fdd9736f64198007cc038a3b651e7e7730e978d3722f744226a5397",
+   "defines": [
+    "ADR-017"
+   ]
+  },
+  {
    "path": "docs/archive/README.md",
    "id": "DOC-014",
    "title": "Archive",
@@ -684,7 +713,7 @@
    ],
    "related": [],
    "summary": "Archived progress for 2026-12. Not loaded by default; search with --include-archive.",
-   "sha256": "e27c932894dd417f925d970939bdb2bbca2133b63b486b06b4fa7cf958f9b736",
+   "sha256": "ace241e0d8f059db2eab7b8553da2162da9c462f936929ad7daa87e5d6b72935",
    "defines": [
     "PROG-001",
     "PROG-002",
@@ -702,7 +731,8 @@
     "PROG-014",
     "PROG-015",
     "PROG-016",
-    "PROG-017"
+    "PROG-017",
+    "PROG-018"
    ]
   },
   {
@@ -719,7 +749,7 @@
    ],
    "related": [],
    "summary": "Archived questions for 2026. Not loaded by default; search with --include-archive.",
-   "sha256": "d930b736a7d24a2ffecad43be3665125a4338d2feb818213514dbfcc42e2837e",
+   "sha256": "01245d4dc6e176bc34557f63514490e8e62c6bef731527285dd1b48b240a0146",
    "defines": [
     "Q-001",
     "Q-002",
@@ -729,7 +759,8 @@
     "Q-006",
     "Q-007",
     "Q-008",
-    "Q-009"
+    "Q-009",
+    "Q-010"
    ]
   },
   {
@@ -836,7 +867,7 @@
     "ADR-005"
    ],
    "summary": "Verified findings with source, retrieval date and confidence. Only facts with provenance belong here.",
-   "sha256": "244fae53fecee319f36a931f69c89f2089a3b52ff10a076593896037034ef6af",
+   "sha256": "8bdb269afdc15c46ece39ab95f55e412ff38a28b8f237735113677d7ebe18552",
    "defines": [
     "DOC-010",
     "FACT-001",
@@ -873,7 +904,8 @@
     "FACT-035",
     "FACT-036",
     "FACT-037",
-    "FACT-038"
+    "FACT-038",
+    "FACT-039"
    ]
   },
   {
@@ -919,10 +951,9 @@
     "DOC-002"
    ],
    "summary": "Open questions for the owner, each with the default agents take until it is answered.",
-   "sha256": "00690a7ab8b2ea29b49d04a142742bc0d14e18f84fc6c0e39b8dd234de1db2b4",
+   "sha256": "ca05a8d8a5bb77ef69bd3ae4d86fc9baa2b68ba752ccdf6aa041a5db75fdab90",
    "defines": [
     "DOC-011",
-    "Q-010",
     "Q-011",
     "Q-012",
     "Q-013",

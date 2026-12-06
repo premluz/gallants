@@ -14,22 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-018 (2026-12-05) TASK-011: local matching compared with PostGIS
-
-Task: TASK-011 (EXP-006). Agent: Opus 5.5. The owner chose Colima (Q-014); Colima and
-the Docker CLI were installed with Homebrew.
-
-Done: `infra/postgis/Dockerfile` (official postgres image plus PostGIS from the
-PostgreSQL apt repository, because the PostGIS image is amd64 only).
-`pnpm --filter @gallants/keep run compare:postgis` builds it, starts a throwaway
-container with no published port, loads the seeded city, runs PostGIS's matching and
-Quest search, compares with the local code and removes the container. It fails if any
-disagreement is wider than 100 m.
-
-Verified: the comparison passed (FACT-027): every disagreement lies within 51 m of a
-radius boundary or is a swap of Quests within 17 m of each other, from ellipsoid versus
-sphere; bands never disagreed. `pnpm run check` passes (105 tests).
-
 ## PROG-019 (2026-12-05) TASK-009: sync tests against a containerized Keep
 
 Task: TASK-009 (EXP-004). Agent: Opus 5.5.
@@ -279,3 +263,19 @@ and no plaintext.
 Not done: nothing uses the vault yet, so there is nothing to see in the app. TEST-004
 is not met (Q-016): no network capture was made, and page script can still open the
 secret. Firefox and the mobile shells were not run.
+
+## PROG-033 (2026-12-06) TASK-029: recovery phrase encoding
+
+Tasks: TASK-029. Agent: Fable 5.2.
+
+Done: the owner approved `@scure/bip39` (Q-017, FACT-039); ADR-017 records the
+construction. `recoveryPhraseOf` and `rootSecretFromPhrase` in the protocol core turn the
+root secret into 24 BIP-39 English words and back.
+
+Verified: `pnpm run check` passes. `recovery.test.ts` in Node.js, Chromium and WebKit:
+the published BIP-39 vector for 32 zero bytes; a round-trip property over random
+secrets; the phrase restores both personas; spacing and case are ignored; an unknown
+word, a failed checksum and a 12-word phrase are refused.
+
+Not done: no screen shows or accepts a phrase yet, so "shown once" and "restores on a
+clean device" are open. The library's audit claims were read, not checked (FACT-039).

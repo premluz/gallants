@@ -351,15 +351,17 @@ automatically.
 - note: TEST-004 is not met by this alone: see Q-016.
 
 ### TASK-029: Recovery phrase
-- status: blocked
+- status: in_progress
 - phase: r1
-- owner: unassigned
+- owner: agent (Fable 5.2)
 - depends: TASK-028
-- implements: REQ-032 (a), part of TASK-013
+- implements: REQ-032 (a), ADR-017, part of TASK-013
 - acceptance:
   - [ ] The root secret is shown once as a phrase and the phrase restores both personas on a clean device
-  - [ ] A mistyped phrase is refused by its checksum
-- note: Blocked on Q-017 (a word list needs a new dependency).
+  - [x] A mistyped phrase is refused by its checksum (PROG-033)
+- evidence: PROG-033 (partial)
+- note: The encoding is built and tested in the protocol core (PROG-033). Open: the
+  screen that shows the phrase once (with TASK-030) and a restore screen on a clean device.
 
 ### TASK-030: Registration flow on the web
 - status: todo

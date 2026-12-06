@@ -58,6 +58,11 @@ export {
   type Role,
   roleAllows,
 } from "./permissions.ts";
+export {
+  RECOVERY_PHRASE_WORDS,
+  recoveryPhraseOf,
+  rootSecretFromPhrase,
+} from "./recovery.ts";
 export { honorRedactions, withoutPayload } from "./redaction.ts";
 export { reduceEvents, type ScopeState } from "./reduce.ts";
 export { EVENT, isKnownType } from "./schemas.ts";

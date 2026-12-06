@@ -373,3 +373,19 @@ radius because reach is measured from the cell edge; a Marshal sees them in the
 diagonals in theory, 1.2 measured. Not done: the PostGIS comparison (Q-014) and a
 phone timing.
 
+## PROG-018 (2026-12-05) TASK-011: local matching compared with PostGIS
+
+Task: TASK-011 (EXP-006). Agent: Opus 5.5. The owner chose Colima (Q-014); Colima and
+the Docker CLI were installed with Homebrew.
+
+Done: `infra/postgis/Dockerfile` (official postgres image plus PostGIS from the
+PostgreSQL apt repository, because the PostGIS image is amd64 only).
+`pnpm --filter @gallants/keep run compare:postgis` builds it, starts a throwaway
+container with no published port, loads the seeded city, runs PostGIS's matching and
+Quest search, compares with the local code and removes the container. It fails if any
+disagreement is wider than 100 m.
+
+Verified: the comparison passed (FACT-027): every disagreement lies within 51 m of a
+radius boundary or is a swap of Quests within 17 m of each other, from ellipsoid versus
+sphere; bands never disagreed. `pnpm run check` passes (105 tests).
+

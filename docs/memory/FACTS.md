@@ -463,3 +463,17 @@ source only). Re-verify any fact older than 90 days before relying on it for a d
   and the review of SPEC-003's authority and redaction rules. TASK-012 stays open for
   these, for the spec statuses and for the detailed r1 plan. A result that contradicts
   an accepted ADR is handled by a superseding ADR.
+
+### FACT-039: `@scure/bip39` 2.4.0 approved and checked for the recovery phrase, 2026-12-06
+- status: current
+- source: Prez, "approved" in answer to Q-017 in the agent session of 2026-12-06; the npm
+  registry (`npm view @scure/bip39`); the README shipped in the installed package
+- retrieved: 2026-12-06
+- confidence: high for the approval and the version; medium for the audit, which is the
+  maintainer's own statement and was not checked against the reports
+- note: 2.4.0 is the current version, last published 2026-08-28. Its only dependency is
+  `@noble/hashes` 2.4.0, the version already pinned. The README says: audited by Cure53
+  in January 2022 at version 1.0.0, and self-audited by the maintainer in April 2026 at
+  version 2.2.0, scope everything. So the release in use is two minor versions past the
+  last audit of any kind and far past the independent one. Used in ADR-017.
+

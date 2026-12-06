@@ -70,7 +70,7 @@ TASK-026: devices verify on Web Workers too; desktop 2.7x to 3x faster, phone un
 TASK-027: "Answer the Call" is a clickable placeholder kept on the device; TASK-018 replaces it (PROG-031).
 TASK-011 (location) started early: cell matching measured, no positions leak (PROG-017).
 TASK-012 (gate) stays open for the evidence review, spec statuses and the r1 plan.
-TASK-013 (identity, r1) started, split into TASK-028 to TASK-032; browser vault built (PROG-032).
+TASK-013 (identity, r1): browser vault (PROG-032) and recovery phrase core, ADR-017 (PROG-033).
 
 ## Waiting on the owner
 

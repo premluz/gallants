@@ -15,16 +15,6 @@ An open question keeps its uncertainty visible. Each one states the default that
 proceeds on. To answer: record the answer in an ADR, fact or spec, then set
 `status: answered`, `answered: <date>` and `resolution: <ID>`.
 
-### Q-010: Where should the Git repository live?
-- status: answered
-- answered: 2026-12-05
-- resolution: FACT-020
-- asked: 2026-12-05
-- context: On 2026-12-05 the owner had a local repository created in the project folder
-  (FACT-011). Still open: where the remote lives.
-- default: A private GitHub repository created by the owner. Until then work is committed
-  locally and checked by the pre-commit hook; a server-side check is added with the remote.
-
 ### Q-011: Is emergency escalation in scope?
 - status: answered
 - answered: 2026-12-05
@@ -106,7 +96,9 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
   policy, no third-party script). TEST-004's second half stays unmet until this is decided.
 
 ### Q-017: May the recovery phrase use the `@scure/bip39` library?
-- status: open
+- status: answered
+- answered: 2026-12-06
+- resolution: FACT-039, ADR-017
 - asked: 2026-12-06
 - context: REQ-032 needs the 32-byte root secret shown as a phrase with a checksum. The
   common standard is BIP-39 (24 words from a list of 2,048). Writing the encoding and
@@ -116,4 +108,3 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
   recorded as a fact before use.
 - default: TASK-029 waits. Registration (TASK-030) is built without the phrase step and
   is not offered to real users until the phrase exists.
-

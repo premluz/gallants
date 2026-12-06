@@ -85,3 +85,13 @@ Moved here by `tools/gmem.py archive`. IDs stay valid. Do not edit.
 - asked: 2026-12-05
 - default: Invite-only, one pilot Chapter, opened wider after the first review.
 
+### Q-010: Where should the Git repository live?
+- status: answered
+- answered: 2026-12-05
+- resolution: FACT-020
+- asked: 2026-12-05
+- context: On 2026-12-05 the owner had a local repository created in the project folder
+  (FACT-011). Still open: where the remote lives.
+- default: A private GitHub repository created by the owner. Until then work is committed
+  locally and checked by the pre-commit hook; a server-side check is added with the remote.
+
