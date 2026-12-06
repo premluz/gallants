@@ -21,8 +21,38 @@ function finish(outcome: object): void {
   });
 }
 
-runStorageProbe({ events, filename: `/probe-page-${events}.sqlite3` }).then(
-  (result) => finish({ ok: true, userAgent: navigator.userAgent, result }),
+/**
+ * Firefox asks the user before granting persistence; an unanswered prompt is a
+ * finding, not a failure, so the request gets a deadline.
+ */
+const PERSIST_ANSWER_MS = 15_000;
+
+/** `persist()` exists only on the page, not in workers, so it is asked here. */
+async function requestPersistence(): Promise<string> {
+  const deadline = new Promise<string>((resolve) => {
+    setTimeout(
+      resolve,
+      PERSIST_ANSWER_MS,
+      `no answer in ${PERSIST_ANSWER_MS} ms`,
+    );
+  });
+  const answer = navigator.storage
+    .persist()
+    .then((granted) => (granted ? "granted" : "denied"));
+  return Promise.race([answer, deadline]);
+}
+
+async function main(): Promise<object> {
+  const persistRequest = await requestPersistence();
+  const result = await runStorageProbe({
+    events,
+    filename: `/probe-page-${events}.sqlite3`,
+  });
+  return { persistRequest, result };
+}
+
+main().then(
+  (outcome) => finish({ ok: true, userAgent: navigator.userAgent, ...outcome }),
   (error: unknown) =>
     finish({ ok: false, userAgent: navigator.userAgent, error: String(error) }),
 );

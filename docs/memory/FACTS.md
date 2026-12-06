@@ -333,3 +333,18 @@ source only). Re-verify any fact older than 90 days before relying on it for a d
   on @types/node. Both added to apps/keep only; devices use the platform WebSocket.
   Node.js 22's built-in WebSocket can fire `error` without a following `close` when a
   handshake is cut (PROG-021), so the client treats either event as the end.
+
+### FACT-030: Persistence requests in real desktop browsers (EXP-004), 2026-12-06
+- status: current
+- source: `pnpm --filter @gallants/keep run test:safari 1000 <app>` on the build machine:
+  the probe page asked `navigator.storage.persist()` (15 s deadline), then stored 1,000
+  events, in the owner's own browser profiles
+- retrieved: 2026-12-06
+- confidence: medium (one run each, desktop, page served from http://127.0.0.1 on a
+  new random port per run, never installed; whether Firefox showed a prompt that the
+  owner answered was not observed)
+- note: Safari 26.6.2: denied, `persisted()` false, quota 82.5 GB. Chrome 158: granted,
+  quota 10.7 GB. Firefox 161: granted within the deadline, quota 997.6 GB. Brave (Chrome
+  158 engine): denied, quota 2.1 GB, the smallest seen. All four reopened 1,000 of 1,000
+  events. Eviction under storage pressure is not measured; phones are not measured.
+

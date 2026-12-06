@@ -59,7 +59,7 @@
     "DOC-003"
    ],
    "summary": "The next concrete action for whoever picks up the work, and what the last session left unfinished.",
-   "sha256": "6aaf468fa7ac3dbe2a010e059b5c709ca905765838db1fe139388ec9d2611617",
+   "sha256": "f7f875308806f4c1bfa643a5744bc6d809dd3a7a7bb7df763f8cc0030800a70b",
    "defines": [
     "DOC-005"
    ]
@@ -81,10 +81,9 @@
     "DOC-008"
    ],
    "summary": "Append-only log of what was done and what was verified. Newest last. Older entries are archived automatically.",
-   "sha256": "50c125b37855523829d8762055e6bb8fe6dab5efbf8501dcfab4927ce987b0ba",
+   "sha256": "8ab27910b50f99f9537d5154604e2d87cacc788e141cef4321072531ed541e4a",
    "defines": [
     "DOC-004",
-    "PROG-007",
     "PROG-008",
     "PROG-009",
     "PROG-010",
@@ -98,7 +97,8 @@
     "PROG-018",
     "PROG-019",
     "PROG-020",
-    "PROG-021"
+    "PROG-021",
+    "PROG-022"
    ]
   },
   {
@@ -122,7 +122,7 @@
     "SPEC-001"
    ],
    "summary": "Where Gallants is right now: phase, what exists, what is decided, what is only proposed, risks and where to look next.",
-   "sha256": "2204ad15df3f1cfc2138daec816c2c10c426266ec5669cda2f1a17041bc34a97",
+   "sha256": "0c961f9fd98fabce3f4aea2c78e4d94ff45948ea08e9df05c243df10da5ebab8",
    "defines": [
     "DOC-002"
    ]
@@ -170,7 +170,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "a9ad72d6f0e6535b10357a301ce7fafb4acd53ca0e18d81c7155d07e3262a013",
+   "sha256": "db59ebf475205e764cf17cfdc94dca971f69120b9428b75defd669c0759c712d",
    "defines": [
     "DOC-003",
     "TASK-001",
@@ -676,14 +676,15 @@
    ],
    "related": [],
    "summary": "Archived progress for 2026-12. Not loaded by default; search with --include-archive.",
-   "sha256": "0c310f71ea01fd3df887a354ec1742f7d7ab1eb15d04c565b27c745a86b7d5aa",
+   "sha256": "81dda2df0d1b6b468298eb470fc9c9a9d662bb7fdf6817b2b4491610b546adc4",
    "defines": [
     "PROG-001",
     "PROG-002",
     "PROG-003",
     "PROG-004",
     "PROG-005",
-    "PROG-006"
+    "PROG-006",
+    "PROG-007"
    ]
   },
   {
@@ -817,7 +818,7 @@
     "ADR-005"
    ],
    "summary": "Verified findings with source, retrieval date and confidence. Only facts with provenance belong here.",
-   "sha256": "afac998edd03913c2ae287fdc600c42df4543c51a5656a1a0231340bf998f5e1",
+   "sha256": "9f17e0ea425dba0a8dc5bfa0accf6d63cc7722eb3e98e023390720ea26a3e270",
    "defines": [
     "DOC-010",
     "FACT-001",
@@ -845,7 +846,8 @@
     "FACT-026",
     "FACT-027",
     "FACT-028",
-    "FACT-029"
+    "FACT-029",
+    "FACT-030"
    ]
   },
   {

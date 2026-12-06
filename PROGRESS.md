@@ -14,42 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-007 (2026-12-05) Astryx web shell, theme, three screens, PWA and evidence
-
-Task: TASK-006 (EXP-001), not finished. Agent: Opus 5.5.
-
-Done: `apps/web` is a Vite 8 and React 19 app on Astryx 0.7.19 (FACT-016, FACT-017).
-A Gallants theme and a high-contrast sibling extend the neutral theme; the reader picks
-light, dark or system and toggles high contrast, which starts from the system's contrast
-preference. Three screens with invented data: the Chronicle, a Coat of arms and Calls
-for Aid. `vite-plugin-pwa` precaches the shell and the theme's local fonts. JSX and DOM
-settings live only in `apps/web/tsconfig.json` (ADR-015). `scripts/evidence.ts` produces
-the evidence. The Astryx guide is in DOC-015, rendered without running `init` (REQ-140).
-FACT-006 and FACT-010 are superseded by FACT-015 and FACT-016.
-
-Verified: `pnpm --filter @gallants/web run build` then `node scripts/evidence.ts`, exit 0.
-Its report and files are in `docs/evidence/exp-001/`: 12 full-page screenshots (3
-screens by light, dark, high-contrast light and high-contrast dark) at 412 by 915; axe
-4.14.1 with WCAG 2.0, 2.1 and 2.2 A and AA tags, 0 violations in all 12 scans; Chromium's
-`Page.getInstallabilityErrors` returned none; after the service worker took control the
-network was cut, the reload came from the service worker, a fetch of an uncached URL
-failed, and the app rendered and switched screens (`offline-start.png`,
-`offline-start.webm`). `astryx doctor --built .` in `apps/web`: 14 passed, 0 failed,
-including "no raw element Astryx has a component for ... and no custom styling";
-`--built dist`: 13 passed. `pnpm run check` exit 0, "Tests 59 passed (59)". `git status`
-shows `AGENTS.md` and `CLAUDE.md` unchanged. Bundle: JavaScript 896 KB (285 KB gzip),
-CSS 327 KB (52 KB gzip), 18 precached files.
-
-Found on the way: dark mode first failed the contrast scan because `Theme` paints no page
-background; wrapping the app in `AppShell` fixed it. The service worker first never
-controlled the page: `clientsClaim` is now set.
-
-Not verified: installing the PWA and starting the installed app offline (headless
-browsers cannot install); any phone or WebKit run of the shell; text scaling to 200
-percent; screen-reader use. The theme choice is not persisted between visits. The
-"Answer the Call" buttons do nothing. The bundle has not been split or measured against
-REQ-142.
-
 ## PROG-008 (2026-12-05) Native shell on iOS and Android simulators; key storage and SQLite
 
 Task: TASK-007 (EXP-002), not finished. Agent: Opus 5.5.
@@ -311,3 +275,15 @@ without polling; a forged session and a forbidden scope are refused at the upgra
 TEST-008 through the cutting proxy (seed 21, cut rate 0.2): 3 sockets cut, then a pull
 recovered all 20 events. `pnpm run check` passes (109 tests). Found on the way: `?.`
 skipped a sync whose result fed an optional handler.
+
+## PROG-022 (2026-12-06) TASK-009: persistence requests in real desktop browsers
+
+Task: TASK-009 (EXP-004). Agent: Opus 5.5.
+
+Done: the probe page now asks for persistent storage before it stores events, with a
+15 s deadline, and the page runner takes a browser name (`test:safari [events] [app]`).
+
+Verified: runs in Safari, Chrome, Firefox and Brave on the build machine, all with
+1,000 of 1,000 events reopened (FACT-030). Safari and Brave deny persistence to a site
+that is not installed; Chrome and Firefox granted it. `pnpm run check` passes (109
+tests). Still open for the storage criterion: phones, and eviction under pressure.

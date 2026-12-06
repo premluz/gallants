@@ -142,3 +142,39 @@ view or on a phone. The 5,000 ms budget is for a mid-range phone, which these nu
 do not settle. The slow Node.js figure matters for the Keep, which verifies every event
 it accepts.
 
+## PROG-007 (2026-12-05) Astryx web shell, theme, three screens, PWA and evidence
+
+Task: TASK-006 (EXP-001), not finished. Agent: Opus 5.5.
+
+Done: `apps/web` is a Vite 8 and React 19 app on Astryx 0.7.19 (FACT-016, FACT-017).
+A Gallants theme and a high-contrast sibling extend the neutral theme; the reader picks
+light, dark or system and toggles high contrast, which starts from the system's contrast
+preference. Three screens with invented data: the Chronicle, a Coat of arms and Calls
+for Aid. `vite-plugin-pwa` precaches the shell and the theme's local fonts. JSX and DOM
+settings live only in `apps/web/tsconfig.json` (ADR-015). `scripts/evidence.ts` produces
+the evidence. The Astryx guide is in DOC-015, rendered without running `init` (REQ-140).
+FACT-006 and FACT-010 are superseded by FACT-015 and FACT-016.
+
+Verified: `pnpm --filter @gallants/web run build` then `node scripts/evidence.ts`, exit 0.
+Its report and files are in `docs/evidence/exp-001/`: 12 full-page screenshots (3
+screens by light, dark, high-contrast light and high-contrast dark) at 412 by 915; axe
+4.14.1 with WCAG 2.0, 2.1 and 2.2 A and AA tags, 0 violations in all 12 scans; Chromium's
+`Page.getInstallabilityErrors` returned none; after the service worker took control the
+network was cut, the reload came from the service worker, a fetch of an uncached URL
+failed, and the app rendered and switched screens (`offline-start.png`,
+`offline-start.webm`). `astryx doctor --built .` in `apps/web`: 14 passed, 0 failed,
+including "no raw element Astryx has a component for ... and no custom styling";
+`--built dist`: 13 passed. `pnpm run check` exit 0, "Tests 59 passed (59)". `git status`
+shows `AGENTS.md` and `CLAUDE.md` unchanged. Bundle: JavaScript 896 KB (285 KB gzip),
+CSS 327 KB (52 KB gzip), 18 precached files.
+
+Found on the way: dark mode first failed the contrast scan because `Theme` paints no page
+background; wrapping the app in `AppShell` fixed it. The service worker first never
+controlled the page: `clientsClaim` is now set.
+
+Not verified: installing the PWA and starting the installed app offline (headless
+browsers cannot install); any phone or WebKit run of the shell; text scaling to 200
+percent; screen-reader use. The theme choice is not persisted between visits. The
+"Answer the Call" buttons do nothing. The bundle has not been split or measured against
+REQ-142.
+
