@@ -14,24 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-014 (2026-12-05) TASK-009: 50,000 events stored and queried in Chromium
-
-Task: TASK-009 (EXP-004). Agent: Opus 5.5.
-
-Done: a storage probe runs in a dedicated worker on OPFS (`opfs-sahpool`): it signs
-events, stores them through `LocalStore.sync` from a paged source, times queries and
-the read model, closes, reopens and counts, and reads the storage estimate. A
-1,000-event run is part of `pnpm run check` (project `browser-opfs`); the 50,000-event
-run is `pnpm run probe:store`. SQL drivers gained `close()`; the WebAssembly module and
-the pool are initialized once per worker.
-
-Verified: `pnpm run check` passes (21 files, 74 tests). `pnpm run probe:store` passed
-in Chromium; the measurements are FACT-024.
-
-Finding: Playwright's WebKit has no OPFS at all, so OPFS tests run in Chromium only
-(reason in `vitest.config.ts`). Still open for the storage criterion: real Safari,
-Firefox and mobile browsers, persistence requests and eviction behavior.
-
 ## PROG-015 (2026-12-05) TASK-009: storage probe in Firefox
 
 Task: TASK-009 (EXP-004). Agent: Opus 5.5. The owner approved downloading Playwright's
@@ -270,3 +252,22 @@ phone's, told apart by its user agent and timings.
 
 Not done: an iPhone, other Android browsers, eviction over days, the protocol property
 tests on the phone, the native shell on a device (DOC-016 Part B).
+
+## PROG-029 (2026-12-06) Redirect on the phone port; property tests on the phone page
+
+Tasks: TASK-008. Agent: Opus 5.5.
+
+Done: `phone:serve` now listens on 5443 with a small front (`tls-or-redirect.ts`) that
+passes TLS to the local HTTPS server and answers plain http with a 308 to https, the
+cause of PROG-028's "empty response". TEST-001 to TEST-003 moved from the three protocol
+test files into `packages/protocol/src/testing/properties*.ts` (export
+`@gallants/protocol/properties`); the Vitest tests call them, and the phone page runs them
+as a "properties" step after the benchmark. Every assertion was kept.
+
+Verified: on spare port 5444, curl over http got 308 with the same path and query;
+https GET and POST reached the server; a request without Host got 400. `pnpm run check`
+passes (115 tests, same count as before). The runner in Node.js: all six checks pass in
+about 10 s. The phone page in headless Chromium: all five steps ok, properties about
+3.6 s, TEST-003 reached every rule kind (at least 64 hits each).
+
+Not done: a phone run of the new step; the web view run TASK-008 also needs (TASK-007).

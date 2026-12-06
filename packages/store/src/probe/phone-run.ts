@@ -1,10 +1,11 @@
+import { runProperties } from "@gallants/protocol/properties";
 import { requestPersistence } from "./persistence.ts";
 import { matchingTiming, protocolBench } from "./phone-measures.ts";
 import { runStorageProbe } from "./run-probe.ts";
 
 /**
  * Everything the r0 experiments still need from a phone, in one page (the phone runbook):
- * protocol timing (TASK-008), storage and persistence (TASK-009) and matching timing
+ * protocol timing and the property tests TEST-001 to TEST-003 (TASK-008), storage and persistence (TASK-009) and matching timing
  * (TASK-011). `?events=N` sets the storage probe's size. The result is shown and
  * posted to the serving script.
  */
@@ -36,6 +37,7 @@ async function main(): Promise<void> {
   // Let the page paint before the long synchronous benchmark starts.
   await new Promise((resolve) => setTimeout(resolve, 0));
   await step("protocol", async () => protocolBench());
+  await step("properties", async () => runProperties());
   await step("persistence", requestPersistence);
   await step("storage", () =>
     runStorageProbe({ events, filename: `/phone-${events}.sqlite3` }),

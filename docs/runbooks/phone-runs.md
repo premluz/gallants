@@ -21,9 +21,10 @@ Best results come from one mid-range Android phone, because the budgets are set 
 ## Part A: the phone run in the browser (TASK-008, TASK-009, TASK-011)
 
 What it measures, in one page: signing, verifying and reducing 10,000 events against
-the 5 s budget (TASK-008); local storage of 10,000 events, the storage quota and whether
-the browser grants persistent storage (TASK-009); matching 200 Calls against 2,000
-members against the 1 s budget (TASK-011).
+the 5 s budget, and the property tests TEST-001 to TEST-003 (TASK-008); local storage
+of 10,000 events, the storage quota and whether the browser grants persistent storage
+(TASK-009); matching 200 Calls against 2,000 members against the 1 s budget (TASK-011).
+An address typed without https:// is redirected to it.
 
 1. Put the Mac and the phone on the same Wi-Fi network.
 2. On the Mac, in the repository folder, run:
@@ -47,9 +48,9 @@ members against the 1 s budget (TASK-011).
 If a step on the page says FAILED, the run still sends what it has; tell the agent.
 
 Not covered by Part A: whether the browser later deletes the data (eviction), which
-needs days of the phone being used normally; the property tests TEST-001 to TEST-003
-inside a phone; anything about the installed app. The certificate warning may change
-how a browser treats the page; a later run on the Keep's real domain removes it.
+needs days of the phone being used normally; anything about the installed app; the
+web view, which TASK-008 also needs (Part B). The certificate warning may change how a
+browser treats the page; a later run on the Keep's real domain removes it.
 
 ## Part B: the native shell on a phone (TASK-007)
 

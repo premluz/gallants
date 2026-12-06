@@ -16,7 +16,7 @@ Rewritten, not appended to, whenever the next action changes. Keep under 60 line
 
 ## Last session
 
-2026-12-05, Opus 5.5: CI workflow (PROG-011); TASK-009 (PROG-012 to 020); TASK-011 (PROG-017, 018).
+2026-12-06, Opus 5.5: phone redirect and property step (PROG-029).
 
 ## Next concrete action
 
@@ -25,24 +25,24 @@ Rewritten, not appended to, whenever the next action changes. Keep under 60 line
    cannot install a PWA headless.
 2. TASK-007 needs the owner: Apple signing and a Firebase project, then push, real
    devices, the iOS background tick and measurements (PROG-008, PROG-009).
-3. Phones: one Android done (FACT-037). Still to run, per DOC-016: an iPhone, other
-   browsers, Part B. Results land in `docs/evidence/phones/`. Verify missed 5 s (7.1 s).
+3. Phone testing outstanding (DOC-016; one Android done, FACT-037, verify 7.1 s vs 5 s):
+   restart `phone:serve` (new: http redirect, property step, PROG-029); rerun Android
+   and record the model; an iPhone; other browsers; Part B on a device (web view for
+   TASK-008); eviction over days (TASK-009).
 4. Owner: push `main` (remote premluz/gallants is set); then check CI passes (PROG-011).
 
-In a fresh clone first run `git config core.hooksPath .githooks` and `pnpm install`.
-`pnpm run check` must pass before every commit; the hook does not run it yet.
+Fresh clone: `git config core.hooksPath .githooks`, `pnpm install`. `pnpm run check`
+before every commit.
 
 ## Can start without the owner
 
-TASK-009: phones, eviction (FACT-030). TASK-010 criteria met, closes with TASK-009.
-TASK-011: criteria met (PROG-028); closes with TASK-008.
+TASK-010 criteria met, closes with TASK-009; TASK-011 met (PROG-028), closes with TASK-008.
 
 ## Watch out
 
 - Verifying 10,000 events: 9.3 s in Node.js, 2.6 to 3.9 s in desktop browsers, budget
   5 s on a phone (PROG-006). Do not verify on every rebuild.
-- New machine: `pnpm exec playwright install chromium firefox webkit`; Docker: `colima start`.
-- Protocol authority and redaction rules (SPEC-003) need review at TASK-012.
+- New machine: `pnpm exec playwright install chromium firefox webkit`; `colima start`.
 - After protocol changes run `pnpm --filter @gallants/protocol run vectors`.
 - Interface code: read DOC-015 first; never run `astryx init` (REQ-140). After a build,
   `pnpm --filter @gallants/web run evidence` refreshes `docs/evidence/exp-001/`.
@@ -50,8 +50,8 @@ TASK-011: criteria met (PROG-028); closes with TASK-008.
 - Shell: build web with `VITE_SHELL_SELFCHECK=1`, then `pnpm exec cap sync` in
   `apps/mobile`. Android needs `JAVA_HOME=/opt/homebrew/opt/openjdk@21`. Debug builds
   log plugin arguments, secrets included (PROG-008).
-- Only ADR-001 and ADR-012 are accepted; r1 feature work waits for TASK-012.
-- The protocol comparison in ADR-010 is unverified. Verify before quoting it.
+- Only ADR-001 and ADR-012 are accepted; r1 waits for TASK-012, which also reviews
+  SPEC-003's authority and redaction rules. ADR-010's comparison is unverified.
 - Use invented people and places in every fixture.
 
 ## Open questions touching the next tasks

@@ -59,7 +59,7 @@
     "DOC-003"
    ],
    "summary": "The next concrete action for whoever picks up the work, and what the last session left unfinished.",
-   "sha256": "e17a4c214c2b4f5ebf452e016ab0c7aae843c20d7fe208328d2044ed9640b7ce",
+   "sha256": "40e4633eaf3ca0cd80a24b0bc53cba6415cb4f8ccf8a0c452c09589e265b2371",
    "defines": [
     "DOC-005"
    ]
@@ -81,10 +81,9 @@
     "DOC-008"
    ],
    "summary": "Append-only log of what was done and what was verified. Newest last. Older entries are archived automatically.",
-   "sha256": "fc55e7f3787e69e2dfc596233c1d0daa824f92352a989bf0b9d6cad0e39cc829",
+   "sha256": "d3fe28bf2bb1c43a08831182fbebd27e65dac830ef6abec7c6369acf393ffb58",
    "defines": [
     "DOC-004",
-    "PROG-014",
     "PROG-015",
     "PROG-016",
     "PROG-017",
@@ -98,7 +97,8 @@
     "PROG-025",
     "PROG-026",
     "PROG-027",
-    "PROG-028"
+    "PROG-028",
+    "PROG-029"
    ]
   },
   {
@@ -170,7 +170,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "a50678ae2175f9e2b21ff24f4c971efe3886951c43b3fe78882af41ea91b3005",
+   "sha256": "ad926bf162800c30f3e49533b3e13ec53c9ae007c7ab40da21f8957c3c14bba3",
    "defines": [
     "DOC-003",
     "TASK-001",
@@ -677,7 +677,7 @@
    ],
    "related": [],
    "summary": "Archived progress for 2026-12. Not loaded by default; search with --include-archive.",
-   "sha256": "170e56856cab25632cfed72c231e933f30fc59914c7fbf201b5f328c81d0a531",
+   "sha256": "94c816f0e2c4cf65d4569f593b8dce5e558d5e0400526be8de2f0aad2823d600",
    "defines": [
     "PROG-001",
     "PROG-002",
@@ -691,7 +691,8 @@
     "PROG-010",
     "PROG-011",
     "PROG-012",
-    "PROG-013"
+    "PROG-013",
+    "PROG-014"
    ]
   },
   {
@@ -1020,7 +1021,7 @@
     "FACT-030"
    ],
    "summary": "The owner's checklist for the r0 phone runs that TASK-007, TASK-008, TASK-009 and TASK-011 still need, with what each step proves and what it does not.",
-   "sha256": "cb5144c49cf583b31169c4e9fb6b0fa082945ce9dbe24789f0b565fb674f0e15",
+   "sha256": "84b714724990030f464c48662a7868d6da4ef135a00c197e1c8853879bc514b0",
    "defines": [
     "DOC-016"
    ]

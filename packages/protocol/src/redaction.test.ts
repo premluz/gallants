@@ -1,9 +1,7 @@
-import fc from "fast-check";
 import { expect, test } from "vitest";
-import { honorRedactions, withoutPayload } from "./redaction.ts";
+import { honorRedactions } from "./redaction.ts";
 import { reduceEvents } from "./reduce.ts";
 import { EVENT } from "./schemas.ts";
-import { anyEvent } from "./testing/arbitraries.ts";
 import {
   DARA,
   EDDA,
@@ -12,6 +10,7 @@ import {
   personaScope,
   ROOT,
 } from "./testing/fixtures.ts";
+import { strippedEventsVerify } from "./testing/properties-signing.ts";
 import { verifyEvent } from "./verify.ts";
 
 const SECRET_TEXT = "Marek at 12 Mill Lane cannot leave his flat";
@@ -36,16 +35,7 @@ function redactionBy(author: typeof DARA) {
 }
 
 test("TEST-002: any event still verifies after its payload is removed", () => {
-  fc.assert(
-    fc.property(anyEvent, (event) => {
-      const stored = withoutPayload(event);
-      expect(verifyEvent(structuredClone(stored))).toEqual({
-        status: "valid",
-        event: stored,
-      });
-      expect(JSON.stringify(stored)).not.toContain(String(event.payload?.salt));
-    }),
-  );
+  strippedEventsVerify();
 });
 
 test("TEST-002: a redaction removes the payload bytes and reducers report 'removed'", () => {

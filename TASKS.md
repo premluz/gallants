@@ -128,9 +128,9 @@ automatically.
   - [x] Test vectors published in the repository
   - [ ] 10,000 events verify and reduce within the time stated in EXP-003, with numbers
   - [x] Cryptographic libraries listed with audit references in a new ADR
-- evidence: PROG-005, PROG-006, PROG-028 (partial; verify missed the budget on one phone)
-- note: Node.js, Chromium and WebKit runs done (PROG-006). Open: web view run and phone
-  timing (need TASK-007), and Q-012.
+- evidence: PROG-005, PROG-006, PROG-028 (partial; verify missed the budget on one phone), PROG-029
+- note: Node.js, Chromium and WebKit runs done (PROG-006). The phone page now runs the
+  property tests too (PROG-029). Open: web view run (needs TASK-007), phone timing, Q-012.
 
 ### TASK-009: Run EXP-004, local store and offline sync
 - status: in_progress
