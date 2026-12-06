@@ -2,6 +2,7 @@ import { LocalStore } from "@gallants/store";
 import { openMemoryDriver } from "@gallants/store/wasm";
 import { describe, expect, test } from "vitest";
 import { Keep } from "./keep.ts";
+import { sqliteStorage } from "./storage/sqlite-storage.ts";
 import { FaultyTransport } from "./testing/faulty-transport.ts";
 import { allIds, syncUntilSettled } from "./testing/harness.ts";
 import {
@@ -17,7 +18,10 @@ import {
 } from "./testing/scenario.ts";
 
 async function fixture(options: { seed: number; cutRate: number }) {
-  const keep = new Keep(await openMemoryDriver(), ROOT.publicKey);
+  const keep = await Keep.open(
+    sqliteStorage(await openMemoryDriver()),
+    ROOT.publicKey,
+  );
   const transport = new FaultyTransport(keep, options);
   const driver = await openMemoryDriver();
   const clock = { now: 0 };
@@ -52,7 +56,7 @@ describe("TEST-007: work offline, sync later", () => {
     transport.online = true;
     await syncUntilSettled(restarted, transport, clock);
     expect(written.some((event) => restarted.isPending(event.id))).toBe(false);
-    expect(allIds(keep, CIRCLE).sort()).toEqual(
+    expect((await allIds(keep, CIRCLE)).sort()).toEqual(
       [written[1]?.id, written[2]?.id].sort(),
     );
     expect(restarted.countEvents(CIRCLE)).toBe(2);
@@ -73,7 +77,7 @@ describe("TEST-008: interrupted sync resumes", () => {
       const fromOthers = Array.from({ length: 1_200 }, (_, i) =>
         report(`other-${i}`, i + 1),
       );
-      keep.push(fromOthers);
+      await keep.push(fromOthers);
       const mine = Array.from({ length: 250 }, (_, i) =>
         report(`mine-${seed}-${i}`, i + 1),
       );
@@ -82,7 +86,7 @@ describe("TEST-008: interrupted sync resumes", () => {
       await syncUntilSettled(device, transport, clock);
       expect(transport.cuts.before).toBeGreaterThan(0);
       expect(transport.cuts.after).toBeGreaterThan(0);
-      const keepIds = allIds(keep, CIRCLE);
+      const keepIds = await allIds(keep, CIRCLE);
       expect(new Set(keepIds).size).toBe(keepIds.length);
       expect(keepIds.length).toBe(fromOthers.length + mine.length);
       expect(device.countEvents(CIRCLE)).toBe(fromOthers.length + mine.length);
@@ -97,10 +101,10 @@ describe("TEST-009: rejections are shown", () => {
       cutRate: 0,
     });
     const request = report("needs-review", 3);
-    keep.push([steward, warden, request]);
+    await keep.push([steward, warden, request]);
     await syncUntilSettled(device, transport, clock);
     // The revocation reaches the Keep while the device is not looking.
-    keep.push([wardenRevoked]);
+    await keep.push([wardenRevoked]);
 
     const review = reviewByBran(request, 5);
     device.record(review);

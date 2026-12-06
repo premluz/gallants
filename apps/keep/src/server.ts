@@ -41,11 +41,15 @@ async function hello(
   // A snapshot for the client; every pull checks entitlement again (PROG-019).
   return {
     token: opened.token,
-    scopes: context.keep.scopesFor(opened.session.persona),
+    scopes: await context.keep.scopesFor(opened.session.persona),
   };
 }
 
-function pull(context: Context, request: IncomingMessage, url: URL): unknown {
+async function pull(
+  context: Context,
+  request: IncomingMessage,
+  url: URL,
+): Promise<unknown> {
   const session = sessionOf(context, request);
   const scope = url.searchParams.get("scope");
   const cursor = url.searchParams.get("cursor");
@@ -54,7 +58,7 @@ function pull(context: Context, request: IncomingMessage, url: URL): unknown {
   if (cursor !== null && !CURSOR.test(cursor)) {
     throw new HttpError(STATUS.badRequest, `cursor ${cursor} is malformed`);
   }
-  if (!context.keep.scopesFor(session.persona).includes(scope)) {
+  if (!(await context.keep.scopesFor(session.persona)).includes(scope)) {
     throw new HttpError(
       STATUS.forbidden,
       `scope ${scope} is not readable by this persona`,

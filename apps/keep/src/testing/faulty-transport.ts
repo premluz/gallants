@@ -34,16 +34,18 @@ export class FaultyTransport implements KeepTransport {
   }
 
   async pull(scope: string, cursor: string | null): Promise<PullPage> {
-    return this.call(() => structuredClone(this.server.pull(scope, cursor)));
+    return this.call(async () =>
+      structuredClone(await this.server.pull(scope, cursor)),
+    );
   }
 
-  private async call<T>(work: () => T): Promise<T> {
+  private async call<T>(work: () => Promise<T>): Promise<T> {
     if (!this.online) throw new ConnectionCut("(offline)");
     if (this.random() < this.cutRate) {
       this.cuts.before += 1;
       throw new ConnectionCut("before the Keep");
     }
-    const answer = work();
+    const answer = await work();
     if (this.random() < this.cutRate) {
       this.cuts.after += 1;
       throw new ConnectionCut("after the Keep");

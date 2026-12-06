@@ -1,0 +1,34 @@
+/** One accepted event as the Keep files it; `body` is the signed event as JSON. */
+export type StoredEvent = {
+  id: string;
+  scope: string;
+  type: string;
+  entity: string;
+  author: string;
+  body: string;
+};
+
+/** A position in a scope (the cursor) and the event stored there. */
+export type Positioned = { seq: number; body: string };
+
+/**
+ * Where a Keep keeps its events: SQLite for tests and small hosts, PostgreSQL for the
+ * Compose stack (ADR-007). The Keep serializes its own pushes, so a check followed by
+ * an insert is never interleaved with another push from the same process.
+ */
+export interface KeepStorage {
+  migrate(): Promise<void>;
+  has(id: string): Promise<boolean>;
+  /** Bodies of the scope's events on `entity` or of one of `types`, oldest first. */
+  relevant(
+    scope: string,
+    entity: string,
+    types: readonly string[],
+  ): Promise<string[]>;
+  /** Files the event and returns its position in the scope. */
+  insert(event: StoredEvent): Promise<number>;
+  page(scope: string, after: number, limit: number): Promise<Positioned[]>;
+  /** Circles the persona wrote to or was granted a role in (`grantType` events). */
+  circlesOf(persona: string, grantType: string): Promise<string[]>;
+  close(): Promise<void>;
+}

@@ -6,6 +6,7 @@
   "dependencies": {
     "@gallants/protocol": "workspace:*",
     "@gallants/store": "workspace:*",
+    "postgres": "4.2.0",
     "ws": "8.23.1"
   },
   "devDependencies": {
@@ -16,6 +17,7 @@
     "start": "node src/main.ts",
     "compare:postgis": "node src/geo/compare-postgis.ts",
     "test:container": "node src/container/container-sync.ts",
+    "test:postgres": "node src/storage/postgres-sync.ts",
     "test:safari": "node src/probe/safari-probe.ts"
   }
 }

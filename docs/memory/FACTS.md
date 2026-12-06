@@ -357,3 +357,15 @@ source only). Re-verify any fact older than 90 days before relying on it for a d
   The owner accepted that those results may change the Keep. The dependency in TASKS.md
   stays as written; TASK-009 still has to close before TASK-012.
 
+### FACT-032: Keep stack components for EXP-005, checked and approved, 2026-12-06
+- status: current
+- source: npm registry and GitHub release pages for postgres, Caddy and age; Docker Hub
+  tags for Garage; owner approval in the agent session of 2026-12-06
+- retrieved: 2026-12-06
+- confidence: high
+- note: `postgres` (porsager) 4.2.0, released 2026-11-29, Unlicense, no runtime
+  dependencies, chosen over `pg` 8.23.1, which pulls in six packages. Caddy 2.11.9,
+  released 2026-11-05, Apache-2.0. Garage v2.6.0, Docker Hub tag of 2026-11-24,
+  AGPL-3.0, run unmodified. age v1.4.0, released 2026-12-01, BSD-3-Clause, for backup
+  encryption to a public key. Images are pinned by digest when added.
+

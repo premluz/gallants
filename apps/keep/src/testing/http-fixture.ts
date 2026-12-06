@@ -7,6 +7,7 @@ import { openMemoryDriver } from "@gallants/store/wasm";
 import { Keep } from "../keep.ts";
 import { openNodeDriver } from "../node-driver.ts";
 import { createKeepServer } from "../server.ts";
+import { sqliteStorage } from "../storage/sqlite-storage.ts";
 import { startCuttingProxy } from "./cutting-proxy.ts";
 import { ROOT } from "./scenario.ts";
 
@@ -40,7 +41,10 @@ export async function httpFixture(
   identity: KeyPair,
   cut: { seed: number; cutRate: number } | null,
 ) {
-  const keep = new Keep(openNodeDriver(":memory:"), ROOT.publicKey);
+  const keep = await Keep.open(
+    sqliteStorage(openNodeDriver(":memory:")),
+    ROOT.publicKey,
+  );
   const log: string[] = [];
   const keepClock = { now: 0 };
   const server = createKeepServer(keep, {

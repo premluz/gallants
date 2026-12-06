@@ -178,3 +178,35 @@ percent; screen-reader use. The theme choice is not persisted between visits. Th
 "Answer the Call" buttons do nothing. The bundle has not been split or measured against
 REQ-142.
 
+## PROG-008 (2026-12-05) Native shell on iOS and Android simulators; key storage and SQLite
+
+Task: TASK-007 (EXP-002), not finished. Agent: Opus 5.5.
+
+Done: `apps/mobile` is a Capacitor 8.3.7 shell for iOS (Swift Package Manager) and
+Android around `../web/dist`, with the secure storage and SQLite plugins (FACT-018). It
+holds no screen code. A self-check in `apps/web/src/platform/` is compiled in only when
+the bundle is built with `VITE_SHELL_SELFCHECK=1`; it stores a random test value in
+secure storage and counts launches in SQLite, logging fingerprints, never the value.
+`viewport-fit=cover` was removed from the web page and the iOS shell sets
+`contentInset: always`, because the header drew under the status bar on a notched iPhone.
+
+Verified: `xcodebuild` BUILD SUCCEEDED; `./gradlew assembleDebug` built a 13.7 MB APK.
+`docs/evidence/exp-002/ios-selfcheck.log` (iPhone SE 3rd generation, iOS 17.5
+simulator): after uninstall and reinstall the Keychain value was found with the same
+fingerprint, SQLite counted 1 then 2. `android-selfcheck.log` (Android 14 emulator,
+system WebView 113): value created, found with the same fingerprint on the next launch,
+SQLite 1 then 2; after reinstall a new value and SQLite 1. Android reported the activity
+displayed in 1.42 s, 0.91 s and 1.46 s (emulator, not a measurement for REQ-142).
+Screenshots for iPhone SE, iPhone 15 Pro and Android. The normal web build contains no
+self-check or plugin code (checked by searching `dist`); `pnpm run check` exit 0, 59
+tests; the EXP-001 evidence script still exits 0.
+
+Found: in debug builds Capacitor logs every plugin call's arguments, so the stored value
+appeared in plain text in Android logcat; release builds must keep plugin logging off.
+The Android emulator's WebView 113 lacks the Popover API that Astryx uses and it fell
+back from the theme font to Roboto; old system WebViews matter for REQ-142.
+
+Not verified: real devices, background sync, push, scroll frame times, cold start on a
+mid-range phone, the 500-item feed. The status bar strip on iOS stays white rather than
+the page color.
+

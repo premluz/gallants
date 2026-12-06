@@ -15,9 +15,12 @@ const REFUSE = {
   unauthorized: "401 Unauthorized",
   forbidden: "403 Forbidden",
   notFound: "404 Not Found",
+  internal: "500 Internal Server Error",
 } as const;
 /** RFC 6455 close code for "policy violation". */
 const POLICY_VIOLATION = 1008;
+/** RFC 6455 close code for "internal error". */
+const INTERNAL_ERROR = 1011;
 
 type Log = (line: string) => void;
 
@@ -39,10 +42,13 @@ function follow(
   log: Log,
 ): void {
   const { keep, sessions, token, scopes } = context;
-  const announce = ({ scope, cursor }: Arrival): void => {
+  const announce = async ({ scope, cursor }: Arrival): Promise<void> => {
     if (!scopes.has(scope)) return;
     const session = sessions.check(token);
-    if (session === null || !keep.scopesFor(session.persona).includes(scope)) {
+    if (
+      session === null ||
+      !(await keep.scopesFor(session.persona)).includes(scope)
+    ) {
       socket.close(
         POLICY_VIOLATION,
         "session ended or scope no longer readable",
@@ -55,7 +61,12 @@ function follow(
         log(`subscribe: send failed: ${error.message}`);
     });
   };
-  const stop = keep.onArrival(announce);
+  const stop = keep.onArrival((arrival) => {
+    announce(arrival).catch((error: unknown) => {
+      log(`subscribe: announcing failed: ${String(error)}`);
+      socket.close(INTERNAL_ERROR, "the Keep could not check this session");
+    });
+  });
   socket.on("close", stop);
   socket.on("error", (error) => {
     log(`subscribe: socket error: ${error.message}`);
@@ -84,16 +95,20 @@ export function attachSubscriptions(
         return;
       }
       const scopes = url.searchParams.getAll("scope");
-      const readable = context.keep.scopesFor(session.persona);
-      if (
-        scopes.length === 0 ||
-        scopes.some((scope) => !readable.includes(scope))
-      ) {
-        refuse(socket, REFUSE.forbidden, `scopes ${scopes.join(" ")}`, log);
-        return;
-      }
-      sockets.handleUpgrade(request, socket, head, (ws) =>
-        follow(ws, { ...context, token, scopes: new Set(scopes) }, log),
+      context.keep.scopesFor(session.persona).then(
+        (readable) => {
+          if (
+            scopes.length === 0 ||
+            scopes.some((scope) => !readable.includes(scope))
+          ) {
+            refuse(socket, REFUSE.forbidden, `scopes ${scopes.join(" ")}`, log);
+            return;
+          }
+          sockets.handleUpgrade(request, socket, head, (ws) =>
+            follow(ws, { ...context, token, scopes: new Set(scopes) }, log),
+          );
+        },
+        (error: unknown) => refuse(socket, REFUSE.internal, String(error), log),
       );
     },
   );

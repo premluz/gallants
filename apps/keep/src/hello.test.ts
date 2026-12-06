@@ -48,9 +48,9 @@ describe("hello (SPEC-005)", () => {
 
   test("scopes come from roles and authorship; other Circles are refused", async () => {
     const { keep, transport } = await httpFixture(EDDA, null);
-    keep.push([steward, warden, report("hello-scopes", 1)]);
-    expect(keep.scopesFor(BRAN.publicKey)).toContain(CIRCLE);
-    expect(keep.scopesFor(DARA.publicKey)).toContain(CIRCLE);
+    await keep.push([steward, warden, report("hello-scopes", 1)]);
+    expect(await keep.scopesFor(BRAN.publicKey)).toContain(CIRCLE);
+    expect(await keep.scopesFor(DARA.publicKey)).toContain(CIRCLE);
     expect(await transport.scopes()).toEqual([
       "order",
       `persona:${EDDA.publicKey}`,

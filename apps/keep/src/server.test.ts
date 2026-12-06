@@ -22,7 +22,7 @@ describe("the Keep over HTTP", () => {
       seed: 8,
       cutRate: 0.3,
     });
-    keep.push(
+    await keep.push(
       Array.from({ length: 600 }, (_, i) => report(`http-other-${i}`, i + 1)),
     );
     const mine = Array.from({ length: 150 }, (_, i) =>
@@ -33,7 +33,7 @@ describe("the Keep over HTTP", () => {
     await syncUntilSettled(device, transport, clock);
     expect(proxy?.cuts.toKeep).toBeGreaterThan(0);
     expect(proxy?.cuts.toClient).toBeGreaterThan(0);
-    const keepIds = allIds(keep, CIRCLE);
+    const keepIds = await allIds(keep, CIRCLE);
     expect(new Set(keepIds).size).toBe(750);
     expect(keepIds.length).toBe(750);
     expect(device.countEvents(CIRCLE)).toBe(750);
@@ -42,9 +42,9 @@ describe("the Keep over HTTP", () => {
   test("TEST-009 over HTTP: the rejection reason reaches the device", async () => {
     const { keep, clock, device, transport } = await fixture(null);
     const request = report("http-review", 3);
-    keep.push([steward, warden, request]);
+    await keep.push([steward, warden, request]);
     await syncUntilSettled(device, transport, clock);
-    keep.push([wardenRevoked]);
+    await keep.push([wardenRevoked]);
     const review = reviewByBran(request, 5);
     device.record(review);
     await syncUntilSettled(device, transport, clock);

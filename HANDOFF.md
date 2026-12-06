@@ -34,7 +34,7 @@ In a fresh clone first run `git config core.hooksPath .githooks` and `pnpm insta
 
 ## Can start without the owner
 
-TASK-009: phones and eviction left; desktop persistence measured (FACT-030).
+TASK-009: phones, eviction (FACT-030). TASK-010: Compose stack next (PROG-023).
 TASK-011 (PROG-018): only the phone timing left.
 
 ## Watch out

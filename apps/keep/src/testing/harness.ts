@@ -23,11 +23,11 @@ export async function syncUntilSettled(
 }
 
 /** Every event id the Keep holds in a scope, following the cursor to the end. */
-export function allIds(keep: Keep, scope: string): string[] {
+export async function allIds(keep: Keep, scope: string): Promise<string[]> {
   const ids: string[] = [];
   let cursor: string | null = null;
   for (;;) {
-    const page = keep.pull(scope, cursor);
+    const page = await keep.pull(scope, cursor);
     for (const input of page.events) {
       const event = parseEvent(input);
       if (event === null) throw new Error("the Keep served a malformed event");

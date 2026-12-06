@@ -155,6 +155,7 @@ automatically.
   - [ ] Restore on a second host from backup with clients re-pushing the gap, timed
   - [ ] Client failover between two addresses demonstrated
   - [ ] Sizing and cost estimate recorded as a fact; Q-008 answered or narrowed
+- evidence: PROG-023 (partial)
 
 ### TASK-011: Run EXP-006, location matching
 - status: in_progress

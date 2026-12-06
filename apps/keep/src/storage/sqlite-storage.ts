@@ -1,0 +1,79 @@
+import { integer, type SqlDriver, text } from "@gallants/store";
+import type { KeepStorage, Positioned, StoredEvent } from "./keep-storage.ts";
+
+const SCHEMA: readonly string[] = [
+  `create table if not exists keep_events (
+     seq integer primary key autoincrement,
+     id text not null unique,
+     scope text not null,
+     type text not null,
+     entity text not null,
+     author text not null,
+     body text not null
+   )`,
+  "create index if not exists keep_events_scope on keep_events (scope, seq)",
+  "create index if not exists keep_events_entity on keep_events (scope, entity)",
+  "create index if not exists keep_events_type on keep_events (scope, type)",
+  "create index if not exists keep_events_author on keep_events (author)",
+];
+
+/** Keep storage on any SQLite driver: Node.js's for tests, WebAssembly in sync tests. */
+export function sqliteStorage(db: SqlDriver): KeepStorage {
+  return {
+    migrate: async () => {
+      db.transaction(() => {
+        for (const statement of SCHEMA) db.run(statement);
+      });
+    },
+    has: async (id) =>
+      db.all("select 1 from keep_events where id = ?", [id]).length > 0,
+    relevant: async (scope, entity, types) => {
+      const marks = types.map(() => "?").join(", ");
+      return db
+        .all(
+          `select body from keep_events
+           where scope = ? and (entity = ? or type in (${marks})) order by seq`,
+          [scope, entity, ...types],
+        )
+        .map((row) => text(row, "body"));
+    },
+    insert: async (event: StoredEvent) =>
+      db.transaction(() => {
+        db.run(
+          "insert into keep_events (id, scope, type, entity, author, body) values (?, ?, ?, ?, ?, ?)",
+          [
+            event.id,
+            event.scope,
+            event.type,
+            event.entity,
+            event.author,
+            event.body,
+          ],
+        );
+        const [row] = db.all("select seq from keep_events where id = ?", [
+          event.id,
+        ]);
+        if (row === undefined)
+          throw new Error(`event ${event.id} vanished on insert`);
+        return integer(row, "seq");
+      }),
+    page: async (scope, after, limit): Promise<Positioned[]> =>
+      db
+        .all(
+          "select seq, body from keep_events where scope = ? and seq > ? order by seq limit ?",
+          [scope, after, limit],
+        )
+        .map((row) => ({ seq: integer(row, "seq"), body: text(row, "body") })),
+    circlesOf: async (persona, grantType) =>
+      db
+        .all(
+          `select distinct scope from keep_events
+           where scope like 'circle:%'
+             and (author = ? or (type = ? and json_extract(body, '$.payload.grantee') = ?))
+           order by scope`,
+          [persona, grantType, persona],
+        )
+        .map((row) => text(row, "scope")),
+    close: async () => db.close(),
+  };
+}

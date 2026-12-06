@@ -1,0 +1,53 @@
+import { once } from "node:events";
+import { PostgisContainer } from "../geo/postgis.ts";
+import { Keep } from "../keep.ts";
+import { createKeepServer } from "../server.ts";
+import { ROOT } from "../testing/scenario.ts";
+import { SCENARIOS } from "../testing/sync-scenarios.ts";
+import { postgresStorage } from "./postgres-storage.ts";
+
+/**
+ * EXP-005: TEST-007 to TEST-009 against a Keep whose storage is PostgreSQL, one fresh
+ * database per scenario. Usage: test:postgres.
+ */
+const LOOPBACK = "127.0.0.1";
+
+const postgis = PostgisContainer.start("gallants-keep-pg", { publish: true });
+try {
+  const base = postgis.url;
+  if (base === null) throw new Error("PostgreSQL was not published");
+  for (const [name, run] of Object.entries(SCENARIOS)) {
+    const database = name.toLowerCase().replace("-", "_");
+    postgis.sql(`create database ${database}`);
+    const keep = await Keep.open(
+      postgresStorage(`${base}/${database}`),
+      ROOT.publicKey,
+    );
+    const log: string[] = [];
+    const server = createKeepServer(keep, {
+      log: (line) => log.push(line),
+      now: Date.now,
+    });
+    server.listen(0, LOOPBACK);
+    await once(server, "listening");
+    const address = server.address();
+    if (address === null || typeof address === "string")
+      throw new Error("Keep not on TCP");
+    try {
+      const result = await run({
+        url: `http://${LOOPBACK}:${address.port}`,
+        port: () => address.port,
+      });
+      console.log(`POSTGRES ${name} passed ${JSON.stringify(result)}`);
+    } catch (error) {
+      console.error(`POSTGRES ${name} failed\n${log.join("\n")}`);
+      throw error;
+    } finally {
+      server.closeAllConnections();
+      server.close();
+      await keep.close();
+    }
+  }
+} finally {
+  postgis.stop();
+}

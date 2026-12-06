@@ -41,13 +41,13 @@ function failOnError(error: Error): never {
 describe("subscribe (SPEC-005)", () => {
   test("a push by another device reaches a subscribed device without polling", async () => {
     const { keep, device, transport } = await httpFixture(DARA, null);
-    keep.push([steward, warden, report("sub-seed", 1)]);
+    await keep.push([steward, warden, report("sub-seed", 1)]);
     await device.sync(transport, [CIRCLE]);
     expect(device.countEvents(CIRCLE)).toBe(3);
     live.push(
       await startLiveSync(device, transport, [CIRCLE], { failed: failOnError }),
     );
-    keep.push([report("sub-new-1", 2), report("sub-new-2", 3)]);
+    await keep.push([report("sub-new-1", 2), report("sub-new-2", 3)]);
     await vi.waitFor(() => expect(device.countEvents(CIRCLE)).toBe(5), {
       timeout: ANNOUNCE_WAIT_MS,
     });
@@ -55,7 +55,7 @@ describe("subscribe (SPEC-005)", () => {
 
   test("an invalid session and a forbidden scope are refused at the upgrade", async () => {
     const { keep, transport } = await httpFixture(EDDA, null);
-    keep.push([steward, warden, report("sub-refuse", 1)]);
+    await keep.push([steward, warden, report("sub-refuse", 1)]);
     const base = transport.keep.replace(/^http/, "ws");
     expect(
       await upgradeStatus(`${base}/subscribe?token=forged&scope=${CIRCLE}`),
@@ -70,7 +70,7 @@ describe("subscribe (SPEC-005)", () => {
       seed: 21,
       cutRate: 0.2,
     });
-    keep.push([steward, warden, report("sub-cut-seed", 1)]);
+    await keep.push([steward, warden, report("sub-cut-seed", 1)]);
     // Syncs broken by the proxy are expected here; the final pull proves recovery.
     let failedSyncs = 0;
     const refusedHandshakes: string[] = [];
@@ -93,7 +93,7 @@ describe("subscribe (SPEC-005)", () => {
           new Promise((resolve) => setTimeout(resolve, 20, "open")),
         ])) === "open"
       ) {
-        keep.push([report(`sub-cut-${lamport}`, lamport)]);
+        await keep.push([report(`sub-cut-${lamport}`, lamport)]);
         lamport += 1;
       }
       closes += 1;
