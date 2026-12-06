@@ -170,7 +170,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "db59ebf475205e764cf17cfdc94dca971f69120b9428b75defd669c0759c712d",
+   "sha256": "2877dde57a9d429fbb3a85c2cb0d273c6c315d827a99cd7f3858525fae95245b",
    "defines": [
     "DOC-003",
     "TASK-001",
@@ -818,7 +818,7 @@
     "ADR-005"
    ],
    "summary": "Verified findings with source, retrieval date and confidence. Only facts with provenance belong here.",
-   "sha256": "00bf6d64f59e2635e838c47a0e7925fd5fa48f280f181c34677317e1ab4ddcb2",
+   "sha256": "cb69ae8a08f0d8e3131387e753893181575f3b683910756811b9a88e1076a05a",
    "defines": [
     "DOC-010",
     "FACT-001",
@@ -847,7 +847,8 @@
     "FACT-027",
     "FACT-028",
     "FACT-029",
-    "FACT-030"
+    "FACT-030",
+    "FACT-031"
    ]
   },
   {

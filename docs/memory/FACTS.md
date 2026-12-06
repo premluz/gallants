@@ -348,3 +348,12 @@ source only). Re-verify any fact older than 90 days before relying on it for a d
   158 engine): denied, quota 2.1 GB, the smallest seen. All four reopened 1,000 of 1,000
   events. Eviction under storage pressure is not measured; phones are not measured.
 
+### FACT-031: TASK-010 may start before TASK-009 closes, 2026-12-06
+- status: current
+- source: Prez, answer given in the agent session of 2026-12-06
+- retrieved: 2026-12-06
+- confidence: high
+- note: TASK-009 lacks only phone storage and eviction measurements, which need a phone.
+  The owner accepted that those results may change the Keep. The dependency in TASKS.md
+  stays as written; TASK-009 still has to close before TASK-012.
+

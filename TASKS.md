@@ -145,9 +145,9 @@ automatically.
 - evidence: PROG-012 to PROG-016, PROG-019 to PROG-022 (partial)
 
 ### TASK-010: Run EXP-005, Keep portability
-- status: todo
+- status: in_progress
 - phase: r0
-- owner: unassigned
+- owner: agent (Opus 5.5); started before TASK-009 closed, by owner decision FACT-031
 - depends: TASK-009
 - implements: EXP-005, ADR-007, ADR-008, REQ-055, REQ-056, REQ-057, REQ-058, REQ-059
 - acceptance:
