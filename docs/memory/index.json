@@ -59,7 +59,7 @@
     "DOC-003"
    ],
    "summary": "The next concrete action for whoever picks up the work, and what the last session left unfinished.",
-   "sha256": "83df9e64ba873eb13b31c3bba3807ceb443232517926f219683620964293ee01",
+   "sha256": "e81d8f4e467d46433599d7cf68bac4394f68eeead78733dc3edd4b80053b98f1",
    "defines": [
     "DOC-005"
    ]
@@ -81,10 +81,9 @@
     "DOC-008"
    ],
    "summary": "Append-only log of what was done and what was verified. Newest last. Older entries are archived automatically.",
-   "sha256": "32829615bc95030630bd0fda8db028901c96ca736e272eac9963dd026e1b3fa9",
+   "sha256": "e2ac18bc4e7b42ab78ce6a9837c05bba410fe57892e6ba021ba9a3cb357f1be6",
    "defines": [
     "DOC-004",
-    "PROG-016",
     "PROG-017",
     "PROG-018",
     "PROG-019",
@@ -98,7 +97,8 @@
     "PROG-027",
     "PROG-028",
     "PROG-029",
-    "PROG-030"
+    "PROG-030",
+    "PROG-031"
    ]
   },
   {
@@ -122,7 +122,7 @@
     "SPEC-001"
    ],
    "summary": "Where Gallants is right now: phase, what exists, what is decided, what is only proposed, risks and where to look next.",
-   "sha256": "86cddf234711444558091360e438598655bd5088cd872577c85d4422736b440a",
+   "sha256": "58306f879e2e21f57d22b17dda1b95ed95a29e2d55da6020aebe52c0ba5f9f01",
    "defines": [
     "DOC-002"
    ]
@@ -170,7 +170,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "af14a1a10e85db8fd5313c6a3cb949c8c0cef56a5d0980204b0d000e0a5fbfeb",
+   "sha256": "8e24853927095b7f503cf676e57bdebe7002a450cf84c948a58ce5ec9c4ee794",
    "defines": [
     "DOC-003",
     "TASK-001",
@@ -198,7 +198,8 @@
     "TASK-023",
     "TASK-024",
     "TASK-025",
-    "TASK-026"
+    "TASK-026",
+    "TASK-027"
    ]
   },
   {
@@ -678,7 +679,7 @@
    ],
    "related": [],
    "summary": "Archived progress for 2026-12. Not loaded by default; search with --include-archive.",
-   "sha256": "1736b00f57247d556fb0d46f606870f5fbd451dc48fad2ffd27c1d4860d8f806",
+   "sha256": "1f22cbfc979d8189935e2d3f4f4ab96afa7f3b0e1440028eea1ae42bd3478fe9",
    "defines": [
     "PROG-001",
     "PROG-002",
@@ -694,7 +695,8 @@
     "PROG-012",
     "PROG-013",
     "PROG-014",
-    "PROG-015"
+    "PROG-015",
+    "PROG-016"
    ]
   },
   {

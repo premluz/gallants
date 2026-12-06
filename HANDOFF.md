@@ -16,7 +16,7 @@ Rewritten, not appended to, whenever the next action changes. Keep under 60 line
 
 ## Last session
 
-2026-12-06, Opus 5.5: phone redirect, property step (PROG-029); device verify pool (PROG-030).
+2026-12-06, Opus 5.5: device verify pool (PROG-030); placeholder "Answer the Call", device only (PROG-031).
 
 ## Next concrete action
 

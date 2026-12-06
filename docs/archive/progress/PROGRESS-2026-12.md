@@ -330,3 +330,25 @@ Verified: the 1,000-event OPFS test passes in both; `pnpm run probe:store` passe
 both with 50,000 events (FACT-025). Still open: real Safari, mobile browsers, and the
 behavior of persistence requests and eviction.
 
+## PROG-016 (2026-12-05) TASK-009: Keep `hello` and sessions
+
+Task: TASK-009 (EXP-004). Agent: Opus 5.5.
+
+Done: `GET /hello` issues a one-time challenge (60 s); `POST /hello` checks the
+persona's signature over a domain-separated digest (`signHello`, `verifyHello` in the
+protocol core, label `gallants/hello/v1`) and returns a bearer token (1 h) and the
+scopes the persona may read. Push and pull need the token; pull refuses other scopes
+with 403. `HttpTransport` takes the persona's key pair, says hello on first use and
+again after a 401.
+
+Verified: `pnpm run check` passes. Tests: a forged signature and a reused challenge
+are refused; scopes follow role grants and authorship, another Circle gets 403; an
+expired session fails once and the client recovers with a new hello. TEST-007 to
+TEST-009 still pass over HTTP with cuts.
+
+For TASK-012 (experimental choices, not decisions): the proof is not bound to a Keep
+identity, so a malicious Keep could relay a challenge from another Keep; Circle
+membership is approximated by role grants and authorship; scopes are fixed for a
+session, so a revoked role keeps read access until the session ends; sessions live in
+memory. `subscribe` is not built: a WebSocket server on Node.js needs a dependency.
+

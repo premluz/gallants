@@ -89,6 +89,21 @@ async function scanAll(browser: Browser, url: string): Promise<ScanResult[]> {
   return results;
 }
 
+// TASK-027: answering a Call offline is kept across a reload, and the offered state passes
+// the same WCAG scan as every other screen.
+async function offerOffline(page: Page) {
+  await page.getByRole("button", { name: "Answer the Call" }).first().click();
+  await page.reload();
+  await page.getByRole("tab", { name: "Calls for Aid", exact: true }).click();
+  const offered = page.getByText("You offered to help", { exact: true });
+  await offered.waitFor();
+  const axe = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+  return {
+    offersAfterReload: await offered.count(),
+    violations: axe.violations.map((v) => v.id),
+  };
+}
+
 async function installabilityErrors(page: Page): Promise<string[]> {
   const cdp = await page.context().newCDPSession(page);
   const { installabilityErrors } = await cdp.send(
@@ -105,6 +120,9 @@ async function offlineStart(browser: Browser, url: string) {
     recordVideo: { dir: OUT_DIR, size: VIEWPORT },
   });
   const page = await context.newPage();
+  // axe-core opens a helper page to finish its run; that page records a video too.
+  const helperPages: Page[] = [];
+  context.on("page", (helper) => helperPages.push(helper));
   await page.goto(url);
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
   const installErrors = await installabilityErrors(page);
@@ -122,17 +140,20 @@ async function offlineStart(browser: Browser, url: string) {
     ),
   );
   await page.screenshot({ path: `${OUT_DIR}offline-start.png` });
+  const offer = await offerOffline(page);
   const video = page.video();
   await context.close();
   if (video === null) throw new Error("the offline context recorded no video");
   await video.saveAs(`${OUT_DIR}${OFFLINE_VIDEO}`);
   await video.delete();
+  for (const helper of helperPages) await helper.video()?.delete();
   const servedByWorker = response?.fromServiceWorker() ?? false;
   return {
     installErrors,
     isNetworkCut,
     servedByWorker,
     startedOffline: isNetworkCut && servedByWorker,
+    offer,
     video: OFFLINE_VIDEO,
   };
 }
@@ -160,10 +181,12 @@ async function main() {
     if (
       failures.length > 0 ||
       offline.installErrors.length > 0 ||
-      !offline.startedOffline
+      !offline.startedOffline ||
+      offline.offer.offersAfterReload !== 1 ||
+      offline.offer.violations.length > 0
     ) {
       throw new Error(
-        `EXP-001 evidence failed: ${failures.length} scans with violations, install errors [${offline.installErrors.join(", ")}], started offline: ${offline.startedOffline}`,
+        `EXP-001 evidence failed: ${failures.length} scans with violations, install errors [${offline.installErrors.join(", ")}], started offline: ${offline.startedOffline}, offer: ${JSON.stringify(offline.offer)}`,
       );
     }
   } finally {

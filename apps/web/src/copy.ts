@@ -29,6 +29,10 @@ export const COPY = {
   calls: {
     heading: "Open Calls for Aid",
     answer: "Answer the Call",
+    offered: "You offered to help",
+    withdraw: "Withdraw offer",
+    offeredNote:
+      "Saved on this device only, and it works offline. Marshals will see offers once Summons arrive; the address is shared only after a Summons is accepted.",
     needs: "Needs",
     where: "Where",
     when: "Posted",

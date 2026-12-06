@@ -14,28 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-016 (2026-12-05) TASK-009: Keep `hello` and sessions
-
-Task: TASK-009 (EXP-004). Agent: Opus 5.5.
-
-Done: `GET /hello` issues a one-time challenge (60 s); `POST /hello` checks the
-persona's signature over a domain-separated digest (`signHello`, `verifyHello` in the
-protocol core, label `gallants/hello/v1`) and returns a bearer token (1 h) and the
-scopes the persona may read. Push and pull need the token; pull refuses other scopes
-with 403. `HttpTransport` takes the persona's key pair, says hello on first use and
-again after a 401.
-
-Verified: `pnpm run check` passes. Tests: a forged signature and a reused challenge
-are refused; scopes follow role grants and authorship, another Circle gets 403; an
-expired session fails once and the client recovers with a new hello. TEST-007 to
-TEST-009 still pass over HTTP with cuts.
-
-For TASK-012 (experimental choices, not decisions): the proof is not bound to a Keep
-identity, so a malicious Keep could relay a challenge from another Keep; Circle
-membership is approximated by role grants and authorship; scopes are fixed for a
-session, so a revoked role keeps read access until the session ends; sessions live in
-memory. `subscribe` is not built: a WebSocket server on Node.js needs a dependency.
-
 ## PROG-017 (2026-12-05) TASK-011: cell matching, search and precision scan
 
 Task: TASK-011 (EXP-006), started early by owner decision FACT-022. Agent: Opus 5.5.
@@ -282,3 +260,22 @@ and 4,157 ms.
 
 Not done: a phone run of the pooled step. That the phone gets under 5 s is a projection
 from these ratios, not a measurement.
+
+## PROG-031 (2026-12-06) A placeholder "Answer the Call" that works offline
+
+Tasks: TASK-027. Agent: Opus 5.5.
+
+Done: on the Calls for Aid screen, "Answer the Call" records an offer to help in the
+browser's local storage and the card shows "You offered to help" with a note that the
+offer stays on this device; "Withdraw offer" removes it. No address or contact is shown
+or sent, as REQ-089 keeps those until a Summons is accepted. TASK-018 replaces it.
+The EXP-001 evidence script now answers a Call with the network off, reloads, and scans
+the offered state.
+
+Verified: four unit tests on the offer store (reload, withdraw, other Calls untouched,
+corrupt data fails loudly); `pnpm --filter @gallants/web run evidence` passes: the
+offer is present after an offline reload and axe finds no violations; `astryx doctor`
+passes on source and build; `pnpm run check` passes.
+
+Not done: no person has looked at the offered state yet; it is in the refreshed
+`docs/evidence/exp-001/offline-start.webm`.
