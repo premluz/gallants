@@ -232,3 +232,15 @@ Not verified: an OS-triggered tick on iOS. The simulator refused to schedule the
 (BGTaskSchedulerErrorDomain code 1), so it needs a device. Nothing synchronizes yet: the
 tick is a counter; real work belongs to TASK-009. Push wake-up is not started.
 
+## PROG-010 (2026-12-05) Owner answered every open question
+
+Task: TASK-003. Agent: Opus 5.5, with the owner.
+
+Done: the owner answered Q-001 to Q-013, choosing among options that each stated the
+default; every default was confirmed. The answers are recorded in FACT-020; each question
+is marked answered with that resolution. The constitution (DOC-006) and the glossary
+(DOC-007) are accepted. The proposed ADRs are endorsed as the working direction and stay
+proposed until the TASK-012 gate.
+
+Verified: `python3 tools/gmem.py closeout` reported 0 errors after the changes.
+

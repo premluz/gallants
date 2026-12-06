@@ -154,8 +154,8 @@ automatically.
   - [x] Clean host to working Keep with one documented command, timed (PROG-024, FACT-033)
   - [x] Restore on a second host from backup with clients re-pushing the gap, timed (PROG-024)
   - [x] Client failover between two addresses demonstrated (PROG-024)
-  - [ ] Sizing and cost estimate recorded as a fact; Q-008 answered or narrowed
-- evidence: PROG-023, PROG-024 (partial: sizing and cost open)
+  - [x] Sizing and cost estimate recorded as a fact; Q-008 answered or narrowed (FACT-034, FACT-035)
+- evidence: PROG-023, PROG-024, PROG-025 (all criteria met; closes when TASK-009 does)
 
 ### TASK-011: Run EXP-006, location matching
 - status: in_progress

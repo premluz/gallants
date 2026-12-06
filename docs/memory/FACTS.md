@@ -385,3 +385,35 @@ source only). Re-verify any fact older than 90 days before relying on it for a d
   load: Caddy 57 MB, Keep 76 MB, Garage 17 MB, PostgreSQL 33 MB of memory. The object
   store held no objects, so its restore is exercised but not checked for content.
 
+### FACT-034: Hosting provider is Hetzner (owner), with prices, 2026-12-06
+- status: current
+- source: Prez, answer given in the agent session of 2026-12-06 (provider); prices from
+  https://www.hetzner.com/cloud/cost-optimized/, https://www.hetzner.com/cloud/regular-performance/,
+  https://docs.hetzner.com/cloud/servers/overview and https://www.hetzner.com/storage/storage-box/
+- retrieved: 2026-12-06
+- confidence: high for the choice; medium for prices (read by an agent from the pages)
+- note: Narrows Q-008: the Keep is hosted at Hetzner in the EU. Budget and domain names
+  are not yet given. Monthly prices excluding VAT: CX23 (2 vCPU, 4 GB, 40 GB) 5.99 EUR;
+  CX33 (4 vCPU, 8 GB, 80 GB) 8.99 EUR; CAX11 (2 Arm vCPU, 4 GB) 6.49 EUR; CPX22 (2 vCPU,
+  4 GB, 80 GB) 19.99 EUR in NBG1, 16.99 EUR in HEL1; primary IPv4 0.50 EUR; Storage Box
+  BX11 (1 TB) 3.20 EUR. All include 20 TB of traffic. On that day the pages marked the
+  CX and CAX lines, and the CPX create buttons, as currently unavailable.
+
+### FACT-035: Keep load at the REQ-006 scale and a first sizing estimate, 2026-12-06
+- status: current
+- source: `pnpm --filter @gallants/keep run load 60` against the Compose stack on a
+  Colima machine (2 CPUs, 2 GB) on the build machine, load generated on the same computer
+- retrieved: 2026-12-06
+- confidence: low to medium (one run; the build machine's cores are likely faster than
+  shared cloud vCPUs, and the load generator competed with the stack for the CPU)
+- note: 2,000 invented members each pushed one Report and read the Circle (about 2,400
+  events), 50 at a time: 89 s, with the Keep at 70 to 107 % of one core throughout, push
+  p50 0.96 s and p95 6.4 s, and 59 of 7,885 pulls (0.7 %) past the 15 s client timeout,
+  which devices retry. Then 60 s with 20 Marshals pushing and pulling every 2 s and 200
+  members polling every 15 s: the Keep at 5 to 30 % of one core. Peak memory: Keep 118 MB,
+  PostgreSQL 68 MB, Caddy 45 MB, Garage 5 MB. The single-threaded Keep, mostly verifying
+  signatures, is the bottleneck; more cores help only once the Keep uses them. Estimate:
+  one CX33 (4 vCPU, 8 GB) at 8.99 EUR plus IPv4 0.50 EUR, about 9.50 EUR a month before
+  VAT, with CX23 (6.49 EUR) enough for steady use. Off-site backups must be at another
+  provider (REQ-056), not priced yet; at Hetzner prices a 1 TB box is 3.20 EUR.
+
