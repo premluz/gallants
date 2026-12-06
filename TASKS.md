@@ -305,3 +305,18 @@ automatically.
   - [x] The REQ-006 load burst measured again and compared with FACT-035 (FACT-036)
 - evidence: PROG-026 (all criteria met; closes when TASK-010 does)
 
+### TASK-026: Verify pulled events on every core of the device
+- status: in_progress
+- phase: r0
+- owner: agent (Opus 5.5), by owner decision of 2026-12-06
+- depends: TASK-008
+- implements: EXP-003, REQ-006
+- acceptance:
+  - [x] A device's store verifies pulled events on Web Workers, off the page's main thread (PROG-030)
+  - [x] Verdicts from the workers match the page's, in order, valid and tampered alike, in Chromium and Firefox (PROG-030)
+  - [ ] 10,000 events verify within 5 s on the phone that missed it with one core (FACT-037)
+- evidence: PROG-030 (desktop only; the phone run is outstanding)
+- note: The Keep's pool (TASK-025) and the device's share one implementation in the
+  protocol package. The web app does not sync yet; it passes the pool to `LocalStore`
+  when it does (r1).
+

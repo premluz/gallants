@@ -68,6 +68,7 @@ to an uninstalled site; Chrome grants it, Firefox asks the user (FACT-030).
 TASK-010 (portability) criteria met (PROG-024, PROG-025): Compose stack, restore elsewhere with
 devices refilling the gap; Hetzner chosen, about 9.50 EUR a month (FACT-034, FACT-035).
 TASK-025: the Keep verifies on worker threads; the 2,000-member burst fell from 89 s to 22 s (FACT-036).
+TASK-026: devices verify on Web Workers too; desktop 2.7x to 3x faster, phone unmeasured (PROG-030).
 TASK-011 (location) started early: cell matching measured, no positions leak (PROG-017).
 
 ## Waiting on the owner

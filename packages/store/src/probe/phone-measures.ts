@@ -1,9 +1,14 @@
-import { reduceEvents, verifyEvent } from "@gallants/protocol";
+import {
+  type PooledVerifier,
+  reduceEvents,
+  verifyEvent,
+} from "@gallants/protocol";
 import { benchEvents } from "@gallants/protocol/bench";
 import { ROOT } from "@gallants/protocol/testing";
 import { insertMembers, insertQuests, migrateGeo } from "../geo/geo-tables.ts";
 import { matchCandidates } from "../geo/matching.ts";
 import { CRAFTS, seedCity } from "../geo/testing/seed.ts";
+import { browserVerifierPool, workerCount } from "../verify/browser-pool.ts";
 import { openMemoryDriver } from "../wasm-driver.ts";
 
 /** EXP-003's sizes and budget (TASK-008). */
@@ -34,6 +39,36 @@ export function protocolBench() {
     throw new Error(`only ${valid} of ${events.length} events verified`);
   }
   return { events: events.length, signMs, verifyMs, reduceMs, budgetMs: 5_000 };
+}
+
+async function timedCheck(pool: PooledVerifier, events: readonly unknown[]) {
+  const start = performance.now();
+  const verdicts = await pool.check(events);
+  const ms = since(start);
+  const valid = verdicts.filter((v) => v.kind === "valid").length;
+  if (valid !== events.length) {
+    throw new Error(`only ${valid} of ${events.length} events verified`);
+  }
+  return ms;
+}
+
+/**
+ * The same 10,000 events verified on one Web Worker per core (TASK-026): first on a
+ * new pool, as at a first sync, then again on the running pool, as at every later one.
+ */
+export async function pooledVerify() {
+  const events = benchEvents(BENCH_EVENTS);
+  const workers = workerCount();
+  const pool = browserVerifierPool(workers, (error) => {
+    throw error;
+  });
+  try {
+    const coldMs = await timedCheck(pool, events);
+    const warmMs = await timedCheck(pool, events);
+    return { events: events.length, workers, coldMs, warmMs, budgetMs: 5_000 };
+  } finally {
+    await pool.close();
+  }
 }
 
 /** Matching 200 Calls against 2,000 members in local SQLite (TASK-011). */

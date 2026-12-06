@@ -16,7 +16,7 @@ Rewritten, not appended to, whenever the next action changes. Keep under 60 line
 
 ## Last session
 
-2026-12-06, Opus 5.5: phone redirect and property step (PROG-029).
+2026-12-06, Opus 5.5: phone redirect, property step (PROG-029); device verify pool (PROG-030).
 
 ## Next concrete action
 
@@ -26,7 +26,7 @@ Rewritten, not appended to, whenever the next action changes. Keep under 60 line
 2. TASK-007 needs the owner: Apple signing and a Firebase project, then push, real
    devices, the iOS background tick and measurements (PROG-008, PROG-009).
 3. Phone testing outstanding (DOC-016; one Android done, FACT-037, verify 7.1 s vs 5 s):
-   restart `phone:serve` (new: http redirect, property step, PROG-029); rerun Android
+   restart `phone:serve` (new: redirect, property and pooled steps, PROG-029, PROG-030); rerun Android
    and record the model; an iPhone; other browsers; Part B on a device (web view for
    TASK-008); eviction over days (TASK-009).
 4. Owner: push `main` (remote premluz/gallants is set); then check CI passes (PROG-011).

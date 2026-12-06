@@ -1,4 +1,12 @@
 export {
+  type Checked,
+  check,
+  inlineVerifier,
+  parseChecked,
+  type Verifier,
+} from "./batch/checked.ts";
+export { answerVerify, PooledVerifier, type VerifyPort } from "./batch/pool.ts";
+export {
   canonicalize,
   isJson,
   type Json,

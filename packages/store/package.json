@@ -6,6 +6,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./wasm": "./src/wasm-driver.ts",
+    "./browser-verify": "./src/verify/browser-pool.ts",
     "./geo": "./src/geo/index.ts",
     "./geo-testing": "./src/geo/testing/index.ts"
   },

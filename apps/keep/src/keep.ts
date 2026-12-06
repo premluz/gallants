@@ -1,17 +1,15 @@
 import {
+  type Checked,
   EVENT,
   type Hex,
+  inlineVerifier,
   parseEvent,
   reduceEvents,
   type SignedEvent,
+  type Verifier,
 } from "@gallants/protocol";
 import type { PullPage, PushOutcome } from "@gallants/store";
 import type { KeepStorage } from "./storage/keep-storage.ts";
-import {
-  type Checked,
-  inlineVerifier,
-  type Verifier,
-} from "./verify/checked.ts";
 
 export const PAGE_SIZE = 500;
 

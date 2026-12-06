@@ -14,17 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-015 (2026-12-05) TASK-009: storage probe in Firefox
-
-Task: TASK-009 (EXP-004). Agent: Opus 5.5. The owner approved downloading Playwright's
-Firefox build (firefox-1572, Firefox 159.0).
-
-Done: OPFS tests and the probe run in Chromium and Firefox; CI installs Firefox too.
-
-Verified: the 1,000-event OPFS test passes in both; `pnpm run probe:store` passed in
-both with 50,000 events (FACT-025). Still open: real Safari, mobile browsers, and the
-behavior of persistence requests and eviction.
-
 ## PROG-016 (2026-12-05) TASK-009: Keep `hello` and sessions
 
 Task: TASK-009 (EXP-004). Agent: Opus 5.5.
@@ -271,3 +260,25 @@ about 10 s. The phone page in headless Chromium: all five steps ok, properties a
 3.6 s, TEST-003 reached every rule kind (at least 64 hits each).
 
 Not done: a phone run of the new step; the web view run TASK-008 also needs (TASK-007).
+
+## PROG-030 (2026-12-06) Devices verify pulled events on every core
+
+Tasks: TASK-026. Agent: Opus 5.5.
+
+Done: the Keep's verifier pool became `PooledVerifier` in `packages/protocol/src/batch/`
+over a small worker port; the Keep wraps Node.js threads, the store wraps Web Workers
+(`@gallants/store/browser-verify`). `LocalStore` takes a `Verifier` (default: the
+calling thread) and verifies each pulled page before the write transaction; `ingest`
+takes the verdicts. A request that cannot be sent to a worker now fails that call
+instead of staying pending forever, a gap the Keep's pool also had. The phone page has
+a "pooled" step: 10,000 events on one worker per core, first and second call.
+
+Verified: `pnpm run check` passes (119 tests); the new browser tests show worker
+verdicts equal the page's, in order, in Chromium and Firefox. The phone page in
+headless browsers on the Mac, 10,000 events, one thread against the pool's second call:
+Chromium 16 workers 2,307 to 850 ms, Chromium 4 workers 3,281 to 1,134 ms, Firefox 4
+workers 12,179 to 3,982 ms. First calls, which include starting workers: 1,908, 1,676
+and 4,157 ms.
+
+Not done: a phone run of the pooled step. That the phone gets under 5 s is a projection
+from these ratios, not a measurement.

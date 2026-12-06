@@ -1,4 +1,4 @@
-import { parseEvent, type SignedEvent, verifyEvent } from "@gallants/protocol";
+import { type Checked, parseEvent, type SignedEvent } from "@gallants/protocol";
 import { optionalText, type SqlDriver, text } from "./sql.ts";
 import type { PushOutcome } from "./wire.ts";
 
@@ -65,15 +65,16 @@ function accept(db: SqlDriver, id: string): void {
 function ingestOne(
   db: SqlDriver,
   input: unknown,
+  verdict: Checked,
   result: IngestResult,
 ): string | null {
-  const verdict = verifyEvent(input);
-  if (verdict.status === "rejected") {
+  if (verdict.kind === "rejected") {
     result.refused[verdict.reason] = (result.refused[verdict.reason] ?? 0) + 1;
     return null;
   }
+  // Signature and hashes were checked off this thread; this re-reads the shape only.
   // Unknown types are kept and relayed (REQ-022); unknown envelopes cannot be stored.
-  const event = verdict.status === "valid" ? verdict.event : parseEvent(input);
+  const event = parseEvent(input);
   if (event === null) {
     result.refused.envelope_version =
       (result.refused.envelope_version ?? 0) + 1;
@@ -91,8 +92,10 @@ function ingestOne(
 }
 
 /**
- * REQ-048: receiving an event twice has no effect, and the cursor moves in the same
- * transaction as the events, so an interruption never skips or repeats a page.
+ * Stores a page whose events were already verified: `verdicts[n]` belongs to
+ * `page.events[n]`. REQ-048: receiving an event twice has no effect, and the cursor
+ * moves in the same transaction as the events, so an interruption never skips or
+ * repeats a page.
  */
 export function ingest(
   db: SqlDriver,
@@ -103,14 +106,22 @@ export function ingest(
     cursor: string;
     at: number;
   },
+  verdicts: readonly Checked[],
 ): { result: IngestResult; touched: Set<string> } {
+  if (verdicts.length !== page.events.length) {
+    throw new Error(
+      `${verdicts.length} verdicts for ${page.events.length} events from ${page.keep}`,
+    );
+  }
   const result: IngestResult = { stored: 0, duplicates: 0, refused: {} };
   const touched = new Set<string>();
   db.transaction(() => {
-    for (const input of page.events) {
-      const scope = ingestOne(db, input, result);
+    page.events.forEach((input, n) => {
+      const verdict = verdicts[n];
+      if (verdict === undefined) throw new Error(`no verdict for event ${n}`);
+      const scope = ingestOne(db, input, verdict, result);
       if (scope !== null) touched.add(scope);
-    }
+    });
     db.run(
       `insert into cursors (keep, scope, cursor, synced_at) values (?, ?, ?, ?)
        on conflict (keep, scope) do update

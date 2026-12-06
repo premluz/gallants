@@ -1,9 +1,9 @@
+import { check, parseChecked } from "@gallants/protocol";
 import { openMemoryDriver } from "@gallants/store/wasm";
 import { afterEach, describe, expect, test } from "vitest";
 import { Keep } from "../keep.ts";
 import { sqliteStorage } from "../storage/sqlite-storage.ts";
 import { ROOT, report, steward, warden } from "../testing/scenario.ts";
-import { check, parseChecked } from "./checked.ts";
 import { VerifierPool } from "./verify-pool.ts";
 
 const pools: VerifierPool[] = [];

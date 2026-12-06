@@ -1,4 +1,10 @@
-import type { Hex, ScopeState, SignedEvent } from "@gallants/protocol";
+import {
+  type Hex,
+  inlineVerifier,
+  type ScopeState,
+  type SignedEvent,
+  type Verifier,
+} from "@gallants/protocol";
 import { followLineage } from "./lineage.ts";
 import {
   cursorFor,
@@ -39,12 +45,23 @@ export class LocalStore {
   private readonly db: SqlDriver;
   private readonly models: ReadModels;
   private readonly now: () => number;
+  private readonly verifier: Verifier;
 
-  constructor(db: SqlDriver, root: Hex, now: () => number = Date.now) {
+  /**
+   * `verifier` checks pulled events before they are stored; a pool of workers keeps
+   * a large sync off one core (TASK-026). The caller owns it and closes it.
+   */
+  constructor(
+    db: SqlDriver,
+    root: Hex,
+    now: () => number = Date.now,
+    verifier: Verifier = inlineVerifier(),
+  ) {
     migrate(db);
     this.db = db;
     this.models = new ReadModels(db, root);
     this.now = now;
+    this.verifier = verifier;
   }
 
   /** REQ-046: applied locally at once; the Keep hears about it on the next sync. */
@@ -156,13 +173,18 @@ export class LocalStore {
           return;
         }
       }
-      const { result, touched } = ingest(this.db, {
-        keep: transport.keep,
-        scope,
-        events: page.events,
-        cursor: page.cursor,
-        at: this.now(),
-      });
+      const verdicts = await this.verifier.check(page.events);
+      const { result, touched } = ingest(
+        this.db,
+        {
+          keep: transport.keep,
+          scope,
+          events: page.events,
+          cursor: page.cursor,
+          at: this.now(),
+        },
+        verdicts,
+      );
       this.models.invalidate(touched);
       report.pulled.push(result);
       if (!page.more) return;
