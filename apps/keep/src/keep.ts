@@ -4,10 +4,14 @@ import {
   parseEvent,
   reduceEvents,
   type SignedEvent,
-  verifyEvent,
 } from "@gallants/protocol";
 import type { PullPage, PushOutcome } from "@gallants/store";
 import type { KeepStorage } from "./storage/keep-storage.ts";
+import {
+  type Checked,
+  inlineVerifier,
+  type Verifier,
+} from "./verify/checked.ts";
 
 export const PAGE_SIZE = 500;
 
@@ -41,19 +45,33 @@ export class Keep {
   /** Pushes run one after another, so check-then-insert is never interleaved. */
   private queue: Promise<unknown> = Promise.resolve();
 
-  private constructor(storage: KeepStorage, root: Hex, lineage: string) {
+  private readonly verifier: Verifier;
+
+  private constructor(
+    storage: KeepStorage,
+    root: Hex,
+    lineage: string,
+    verifier: Verifier,
+  ) {
     this.storage = storage;
     this.root = root;
     this.lineage = lineage;
+    this.verifier = verifier;
   }
 
-  static async open(storage: KeepStorage, root: Hex): Promise<Keep> {
+  /** `verifier` defaults to the calling thread; main.ts passes a VerifierPool. */
+  static async open(
+    storage: KeepStorage,
+    root: Hex,
+    verifier: Verifier = inlineVerifier(),
+  ): Promise<Keep> {
     await storage.migrate();
-    return new Keep(storage, root, await storage.lineage());
+    return new Keep(storage, root, await storage.lineage(), verifier);
   }
 
-  close(): Promise<void> {
-    return this.storage.close();
+  async close(): Promise<void> {
+    await this.verifier.close();
+    await this.storage.close();
   }
 
   /** Listeners run after the events are committed and must not throw. */
@@ -63,7 +81,13 @@ export class Keep {
   }
 
   push(inputs: readonly unknown[]): Promise<PushOutcome[]> {
-    const run = this.queue.then(() => this.pushAll(inputs));
+    // Verification needs no stored state, so it starts at once, alongside other pushes.
+    const verdicts = this.verifier.check(inputs);
+    // Marked handled here; a failure still reaches the caller when `run` awaits it.
+    verdicts.catch(() => undefined);
+    const run = this.queue.then(async () =>
+      this.pushAll(inputs, await verdicts),
+    );
     // The caller gets the failure through `run`; the queue only needs to move on.
     this.queue = run.catch(() => undefined);
     return run;
@@ -93,11 +117,22 @@ export class Keep {
     };
   }
 
-  private async pushAll(inputs: readonly unknown[]): Promise<PushOutcome[]> {
+  private async pushAll(
+    inputs: readonly unknown[],
+    verdicts: readonly Checked[],
+  ): Promise<PushOutcome[]> {
+    if (verdicts.length !== inputs.length) {
+      throw new Error(
+        `${verdicts.length} verdicts for ${inputs.length} events`,
+      );
+    }
     const arrivals = new Map<string, string>();
     const outcomes: PushOutcome[] = [];
-    for (const input of inputs)
-      outcomes.push(await this.pushOne(input, arrivals));
+    for (const [n, input] of inputs.entries()) {
+      const checked = verdicts[n];
+      if (checked === undefined) throw new Error(`no verdict for event ${n}`);
+      outcomes.push(await this.pushOne(input, checked, arrivals));
+    }
     for (const [scope, cursor] of arrivals) {
       for (const listener of this.listeners) listener({ scope, cursor });
     }
@@ -106,14 +141,14 @@ export class Keep {
 
   private async pushOne(
     input: unknown,
+    checked: Checked,
     arrivals: Map<string, string>,
   ): Promise<PushOutcome> {
-    const verdict = verifyEvent(input);
-    if (verdict.status === "rejected") {
-      return { id: idOf(input), status: "rejected", reason: verdict.reason };
+    if (checked.kind === "rejected") {
+      return { id: idOf(input), status: "rejected", reason: checked.reason };
     }
-    const event =
-      verdict.status === "valid" ? verdict.event : parseEvent(input);
+    // Verified (or of an unknown version) already; this only reads its shape.
+    const event = parseEvent(input);
     if (event === null) {
       return {
         id: idOf(input),

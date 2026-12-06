@@ -170,7 +170,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "6df0a240a29edb613ff593ad19018a135571a9852f79df2510bff1d84e0b2d15",
+   "sha256": "173526c2e0d10050d3641f1c6defa27796e60d583cf5e876cb22c01c4c88a821",
    "defines": [
     "DOC-003",
     "TASK-001",
@@ -196,7 +196,8 @@
     "TASK-021",
     "TASK-022",
     "TASK-023",
-    "TASK-024"
+    "TASK-024",
+    "TASK-025"
    ]
   },
   {

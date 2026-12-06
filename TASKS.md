@@ -292,3 +292,15 @@ automatically.
 - implements: REQ-044, SPEC-004
 - acceptance:
   - [ ] Threat model and impact assessment written, reviewed by the owner, and every high risk has an owner and a mitigation task
+
+### TASK-025: Verify pushed events on every core of the Keep
+- status: in_progress
+- phase: r0
+- owner: agent (Opus 5.5), by owner decision of 2026-12-06 (option 2 after PROG-025)
+- depends: TASK-010
+- implements: REQ-006
+- acceptance:
+  - [ ] Signature verification of pushed events runs in worker threads, off the Keep's main thread
+  - [ ] Verdicts from the workers match verification in the main thread, valid and tampered events alike
+  - [ ] The REQ-006 load burst measured again and compared with FACT-035
+

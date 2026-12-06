@@ -1,9 +1,11 @@
+import { availableParallelism } from "node:os";
 import { Keep } from "./keep.ts";
 import { openNodeDriver } from "./node-driver.ts";
 import { createKeepServer } from "./server.ts";
 import type { KeepStorage } from "./storage/keep-storage.ts";
 import { postgresStorage } from "./storage/postgres-storage.ts";
 import { sqliteStorage } from "./storage/sqlite-storage.ts";
+import { VerifierPool } from "./verify/verify-pool.ts";
 
 function required(name: string): string {
   const value = process.env[name];
@@ -22,7 +24,23 @@ function storage(): KeepStorage {
   return sqliteStorage(openNodeDriver(required("KEEP_DB")));
 }
 
-const keep = await Keep.open(storage(), required("KEEP_ROOT"));
+/** KEEP_VERIFY_THREADS, or every core the process may use (TASK-025). */
+function verifyThreads(): number {
+  const set = process.env.KEEP_VERIFY_THREADS;
+  if (set === undefined || set === "") return availableParallelism();
+  const threads = Number(set);
+  if (!Number.isInteger(threads) || threads < 1) {
+    throw new Error("KEEP_VERIFY_THREADS must be a whole number of at least 1");
+  }
+  return threads;
+}
+
+const verifier = new VerifierPool(verifyThreads(), (error) => {
+  // The container's restart policy brings the Keep back with fresh threads.
+  console.error(`a verifier thread failed: ${error.message}`);
+  process.exit(1);
+});
+const keep = await Keep.open(storage(), required("KEEP_ROOT"), verifier);
 const server = createKeepServer(keep, {
   log: (line) => console.error(line),
   now: Date.now,
