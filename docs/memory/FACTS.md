@@ -447,3 +447,19 @@ source only). Re-verify any fact older than 90 days before relying on it for a d
   1,000 ms budget. Verifying on arrival, once, as the Q-012 default says, spreads the
   7 s over the first sync; a cold rebuild must not verify again.
 
+
+### FACT-038: The owner accepts ADR-002 to ADR-011 and ADR-013 to ADR-016, 2026-12-06
+- status: current
+- source: Prez, answer given in the agent session of 2026-12-06. Asked whether to build
+  placeholders, run the TASK-012 gate now or start TASK-013 early, after being told that
+  r1 features wait for the gate where these ADRs are accepted, the owner answered
+  "Consider accepted" and asked to continue with features
+- retrieved: 2026-12-06
+- confidence: high. Its reach was first the architect's reading (r1 feature work may
+  start before TASK-012 closes); the owner confirmed that reading in the same session
+- note: The acceptance came before the gate reviewed the evidence. Still open and not
+  settled by it: the experiments in TASK-006 to TASK-011 that need the owner's devices,
+  verification speed on a phone (Q-012, FACT-037), the unverified comparison in ADR-010,
+  and the review of SPEC-003's authority and redaction rules. TASK-012 stays open for
+  these, for the spec statuses and for the detailed r1 plan. A result that contradicts
+  an accepted ADR is handled by a superseding ADR.

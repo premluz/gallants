@@ -352,3 +352,24 @@ membership is approximated by role grants and authorship; scopes are fixed for a
 session, so a revoked role keeps read access until the session ends; sessions live in
 memory. `subscribe` is not built: a WebSocket server on Node.js needs a dependency.
 
+## PROG-017 (2026-12-05) TASK-011: cell matching, search and precision scan
+
+Task: TASK-011 (EXP-006), started early by owner decision FACT-022. Agent: Opus 5.5.
+
+Done: geohash cells in the protocol core (encode, bounds, neighbours, distance, cells
+within a radius, SPEC-009 bands), checked against the published reference value.
+`packages/store/src/geo`: local tables (members hold only a cell), candidate matching
+for a Call, offline Quest search, a seeded city generator, a comparison with exact
+distances, and a scan of responses for anything finer than a cell. The seeded random
+generator moved to `@gallants/protocol/testing`.
+
+Verified: `pnpm run check` passes (32 files, 105 tests); the experiment runs in Node.js,
+Chromium and WebKit. Results are FACT-026. The scan of 200 matching responses found no
+position field, no finer cell and no fractional number.
+
+Findings for TASK-012 (ADR-013): a quarter of matches lie slightly outside the member's
+radius because reach is measured from the cell edge; a Marshal sees them in the
+"further" band, so this is visible, not hidden. Bands can invert by up to two cell
+diagonals in theory, 1.2 measured. Not done: the PostGIS comparison (Q-014) and a
+phone timing.
+

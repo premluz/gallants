@@ -1,10 +1,10 @@
 ---
 id: ADR-010
 type: adr
-status: proposed
+status: accepted
 owner: architect
 date: 2026-12-05
-summary: Proposed: a small project-specific protocol in the beta instead of adopting Nostr, AT Protocol, Matrix or ActivityPub.
+summary: A small project-specific protocol in the beta instead of adopting Nostr, AT Protocol, Matrix or ActivityPub.
 tags: [area/architecture, area/decentralization, phase/r0]
 related: [SPEC-002, SPEC-003, ADR-002, ADR-008]
 ---
@@ -12,6 +12,9 @@ related: [SPEC-002, SPEC-003, ADR-002, ADR-008]
 # ADR-010: A small own protocol now, with bridges left possible
 
 ## Status
+
+Accepted by the owner on 2026-12-06 (FACT-038), before the TASK-012 gate reviewed the
+experiment evidence. The status before acceptance, kept for the record:
 
 Proposed by the architect. Awaiting the owner (Q-007). This is the decision most worth a
 second opinion.

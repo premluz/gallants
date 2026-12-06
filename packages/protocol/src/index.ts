@@ -14,7 +14,9 @@ export {
 } from "./canonical.ts";
 export {
   derivePersonaKeys,
+  generateRootSecret,
   type Hex,
+  isHex256,
   type KeyPair,
   type PersonaKind,
   publicKeyOf,

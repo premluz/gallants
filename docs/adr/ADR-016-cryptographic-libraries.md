@@ -1,10 +1,10 @@
 ---
 id: ADR-016
 type: adr
-status: proposed
+status: accepted
 owner: architect
 date: 2026-12-05
-summary: Proposed: Ed25519, SHA-256 and HKDF come from the audited noble libraries; lists the constructions the protocol core builds from them.
+summary: Ed25519, SHA-256 and HKDF come from the audited noble libraries; lists the constructions the protocol core builds from them.
 tags: [area/security, area/identity, area/data-model, phase/r0]
 related: [ADR-002, ADR-003, ADR-004, ADR-009, SPEC-003, TASK-008, FACT-013, Q-012]
 ---
@@ -12,6 +12,9 @@ related: [ADR-002, ADR-003, ADR-004, ADR-009, SPEC-003, TASK-008, FACT-013, Q-01
 # ADR-016: Cryptographic libraries and constructions
 
 ## Status
+
+Accepted by the owner on 2026-12-06 (FACT-038), before the TASK-012 gate reviewed the
+experiment evidence. The status before acceptance, kept for the record:
 
 Proposed by the architect from EXP-003 (TASK-008). The owner approved installing the
 libraries for the experiment on 2026-12-05; accepting this record is a separate step

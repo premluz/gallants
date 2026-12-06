@@ -90,3 +90,30 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
   that Keep and pulls from the start. Implemented for EXP-005 only (TASK-010); cost
   grows with the events a device holds, which TASK-012 should weigh.
 
+### Q-016: Can TEST-004 hold while signing runs in page script?
+- status: open
+- asked: 2026-12-06
+- context: TEST-004 says the stored key cannot be exported by page script. The protocol
+  core signs with a JavaScript library (ADR-016), which needs the raw persona key, and
+  both keys are derived from the root secret (ADR-003). TASK-028 therefore encrypts the
+  root secret at rest under a non-extractable WebCrypto key: a copy of the browser's
+  storage is useless, but script running on the origin can still ask the vault to open
+  it. Non-extractable Ed25519 keys in WebCrypto would close the gap for signing, but
+  cannot be derived from a root secret without exposing it once, and would change
+  ADR-003 and ADR-016. For the owner and the threat model (TASK-024).
+- default: Keep the root secret encrypted at rest as built, hold opened secrets only in
+  memory, and treat script injection as the threat TASK-024 must answer (content security
+  policy, no third-party script). TEST-004's second half stays unmet until this is decided.
+
+### Q-017: May the recovery phrase use the `@scure/bip39` library?
+- status: open
+- asked: 2026-12-06
+- context: REQ-032 needs the 32-byte root secret shown as a phrase with a checksum. The
+  common standard is BIP-39 (24 words from a list of 2,048). Writing the encoding and
+  shipping a word list by hand would be a home-made security component; `@scure/bip39`
+  is by the author of the noble libraries already chosen in ADR-016. A new dependency
+  needs the owner's approval, and its current version and audit must be checked and
+  recorded as a fact before use.
+- default: TASK-029 waits. Registration (TASK-030) is built without the phrase step and
+  is not offered to real users until the phrase exists.
+

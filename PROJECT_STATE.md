@@ -5,7 +5,7 @@ status: active
 owner: prez
 date: 2026-12-05
 updated: 2026-12-06
-summary: Where Gallants is right now: phase, what exists, what is decided, what is only proposed, risks and where to look next.
+summary: Where Gallants is right now: phase, what exists, what is decided, what was accepted before the gate, risks and where to look next.
 tags: [area/process, area/product, phase/r0]
 related: [DOC-005, DOC-003, PLAN-001, SPEC-001]
 ---
@@ -16,7 +16,7 @@ Read this first, then DOC-005 (handoff). Keep under 100 lines.
 
 ## Now
 
-- Phase: r0, foundations. Specification written; workspace scaffolded; no users.
+- Phase: r0, foundations, with r1 identity work begun (FACT-038). No users.
 - Local Git repository on branch `main`, no remote yet (FACT-011, Q-010). Every commit
   is checked by `.githooks/pre-commit` (PROG-003).
 - Product code: the protocol core and an Astryx web shell with three screens on invented
@@ -37,19 +37,17 @@ Read this first, then DOC-005 (handoff). Keep under 100 lines.
 
 ## Decided (binding)
 
-- ADR-001: the design system is Astryx.
-- ADR-012: project memory is structured Markdown with tooling and auto-archive.
+- ADR-001: the design system is Astryx. ADR-012: project memory is structured Markdown.
 - Fable 5.2 does architecture work; agents (Opus and Fable) build (FACT-008).
-- The constitution (DOC-006), the glossary (DOC-007) and the owner's answers to every
-  open question (FACT-020).
+- The constitution (DOC-006), the glossary (DOC-007), the owner's answers (FACT-020).
 
-## Proposed (not binding until accepted)
+## Accepted before the gate
 
-ADR-002 to ADR-011 and ADR-013 to ADR-016, endorsed by the owner as the working
-direction and decided one by one at the TASK-012 gate (FACT-020). One-line texts are in the decision register of the generated index. In short:
+ADR-002 to ADR-011 and ADR-013 to ADR-016, accepted by the owner on 2026-12-06 ahead of
+TASK-012 (FACT-038); the open experiments may still supersede one. In short:
 signed event log, user-held keys with a named and a masked persona, TypeScript monorepo,
 PWA plus Capacitor shell, local SQLite with outbox sync, portable Keep on one EU server,
-staged decentralization D0 to D3.
+staged decentralization D0 to D3. One-line texts are in the generated index.
 
 ## Active work
 
@@ -71,6 +69,8 @@ TASK-025: the Keep verifies on worker threads; the 2,000-member burst fell from 
 TASK-026: devices verify on Web Workers too; desktop 2.7x to 3x faster, phone unmeasured (PROG-030).
 TASK-027: "Answer the Call" is a clickable placeholder kept on the device; TASK-018 replaces it (PROG-031).
 TASK-011 (location) started early: cell matching measured, no positions leak (PROG-017).
+TASK-012 (gate) stays open for the evidence review, spec statuses and the r1 plan.
+TASK-013 (identity, r1) started, split into TASK-028 to TASK-032; browser vault built (PROG-032).
 
 ## Waiting on the owner
 

@@ -1,10 +1,10 @@
 ---
 id: ADR-014
 type: adr
-status: proposed
+status: accepted
 owner: architect
 date: 2026-12-05
-summary: Proposed: in the beta a Marshal decides every dispatch; the algorithm only ranks and explains. Automation comes in r3.
+summary: In the beta a Marshal decides every dispatch; the algorithm only ranks and explains. Automation comes in r3.
 tags: [area/dispatch, area/product, phase/r1, phase/r3]
 related: [SPEC-009, SPEC-013]
 ---
@@ -12,6 +12,9 @@ related: [SPEC-009, SPEC-013]
 # ADR-014: Human dispatch first, algorithmic assistance later
 
 ## Status
+
+Accepted by the owner on 2026-12-06 (FACT-038), before the TASK-012 gate reviewed the
+experiment evidence. The status before acceptance, kept for the record:
 
 Proposed by the architect, following the owner's brief that the dispatcher notifies
 members and that this could later be algorithmic.

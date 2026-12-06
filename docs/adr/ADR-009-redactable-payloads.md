@@ -1,10 +1,10 @@
 ---
 id: ADR-009
 type: adr
-status: proposed
+status: accepted
 owner: architect
 date: 2026-12-05
-summary: Proposed: events sign a header containing the payload hash, so payloads can be erased without breaking the log.
+summary: Events sign a header containing the payload hash, so payloads can be erased without breaking the log.
 tags: [area/privacy, area/data-model, phase/r0]
 related: [SPEC-003, SPEC-004, ADR-002]
 ---
@@ -12,6 +12,9 @@ related: [SPEC-003, SPEC-004, ADR-002]
 # ADR-009: Detachable payloads make an append-only log erasable
 
 ## Status
+
+Accepted by the owner on 2026-12-06 (FACT-038), before the TASK-012 gate reviewed the
+experiment evidence. The status before acceptance, kept for the record:
 
 Proposed by the architect. Awaiting the owner (Q-007) and EXP-003.
 

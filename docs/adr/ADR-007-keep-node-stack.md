@@ -1,10 +1,10 @@
 ---
 id: ADR-007
 type: adr
-status: proposed
+status: accepted
 owner: architect
 date: 2026-12-05
-summary: Proposed: a Keep is a Node.js service with PostgreSQL and PostGIS and an S3-compatible store, shipped as Docker Compose.
+summary: A Keep is a Node.js service with PostgreSQL and PostGIS and an S3-compatible store, shipped as Docker Compose.
 tags: [area/hosting, area/architecture, phase/r1]
 related: [SPEC-002, SPEC-006, ADR-004, ADR-008]
 ---
@@ -12,6 +12,9 @@ related: [SPEC-002, SPEC-006, ADR-004, ADR-008]
 # ADR-007: The Keep is a portable container stack
 
 ## Status
+
+Accepted by the owner on 2026-12-06 (FACT-038), before the TASK-012 gate reviewed the
+experiment evidence. The status before acceptance, kept for the record:
 
 Proposed by the architect. Awaiting the owner (Q-007) and EXP-005.
 

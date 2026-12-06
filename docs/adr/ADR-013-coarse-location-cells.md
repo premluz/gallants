@@ -1,10 +1,10 @@
 ---
 id: ADR-013
 type: adr
-status: proposed
+status: accepted
 owner: architect
 date: 2026-12-05
-summary: Proposed: members' locations are stored only as coarse geohash cells; matching and search work on cells.
+summary: Members' locations are stored only as coarse geohash cells; matching and search work on cells.
 tags: [area/privacy, area/search, area/dispatch, phase/r1]
 related: [SPEC-004, SPEC-009, SPEC-011]
 ---
@@ -12,6 +12,9 @@ related: [SPEC-004, SPEC-009, SPEC-011]
 # ADR-013: Coarse location as geohash cells
 
 ## Status
+
+Accepted by the owner on 2026-12-06 (FACT-038), before the TASK-012 gate reviewed the
+experiment evidence. The status before acceptance, kept for the record:
 
 Proposed by the architect. Awaiting the owner (Q-007) and EXP-006.
 

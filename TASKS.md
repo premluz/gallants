@@ -180,17 +180,22 @@ automatically.
   - [ ] Spec statuses updated; REQ-002 checked for every module
   - [ ] A detailed r1 plan exists with tasks split to session size
   - [ ] State snapshot taken with `closeout --snapshot`
+- note: The owner accepted every proposed ADR on 2026-12-06 without the evidence review
+  (FACT-038). The first criterion stays open until each ADR cites its experiment evidence
+  or is superseded.
 
 ## Phase r1: beta (outline; split into session-size tasks at TASK-012)
 
 ### TASK-013: Identity and onboarding
-- status: todo
+- status: in_progress
 - phase: r1
-- owner: unassigned
+- owner: agent (Fable 5.2); started before TASK-012 closed, by owner decision FACT-038
 - depends: TASK-012
 - implements: SPEC-004, REQ-030, REQ-031, REQ-032, REQ-033, REQ-065
 - acceptance:
   - [ ] TEST-004, TEST-005 and TEST-012 pass end to end on web and both mobile shells
+- note: Split to session size into TASK-028 to TASK-032; this task closes when they have
+  and the three scenarios pass end to end.
 
 ### TASK-014: Profiles and skills
 - status: todo
@@ -332,3 +337,59 @@ automatically.
   - [x] The offered state passes the WCAG 2.2 AA scan and `astryx doctor` (PROG-031)
 - evidence: PROG-031
 
+### TASK-028: Root secret and the browser vault
+- status: done
+- phase: r1
+- owner: agent (Fable 5.2)
+- depends: TASK-005 (it builds on the protocol core as it stands)
+- implements: REQ-030 (browser half), part of TASK-013
+- acceptance:
+  - [x] A root secret is generated on the device and gives both personas (PROG-032)
+  - [x] In the browser it rests encrypted under a non-extractable key and opens again after a restart of the page (PROG-032)
+  - [x] An existing account is never overwritten; a missing or malformed secret fails loudly (PROG-032)
+- evidence: PROG-032
+- note: TEST-004 is not met by this alone: see Q-016.
+
+### TASK-029: Recovery phrase
+- status: blocked
+- phase: r1
+- owner: unassigned
+- depends: TASK-028
+- implements: REQ-032 (a), part of TASK-013
+- acceptance:
+  - [ ] The root secret is shown once as a phrase and the phrase restores both personas on a clean device
+  - [ ] A mistyped phrase is refused by its checksum
+- note: Blocked on Q-017 (a word list needs a new dependency).
+
+### TASK-030: Registration flow on the web
+- status: todo
+- phase: r1
+- owner: unassigned
+- depends: TASK-028
+- implements: REQ-031, REQ-033, REQ-065, part of TASK-013
+- acceptance:
+  - [ ] With the network off a new member gives an alias, a craft and an area and lands in their profile
+  - [ ] Both personas exist and the first profile events are signed and kept in the local store
+  - [ ] The flow passes the WCAG 2.2 AA scan and `astryx doctor`, and says what happens offline
+- note: The phrase step joins when TASK-029 is done.
+
+### TASK-031: Vault in the mobile shell
+- status: todo
+- phase: r1
+- owner: unassigned
+- depends: TASK-028, TASK-007
+- implements: REQ-030 (Keychain and Keystore), part of TASK-013
+- acceptance:
+  - [ ] The same vault interface keeps the root secret in Keychain on iOS and Keystore on Android across a restart
+
+### TASK-032: Recovery bundle and a second device
+- status: todo
+- phase: r1
+- owner: unassigned
+- depends: TASK-029, TASK-030
+- implements: REQ-032 (b), TEST-005, part of TASK-013
+- acceptance:
+  - [ ] A passphrase-protected bundle on the Keep restores both personas and their history on a new device
+  - [ ] A second device is added by scanning a code from the first
+  - [ ] With neither phrase nor bundle the account cannot be restored, and the interface says so
+- note: The memory-hard key derivation needs a library choice recorded in an ADR first.

@@ -46,6 +46,8 @@ export default defineConfig({
           include: [
             `packages/protocol/${TESTS}`,
             "packages/store/src/geo/**/*.test.ts",
+            // The device vault needs IndexedDB and WebCrypto (TASK-028).
+            `apps/web/${BROWSER_TESTS}`,
           ],
           testTimeout: TEST_TIMEOUT_MS,
           browser: browsers(["chromium", "webkit"]),

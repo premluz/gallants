@@ -14,27 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-017 (2026-12-05) TASK-011: cell matching, search and precision scan
-
-Task: TASK-011 (EXP-006), started early by owner decision FACT-022. Agent: Opus 5.5.
-
-Done: geohash cells in the protocol core (encode, bounds, neighbours, distance, cells
-within a radius, SPEC-009 bands), checked against the published reference value.
-`packages/store/src/geo`: local tables (members hold only a cell), candidate matching
-for a Call, offline Quest search, a seeded city generator, a comparison with exact
-distances, and a scan of responses for anything finer than a cell. The seeded random
-generator moved to `@gallants/protocol/testing`.
-
-Verified: `pnpm run check` passes (32 files, 105 tests); the experiment runs in Node.js,
-Chromium and WebKit. Results are FACT-026. The scan of 200 matching responses found no
-position field, no finer cell and no fractional number.
-
-Findings for TASK-012 (ADR-013): a quarter of matches lie slightly outside the member's
-radius because reach is measured from the cell edge; a Marshal sees them in the
-"further" band, so this is visible, not hidden. Bands can invert by up to two cell
-diagonals in theory, 1.2 measured. Not done: the PostGIS comparison (Q-014) and a
-phone timing.
-
 ## PROG-018 (2026-12-05) TASK-011: local matching compared with PostGIS
 
 Task: TASK-011 (EXP-006). Agent: Opus 5.5. The owner chose Colima (Q-014); Colima and
@@ -279,3 +258,24 @@ passes on source and build; `pnpm run check` passes.
 
 Not done: no person has looked at the offered state yet; it is in the refreshed
 `docs/evidence/exp-001/offline-start.webm`.
+
+## PROG-032 (2026-12-06) ADRs accepted by the owner; root secret and browser vault
+
+Tasks: TASK-012 (note only), TASK-013, TASK-028. Agent: Fable 5.2.
+
+Done: recorded the owner's acceptance of ADR-002 to ADR-011 and ADR-013 to ADR-016
+(FACT-038) in each ADR, the state and the handoff; TASK-012 stays open for the evidence
+review. Split TASK-013 into TASK-028 to TASK-032. Built TASK-028: `generateRootSecret`
+in the protocol core, and a browser vault in `apps/web/src/platform/rootSecretVault.ts`
+that keeps the root secret in IndexedDB encrypted with AES-GCM under a non-extractable
+WebCrypto key. Raised Q-016 and Q-017.
+
+Verified: `pnpm run check` passes. New tests: the root secret is 32 random bytes and
+gives two distinct, repeatable personas (Node.js, Chromium, WebKit); in Chromium and
+WebKit the vault opens the same secret from a new instance, refuses a second account,
+refuses a malformed secret, and the stored record holds a key that `exportKey` rejects
+and no plaintext.
+
+Not done: nothing uses the vault yet, so there is nothing to see in the app. TEST-004
+is not met (Q-016): no network capture was made, and page script can still open the
+secret. Firefox and the mobile shells were not run.

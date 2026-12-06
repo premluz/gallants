@@ -59,7 +59,7 @@
     "DOC-003"
    ],
    "summary": "The next concrete action for whoever picks up the work, and what the last session left unfinished.",
-   "sha256": "e81d8f4e467d46433599d7cf68bac4394f68eeead78733dc3edd4b80053b98f1",
+   "sha256": "20efe36c04801301d671e5117a7f501a273f575c1d0102c775251a83905e3246",
    "defines": [
     "DOC-005"
    ]
@@ -81,10 +81,9 @@
     "DOC-008"
    ],
    "summary": "Append-only log of what was done and what was verified. Newest last. Older entries are archived automatically.",
-   "sha256": "e2ac18bc4e7b42ab78ce6a9837c05bba410fe57892e6ba021ba9a3cb357f1be6",
+   "sha256": "71f299c1b4fb3b8275216b2d8be5885d26ef7c1aa8ee154b6152dd0527dc817e",
    "defines": [
     "DOC-004",
-    "PROG-017",
     "PROG-018",
     "PROG-019",
     "PROG-020",
@@ -98,7 +97,8 @@
     "PROG-028",
     "PROG-029",
     "PROG-030",
-    "PROG-031"
+    "PROG-031",
+    "PROG-032"
    ]
   },
   {
@@ -121,8 +121,8 @@
     "PLAN-001",
     "SPEC-001"
    ],
-   "summary": "Where Gallants is right now: phase, what exists, what is decided, what is only proposed, risks and where to look next.",
-   "sha256": "58306f879e2e21f57d22b17dda1b95ed95a29e2d55da6020aebe52c0ba5f9f01",
+   "summary": "Where Gallants is right now: phase, what exists, what is decided, what was accepted before the gate, risks and where to look next.",
+   "sha256": "4a2d1d7e37ca5a0a6a52737dd68d9ac1e7648e486ea4831ffe515a1f495ecf10",
    "defines": [
     "DOC-002"
    ]
@@ -170,7 +170,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "8e24853927095b7f503cf676e57bdebe7002a450cf84c948a58ce5ec9c4ee794",
+   "sha256": "55db393bcd01f7e26c251d09e5a4e9a4dadfc2a6a5c4b41cc4e503abd96bd142",
    "defines": [
     "DOC-003",
     "TASK-001",
@@ -199,7 +199,12 @@
     "TASK-024",
     "TASK-025",
     "TASK-026",
-    "TASK-027"
+    "TASK-027",
+    "TASK-028",
+    "TASK-029",
+    "TASK-030",
+    "TASK-031",
+    "TASK-032"
    ]
   },
   {
@@ -235,7 +240,7 @@
    "id": "ADR-002",
    "title": "ADR-002: A signed, append-only event log is the source of truth",
    "type": "adr",
-   "status": "proposed",
+   "status": "accepted",
    "owner": "architect",
    "date": "2026-12-05",
    "updated": "",
@@ -251,8 +256,8 @@
     "ADR-003",
     "ADR-011"
    ],
-   "summary": "Proposed: all state is derived from an append-only log of events signed by user-held keys.",
-   "sha256": "ce0e1e297d73832afea0eb36d59f378101ed87711faa90a1d69225873a77466c",
+   "summary": "All state is derived from an append-only log of events signed by user-held keys.",
+   "sha256": "b0292fb7d1b39b1794bedd511bfdd3d5ca026b4951e7dbc76cb6bf38c3421f53",
    "defines": [
     "ADR-002"
    ]
@@ -262,7 +267,7 @@
    "id": "ADR-003",
    "title": "ADR-003: User-held keys with a named and a masked persona",
    "type": "adr",
-   "status": "proposed",
+   "status": "accepted",
    "owner": "architect",
    "date": "2026-12-05",
    "updated": "",
@@ -276,8 +281,8 @@
     "SPEC-004",
     "ADR-002"
    ],
-   "summary": "Proposed: identity is a user-held root secret with two derived personas, named and masked.",
-   "sha256": "f9c0348dfec978ef63517ab8a3646d6b220585e3ce9527b85cfdec2543e9165b",
+   "summary": "Identity is a user-held root secret with two derived personas, named and masked.",
+   "sha256": "4cbf054254dff4c493aa2c91d0695d59bd75187e75da1361ac08c0c35b2bbc2c",
    "defines": [
     "ADR-003"
    ]
@@ -287,7 +292,7 @@
    "id": "ADR-004",
    "title": "ADR-004: A TypeScript monorepo with one shared protocol core",
    "type": "adr",
-   "status": "proposed",
+   "status": "accepted",
    "owner": "architect",
    "date": "2026-12-05",
    "updated": "",
@@ -301,8 +306,8 @@
     "ADR-001",
     "ADR-005"
    ],
-   "summary": "Proposed: one TypeScript monorepo with a shared protocol core, instead of a Rust core.",
-   "sha256": "c38eb5997ae894147187af3fcb7f979f4489411d3c284695f4b3aef158c4229b",
+   "summary": "One TypeScript monorepo with a shared protocol core, instead of a Rust core.",
+   "sha256": "818254eef3c6ebd2535ca7ccf8cc19364f0299e08fd9637c82c5d79538d2c943",
    "defines": [
     "ADR-004"
    ]
@@ -312,7 +317,7 @@
    "id": "ADR-005",
    "title": "ADR-005: PWA first, native apps as a Capacitor shell around the same interface",
    "type": "adr",
-   "status": "proposed",
+   "status": "accepted",
    "owner": "architect",
    "date": "2026-12-05",
    "updated": "",
@@ -328,8 +333,8 @@
     "ADR-001",
     "FACT-004"
    ],
-   "summary": "Proposed: PWA first; native iOS and Android apps are a Capacitor shell around the same Astryx web interface.",
-   "sha256": "53327344d3e22212294757f4b931fbaad5814cd6c153ec4505d5cddb76116b32",
+   "summary": "PWA first; native iOS and Android apps are a Capacitor shell around the same Astryx web interface.",
+   "sha256": "5fd74d00325ca05e93f5113ebefca54da9096b84d1b4e43de526f78bfac2bb21",
    "defines": [
     "ADR-005"
    ]
@@ -339,7 +344,7 @@
    "id": "ADR-006",
    "title": "ADR-006: Local-first clients on SQLite with an outbox",
    "type": "adr",
-   "status": "proposed",
+   "status": "accepted",
    "owner": "architect",
    "date": "2026-12-05",
    "updated": "",
@@ -355,8 +360,8 @@
     "ADR-002",
     "ADR-005"
    ],
-   "summary": "Proposed: every client keeps its scopes in a local SQLite database and syncs through an outbox.",
-   "sha256": "938460de7006864e8d95275cccde1096f7d4a333d3802b84c70077bd80bee5ac",
+   "summary": "Every client keeps its scopes in a local SQLite database and syncs through an outbox.",
+   "sha256": "c687e47a47820e5c8dcea618391b59fa785351a8ea5cb3cf7ae6f5bf1b7d7e29",
    "defines": [
     "ADR-006"
    ]
@@ -366,7 +371,7 @@
    "id": "ADR-007",
    "title": "ADR-007: The Keep is a portable container stack",
    "type": "adr",
-   "status": "proposed",
+   "status": "accepted",
    "owner": "architect",
    "date": "2026-12-05",
    "updated": "",
@@ -381,8 +386,8 @@
     "ADR-004",
     "ADR-008"
    ],
-   "summary": "Proposed: a Keep is a Node.js service with PostgreSQL and PostGIS and an S3-compatible store, shipped as Docker Compose.",
-   "sha256": "ad20a380a94eb21ac92950286be2858656fe93dbf50a5fed576a93166be95b0e",
+   "summary": "A Keep is a Node.js service with PostgreSQL and PostGIS and an S3-compatible store, shipped as Docker Compose.",
+   "sha256": "e9f2c08eb7c534403c2fd3205859ed727a07e662a27216290df32121ed440c41",
    "defines": [
     "ADR-007"
    ]
@@ -392,7 +397,7 @@
    "id": "ADR-008",
    "title": "ADR-008: Start on one Keep, decentralize in stages D0 to D3",
    "type": "adr",
-   "status": "proposed",
+   "status": "accepted",
    "owner": "architect",
    "date": "2026-12-05",
    "updated": "",
@@ -409,8 +414,8 @@
     "ADR-007",
     "ADR-010"
    ],
-   "summary": "Proposed: beta on one EU server; decentralize in measured stages D0 to D3 instead of starting peer-to-peer.",
-   "sha256": "880f21db223c060237424661595e5a909e2d9027ae3207c222b1aaa947429e31",
+   "summary": "Beta on one EU server; decentralize in measured stages D0 to D3 instead of starting peer-to-peer.",
+   "sha256": "f760a2a3a4d53c1713d84c984e53e76d753e5ed2d0ed197e36bbccffba7649ce",
    "defines": [
     "ADR-008"
    ]
@@ -420,7 +425,7 @@
    "id": "ADR-009",
    "title": "ADR-009: Detachable payloads make an append-only log erasable",
    "type": "adr",
-   "status": "proposed",
+   "status": "accepted",
    "owner": "architect",
    "date": "2026-12-05",
    "updated": "",
@@ -434,8 +439,8 @@
     "SPEC-004",
     "ADR-002"
    ],
-   "summary": "Proposed: events sign a header containing the payload hash, so payloads can be erased without breaking the log.",
-   "sha256": "a8962a062cc8c470965ac8f81c38cd7ca541f4b0e33ea9f287b4723cd8a8aa19",
+   "summary": "Events sign a header containing the payload hash, so payloads can be erased without breaking the log.",
+   "sha256": "3ac393e1f24307d2558edf8422d01c2a9fef77d5ad67f082552e137d50447037",
    "defines": [
     "ADR-009"
    ]
@@ -445,7 +450,7 @@
    "id": "ADR-010",
    "title": "ADR-010: A small own protocol now, with bridges left possible",
    "type": "adr",
-   "status": "proposed",
+   "status": "accepted",
    "owner": "architect",
    "date": "2026-12-05",
    "updated": "",
@@ -460,8 +465,8 @@
     "ADR-002",
     "ADR-008"
    ],
-   "summary": "Proposed: a small project-specific protocol in the beta instead of adopting Nostr, AT Protocol, Matrix or ActivityPub.",
-   "sha256": "99c756526ca201e04396acb2e95f3ad66a4ae5e5e52595e9738c1901a1d07eea",
+   "summary": "A small project-specific protocol in the beta instead of adopting Nostr, AT Protocol, Matrix or ActivityPub.",
+   "sha256": "c45917e60b82c329597ec73dc0c30f05d0b4a748e7ccb734efd17e566e6a00f1",
    "defines": [
     "ADR-010"
    ]
@@ -471,7 +476,7 @@
    "id": "ADR-011",
    "title": "ADR-011: Deterministic reducers per entity type, not a general CRDT library",
    "type": "adr",
-   "status": "proposed",
+   "status": "accepted",
    "owner": "architect",
    "date": "2026-12-05",
    "updated": "",
@@ -484,8 +489,8 @@
     "SPEC-003",
     "ADR-002"
    ],
-   "summary": "Proposed: per-entity deterministic reducers (last-write-wins fields, sets, state machines) instead of a general CRDT library.",
-   "sha256": "75282907480112a3832be78a9b60d99714b8cd5d70c5d8561d1b52f6526c8f6c",
+   "summary": "Per-entity deterministic reducers (last-write-wins fields, sets, state machines) instead of a general CRDT library.",
+   "sha256": "638b187d44e752d42070be1ac027f0a372fc62cbe6968150c61637cba5fefe49",
    "defines": [
     "ADR-011"
    ]
@@ -520,7 +525,7 @@
    "id": "ADR-013",
    "title": "ADR-013: Coarse location as geohash cells",
    "type": "adr",
-   "status": "proposed",
+   "status": "accepted",
    "owner": "architect",
    "date": "2026-12-05",
    "updated": "",
@@ -535,8 +540,8 @@
     "SPEC-009",
     "SPEC-011"
    ],
-   "summary": "Proposed: members' locations are stored only as coarse geohash cells; matching and search work on cells.",
-   "sha256": "0526d0a962d1557ac8f700f5e327485eb880f601fd27a95c6d7f52464087dec3",
+   "summary": "Members' locations are stored only as coarse geohash cells; matching and search work on cells.",
+   "sha256": "694aaccbb05ef62cbe1a847c0082378d325adfe6cde6feffeb6fac092fb77b29",
    "defines": [
     "ADR-013"
    ]
@@ -546,7 +551,7 @@
    "id": "ADR-014",
    "title": "ADR-014: Human dispatch first, algorithmic assistance later",
    "type": "adr",
-   "status": "proposed",
+   "status": "accepted",
    "owner": "architect",
    "date": "2026-12-05",
    "updated": "",
@@ -560,8 +565,8 @@
     "SPEC-009",
     "SPEC-013"
    ],
-   "summary": "Proposed: in the beta a Marshal decides every dispatch; the algorithm only ranks and explains. Automation comes in r3.",
-   "sha256": "13bba34fdaa36d69296aba0ef061811d873ddcf97d757a060167567a2b391bee",
+   "summary": "In the beta a Marshal decides every dispatch; the algorithm only ranks and explains. Automation comes in r3.",
+   "sha256": "2d4183708e793fe7efa8b0fe85711205925556f6dfec85eb33a00622e3cb3c17",
    "defines": [
     "ADR-014"
    ]
@@ -571,7 +576,7 @@
    "id": "ADR-015",
    "title": "ADR-015: Workspace toolchain",
    "type": "adr",
-   "status": "proposed",
+   "status": "accepted",
    "owner": "architect",
    "date": "2026-12-05",
    "updated": "",
@@ -586,8 +591,8 @@
     "TASK-005",
     "FACT-012"
    ],
-   "summary": "Proposed: pnpm workspaces, TypeScript checked from one root config, Vitest and Biome, with packages consumed as TypeScript source.",
-   "sha256": "5c0ba5f86e1b71dca64fcb4d08b96bf0833615a0c688d1ff595878efd7b64522",
+   "summary": "Pnpm workspaces, TypeScript checked from one root config, Vitest and Biome, with packages consumed as TypeScript source.",
+   "sha256": "39a9ff93700c6e9719555353a809d7c2386d7b22ff76367732fabfff57583ee0",
    "defines": [
     "ADR-015"
    ]
@@ -597,7 +602,7 @@
    "id": "ADR-016",
    "title": "ADR-016: Cryptographic libraries and constructions",
    "type": "adr",
-   "status": "proposed",
+   "status": "accepted",
    "owner": "architect",
    "date": "2026-12-05",
    "updated": "",
@@ -617,8 +622,8 @@
     "FACT-013",
     "Q-012"
    ],
-   "summary": "Proposed: Ed25519, SHA-256 and HKDF come from the audited noble libraries; lists the constructions the protocol core builds from them.",
-   "sha256": "0e29dca65790390e68ffd53e42a0a75635570126af244968d3d74f66783aae36",
+   "summary": "Ed25519, SHA-256 and HKDF come from the audited noble libraries; lists the constructions the protocol core builds from them.",
+   "sha256": "84e770a8a03d7250cea1d4825c5fbeaf4351a2bb953099e210e3170b5fd107f9",
    "defines": [
     "ADR-016"
    ]
@@ -679,7 +684,7 @@
    ],
    "related": [],
    "summary": "Archived progress for 2026-12. Not loaded by default; search with --include-archive.",
-   "sha256": "1f22cbfc979d8189935e2d3f4f4ab96afa7f3b0e1440028eea1ae42bd3478fe9",
+   "sha256": "e27c932894dd417f925d970939bdb2bbca2133b63b486b06b4fa7cf958f9b736",
    "defines": [
     "PROG-001",
     "PROG-002",
@@ -696,7 +701,8 @@
     "PROG-013",
     "PROG-014",
     "PROG-015",
-    "PROG-016"
+    "PROG-016",
+    "PROG-017"
    ]
   },
   {
@@ -830,7 +836,7 @@
     "ADR-005"
    ],
    "summary": "Verified findings with source, retrieval date and confidence. Only facts with provenance belong here.",
-   "sha256": "b56d56fae950e2c3e0ea913c0e29714710dd164acd21889ebf6d950f09dbddb3",
+   "sha256": "244fae53fecee319f36a931f69c89f2089a3b52ff10a076593896037034ef6af",
    "defines": [
     "DOC-010",
     "FACT-001",
@@ -866,7 +872,8 @@
     "FACT-034",
     "FACT-035",
     "FACT-036",
-    "FACT-037"
+    "FACT-037",
+    "FACT-038"
    ]
   },
   {
@@ -912,7 +919,7 @@
     "DOC-002"
    ],
    "summary": "Open questions for the owner, each with the default agents take until it is answered.",
-   "sha256": "aff82eb7725bb38098360de86c015a7dbd314f91b64cff56cec85b3511874ef6",
+   "sha256": "00690a7ab8b2ea29b49d04a142742bc0d14e18f84fc6c0e39b8dd234de1db2b4",
    "defines": [
     "DOC-011",
     "Q-010",
@@ -920,7 +927,9 @@
     "Q-012",
     "Q-013",
     "Q-014",
-    "Q-015"
+    "Q-015",
+    "Q-016",
+    "Q-017"
    ]
   },
   {

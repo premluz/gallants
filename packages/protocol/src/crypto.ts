@@ -1,7 +1,12 @@
 import { ed25519 } from "@noble/curves/ed25519.js";
 import { hkdf } from "@noble/hashes/hkdf.js";
 import { sha256 } from "@noble/hashes/sha2.js";
-import { bytesToHex, hexToBytes, utf8ToBytes } from "@noble/hashes/utils.js";
+import {
+  bytesToHex,
+  hexToBytes,
+  randomBytes,
+  utf8ToBytes,
+} from "@noble/hashes/utils.js";
 
 /** Lowercase hexadecimal. Keys, ids, hashes and signatures all travel in this form. */
 export type Hex = string;
@@ -56,6 +61,11 @@ export function verifyHex(
     hexToBytes(publicKey),
     { zip215: false },
   );
+}
+
+/** A new account's root secret, from the platform's secure random source (REQ-030). */
+export function generateRootSecret(): Hex {
+  return bytesToHex(randomBytes(SEED_BYTES));
 }
 
 function derivePersona(rootSecret: Hex, kind: PersonaKind): KeyPair {

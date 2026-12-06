@@ -16,7 +16,7 @@ Rewritten, not appended to, whenever the next action changes. Keep under 60 line
 
 ## Last session
 
-2026-12-06, Opus 5.5: device verify pool (PROG-030); placeholder "Answer the Call", device only (PROG-031).
+2026-12-06, Fable 5.2: ADRs accepted (FACT-038); TASK-013 split, browser vault built (PROG-032).
 
 ## Next concrete action
 
@@ -31,12 +31,12 @@ Rewritten, not appended to, whenever the next action changes. Keep under 60 line
    TASK-008); eviction over days (TASK-009).
 4. Owner: push `main` (remote premluz/gallants is set); then check CI passes (PROG-011).
 
-Fresh clone: `git config core.hooksPath .githooks`, `pnpm install`. `pnpm run check`
-before every commit.
+Fresh clone: `git config core.hooksPath .githooks`, `pnpm install`; `pnpm run check` before commits.
 
 ## Can start without the owner
 
-TASK-010 criteria met, closes with TASK-009; TASK-011 met (PROG-028), closes with TASK-008.
+TASK-030, registration on the web, on the vault from TASK-028. TASK-010 and TASK-011
+have their criteria met; they close with TASK-009 and TASK-008.
 
 ## Watch out
 
@@ -50,11 +50,11 @@ TASK-010 criteria met, closes with TASK-009; TASK-011 met (PROG-028), closes wit
 - Shell: build web with `VITE_SHELL_SELFCHECK=1`, then `pnpm exec cap sync` in
   `apps/mobile`. Android needs `JAVA_HOME=/opt/homebrew/opt/openjdk@21`. Debug builds
   log plugin arguments, secrets included (PROG-008).
-- Only ADR-001 and ADR-012 are accepted; r1 waits for TASK-012, which also reviews
+- Every ADR is accepted (FACT-038), ahead of the evidence review: TASK-012 still reviews
   SPEC-003's authority and redaction rules. ADR-010's comparison is unverified.
 - Use invented people and places in every fixture.
 
 ## Open questions touching the next tasks
 
-Q-015 (open): how devices notice a restored Keep. Keep verifies on all cores (FACT-036).
-TASK-009 verifies each event once on arrival (Q-012); TASK-010 chooses the host (Q-008).
+Open: Q-016 (TEST-004 against script on the page), Q-017 (phrase library, blocks TASK-029),
+Q-015 (how devices notice a restored Keep). Q-012: verify once on arrival. Q-008: the host.

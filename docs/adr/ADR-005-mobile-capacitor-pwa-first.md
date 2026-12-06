@@ -1,10 +1,10 @@
 ---
 id: ADR-005
 type: adr
-status: proposed
+status: accepted
 owner: architect
 date: 2026-12-05
-summary: Proposed: PWA first; native iOS and Android apps are a Capacitor shell around the same Astryx web interface.
+summary: PWA first; native iOS and Android apps are a Capacitor shell around the same Astryx web interface.
 tags: [area/mobile, area/web, area/design, phase/r0, phase/r1]
 related: [SPEC-015, ADR-001, FACT-004]
 ---
@@ -12,6 +12,9 @@ related: [SPEC-015, ADR-001, FACT-004]
 # ADR-005: PWA first, native apps as a Capacitor shell around the same interface
 
 ## Status
+
+Accepted by the owner on 2026-12-06 (FACT-038), before the TASK-012 gate reviewed the
+experiment evidence. The status before acceptance, kept for the record:
 
 Proposed by the architect. Awaiting the owner (Q-007) and EXP-001, EXP-002.
 

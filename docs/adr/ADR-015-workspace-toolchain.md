@@ -1,10 +1,10 @@
 ---
 id: ADR-015
 type: adr
-status: proposed
+status: accepted
 owner: architect
 date: 2026-12-05
-summary: Proposed: pnpm workspaces, TypeScript checked from one root config, Vitest and Biome, with packages consumed as TypeScript source.
+summary: Pnpm workspaces, TypeScript checked from one root config, Vitest and Biome, with packages consumed as TypeScript source.
 tags: [area/architecture, area/process, phase/r0]
 related: [ADR-004, SPEC-002, TASK-005, FACT-012]
 ---
@@ -12,6 +12,9 @@ related: [ADR-004, SPEC-002, TASK-005, FACT-012]
 # ADR-015: Workspace toolchain
 
 ## Status
+
+Accepted by the owner on 2026-12-06 (FACT-038), before the TASK-012 gate reviewed the
+experiment evidence. The status before acceptance, kept for the record:
 
 Proposed by the architect while scaffolding the monorepo (TASK-005). Awaiting the owner
 (Q-007). The r0 experiments run on it and may overturn it.

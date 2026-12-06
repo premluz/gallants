@@ -1,10 +1,10 @@
 ---
 id: ADR-002
 type: adr
-status: proposed
+status: accepted
 owner: architect
 date: 2026-12-05
-summary: Proposed: all state is derived from an append-only log of events signed by user-held keys.
+summary: All state is derived from an append-only log of events signed by user-held keys.
 tags: [area/architecture, area/data-model, area/decentralization, phase/r0]
 related: [SPEC-002, SPEC-003, ADR-003, ADR-011]
 ---
@@ -12,6 +12,9 @@ related: [SPEC-002, SPEC-003, ADR-003, ADR-011]
 # ADR-002: A signed, append-only event log is the source of truth
 
 ## Status
+
+Accepted by the owner on 2026-12-06 (FACT-038), before the TASK-012 gate reviewed the
+experiment evidence. The status before acceptance, kept for the record:
 
 Proposed by the architect. Awaiting the owner (Q-007) and EXP-003.
 

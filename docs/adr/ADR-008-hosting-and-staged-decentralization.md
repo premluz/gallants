@@ -1,10 +1,10 @@
 ---
 id: ADR-008
 type: adr
-status: proposed
+status: accepted
 owner: architect
 date: 2026-12-05
-summary: Proposed: beta on one EU server; decentralize in measured stages D0 to D3 instead of starting peer-to-peer.
+summary: Beta on one EU server; decentralize in measured stages D0 to D3 instead of starting peer-to-peer.
 tags: [area/hosting, area/decentralization, phase/r1, phase/r2, phase/r3]
 related: [SPEC-006, ADR-002, ADR-007, ADR-010]
 ---
@@ -12,6 +12,9 @@ related: [SPEC-006, ADR-002, ADR-007, ADR-010]
 # ADR-008: Start on one Keep, decentralize in stages D0 to D3
 
 ## Status
+
+Accepted by the owner on 2026-12-06 (FACT-038), before the TASK-012 gate reviewed the
+experiment evidence. The status before acceptance, kept for the record:
 
 Proposed by the architect. Awaiting the owner (Q-007, Q-002, Q-008).
 

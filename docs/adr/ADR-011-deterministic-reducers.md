@@ -1,10 +1,10 @@
 ---
 id: ADR-011
 type: adr
-status: proposed
+status: accepted
 owner: architect
 date: 2026-12-05
-summary: Proposed: per-entity deterministic reducers (last-write-wins fields, sets, state machines) instead of a general CRDT library.
+summary: Per-entity deterministic reducers (last-write-wins fields, sets, state machines) instead of a general CRDT library.
 tags: [area/data-model, area/sync, phase/r0]
 related: [SPEC-003, ADR-002]
 ---
@@ -12,6 +12,9 @@ related: [SPEC-003, ADR-002]
 # ADR-011: Deterministic reducers per entity type, not a general CRDT library
 
 ## Status
+
+Accepted by the owner on 2026-12-06 (FACT-038), before the TASK-012 gate reviewed the
+experiment evidence. The status before acceptance, kept for the record:
 
 Proposed by the architect. Awaiting the owner (Q-007) and EXP-003.
 
