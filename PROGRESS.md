@@ -285,5 +285,6 @@ Done: the probe page now asks for persistent storage before it stores events, wi
 
 Verified: runs in Safari, Chrome, Firefox and Brave on the build machine, all with
 1,000 of 1,000 events reopened (FACT-030). Safari and Brave deny persistence to a site
-that is not installed; Chrome and Firefox granted it. `pnpm run check` passes (109
+that is not installed; Chrome granted it silently; Firefox asked the user, and the
+owner accepted. `pnpm run check` passes (109
 tests). Still open for the storage criterion: phones, and eviction under pressure.

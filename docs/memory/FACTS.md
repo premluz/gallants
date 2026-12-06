@@ -341,10 +341,10 @@ source only). Re-verify any fact older than 90 days before relying on it for a d
   events, in the owner's own browser profiles
 - retrieved: 2026-12-06
 - confidence: medium (one run each, desktop, page served from http://127.0.0.1 on a
-  new random port per run, never installed; whether Firefox showed a prompt that the
-  owner answered was not observed)
+  new random port per run, never installed)
 - note: Safari 26.6.2: denied, `persisted()` false, quota 82.5 GB. Chrome 158: granted,
-  quota 10.7 GB. Firefox 161: granted within the deadline, quota 997.6 GB. Brave (Chrome
+  quota 10.7 GB. Firefox 161: showed a permission prompt, which the owner accepted
+  (owner, 2026-12-06), quota 997.6 GB. Brave (Chrome
   158 engine): denied, quota 2.1 GB, the smallest seen. All four reopened 1,000 of 1,000
   events. Eviction under storage pressure is not measured; phones are not measured.
 

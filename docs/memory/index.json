@@ -81,7 +81,7 @@
     "DOC-008"
    ],
    "summary": "Append-only log of what was done and what was verified. Newest last. Older entries are archived automatically.",
-   "sha256": "8ab27910b50f99f9537d5154604e2d87cacc788e141cef4321072531ed541e4a",
+   "sha256": "62a815b78fe1aff6d1be3d53e6a9224aa5b5107376681da8a46a4ccfa827fdf8",
    "defines": [
     "DOC-004",
     "PROG-008",
@@ -122,7 +122,7 @@
     "SPEC-001"
    ],
    "summary": "Where Gallants is right now: phase, what exists, what is decided, what is only proposed, risks and where to look next.",
-   "sha256": "0c961f9fd98fabce3f4aea2c78e4d94ff45948ea08e9df05c243df10da5ebab8",
+   "sha256": "a44831a5253e072317012fff65dbb50b69280582b01b713b9a108afd5f18014e",
    "defines": [
     "DOC-002"
    ]
@@ -818,7 +818,7 @@
     "ADR-005"
    ],
    "summary": "Verified findings with source, retrieval date and confidence. Only facts with provenance belong here.",
-   "sha256": "9f17e0ea425dba0a8dc5bfa0accf6d63cc7722eb3e98e023390720ea26a3e270",
+   "sha256": "00bf6d64f59e2635e838c47a0e7925fd5fa48f280f181c34677317e1ab4ddcb2",
    "defines": [
     "DOC-010",
     "FACT-001",

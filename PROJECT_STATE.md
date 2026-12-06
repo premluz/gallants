@@ -64,7 +64,7 @@ TASK-009 (local store) started before TASK-008 closed (FACT-022): store, Keep co
 TEST-007 to TEST-009 pass against a containerized Keep with cuts (PROG-019); 50,000
 events stored in Chromium, Firefox and Safari (FACT-024, 025, 028); live `subscribe`
 over WebSocket works and survives cuts (PROG-021). Safari and Brave deny persistence
-to an uninstalled site; Chrome and Firefox grant it (FACT-030).
+to an uninstalled site; Chrome grants it, Firefox asks the user (FACT-030).
 TASK-011 (location) started early: cell matching measured, no positions leak (PROG-017).
 
 ## Waiting on the owner
