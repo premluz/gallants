@@ -417,3 +417,17 @@ source only). Re-verify any fact older than 90 days before relying on it for a d
   VAT, with CX23 (6.49 EUR) enough for steady use. Off-site backups must be at another
   provider (REQ-056), not priced yet; at Hetzner prices a 1 TB box is 3.20 EUR.
 
+### FACT-036: Keep load with verification on worker threads, 2026-12-06
+- status: current
+- source: `pnpm --filter @gallants/keep run load 60` at commit 5903029, same machine and
+  workload as FACT-035; and an in-process push of 2,000 events in 20 concurrent batches
+- retrieved: 2026-12-06
+- confidence: medium (one run each; same caveats as FACT-035)
+- note: In process, 2,000 events took 2,579 ms verified on the main thread, 1,346 ms
+  with 2 verifier threads and 849 ms with 4. On the stack (2 CPUs): the burst of 2,000
+  members took 21.9 s instead of 89 s, with no failures instead of 59 timeouts; push
+  p50 0.42 s and p95 0.73 s (were 0.96 s and 6.4 s); pull p50 16 ms, p95 102 ms, p99
+  2.7 s (were 54 ms, 785 ms, 13.3 s). The Keep stayed at or under one core and peaked at
+  184 MB of memory (118 MB before). Steady use unchanged at 2 to 12 % of one core. A
+  CX23 (2 vCPU) now carries the burst; the CX33 estimate in FACT-035 keeps headroom.
+

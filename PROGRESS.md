@@ -14,18 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-011 (2026-12-05) CI workflow written ahead of the remote
-
-Task: TASK-004 follow-up (Q-010). Agent: Opus 5.5, at the owner's request.
-
-Done: committed the answers from PROG-010 and wrote `.github/workflows/check.yml`. It runs
-the pre-commit gates (`gmem.py validate --strict`, the tool tests), installs with
-`pnpm install --frozen-lockfile`, installs Chromium and WebKit, then runs
-`pnpm run check`. Actions are pinned by commit SHA (FACT-021).
-
-Verified: the YAML parses; `pnpm run check` passes locally (lint, typecheck, 17 files and
-59 tests). Not verified: the workflow has not run on GitHub, because no remote exists yet.
-
 ## PROG-012 (2026-12-05) TASK-009 first slice: local store, minimal Keep, sync tests
 
 Task: TASK-009 (EXP-004), started early by owner decision FACT-022. Agent: Opus 5.5.
@@ -275,3 +263,18 @@ up the experiment's checkouts in `.exp005/` (now excluded; one commit had gone i
 that gate red), and deleting the second Colima machine reset the Docker context (exp005
 now restores it). `pnpm run check` passes (112 tests). Not done on real Hetzner servers:
 that needs the owner's account.
+
+## PROG-026 (2026-12-06) TASK-025: verification on worker threads
+
+Task: TASK-025, added by owner decision after PROG-025. Agent: Opus 5.5.
+
+Done: `apps/keep/src/verify/`: a `Verifier` seam with an inline default and a
+`VerifierPool` of worker threads (one per core, or `KEEP_VERIFY_THREADS`). The Keep
+verifies a push before taking its push lock, so pushes verify in parallel and pulls are
+not held up; workers answer with small verdicts the main thread checks. A failed worker
+breaks the pool and the Keep exits, for the container to restart it.
+
+Verified: `verify-pool.test.ts`, 3 tests: worker verdicts equal main-thread verdicts on
+120 valid, altered and malformed inputs; a Keep on the pool refuses an altered event; a
+non-verdict answer is refused. Load again (FACT-036): burst 89 s to 21.9 s, no failures.
+`pnpm run check` passes (115 tests).

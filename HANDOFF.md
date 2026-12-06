@@ -56,5 +56,5 @@ TASK-011 (PROG-018): only the phone timing left.
 
 ## Open questions touching the next tasks
 
-Q-015 (open): how devices notice a restored Keep. The Keep is single-threaded (FACT-035).
+Q-015 (open): how devices notice a restored Keep. Keep verifies on all cores (FACT-036).
 TASK-009 verifies each event once on arrival (Q-012); TASK-010 chooses the host (Q-008).

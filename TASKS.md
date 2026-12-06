@@ -300,7 +300,8 @@ automatically.
 - depends: TASK-010
 - implements: REQ-006
 - acceptance:
-  - [ ] Signature verification of pushed events runs in worker threads, off the Keep's main thread
-  - [ ] Verdicts from the workers match verification in the main thread, valid and tampered events alike
-  - [ ] The REQ-006 load burst measured again and compared with FACT-035
+  - [x] Signature verification of pushed events runs in worker threads, off the Keep's main thread (PROG-026)
+  - [x] Verdicts from the workers match verification in the main thread, valid and tampered events alike (PROG-026)
+  - [x] The REQ-006 load burst measured again and compared with FACT-035 (FACT-036)
+- evidence: PROG-026 (all criteria met; closes when TASK-010 does)
 
