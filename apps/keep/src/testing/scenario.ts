@@ -1,4 +1,4 @@
-import { EVENT, type SignedEvent } from "@gallants/protocol";
+import { EVENT, type KeyPair, type SignedEvent } from "@gallants/protocol";
 import {
   ALDA,
   BRAN,
@@ -38,9 +38,18 @@ export const wardenRevoked = makeEvent({
 });
 
 export function report(label: string, lamport: number): SignedEvent {
+  return reportBy(DARA, label, lamport);
+}
+
+/** A Report by any invented person; anyone may report (FACT-020, Q-003). */
+export function reportBy(
+  by: KeyPair,
+  label: string,
+  lamport: number,
+): SignedEvent {
   return makeEvent({
     type: EVENT.reportSubmitted,
-    by: DARA,
+    by,
     entity: entityId(label),
     lamport,
     fields: { summary: `Invented request ${label}` },

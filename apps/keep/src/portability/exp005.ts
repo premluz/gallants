@@ -1,13 +1,12 @@
 import { execFileSync } from "node:child_process";
-import { mkdirSync, writeFileSync } from "node:fs";
 import { verifyEvent } from "@gallants/protocol";
 import { DARA } from "@gallants/protocol/testing";
 import { FailoverTransport, HttpTransport, LocalStore } from "@gallants/store";
 import { openMemoryDriver } from "@gallants/store/wasm";
-import { docker, REPO_ROOT } from "../docker.ts";
 import { syncUntilSettled } from "../testing/harness.ts";
 import { CIRCLE, ROOT, report, steward, warden } from "../testing/scenario.ts";
 import { fetchTrusting } from "./https-fetch.ts";
+import { operatorKeys } from "./operator.ts";
 import { StackHost } from "./stack-host.ts";
 
 /**
@@ -18,32 +17,11 @@ import { StackHost } from "./stack-host.ts";
 const PROFILE_B = "gallants-b";
 const BEFORE_BACKUP = 1_000;
 const AFTER_BACKUP = 300;
-const OPERATOR = `${REPO_ROOT}.exp005/operator`;
-const BACKUP_IMAGE = "gallants-backup:stack";
 
 function timed<T>(work: () => T): { ms: number; value: T } {
   const started = performance.now();
   const value = work();
   return { ms: Math.round(performance.now() - started), value };
-}
-
-/** The operator's age key pair; the secret stays here, off both hosts. */
-function operatorKeys(): { identityFile: string; recipient: string } {
-  docker(["build", "-q", "-t", BACKUP_IMAGE, `${REPO_ROOT}infra/backup`]);
-  const identity = docker([
-    "run",
-    "--rm",
-    "--entrypoint",
-    "age-keygen",
-    BACKUP_IMAGE,
-  ]);
-  const recipient = /# public key: (\S+)/.exec(identity)?.[1];
-  if (recipient === undefined)
-    throw new Error("age-keygen printed no public key");
-  mkdirSync(OPERATOR, { recursive: true });
-  const identityFile = `${OPERATOR}/identity.txt`;
-  writeFileSync(identityFile, identity, { mode: 0o600 });
-  return { identityFile, recipient };
 }
 
 const authorities: string[] = [];

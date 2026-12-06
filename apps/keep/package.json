@@ -19,6 +19,7 @@
     "test:container": "node src/container/container-sync.ts",
     "test:postgres": "node src/storage/postgres-sync.ts",
     "exp005": "node src/portability/exp005.ts",
+    "load": "node src/portability/load.ts",
     "test:safari": "node src/probe/safari-probe.ts"
   }
 }
