@@ -1,7 +1,5 @@
 import { execFileSync } from "node:child_process";
-import type { IncomingMessage } from "node:http";
-import { createViteServer } from "vitest/node";
-import { REPO_ROOT } from "../docker.ts";
+import { startProbeServer } from "./probe-server.ts";
 
 /**
  * Runs the EXP-004 storage probe in the real Safari, which Playwright cannot drive.
@@ -11,19 +9,9 @@ import { REPO_ROOT } from "../docker.ts";
  * desktop browser can be named as `app` (for example Firefox), to measure persistence
  * in a real profile rather than a test runner's.
  */
-const RESULT_PATH = "/__probe-result";
 const MAX_WAIT_MS = 30 * 60_000;
 const DEFAULT_EVENTS = 50_000;
 const DEFAULT_APP = "Safari";
-
-async function bodyOf(request: IncomingMessage): Promise<string> {
-  const chunks: Buffer[] = [];
-  for await (const chunk of request) {
-    if (!(chunk instanceof Buffer)) throw new Error("unexpected request body");
-    chunks.push(chunk);
-  }
-  return Buffer.concat(chunks).toString("utf8");
-}
 
 async function main(): Promise<void> {
   const events = Number(process.argv[2] ?? DEFAULT_EVENTS);
@@ -34,36 +22,13 @@ async function main(): Promise<void> {
   const result = new Promise<string>((resolve) => {
     deliver = resolve;
   });
-  const server = await createViteServer({
-    configFile: false,
-    root: `${REPO_ROOT}packages/store`,
-    logLevel: "warn",
-    server: { host: "127.0.0.1", port: 0 },
-    // SQLite's WebAssembly build must not be pre-bundled (its README).
-    optimizeDeps: { exclude: ["@sqlite.org/sqlite-wasm"] },
-    plugins: [
-      {
-        name: "probe-result",
-        configureServer(vite) {
-          vite.middlewares.use(RESULT_PATH, (request, response) => {
-            bodyOf(request).then(
-              (body) => {
-                response.end("ok");
-                deliver(body);
-              },
-              (error: unknown) => {
-                response.statusCode = 400;
-                response.end(String(error));
-              },
-            );
-          });
-        },
-      },
-    ],
+  const server = await startProbeServer({
+    host: "127.0.0.1",
+    port: 0,
+    onResult: (body) => deliver(body),
   });
-  await server.listen();
-  const base = server.resolvedUrls?.local[0];
-  if (base === undefined) throw new Error("Vite did not report a URL");
+  const base = server.urls[0];
+  if (base === undefined) throw new Error("no URL to open");
   try {
     execFileSync("open", [
       "-a",

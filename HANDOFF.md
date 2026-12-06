@@ -25,8 +25,8 @@ Rewritten, not appended to, whenever the next action changes. Keep under 60 line
    cannot install a PWA headless.
 2. TASK-007 needs the owner: Apple signing and a Firebase project, then push, real
    devices, the iOS background tick and measurements (PROG-008, PROG-009).
-3. TASK-008 needs a phone: run the protocol tests and the 10,000-event benchmark in
-   the shell's web view, then close or fail it (PROG-006).
+3. Phones (TASK-007, 008, 009, 011): the owner follows DOC-016; results land in
+   `docs/evidence/phones/`. Then record them as facts and close what they settle.
 4. Owner: push `main` (remote premluz/gallants is set); then check CI passes (PROG-011).
 
 In a fresh clone first run `git config core.hooksPath .githooks` and `pnpm install`.

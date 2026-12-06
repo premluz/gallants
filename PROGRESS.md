@@ -14,31 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-012 (2026-12-05) TASK-009 first slice: local store, minimal Keep, sync tests
-
-Task: TASK-009 (EXP-004), started early by owner decision FACT-022. Agent: Opus 5.5.
-
-Done: `packages/store` holds the event log, the outbox with backoff, per-Keep cursors
-and read models behind one synchronous SQL interface, on SQLite WebAssembly (FACT-023).
-`apps/keep` has a storage-agnostic Keep core: verify, de-duplicate, authorize, and pull
-by cursor. The protocol core gained `parseEvent`, a shape-only check that `verifyEvent`
-now uses, and exports its test fixtures as `@gallants/protocol/testing`.
-
-Verified: `pnpm run check` passes (19 files, 70 tests). In Node.js, against the Keep core
-in the same process: TEST-007 (offline writes, restart, single arrival), TEST-008 (five
-seeds, 1,450 events, 40% of calls cut before or after the Keep, both kinds counted; no
-loss and no duplicates), TEST-009 (a revoked Warden's change rolls back, shows its
-reason, can be discarded).
-
-Findings: read models are rebuilt in memory, not stored, because storing them needs a
-validated schema for ScopeState (decide at TASK-012). The Keep authorizes by reducing
-the event's entity plus the scope's role and redaction events; whole-scope reduction
-was quadratic (64 s for the tests).
-
-Not yet met: no HTTP Keep server, no container (no container runtime installed), no
-browser run, no 50,000-event test, no storage measurements. The acceptance criteria
-stay unchecked.
-
 ## PROG-013 (2026-12-05) TASK-009: Keep over HTTP, tested through a cutting proxy
 
 Task: TASK-009 (EXP-004). Agent: Opus 5.5. `@types/node` 26.6.11 declared in
@@ -278,3 +253,21 @@ Verified: `verify-pool.test.ts`, 3 tests: worker verdicts equal main-thread verd
 120 valid, altered and malformed inputs; a Keep on the pool refuses an altered event; a
 non-verdict answer is refused. Load again (FACT-036): burst 89 s to 21.9 s, no failures.
 `pnpm run check` passes (115 tests).
+
+## PROG-027 (2026-12-06) Phone run page and the owner's checklist
+
+Tasks: TASK-008, TASK-009, TASK-011 (and TASK-007 Part B). Agent: Opus 5.5, at the
+owner's request.
+
+Done: `packages/store/phone.html` runs, in a phone browser, the 10,000-event protocol
+benchmark, a persistence request, the storage probe and the 200-Call matching timing,
+and posts the result. `pnpm --filter @gallants/keep run phone:serve` serves it over
+HTTPS on the local network with a one-day self-signed certificate made by openssl and
+saves each result in `docs/evidence/phones/`. The serving code is shared with
+`test:safari` (`probe-server.ts`); the persistence request is shared with the probe page.
+DOC-016 is the owner's checklist, including the native shell on a real device.
+
+Verified: the page in desktop Chrome over localhost: all four steps ok (10,000 events
+verified in 2,305 ms, persistence granted, 1,000 of 1,000 events reopened, matching p95
+4.1 ms). `phone:serve` answered 200 over HTTPS on localhost and on the network address.
+`pnpm run check` passes (115 tests). No phone has run it yet.

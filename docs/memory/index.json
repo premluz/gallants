@@ -59,7 +59,7 @@
     "DOC-003"
    ],
    "summary": "The next concrete action for whoever picks up the work, and what the last session left unfinished.",
-   "sha256": "daa6bcb116724f467d0b7adf6a99519305a4c516d756fe879b4d11358f8a5f9e",
+   "sha256": "7f347ad305c98cd17dea2a570cdb8a67fc71379cfd0fa701355f543a7b372df8",
    "defines": [
     "DOC-005"
    ]
@@ -81,10 +81,9 @@
     "DOC-008"
    ],
    "summary": "Append-only log of what was done and what was verified. Newest last. Older entries are archived automatically.",
-   "sha256": "7983ad070a208307b3159e1410d88abb8c33312905e053b4ae614b0ef33080f0",
+   "sha256": "339fa9e31c89c01ee6e7f6f23a49e2894aa5b120936749f4bd5a1a73e3c8bce7",
    "defines": [
     "DOC-004",
-    "PROG-012",
     "PROG-013",
     "PROG-014",
     "PROG-015",
@@ -98,7 +97,8 @@
     "PROG-023",
     "PROG-024",
     "PROG-025",
-    "PROG-026"
+    "PROG-026",
+    "PROG-027"
    ]
   },
   {
@@ -677,7 +677,7 @@
    ],
    "related": [],
    "summary": "Archived progress for 2026-12. Not loaded by default; search with --include-archive.",
-   "sha256": "4065ec17e27748e0fee2619b4de6b27f8be12fedf5841779d974c687a07e11da",
+   "sha256": "53ceccf518e2b1d8f20431049cf9777a3e4acb2c39fd879b34b56e9c6e7bd5c5",
    "defines": [
     "PROG-001",
     "PROG-002",
@@ -689,7 +689,8 @@
     "PROG-008",
     "PROG-009",
     "PROG-010",
-    "PROG-011"
+    "PROG-011",
+    "PROG-012"
    ]
   },
   {
@@ -992,6 +993,34 @@
     "EXP-005",
     "EXP-006",
     "PLAN-001"
+   ]
+  },
+  {
+   "path": "docs/runbooks/phone-runs.md",
+   "id": "DOC-016",
+   "title": "Phone runs for r0",
+   "type": "reference",
+   "status": "active",
+   "owner": "prez",
+   "date": "2026-12-06",
+   "updated": "",
+   "tags": [
+    "area/mobile",
+    "area/process",
+    "phase/r0"
+   ],
+   "related": [
+    "TASK-007",
+    "TASK-008",
+    "TASK-009",
+    "TASK-011",
+    "PROG-008",
+    "FACT-030"
+   ],
+   "summary": "The owner's checklist for the r0 phone runs that TASK-007, TASK-008, TASK-009 and TASK-011 still need, with what each step proves and what it does not.",
+   "sha256": "cb5144c49cf583b31169c4e9fb6b0fa082945ce9dbe24789f0b565fb674f0e15",
+   "defines": [
+    "DOC-016"
    ]
   },
   {
