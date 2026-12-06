@@ -1,0 +1,6 @@
+# TLS in front of the Keep. A public domain gets a certificate automatically; for
+# localhost Caddy issues one from its own local authority (EXP-005 runs that way).
+# WebSocket upgrades for `subscribe` pass through reverse_proxy unchanged.
+{$KEEP_SITE} {
+	reverse_proxy keep:8080
+}

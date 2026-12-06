@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { integer, type SqlDriver, text } from "@gallants/store";
 import type { KeepStorage, Positioned, StoredEvent } from "./keep-storage.ts";
 
@@ -15,6 +16,7 @@ const SCHEMA: readonly string[] = [
   "create index if not exists keep_events_entity on keep_events (scope, entity)",
   "create index if not exists keep_events_type on keep_events (scope, type)",
   "create index if not exists keep_events_author on keep_events (author)",
+  "create table if not exists keep_meta (key text primary key, value text not null)",
 ];
 
 /** Keep storage on any SQLite driver: Node.js's for tests, WebAssembly in sync tests. */
@@ -23,7 +25,16 @@ export function sqliteStorage(db: SqlDriver): KeepStorage {
     migrate: async () => {
       db.transaction(() => {
         for (const statement of SCHEMA) db.run(statement);
+        db.run(
+          "insert into keep_meta (key, value) values ('lineage', ?) on conflict (key) do nothing",
+          [randomUUID()],
+        );
       });
+    },
+    lineage: async () => {
+      const [row] = db.all("select value from keep_meta where key = 'lineage'");
+      if (row === undefined) throw new Error("the Keep has no lineage");
+      return text(row, "value");
     },
     has: async (id) =>
       db.all("select 1 from keep_events where id = ?", [id]).length > 0,

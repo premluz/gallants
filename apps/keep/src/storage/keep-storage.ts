@@ -18,6 +18,11 @@ export type Positioned = { seq: number; body: string };
  */
 export interface KeepStorage {
   migrate(): Promise<void>;
+  /**
+   * This database's lineage: random at creation, replaced by every restore, so devices
+   * can tell that positions they hold may no longer exist here (Q-015 default).
+   */
+  lineage(): Promise<string>;
   has(id: string): Promise<boolean>;
   /** Bodies of the scope's events on `entity` or of one of `types`, oldest first. */
   relevant(

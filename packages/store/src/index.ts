@@ -1,4 +1,9 @@
-export { HttpTransport, REQUEST_TIMEOUT_MS } from "./http-transport.ts";
+export { FailoverTransport } from "./failover.ts";
+export {
+  HttpTransport,
+  KeepAnswered,
+  REQUEST_TIMEOUT_MS,
+} from "./http-transport.ts";
 export {
   type LiveSync,
   type LiveSyncHandlers,

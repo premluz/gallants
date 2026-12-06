@@ -1,0 +1,17 @@
+# Garage, the Keep's S3-compatible object store for media (ADR-007): one node, one
+# copy; the off-site backup is the second copy (REQ-056). rpc_secret and admin_token
+# come from GARAGE_RPC_SECRET and GARAGE_ADMIN_TOKEN, written by up.sh.
+metadata_dir = "/var/lib/garage/meta"
+data_dir = "/var/lib/garage/data"
+db_engine = "lmdb"
+replication_factor = 1
+rpc_bind_addr = "[::]:3901"
+rpc_public_addr = "127.0.0.1:3901"
+
+[s3_api]
+s3_region = "garage"
+api_bind_addr = "[::]:3900"
+root_domain = ".s3.garage.localhost"
+
+[admin]
+api_bind_addr = "[::]:3903"

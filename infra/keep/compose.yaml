@@ -1,0 +1,94 @@
+# A Keep as one Compose stack (ADR-007, EXP-005): the Keep service on PostgreSQL with
+# PostGIS, an S3-compatible object store for media, and a TLS proxy. Start it with
+# infra/keep/up.sh, which also writes the secrets this file reads from .env.
+name: gallants-keep
+
+services:
+  db:
+    build: ../postgis
+    image: gallants-postgis:stack
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run up.sh, which writes .env}
+      POSTGRES_DB: keep
+    volumes:
+      # PostgreSQL 18 images keep their data in a versioned folder under this path.
+      - db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "keep"]
+      interval: 2s
+      retries: 60
+    restart: unless-stopped
+
+  keep:
+    build:
+      context: ../..
+      dockerfile: apps/keep/Dockerfile
+    image: gallants-keep:stack
+    environment:
+      KEEP_PORT: "8080"
+      KEEP_ROOT: ${KEEP_ROOT:?set KEEP_ROOT to the Order's root public key}
+      KEEP_DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@db:5432/keep
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:8080/hello').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+      interval: 2s
+      retries: 60
+    restart: unless-stopped
+
+  objects:
+    image: dxflrs/garage:v2.6.0@sha256:4b5a318fc9fe2fbec5d3af590eeafe05d83492e6411266fa0b9e215c20264013
+    environment:
+      GARAGE_RPC_SECRET: ${GARAGE_RPC_SECRET:?run up.sh, which writes .env}
+      GARAGE_ADMIN_TOKEN: ${GARAGE_ADMIN_TOKEN:?run up.sh, which writes .env}
+    volumes:
+      - ./garage.toml:/etc/garage.toml:ro
+      - objects-meta:/var/lib/garage/meta
+      - objects-data:/var/lib/garage/data
+    healthcheck:
+      test: ["CMD", "/garage", "status"]
+      interval: 2s
+      retries: 60
+    restart: unless-stopped
+
+  proxy:
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    environment:
+      KEEP_SITE: ${KEEP_SITE:?set KEEP_SITE to the Keep's domain, or localhost:PORT}
+    ports:
+      - "${KEEP_HTTPS_PORT:-443}:${KEEP_HTTPS_PORT:-443}"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      keep:
+        condition: service_healthy
+    restart: unless-stopped
+
+  backup:
+    build: ../backup
+    image: gallants-backup:stack
+    profiles: [backup]
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      BACKUP_RECIPIENT: ${BACKUP_RECIPIENT:?set BACKUP_RECIPIENT to an age public key}
+    volumes:
+      - ./backups:/backups
+      - objects-meta:/objects/meta:ro
+      - objects-data:/objects/data:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db:
+  objects-meta:
+  objects-data:
+  caddy-data:
+  caddy-config:

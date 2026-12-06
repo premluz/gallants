@@ -35,18 +35,21 @@ export type Arrival = { scope: string; cursor: string };
 export class Keep {
   private readonly storage: KeepStorage;
   private readonly root: Hex;
+  /** Read once: a restore replaces it while the Keep is stopped (restore.sh). */
+  private readonly lineage: string;
   private readonly listeners = new Set<(arrival: Arrival) => void>();
   /** Pushes run one after another, so check-then-insert is never interleaved. */
   private queue: Promise<unknown> = Promise.resolve();
 
-  private constructor(storage: KeepStorage, root: Hex) {
+  private constructor(storage: KeepStorage, root: Hex, lineage: string) {
     this.storage = storage;
     this.root = root;
+    this.lineage = lineage;
   }
 
   static async open(storage: KeepStorage, root: Hex): Promise<Keep> {
     await storage.migrate();
-    return new Keep(storage, root);
+    return new Keep(storage, root, await storage.lineage());
   }
 
   close(): Promise<void> {
@@ -86,6 +89,7 @@ export class Keep {
       events: page.map((row) => JSON.parse(row.body)),
       cursor: String(page.at(-1)?.seq ?? after),
       more: rows.length > PAGE_SIZE,
+      lineage: this.lineage,
     };
   }
 

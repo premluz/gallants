@@ -7,7 +7,16 @@ export type PushOutcome =
   | { id: string; status: "rejected"; reason: string };
 
 /** Events after a cursor, in the Keep's arrival order (SPEC-005, step 2). */
-export type PullPage = { events: unknown[]; cursor: string; more: boolean };
+/**
+ * `lineage` names the Keep's database; it changes when the Keep is restored, and a
+ * device that sees it change re-pushes what it holds (REQ-058, Q-015 default).
+ */
+export type PullPage = {
+  events: unknown[];
+  cursor: string;
+  more: boolean;
+  lineage: string;
+};
 
 export interface KeepTransport {
   /** Cursors are per Keep, so the store needs to know which Keep answered. */
@@ -39,12 +48,14 @@ export function parsePushOutcomes(input: unknown): PushOutcome[] {
 
 export function parsePullPage(input: unknown): PullPage {
   if (!isRecord(input)) throw new Error("pull answer is not an object");
-  const { events, cursor, more } = input;
+  const { events, cursor, more, lineage } = input;
   if (!Array.isArray(events) || typeof cursor !== "string") {
     throw new Error("pull answer lacks events or a cursor");
   }
   if (typeof more !== "boolean") throw new Error("pull answer lacks more");
-  return { events, cursor, more };
+  if (typeof lineage !== "string")
+    throw new Error("pull answer lacks a lineage");
+  return { events, cursor, more, lineage };
 }
 
 /** The Keep's answer to `hello`: a bearer token and the scopes it may read. */

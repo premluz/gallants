@@ -4,3 +4,7 @@ __pycache__/
 node_modules/
 dist/
 .vitest/
+infra/keep/.env
+infra/keep/.env.next
+infra/keep/backups/
+.exp005/

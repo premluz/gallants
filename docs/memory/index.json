@@ -896,14 +896,15 @@
     "DOC-002"
    ],
    "summary": "Open questions for the owner, each with the default agents take until it is answered.",
-   "sha256": "06a1e1d1360be3b5dd7987b66ae567782aa353b3fb5d598bbe0be626a437b20b",
+   "sha256": "aff82eb7725bb38098360de86c015a7dbd314f91b64cff56cec85b3511874ef6",
    "defines": [
     "DOC-011",
     "Q-010",
     "Q-011",
     "Q-012",
     "Q-013",
-    "Q-014"
+    "Q-014",
+    "Q-015"
    ]
   },
   {

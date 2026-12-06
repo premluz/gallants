@@ -76,3 +76,17 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
   PostgreSQL and PostGIS with Homebrew for the comparison only.
 - default: Until answered, local matching is compared with exact distances to the true
   points of the seeded data (PROG-017); the PostGIS criterion stays unchecked.
+
+### Q-015: How does a device notice that a Keep was restored and lacks its events?
+- status: open
+- asked: 2026-12-06
+- context: REQ-058 says devices refill a restored Keep by re-pushing what it lacks, but
+  SPEC-005 does not say how a device learns that. A cursor check alone misses events a
+  device pushed after its last pull. Needed for TASK-010 (EXP-005). A protocol question
+  for the architect and the owner.
+- default: Each Keep database has a random lineage, returned with every pull and
+  replaced by every restore. A device that sees a Keep's lineage change re-queues every
+  accepted event of the scopes it syncs (the Keep de-duplicates), drops its cursors for
+  that Keep and pulls from the start. Implemented for EXP-005 only (TASK-010); cost
+  grows with the events a device holds, which TASK-012 should weigh.
+

@@ -40,6 +40,7 @@ function pagedSource(events: readonly SignedEvent[]): KeepTransport {
         events: events.slice(from, to),
         cursor: String(to),
         more: to < events.length,
+        lineage: "probe",
       };
     },
   };

@@ -32,9 +32,13 @@ test("malformed Keep answers fail loudly instead of being half-applied", () => {
   );
   expect(() => parsePushOutcomes([{ id: "x", status: "rejected" }])).toThrow();
   expect(() => parsePullPage({ events: [], cursor: "1" })).toThrow(/more/);
-  expect(parsePullPage({ events: [], cursor: "1", more: false }).cursor).toBe(
-    "1",
+  expect(() => parsePullPage({ events: [], cursor: "1", more: false })).toThrow(
+    /lineage/,
   );
+  expect(
+    parsePullPage({ events: [], cursor: "1", more: false, lineage: "a" })
+      .cursor,
+  ).toBe("1");
 });
 
 test("only rejected events can be discarded", async () => {

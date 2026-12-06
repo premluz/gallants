@@ -18,6 +18,7 @@
     "compare:postgis": "node src/geo/compare-postgis.ts",
     "test:container": "node src/container/container-sync.ts",
     "test:postgres": "node src/storage/postgres-sync.ts",
+    "exp005": "node src/portability/exp005.ts",
     "test:safari": "node src/probe/safari-probe.ts"
   }
 }

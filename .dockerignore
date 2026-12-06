@@ -5,3 +5,6 @@
 docs
 apps/web
 apps/mobile
+infra/keep/.env
+infra/keep/backups
+.exp005

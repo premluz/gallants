@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { text } from "@gallants/store";
 import postgres from "postgres";
 import type { KeepStorage, Positioned, StoredEvent } from "./keep-storage.ts";
@@ -16,6 +17,7 @@ const SCHEMA: readonly string[] = [
   "create index if not exists keep_events_entity on keep_events (scope, entity)",
   "create index if not exists keep_events_type on keep_events (scope, type)",
   "create index if not exists keep_events_author on keep_events (author)",
+  "create table if not exists keep_meta (key text primary key, value text not null)",
 ];
 
 /**
@@ -36,7 +38,15 @@ export function postgresStorage(url: string): KeepStorage {
     migrate: async () => {
       await sql.begin(async (tx) => {
         for (const statement of SCHEMA) await tx.unsafe(statement);
+        await tx`insert into keep_meta (key, value) values ('lineage', ${randomUUID()})
+          on conflict (key) do nothing`;
       });
+    },
+    lineage: async () => {
+      const [row] =
+        await sql`select value from keep_meta where key = 'lineage'`;
+      if (row === undefined) throw new Error("the Keep has no lineage");
+      return text(row, "value");
     },
     has: async (id) =>
       (await sql`select 1 from keep_events where id = ${id}`).length > 0,

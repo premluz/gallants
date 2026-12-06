@@ -15,9 +15,21 @@ export const REQUEST_TIMEOUT_MS = 15_000;
 
 const UNAUTHORIZED = 401;
 
+/** The Keep (or the proxy in front of it) answered, with an error status. */
+export class KeepAnswered extends Error {
+  readonly status: number;
+
+  constructor(status: number, message: string) {
+    super(message);
+    this.name = "KeepAnswered";
+    this.status = status;
+  }
+}
+
 async function answer(response: Response, what: string): Promise<unknown> {
   if (!response.ok) {
-    throw new Error(
+    throw new KeepAnswered(
+      response.status,
       `${what} failed with ${response.status}: ${await response.text()}`,
     );
   }
