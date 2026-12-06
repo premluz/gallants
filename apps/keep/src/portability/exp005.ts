@@ -3,6 +3,7 @@ import { verifyEvent } from "@gallants/protocol";
 import { DARA } from "@gallants/protocol/testing";
 import { FailoverTransport, HttpTransport, LocalStore } from "@gallants/store";
 import { openMemoryDriver } from "@gallants/store/wasm";
+import { docker } from "../docker.ts";
 import { syncUntilSettled } from "../testing/harness.ts";
 import { CIRCLE, ROOT, report, steward, warden } from "../testing/scenario.ts";
 import { fetchTrusting } from "./https-fetch.ts";
@@ -110,6 +111,8 @@ async function disaster(hostA: StackHost, hostB: StackHost) {
 }
 
 async function main(): Promise<void> {
+  // Deleting a Colima machine resets the Docker context; it is put back afterwards.
+  const context = docker(["context", "show"]).trim();
   const { hostA, hostB } = hosts();
   const machineB = timed(() =>
     execFileSync(
@@ -144,6 +147,7 @@ async function main(): Promise<void> {
     execFileSync("colima", ["delete", "--profile", PROFILE_B, "--force"], {
       stdio: "pipe",
     });
+    docker(["context", "use", context]);
   }
 }
 
