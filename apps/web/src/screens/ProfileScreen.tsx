@@ -72,7 +72,7 @@ function CoatOfArms({ profile }: { profile: ProfileSummary }) {
 
 export function ProfileScreen() {
   const copy = COPY.profile;
-  const { state, save } = useAccount(accountService());
+  const { state, save, restore } = useAccount(accountService());
   if (state.status === "loading") return <Spinner label={copy.loading} />;
   if (state.status === "failed") {
     return (
@@ -84,7 +84,9 @@ export function ProfileScreen() {
       />
     );
   }
-  if (state.account === null) return <RegistrationFlow onRegister={save} />;
+  if (state.account === null) {
+    return <RegistrationFlow onRegister={save} onRestore={restore} />;
+  }
   if (state.account.profile !== null) {
     return <CoatOfArms profile={state.account.profile} />;
   }

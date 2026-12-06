@@ -425,3 +425,18 @@ Verified: 1,000 and 50,000 events passed in Safari 26.6.2 (FACT-028). `pnpm run 
 passes. Still open for the storage criterion: mobile browsers, and what persistence
 requests and eviction do (nothing requested persistence yet).
 
+## PROG-021 (2026-12-06) TASK-009: `subscribe` over WebSocket
+
+Task: TASK-009 (SPEC-005). Agent: Opus 5.5, with the owner's approval of ws (FACT-029).
+
+Done: the Keep accepts a WebSocket at `/subscribe?token=…&scope=…` and announces
+`{scope, cursor}` after each committed push. Session and entitlement are checked at the
+upgrade (401, 403) and again before every announcement (close 1008). On the device,
+`startLiveSync` pulls on each announcement, one sync at a time, and reports the close.
+
+Verified: `apps/keep/src/subscribe.test.ts`, 3 tests: a push reaches a subscribed device
+without polling; a forged session and a forbidden scope are refused at the upgrade;
+TEST-008 through the cutting proxy (seed 21, cut rate 0.2): 3 sockets cut, then a pull
+recovered all 20 events. `pnpm run check` passes (109 tests). Found on the way: `?.`
+skipped a sync whose result fed an optional handler.
+

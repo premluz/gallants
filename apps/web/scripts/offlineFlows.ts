@@ -1,11 +1,12 @@
 // What a member does with the network off, for the EXP-001 evidence run. Every state
 // reached is scanned like the other screens.
 import AxeBuilder from "@axe-core/playwright";
-import type { Page } from "playwright";
+import type { Browser, Page } from "playwright";
 
 const ALIAS = "Wren of Larkmere";
 const PHRASE_WORDS = 24;
 const PHRASE_WORD = /^\d+\. [a-z]+$/;
+const NUMBERING = /^\d+\. /;
 const CHOICES = [
   ["Your first craft", "Carpentry"],
   ["How well you know it", "Capable"],
@@ -58,7 +59,8 @@ export async function registerOffline(page: Page, tags: string[]) {
   await page
     .getByRole("heading", { name: "Write down your recovery phrase" })
     .waitFor();
-  const phraseWords = await page.getByText(PHRASE_WORD).count();
+  const numbered = await page.getByText(PHRASE_WORD).allInnerTexts();
+  const phraseWords = numbered.length;
   const phraseViolations = await violations(page, tags);
   await page.getByRole("checkbox", { name: /written the 24 words/ }).check();
   await page
@@ -75,5 +77,69 @@ export async function registerOffline(page: Page, tags: string[]) {
     isPhraseComplete: phraseWords === PHRASE_WORDS,
     aliasAfterReload: await alias.count(),
     violations: [...phraseViolations, ...profileViolations],
+    // For restoreOnCleanDevice; the caller keeps it out of the printed report.
+    phrase: numbered.map((label) => label.replace(NUMBERING, "")).join(" "),
   };
+}
+
+// TASK-029: on a device with empty storage, a wrong phrase is refused and the right one
+// brings the account back, with the network off, and it is still there after a reload.
+async function restoreOnCleanDevice(
+  page: Page,
+  phrase: string,
+  tags: string[],
+) {
+  await openCoatOfArms(page);
+  await page
+    .getByRole("button", { name: "I have a recovery phrase", exact: true })
+    .click();
+  const field = page.getByRole("textbox", { name: "Recovery phrase" });
+  const restore = page.getByRole("button", {
+    name: "Restore my account",
+    exact: true,
+  });
+  await field.fill(phrase.split(" ").reverse().join(" "));
+  await restore.click();
+  const refusal = page.getByText(/These are not a recovery phrase/);
+  await refusal.waitFor();
+  const refusals = await refusal.count();
+  const restoreViolations = await violations(page, tags);
+  await field.fill(phrase);
+  await restore.click();
+  const restored = page.getByRole("heading", {
+    name: "Finish your coat of arms",
+    exact: true,
+  });
+  await restored.waitFor();
+  const restoredViolations = await violations(page, tags);
+  await page.reload();
+  await openCoatOfArms(page);
+  await restored.waitFor();
+  return {
+    wrongPhraseRefusals: refusals,
+    accountAfterReload: await restored.count(),
+    violations: [...restoreViolations, ...restoredViolations],
+  };
+}
+
+/** A second browser profile: nothing of the first device's storage exists in it. */
+export async function restoreEvidence(
+  browser: Browser,
+  url: string,
+  phrase: string,
+  options: { viewport: { width: number; height: number }; tags: string[] },
+) {
+  const context = await browser.newContext({ viewport: options.viewport });
+  try {
+    const page = await context.newPage();
+    await page.goto(url);
+    await page.waitForFunction(
+      () => navigator.serviceWorker.controller !== null,
+    );
+    await context.setOffline(true);
+    await page.reload();
+    return await restoreOnCleanDevice(page, phrase, options.tags);
+  } finally {
+    await context.close();
+  }
 }

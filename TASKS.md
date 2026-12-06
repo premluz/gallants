@@ -351,17 +351,18 @@ automatically.
 - note: TEST-004 is not met by this alone: see Q-016.
 
 ### TASK-029: Recovery phrase
-- status: in_progress
+- status: done
 - phase: r1
 - owner: agent (Fable 5.2)
 - depends: TASK-028
 - implements: REQ-032 (a), ADR-017, part of TASK-013
 - acceptance:
-  - [ ] The root secret is shown once as a phrase and the phrase restores both personas on a clean device
-  - [x] A mistyped phrase is refused by its checksum (PROG-033)
-- evidence: PROG-033, PROG-035 (partial)
-- note: Registration shows the phrase once (PROG-035). Open: a restore screen that takes
-  the phrase on a clean device.
+  - [x] The root secret is shown once as a phrase and the phrase restores both personas on a clean device (PROG-035, PROG-036)
+  - [x] A mistyped phrase is refused by its checksum (PROG-033, PROG-036)
+- evidence: PROG-033, PROG-035, PROG-036
+- note: That the restored keys equal the original ones is shown by a unit test; the
+  browser run shows the flow ends with an account on the clean device. History returns
+  only with a sync, which the web app does not do yet (TASK-032, TEST-005).
 
 ### TASK-030: Registration flow on the web
 - status: done

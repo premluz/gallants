@@ -41,5 +41,18 @@ export function useAccount(service: AccountService) {
     [service],
   );
 
-  return { state, save };
+  /** A restored device has its keys back; its history returns with the first sync. */
+  const restore = useCallback(
+    async (rootSecret: Hex) => {
+      try {
+        await service.create(rootSecret);
+        setState({ status: "loaded", account: await service.load() });
+      } catch (error) {
+        setState(failed(error));
+      }
+    },
+    [service],
+  );
+
+  return { state, save, restore };
 }

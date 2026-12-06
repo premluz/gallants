@@ -14,21 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-021 (2026-12-06) TASK-009: `subscribe` over WebSocket
-
-Task: TASK-009 (SPEC-005). Agent: Opus 5.5, with the owner's approval of ws (FACT-029).
-
-Done: the Keep accepts a WebSocket at `/subscribe?token=…&scope=…` and announces
-`{scope, cursor}` after each committed push. Session and entitlement are checked at the
-upgrade (401, 403) and again before every announcement (close 1008). On the device,
-`startLiveSync` pulls on each announcement, one sync at a time, and reports the close.
-
-Verified: `apps/keep/src/subscribe.test.ts`, 3 tests: a push reaches a subscribed device
-without polling; a forged session and a forbidden scope are refused at the upgrade;
-TEST-008 through the cutting proxy (seed 21, cut rate 0.2): 3 sockets cut, then a pull
-recovered all 20 events. `pnpm run check` passes (109 tests). Found on the way: `?.`
-skipped a sync whose result fed an optional handler.
-
 ## PROG-022 (2026-12-06) TASK-009: persistence requests in real desktop browsers
 
 Task: TASK-009 (EXP-004). Agent: Opus 5.5.
@@ -288,3 +273,35 @@ phone were not run. A second tab cannot open the store. No restore from the phra
 of five full test runs reported an error that was not captured and did not recur in
 three further runs or in eight runs of the storage project; cause unknown. The refreshed
 `offline-start.webm` shows the phrase of a throwaway account that exists nowhere else.
+
+## PROG-036 (2026-12-06) TASK-029: restore from the recovery phrase on a clean device
+
+Tasks: TASK-029. Agent: Fable 5.2.
+
+Done: "I have a recovery phrase" on the Join screen opens a restore step: the 24 words
+are typed into a field with spelling checks, autocorrect and autofill off; a phrase that
+does not decode is refused with one message; a valid one seals the root secret and the
+device has its account. With no history on the device the screen says it returns when
+the device can reach its Keep, and offers the coat of arms form. The evidence script was
+split into three files.
+
+Verified: `pnpm run check` passes. Unit test: an account made from the phrase of
+another has the same named and masked keys and no profile. Evidence run on the
+production build in Chromium: the phrase read from a registration is typed, reversed,
+into a second browser profile with the network off and refused; typed correctly it gives
+"Finish your coat of arms", still there after a reload; axe finds no WCAG 2.2 AA
+violations on the refused and restored states. The phrase is not in the printed report.
+`astryx doctor` passes on source and build.
+
+Not done: history does not come back, because the web app does not sync (TEST-005 stays
+open). A wrong phrase that passes the checksum (1 in 256) restores an empty account and
+nothing tells the member; that needs the sync. Filling the form after a restore writes a
+second first-profile event with the same clock value as the original. Firefox, Safari
+and phones were not run.
+
+Test runs under load: one full run in this session failed with three 60 s timeouts in
+tests this work does not touch (Keep sync, reducer order, cell matching), 144 s in all,
+while the machine's load average was above 60 from headless browsers of another agent
+session. The next run passed in 40 s (51 files, 167 tests). The uncaptured error noted
+in PROG-035 came from a run that was slow in the same way; that it had the same cause
+is likely, not shown.

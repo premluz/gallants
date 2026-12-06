@@ -16,7 +16,7 @@ Rewritten, not appended to, whenever the next action changes. Keep under 60 line
 
 ## Last session
 
-2026-12-06, Fable 5.2: ADRs accepted (FACT-038); browser vault (PROG-032); phrase (PROG-033); web store (PROG-034); registration (PROG-035).
+2026-12-06, Fable 5.2: ADRs accepted (FACT-038); browser vault (PROG-032); phrase (PROG-033); web store (PROG-034); registration, restore (PROG-035, PROG-036).
 
 ## Next concrete action
 
@@ -35,8 +35,8 @@ Fresh clone: `git config core.hooksPath .githooks`, `pnpm install`; `pnpm run ch
 
 ## Can start without the owner
 
-A restore screen that takes the recovery phrase on a clean device (closes TASK-029);
-then TASK-014 (profile editing, the real craft list, a place picker).
+Sync from the web app to a Keep (needed by TASK-032 and TEST-005: a restored device gets
+no history yet); TASK-014 (profile editing, the real craft list, a place picker).
 
 ## Watch out
 

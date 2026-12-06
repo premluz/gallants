@@ -3,7 +3,9 @@ import {
   generateRootSecret,
   type Hex,
   personaScopeOf,
+  recoveryPhraseOf,
   reduceEvents,
+  rootSecretFromPhrase,
   type SignedEvent,
   verifyEvent,
 } from "@gallants/protocol";
@@ -98,6 +100,23 @@ test("registering gives both personas and a signed first profile on the masked o
   expect(event?.header.scope).toBe(personaScopeOf(keys.masked.publicKey));
   expect(event?.header.created_at).toBe(NOW);
   expect(JSON.stringify(event)).not.toContain(keys.named.publicKey);
+});
+
+test("the recovery phrase gives a clean device the same two personas", async () => {
+  const first = service();
+  const rootSecret = generateRootSecret();
+  await first.accounts.create(rootSecret);
+  const original = await first.accounts.saveFirstProfile(INPUT);
+
+  const clean = service();
+  await clean.accounts.create(
+    rootSecretFromPhrase(recoveryPhraseOf(rootSecret)),
+  );
+  const restored = await clean.accounts.load();
+  expect(restored?.named).toBe(original.named);
+  expect(restored?.masked).toBe(original.masked);
+  // History lives in the store and returns with a sync, which this device has not had.
+  expect(restored?.profile).toBeNull();
 });
 
 test("a second account on the same device is refused", async () => {

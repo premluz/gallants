@@ -59,7 +59,7 @@
     "DOC-003"
    ],
    "summary": "The next concrete action for whoever picks up the work, and what the last session left unfinished.",
-   "sha256": "172c0dddcf5abce021c68e6f909f893b52cfbdb557e59477b2a515abaa7f596b",
+   "sha256": "70a4e88bcac43dc84d45a7eab33443165b65638c20d63b21967ecb552710a323",
    "defines": [
     "DOC-005"
    ]
@@ -81,10 +81,9 @@
     "DOC-008"
    ],
    "summary": "Append-only log of what was done and what was verified. Newest last. Older entries are archived automatically.",
-   "sha256": "1fc2ec1eccc9c46aa60e2240ddef67aebac5e629615720e7942c63961f4daf43",
+   "sha256": "5ab15e206210d1e2ec9d14a0cf311b825d5df0e52f023ee95a5ad388dc8d1368",
    "defines": [
     "DOC-004",
-    "PROG-021",
     "PROG-022",
     "PROG-023",
     "PROG-024",
@@ -98,7 +97,8 @@
     "PROG-032",
     "PROG-033",
     "PROG-034",
-    "PROG-035"
+    "PROG-035",
+    "PROG-036"
    ]
   },
   {
@@ -122,7 +122,7 @@
     "SPEC-001"
    ],
    "summary": "Where Gallants is right now: phase, what exists, what is decided, what was accepted before the gate, risks and where to look next.",
-   "sha256": "1ddd1737e0302044623673b2c39a578b4322c2d88a6a772b822b0359cb8169b0",
+   "sha256": "44a6249db0ef162d94ec5bd326dbf84cf6d254e3b3970d62ef0d5cb99ea273c5",
    "defines": [
     "DOC-002"
    ]
@@ -170,7 +170,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "cff26d6c543a8b9acee0e2b48f35126a3c77d6d6aad4c037038f0bc008762fd8",
+   "sha256": "2ddd26672a233487adc25519fe2cc2a1dbfea373270b2d54148ed408ef7fbfdb",
    "defines": [
     "DOC-003",
     "TASK-001",
@@ -714,7 +714,7 @@
    ],
    "related": [],
    "summary": "Archived progress for 2026-12. Not loaded by default; search with --include-archive.",
-   "sha256": "88a5df15171bab1bca3b2e18b6126fd5e539f725258dfc11a1649940e5fadc69",
+   "sha256": "f5e90252c2dc759bb8e16c0742591cf1c801541690fe680565bd4433d7e41e5e",
    "defines": [
     "PROG-001",
     "PROG-002",
@@ -735,7 +735,8 @@
     "PROG-017",
     "PROG-018",
     "PROG-019",
-    "PROG-020"
+    "PROG-020",
+    "PROG-021"
    ]
   },
   {

@@ -20,6 +20,7 @@ import {
   type RegistrationDraft,
   RegistrationForm,
 } from "./RegistrationForm.tsx";
+import { RestoreStep } from "./RestoreStep.tsx";
 
 interface PhraseStepProps {
   rootSecret: Hex;
@@ -73,6 +74,7 @@ function PhraseStep({ rootSecret, onBack, onFinish }: PhraseStepProps) {
 
 type Step =
   | { name: "form"; draft: RegistrationDraft }
+  | { name: "restore"; draft: RegistrationDraft }
   | {
       name: "phrase";
       draft: RegistrationDraft;
@@ -82,15 +84,21 @@ type Step =
 
 interface RegistrationFlowProps {
   onRegister: (input: RegistrationInput, rootSecret: Hex) => Promise<void>;
+  onRestore: (rootSecret: Hex) => Promise<void>;
 }
 
-export function RegistrationFlow({ onRegister }: RegistrationFlowProps) {
+export function RegistrationFlow(props: RegistrationFlowProps) {
+  const { onRegister, onRestore } = props;
   const [step, setStep] = useState<Step>({ name: "form", draft: EMPTY_DRAFT });
+  const toForm = () => setStep({ name: "form", draft: step.draft });
+  if (step.name === "restore") {
+    return <RestoreStep onBack={toForm} onRestore={onRestore} />;
+  }
   if (step.name === "phrase") {
     return (
       <PhraseStep
         rootSecret={step.rootSecret}
-        onBack={() => setStep({ name: "form", draft: step.draft })}
+        onBack={toForm}
         onFinish={() => onRegister(step.input, step.rootSecret)}
       />
     );
@@ -112,6 +120,13 @@ export function RegistrationFlow({ onRegister }: RegistrationFlowProps) {
           })
         }
       />
+      <HStack hAlign="end">
+        <Button
+          label={COPY.register.haveAccount}
+          variant="ghost"
+          onClick={() => setStep({ name: "restore", draft: step.draft })}
+        />
+      </HStack>
     </VStack>
   );
 }

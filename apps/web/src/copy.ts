@@ -27,7 +27,7 @@ export const COPY = {
       "Kept on this device, and it works offline. Your Circle will see it after you join one.",
     unfinishedHeading: "Finish your coat of arms",
     unfinishedIntro:
-      "Your keys are on this device, but your coat of arms was not saved. Fill it in again.",
+      "Your keys are on this device, but it holds no coat of arms. If you restored from your recovery phrase, your history returns when this device can reach your Keep. Until then you can fill it in again.",
     save: "Save my coat of arms",
   },
   register: {
@@ -49,6 +49,18 @@ export const COPY = {
       "Only a coarse area a few kilometres wide is stored, never the place you pick.",
     placeMissing: "Pick an area.",
     next: "Continue to the recovery phrase",
+    haveAccount: "I have a recovery phrase",
+  },
+  restore: {
+    heading: "Restore your account",
+    intro:
+      "Type the 24 words you wrote down when you joined. This works offline: the words never leave this device.",
+    phrase: "Recovery phrase",
+    phraseDescription: "24 words in order, separated by spaces or new lines.",
+    refused:
+      "These are not a recovery phrase. Check each word, the order, and that there are 24.",
+    restore: "Restore my account",
+    back: "Back",
   },
   phrase: {
     heading: "Write down your recovery phrase",

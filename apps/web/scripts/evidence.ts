@@ -2,100 +2,18 @@
 // appearance, scans each with axe for WCAG 2.2 AA, checks installability and starts the
 // app with the network off. Prints a JSON report; throws (non-zero exit) on any failure.
 // Run `pnpm run build` first.
-import AxeBuilder from "@axe-core/playwright";
 import { type Browser, chromium, type Page } from "playwright";
 import { preview } from "vite";
-import { offerOffline, registerOffline } from "./offlineFlows.ts";
+import {
+  offerOffline,
+  registerOffline,
+  restoreEvidence,
+} from "./offlineFlows.ts";
+import { OUT_DIR, scanAll, VIEWPORT, WCAG_TAGS } from "./screenScans.ts";
 
 const APP_ROOT = decodeURIComponent(new URL("..", import.meta.url).pathname);
-const OUT_DIR = decodeURIComponent(
-  new URL("../../../docs/evidence/exp-001/", import.meta.url).pathname,
-);
 const PORT = 4173;
 const OFFLINE_VIDEO = "offline-start.webm";
-const VIEWPORT = { width: 412, height: 915 };
-const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
-// Each screen with the heading that shows it has finished loading.
-const SCREENS = [
-  { tab: "Chronicle", heading: "The Chronicle" },
-  { tab: "Coat of arms", heading: "Join the Order" },
-  { tab: "Calls for Aid", heading: "Open Calls for Aid" },
-] as const;
-type Screen = (typeof SCREENS)[number];
-const APPEARANCES = [
-  { id: "light", mode: "Light", isHighContrast: false },
-  { id: "dark", mode: "Dark", isHighContrast: false },
-  { id: "high-contrast-light", mode: "Light", isHighContrast: true },
-  { id: "high-contrast-dark", mode: "Dark", isHighContrast: true },
-] as const;
-type Appearance = (typeof APPEARANCES)[number];
-
-interface ScanResult {
-  appearance: string;
-  screen: string;
-  screenshot: string;
-  violations: { id: string; impact: string | null; nodes: number }[];
-}
-
-function slug(text: string): string {
-  return text.toLowerCase().replaceAll(" ", "-");
-}
-
-async function applyAppearance(page: Page, appearance: Appearance) {
-  await page.getByRole("radio", { name: appearance.mode, exact: true }).click();
-  const contrast = page.getByRole("switch", {
-    name: "High contrast",
-    exact: true,
-  });
-  if ((await contrast.isChecked()) !== appearance.isHighContrast) {
-    await contrast.click();
-  }
-}
-
-async function scanScreen(
-  page: Page,
-  appearance: Appearance,
-  { tab: screen, heading }: Screen,
-): Promise<ScanResult> {
-  await page.getByRole("tab", { name: screen, exact: true }).click();
-  await page.getByRole("tab", { name: screen, selected: true }).waitFor();
-  await page.getByRole("heading", { name: heading, exact: true }).waitFor();
-  const screenshot = `${OUT_DIR}${appearance.id}-${slug(screen)}.png`;
-  // Park the pointer and settle transitions so the tab indicator is captured at rest.
-  await page.mouse.move(0, 0);
-  await page.screenshot({
-    path: screenshot,
-    fullPage: true,
-    animations: "disabled",
-  });
-  const axe = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
-  return {
-    appearance: appearance.id,
-    screen,
-    screenshot: screenshot.slice(OUT_DIR.length),
-    violations: axe.violations.map((v) => ({
-      id: v.id,
-      impact: v.impact ?? null,
-      nodes: v.nodes.length,
-    })),
-  };
-}
-
-async function scanAll(browser: Browser, url: string): Promise<ScanResult[]> {
-  const results: ScanResult[] = [];
-  for (const appearance of APPEARANCES) {
-    // axe-core/playwright refuses pages made by browser.newPage().
-    const context = await browser.newContext({ viewport: VIEWPORT });
-    const page = await context.newPage();
-    await page.goto(url);
-    await applyAppearance(page, appearance);
-    for (const screen of SCREENS) {
-      results.push(await scanScreen(page, appearance, screen));
-    }
-    await context.close();
-  }
-  return results;
-}
 
 async function installabilityErrors(page: Page): Promise<string[]> {
   const cdp = await page.context().newCDPSession(page);
@@ -134,7 +52,7 @@ async function offlineStart(browser: Browser, url: string) {
   );
   await page.screenshot({ path: `${OUT_DIR}offline-start.png` });
   const offer = await offerOffline(page, WCAG_TAGS);
-  const registration = await registerOffline(page, WCAG_TAGS);
+  const { phrase, ...registration } = await registerOffline(page, WCAG_TAGS);
   const video = page.video();
   await context.close();
   if (video === null) throw new Error("the offline context recorded no video");
@@ -149,6 +67,7 @@ async function offlineStart(browser: Browser, url: string) {
     startedOffline: isNetworkCut && servedByWorker,
     offer,
     registration,
+    phrase,
     video: OFFLINE_VIDEO,
   };
 }
@@ -163,13 +82,19 @@ async function main() {
   const browser = await chromium.launch();
   try {
     const scans = await scanAll(browser, url);
-    const offline = await offlineStart(browser, url);
+    // The phrase stays out of the printed report.
+    const { phrase, ...offline } = await offlineStart(browser, url);
+    const restore = await restoreEvidence(browser, url, phrase, {
+      viewport: VIEWPORT,
+      tags: WCAG_TAGS,
+    });
     const report = {
       url,
       viewport: VIEWPORT,
       wcagTags: WCAG_TAGS,
       scans,
       offline,
+      restore,
     };
     console.log(JSON.stringify(report, null, 2));
     const failures = scans.filter((s) => s.violations.length > 0);
@@ -181,10 +106,13 @@ async function main() {
       offline.offer.violations.length > 0 ||
       !offline.registration.isPhraseComplete ||
       offline.registration.aliasAfterReload !== 1 ||
-      offline.registration.violations.length > 0
+      offline.registration.violations.length > 0 ||
+      restore.wrongPhraseRefusals !== 1 ||
+      restore.accountAfterReload !== 1 ||
+      restore.violations.length > 0
     ) {
       throw new Error(
-        `EXP-001 evidence failed: ${failures.length} scans with violations, install errors [${offline.installErrors.join(", ")}], started offline: ${offline.startedOffline}, offer: ${JSON.stringify(offline.offer)}, registration: ${JSON.stringify(offline.registration)}`,
+        `EXP-001 evidence failed: ${failures.length} scans with violations, install errors [${offline.installErrors.join(", ")}], started offline: ${offline.startedOffline}, offer: ${JSON.stringify(offline.offer)}, registration: ${JSON.stringify(offline.registration)}, restore: ${JSON.stringify(restore)}`,
       );
     }
   } finally {
