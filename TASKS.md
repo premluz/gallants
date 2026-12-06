@@ -194,8 +194,8 @@ automatically.
 - implements: SPEC-004, REQ-030, REQ-031, REQ-032, REQ-033, REQ-065
 - acceptance:
   - [ ] TEST-004, TEST-005 and TEST-012 pass end to end on web and both mobile shells
-- note: Split to session size into TASK-028 to TASK-032; this task closes when they have
-  and the three scenarios pass end to end.
+- note: Split to session size into TASK-028 to TASK-032; this task closes when they and TASK-033
+  have and the three scenarios pass end to end.
 
 ### TASK-014: Profiles and skills
 - status: todo
@@ -359,21 +359,23 @@ automatically.
 - acceptance:
   - [ ] The root secret is shown once as a phrase and the phrase restores both personas on a clean device
   - [x] A mistyped phrase is refused by its checksum (PROG-033)
-- evidence: PROG-033 (partial)
-- note: The encoding is built and tested in the protocol core (PROG-033). Open: the
-  screen that shows the phrase once (with TASK-030) and a restore screen on a clean device.
+- evidence: PROG-033, PROG-035 (partial)
+- note: Registration shows the phrase once (PROG-035). Open: a restore screen that takes
+  the phrase on a clean device.
 
 ### TASK-030: Registration flow on the web
-- status: todo
+- status: done
 - phase: r1
-- owner: unassigned
-- depends: TASK-028
+- owner: agent (Fable 5.2)
+- depends: TASK-028, TASK-033
 - implements: REQ-031, REQ-033, REQ-065, part of TASK-013
 - acceptance:
-  - [ ] With the network off a new member gives an alias, a craft and an area and lands in their profile
-  - [ ] Both personas exist and the first profile events are signed and kept in the local store
-  - [ ] The flow passes the WCAG 2.2 AA scan and `astryx doctor`, and says what happens offline
-- note: The phrase step joins when TASK-029 is done.
+  - [x] With the network off a new member gives an alias, a craft and an area and lands in their profile (PROG-035)
+  - [x] Both personas exist and the first profile events are signed and kept in the local store (PROG-035)
+  - [x] The flow passes the WCAG 2.2 AA scan and `astryx doctor`, and says what happens offline (PROG-035)
+- evidence: PROG-035
+- note: Crafts and places are short invented lists until TASK-014. The Order's founding
+  key is a development constant (Q-018). One tab at a time: a second tab cannot open the store.
 
 ### TASK-031: Vault in the mobile shell
 - status: todo
@@ -395,3 +397,18 @@ automatically.
   - [ ] A second device is added by scanning a code from the first
   - [ ] With neither phrase nor bundle the account cannot be restored, and the interface says so
 - note: The memory-hard key derivation needs a library choice recorded in an ADR first.
+
+### TASK-033: Local store in the web app
+- status: done
+- phase: r1
+- owner: agent (Fable 5.2)
+- depends: TASK-005 (it wraps the local store as it stands)
+- implements: REQ-045 and REQ-046 in the web client, part of TASK-013
+- acceptance:
+  - [x] The page records a signed event in a store worker on the origin private file system and reads the profile back (PROG-034)
+  - [x] The profile is still there after the store is closed and reopened (PROG-034)
+  - [x] A malformed request is refused with a message and the store keeps working (PROG-034)
+- evidence: PROG-034
+- note: No screen uses it yet. Open for TASK-030: the production build of the worker, the
+  WebAssembly file in the offline precache, and where the Order's founding key comes from.
+

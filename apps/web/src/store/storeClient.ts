@@ -1,0 +1,88 @@
+import type { Hex, SignedEvent } from "@gallants/protocol";
+import {
+  type ProfileView,
+  parseProfile,
+  parseReply,
+  type StoreCall,
+  type StoreRequest,
+  UNADDRESSED,
+} from "./messages.ts";
+
+export interface StoreClient {
+  /** REQ-046: kept on the device at once; syncing to a Keep comes later. */
+  record(event: SignedEvent): Promise<void>;
+  profile(scope: string, persona: Hex): Promise<ProfileView | null>;
+  close(): Promise<void>;
+}
+
+export interface StoreOptions {
+  filename: string;
+  /** The Order's founding key, where every chain of role grants ends. */
+  root: Hex;
+}
+
+type Waiting = {
+  resolve: (value: unknown) => void;
+  reject: (error: Error) => void;
+};
+
+function connect(worker: Worker) {
+  const waiting = new Map<number, Waiting>();
+  let nextId = UNADDRESSED + 1;
+
+  const failAll = (error: Error) => {
+    for (const call of waiting.values()) call.reject(error);
+    waiting.clear();
+  };
+  worker.addEventListener("message", (event) => {
+    try {
+      const reply = parseReply(event.data);
+      const call = waiting.get(reply.id);
+      if (call === undefined) {
+        throw new Error(`store client: no call is waiting for ${reply.id}`);
+      }
+      waiting.delete(reply.id);
+      if (reply.ok) call.resolve(reply.value);
+      else call.reject(new Error(`Local store: ${reply.message}`));
+    } catch (error) {
+      failAll(error instanceof Error ? error : new Error(String(error)));
+    }
+  });
+  worker.addEventListener("error", (event) => {
+    failAll(new Error(`Local store worker failed: ${event.message}`));
+  });
+
+  return (call: StoreCall): Promise<unknown> =>
+    new Promise((resolve, reject) => {
+      const request: StoreRequest = { ...call, id: nextId++ };
+      waiting.set(request.id, { resolve, reject });
+      worker.postMessage(request);
+    });
+}
+
+export async function openStoreClient(
+  options: StoreOptions,
+): Promise<StoreClient> {
+  const worker = new Worker(new URL("./store.worker.ts", import.meta.url), {
+    type: "module",
+  });
+  const send = connect(worker);
+  try {
+    await send({ kind: "open", ...options });
+  } catch (error) {
+    worker.terminate();
+    throw error;
+  }
+  return {
+    async record(event) {
+      await send({ kind: "record", event });
+    },
+    async profile(scope, persona) {
+      return parseProfile(await send({ kind: "profile", scope, persona }));
+    },
+    async close() {
+      await send({ kind: "close" });
+      worker.terminate();
+    },
+  };
+}

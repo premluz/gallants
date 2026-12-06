@@ -65,6 +65,7 @@ export {
 } from "./recovery.ts";
 export { honorRedactions, withoutPayload } from "./redaction.ts";
 export { reduceEvents, type ScopeState } from "./reduce.ts";
+export { personaScopeOf } from "./reducers/profile.ts";
 export { EVENT, isKnownType } from "./schemas.ts";
 export {
   parseEvent,

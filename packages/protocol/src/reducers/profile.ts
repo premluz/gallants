@@ -9,6 +9,11 @@ export type ProfileState = {
 
 const PERSONA_SCOPE_PREFIX = "persona:";
 
+/** The scope a persona's own events live in, its profile first of all. */
+export function personaScopeOf(publicKey: string): string {
+  return PERSONA_SCOPE_PREFIX + publicKey;
+}
+
 function textFields(event: SignedEvent): [string, string][] {
   const fields = event.payload?.fields;
   if (!isRecord(fields)) return [];
@@ -30,7 +35,7 @@ export function reduceProfiles(
   for (const event of ordered) {
     if (event.header.type !== EVENT.profileSet) continue;
     const { author, scope } = event.header;
-    if (scope !== PERSONA_SCOPE_PREFIX + author) {
+    if (scope !== personaScopeOf(author)) {
       skip(event, "not_owner");
       continue;
     }

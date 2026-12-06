@@ -1,0 +1,49 @@
+import { expect, test } from "vitest";
+import {
+  ALIAS_MAX_LENGTH,
+  aliasProblem,
+  registrationFields,
+  summarize,
+} from "./profileFields.ts";
+
+const INPUT = {
+  alias: "  Wren of Larkmere ",
+  craft: "carpentry",
+  level: "capable",
+  cell: "gcwf1",
+} as const;
+
+test("registration answers become one text field each and read back", () => {
+  const fields = registrationFields(INPUT);
+  expect(fields).toEqual({
+    alias: "Wren of Larkmere",
+    area: "gcwf1",
+    "craft:carpentry": "capable",
+  });
+  expect(summarize(fields)).toEqual({
+    alias: "Wren of Larkmere",
+    cell: "gcwf1",
+    crafts: [{ craft: "carpentry", level: "capable" }],
+  });
+});
+
+test("an empty or overlong alias is named as the problem", () => {
+  expect(aliasProblem("   ")).toBe("empty");
+  expect(aliasProblem("a".repeat(ALIAS_MAX_LENGTH + 1))).toBe("too_long");
+  expect(aliasProblem("a".repeat(ALIAS_MAX_LENGTH))).toBeNull();
+  expect(() => registrationFields({ ...INPUT, alias: "" })).toThrow(/empty/);
+});
+
+test("a missing craft or area is refused", () => {
+  expect(() => registrationFields({ ...INPUT, craft: "" })).toThrow(/required/);
+  expect(() => registrationFields({ ...INPUT, cell: "" })).toThrow(/required/);
+});
+
+test("a stored profile without an alias fails loudly", () => {
+  expect(() => summarize({ area: "gcwf1" })).toThrow(/no alias/);
+});
+
+test("a craft with an unknown level is left out", () => {
+  const summary = summarize({ alias: "Wren", "craft:driving": "legendary" });
+  expect(summary.crafts).toEqual([]);
+});

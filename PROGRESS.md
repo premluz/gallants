@@ -14,42 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-019 (2026-12-05) TASK-009: sync tests against a containerized Keep
-
-Task: TASK-009 (EXP-004). Agent: Opus 5.5.
-
-Done: `apps/keep/Dockerfile` (official Node.js 22.22.2 slim image pinned by digest,
-production install of the Keep and its workspace packages; 563 MB, not yet trimmed) and
-a root `.dockerignore`. `pnpm --filter @gallants/keep run test:container` builds the
-image and runs TEST-007, TEST-008 and TEST-009 each against a fresh container on a
-random loopback port, TEST-008 through the cutting proxy, then removes the containers.
-A shared Docker helper replaced the one in the PostGIS comparison.
-
-Verified: all three passed: two offline writes arrived once after a restart; 750
-events, none lost or duplicated, over 33 rounds with 9 cuts towards the Keep and 24
-towards the device; the revoked Warden's change rejected as unauthorized.
-`pnpm run check` passes (106 tests).
-
-Bug found and fixed: scopes were fixed at `hello`, so a new member who wrote to a
-Circle could not read it back for the session. The session now holds only the persona,
-and every pull checks entitlement again, which also ends the stale-revocation gap noted
-in PROG-016. A regression test covers it. TEST-007 here covers what r0 has (writes,
-restart, single arrival); its interface parts wait for r1.
-
-## PROG-020 (2026-12-06) TASK-009: storage probe in real Safari
-
-Task: TASK-009 (EXP-004). Agent: Opus 5.5, with the owner's approval to open Safari.
-
-Done: `packages/store/probe.html` runs the storage probe in any browser and shows the
-result; `pnpm --filter @gallants/keep run test:safari [events]` serves it with Vite (via
-`vitest/node`, no new dependency), opens it in Safari and waits for the page to post
-its result. WebDriver was tried first: `safaridriver` sessions timed out three times,
-so the script does not use it.
-
-Verified: 1,000 and 50,000 events passed in Safari 26.6.2 (FACT-028). `pnpm run check`
-passes. Still open for the storage criterion: mobile browsers, and what persistence
-requests and eviction do (nothing requested persistence yet).
-
 ## PROG-021 (2026-12-06) TASK-009: `subscribe` over WebSocket
 
 Task: TASK-009 (SPEC-005). Agent: Opus 5.5, with the owner's approval of ws (FACT-029).
@@ -279,3 +243,48 @@ word, a failed checksum and a 12-word phrase are refused.
 
 Not done: no screen shows or accepts a phrase yet, so "shown once" and "restores on a
 clean device" are open. The library's audit claims were read, not checked (FACT-039).
+
+## PROG-034 (2026-12-06) TASK-033: the local store runs in the web app
+
+Tasks: TASK-033. Agent: Fable 5.2.
+
+Done: `apps/web/src/store/`: a dedicated worker opens the EXP-004 `LocalStore` on the
+origin private file system; a page-side client records signed events and reads a
+persona's profile. Both sides parse every message; requests are answered in order.
+
+Verified: `pnpm run check` passes. `storeClient.browser.test.ts` in Chromium and
+Firefox: two profile events recorded, the store closed and reopened, the merged profile
+read back; an unknown persona gives nothing; an event with a broken signature field is
+refused with a message and the next call still works.
+
+Not done: no screen uses the store, so the worker is not in the production bundle yet
+and the WebAssembly file is not in the offline precache. Safari was not run (Playwright's
+WebKit has no origin private file system, PROG-014). The mobile shell needs its own driver.
+
+## PROG-035 (2026-12-06) TASK-030: registration on the web, offline
+
+Tasks: TASK-030, TASK-029 (phrase shown once). Agent: Fable 5.2.
+
+Done: the Coat of arms screen now holds the member's own account. With none on the
+device it shows "Join the Order": alias, first craft with a level, area; then the
+24-word recovery phrase, shown once and confirmed; then the root secret is sealed in the
+vault, the masked persona signs a first `profile.set` event, the store worker keeps it,
+and the screen shows the coat of arms read back from the store. The area is reduced to
+its cell on the device. The invented profile fixture is gone. Encoding choices are in
+SPEC-007; the Order's founding key is a development constant (Q-018). The service worker
+now precaches the SQLite WebAssembly file.
+
+Verified: `pnpm run check` passes (51 files, 166 tests), including unit tests for the
+field encoding and for the account service (both personas, a valid signed event by the
+masked persona in its own scope, no trace of the named key in it, a second account
+refused). `pnpm --filter @gallants/web run evidence` on the production build, Chromium,
+network off: an empty form shows its problems, the form is filled, 24 numbered words are
+shown, the coat of arms appears and is still there after a reload; axe finds no WCAG
+2.2 AA violations on the form (four appearances), the phrase step and the coat of arms.
+`astryx doctor` passes on source and build. One screenshot of the form was looked at.
+
+Not done: TEST-012 needs the mobile shells and a Circle roster. Firefox, Safari and a
+phone were not run. A second tab cannot open the store. No restore from the phrase. One
+of five full test runs reported an error that was not captured and did not recur in
+three further runs or in eight runs of the storage project; cause unknown. The refreshed
+`offline-start.webm` shows the phrase of a throwaway account that exists nowhere else.

@@ -81,6 +81,19 @@ r1. Should. Verified by TEST-006.
 A profile is a set of events signed by the persona, so it moves with the member to any
 Keep that hosts one of their Circles. Phase r2. Must. Verified by TEST-029.
 
+## Encoding choices made in TASK-030
+
+Needed to build registration; open to review with TASK-014.
+
+- A profile is the merge of a persona's `profile.set` events, one text field per value.
+  `alias` is the display name, `area` is the coarse cell (REQ-068), and each craft is its
+  own field `craft:<id>` holding its level, so changing one craft never overwrites another.
+- Registration with an alias (REQ-031) writes the first profile of the masked persona,
+  as the table above gives the alias to that persona. The named persona has keys but no
+  profile until the member gives a real name.
+- The first profile event has `circle` visibility and stays on the device until the
+  member joins a Circle.
+
 ## Offline
 
 All profile edits work offline and sync later. Roster search runs on the local store.

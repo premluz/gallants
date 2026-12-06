@@ -3,6 +3,7 @@ import { defineConfig } from "vitest/config";
 
 const TESTS = "**/src/**/*.test.ts";
 const BROWSER_TESTS = "**/src/**/*.browser.test.ts";
+const BROWSER_TESTS_GLOB = "**/*.browser.test.ts";
 // Property tests sign thousands of events in pure JavaScript, about 0.6 ms each.
 const TEST_TIMEOUT_MS = 60_000;
 const SQLITE_WASM = "@sqlite.org/sqlite-wasm";
@@ -47,7 +48,7 @@ export default defineConfig({
             `packages/protocol/${TESTS}`,
             "packages/store/src/geo/**/*.test.ts",
             // The device vault needs IndexedDB and WebCrypto (TASK-028).
-            `apps/web/${BROWSER_TESTS}`,
+            `apps/web/src/platform/${BROWSER_TESTS_GLOB}`,
           ],
           testTimeout: TEST_TIMEOUT_MS,
           browser: browsers(["chromium", "webkit"]),
@@ -58,7 +59,11 @@ export default defineConfig({
         optimizeDeps: { exclude: [SQLITE_WASM] },
         test: {
           name: "browser-opfs",
-          include: [`packages/store/${BROWSER_TESTS}`],
+          include: [
+            `packages/store/${BROWSER_TESTS}`,
+            // The web app's store worker opens the same OPFS database (TASK-033).
+            `apps/web/src/store/${BROWSER_TESTS_GLOB}`,
+          ],
           testTimeout: TEST_TIMEOUT_MS,
           browser: browsers(OPFS_ENGINES),
         },

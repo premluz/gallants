@@ -3,8 +3,10 @@ import { VitePWA } from "vite-plugin-pwa";
 import { BRAND } from "./src/brand.ts";
 
 const ICON_FILE = "icon.svg";
-// Every file the shell needs to start offline, the theme's local fonts included.
-const PRECACHE_GLOB = "**/*.{js,css,html,svg,woff,woff2}";
+// Every file the shell needs to start offline: the theme's local fonts and the SQLite
+// WebAssembly build the local store runs on.
+const PRECACHE_GLOB = "**/*.{js,css,html,svg,woff,woff2,wasm}";
+const SQLITE_WASM = "@sqlite.org/sqlite-wasm";
 
 // The icon is generated from the brand constants so its colors cannot drift from the
 // theme. A shield, as a plain SVG that browsers accept as an installable icon.
@@ -25,6 +27,10 @@ function brandIcon(): Plugin {
 }
 
 export default defineConfig({
+  // SQLite's WebAssembly build must not be pre-bundled (its README), and the store
+  // worker imports modules, which the default worker format cannot.
+  optimizeDeps: { exclude: [SQLITE_WASM] },
+  worker: { format: "es" },
   oxc: { jsx: { runtime: "automatic" } },
   plugins: [
     brandIcon(),

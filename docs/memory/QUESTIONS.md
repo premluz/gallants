@@ -108,3 +108,17 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
   recorded as a fact before use.
 - default: TASK-029 waits. Registration (TASK-030) is built without the phrase step and
   is not offered to real users until the phrase exists.
+
+### Q-018: How does a device learn the founding key of its Order?
+- status: open
+- asked: 2026-12-06
+- context: The local store needs the Order's founding key to judge role grants, and
+  registration opens the store before the device has met any Keep (REQ-065 is offline).
+  TASK-030 therefore compiles a key into the web app (`apps/web/src/order.ts`). That key
+  is the invented development Order: its secret key is the published test fixture, so
+  anyone could grant themselves any role under it. For the architect and the owner,
+  before TASK-015 (Circles and roles) and before any real member.
+- default: One Order per build, its founding key a build-time constant. A real key is
+  generated and kept by the owner before TASK-023; until then no build is given to real
+  members.
+

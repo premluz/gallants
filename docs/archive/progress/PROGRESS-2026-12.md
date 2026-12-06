@@ -389,3 +389,39 @@ Verified: the comparison passed (FACT-027): every disagreement lies within 51 m 
 radius boundary or is a swap of Quests within 17 m of each other, from ellipsoid versus
 sphere; bands never disagreed. `pnpm run check` passes (105 tests).
 
+## PROG-019 (2026-12-05) TASK-009: sync tests against a containerized Keep
+
+Task: TASK-009 (EXP-004). Agent: Opus 5.5.
+
+Done: `apps/keep/Dockerfile` (official Node.js 22.22.2 slim image pinned by digest,
+production install of the Keep and its workspace packages; 563 MB, not yet trimmed) and
+a root `.dockerignore`. `pnpm --filter @gallants/keep run test:container` builds the
+image and runs TEST-007, TEST-008 and TEST-009 each against a fresh container on a
+random loopback port, TEST-008 through the cutting proxy, then removes the containers.
+A shared Docker helper replaced the one in the PostGIS comparison.
+
+Verified: all three passed: two offline writes arrived once after a restart; 750
+events, none lost or duplicated, over 33 rounds with 9 cuts towards the Keep and 24
+towards the device; the revoked Warden's change rejected as unauthorized.
+`pnpm run check` passes (106 tests).
+
+Bug found and fixed: scopes were fixed at `hello`, so a new member who wrote to a
+Circle could not read it back for the session. The session now holds only the persona,
+and every pull checks entitlement again, which also ends the stale-revocation gap noted
+in PROG-016. A regression test covers it. TEST-007 here covers what r0 has (writes,
+restart, single arrival); its interface parts wait for r1.
+
+## PROG-020 (2026-12-06) TASK-009: storage probe in real Safari
+
+Task: TASK-009 (EXP-004). Agent: Opus 5.5, with the owner's approval to open Safari.
+
+Done: `packages/store/probe.html` runs the storage probe in any browser and shows the
+result; `pnpm --filter @gallants/keep run test:safari [events]` serves it with Vite (via
+`vitest/node`, no new dependency), opens it in Safari and waits for the page to post
+its result. WebDriver was tried first: `safaridriver` sessions timed out three times,
+so the script does not use it.
+
+Verified: 1,000 and 50,000 events passed in Safari 26.6.2 (FACT-028). `pnpm run check`
+passes. Still open for the storage criterion: mobile browsers, and what persistence
+requests and eviction do (nothing requested persistence yet).
+

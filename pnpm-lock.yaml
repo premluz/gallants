@@ -91,6 +91,9 @@ importers:
       '@gallants/protocol':
         specifier: workspace:*
         version: link:../../packages/protocol
+      '@gallants/store':
+        specifier: workspace:*
+        version: link:../../packages/store
       '@stylexjs/stylex':
         specifier: 0.19.2
         version: 0.19.2

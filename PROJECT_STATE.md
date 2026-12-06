@@ -19,8 +19,8 @@ Read this first, then DOC-005 (handoff). Keep under 100 lines.
 - Phase: r0, foundations, with r1 identity work begun (FACT-038). No users.
 - Local Git repository on branch `main`, no remote yet (FACT-011, Q-010). Every commit
   is checked by `.githooks/pre-commit` (PROG-003).
-- Product code: the protocol core and an Astryx web shell with three screens on invented
-  data (PROG-007). `pnpm run check` runs lint, type check and tests (PROG-004).
+- Product code: the protocol core and an Astryx web shell; registration is real, the
+  Chronicle and Calls screens show invented data (PROG-007, PROG-035). `pnpm run check` runs lint, type check and tests (PROG-004).
 
 ## What exists and is verified
 
@@ -70,7 +70,7 @@ TASK-026: devices verify on Web Workers too; desktop 2.7x to 3x faster, phone un
 TASK-027: "Answer the Call" is a clickable placeholder kept on the device; TASK-018 replaces it (PROG-031).
 TASK-011 (location) started early: cell matching measured, no positions leak (PROG-017).
 TASK-012 (gate) stays open for the evidence review, spec statuses and the r1 plan.
-TASK-013 (identity, r1): browser vault (PROG-032) and recovery phrase core, ADR-017 (PROG-033).
+TASK-013 (identity, r1): registration works offline on the web (PROG-032 to PROG-035); restore is open.
 
 ## Waiting on the owner
 

@@ -16,7 +16,7 @@ Rewritten, not appended to, whenever the next action changes. Keep under 60 line
 
 ## Last session
 
-2026-12-06, Fable 5.2: ADRs accepted (FACT-038); browser vault (PROG-032); recovery phrase core (PROG-033).
+2026-12-06, Fable 5.2: ADRs accepted (FACT-038); browser vault (PROG-032); phrase (PROG-033); web store (PROG-034); registration (PROG-035).
 
 ## Next concrete action
 
@@ -35,8 +35,8 @@ Fresh clone: `git config core.hooksPath .githooks`, `pnpm install`; `pnpm run ch
 
 ## Can start without the owner
 
-TASK-030, registration on the web: first wire `LocalStore` into `apps/web` and settle the
-profile scope from SPEC-007, then the screens; it also shows the TASK-029 phrase once.
+A restore screen that takes the recovery phrase on a clean device (closes TASK-029);
+then TASK-014 (profile editing, the real craft list, a place picker).
 
 ## Watch out
 
@@ -56,5 +56,5 @@ profile scope from SPEC-007, then the screens; it also shows the TASK-029 phrase
 
 ## Open questions touching the next tasks
 
-Open: Q-016 (TEST-004 against script on the page; TASK-028 seals at rest only),
+Open: Q-016 (TEST-004 against page script), Q-018 (the Order key is a development constant),
 Q-015 (how devices notice a restored Keep). Q-012: verify once on arrival. Q-008: the host.

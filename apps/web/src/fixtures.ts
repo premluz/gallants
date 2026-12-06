@@ -9,16 +9,6 @@ export interface ChroniclePost {
   body: string;
 }
 
-export interface Profile {
-  alias: string;
-  isVisorDown: boolean;
-  crafts: readonly string[];
-  chapter: string;
-  fellowships: readonly string[];
-  availability: string;
-  deedCount: number;
-}
-
 export type CallUrgency = "urgent" | "soon" | "flexible";
 
 export interface Call {
@@ -58,15 +48,46 @@ export const CHRONICLE: readonly ChroniclePost[] = [
   },
 ];
 
-export const PROFILE: Profile = {
-  alias: "Brannoc of Larkmere",
-  isVisorDown: true,
-  crafts: ["First aid", "Carpentry", "Driving"],
-  chapter: "Larkmere Chapter",
-  fellowships: ["Fellowship of Menders"],
-  availability: "Weekday evenings and Saturdays",
-  deedCount: 12,
-};
+export interface Craft {
+  id: string;
+  label: string;
+}
+
+// A stand-in for the Order's shared list of crafts (REQ-066) until TASK-014 syncs it.
+export const CRAFTS: readonly Craft[] = [
+  { id: "first-aid", label: "First aid" },
+  { id: "carpentry", label: "Carpentry" },
+  { id: "driving", label: "Driving" },
+  { id: "shopping", label: "Shopping and errands" },
+  { id: "tutoring", label: "Tutoring" },
+  { id: "phone-help", label: "Phone and computer help" },
+];
+
+export interface Place {
+  id: string;
+  label: string;
+  lat: number;
+  lon: number;
+}
+
+// Invented districts of an invented town. Only the coarse cell of the chosen one is
+// stored (REQ-068); a map or a real place search replaces this list in TASK-014.
+export const PLACES: readonly Place[] = [
+  {
+    id: "larkmere-old-town",
+    label: "Larkmere, Old Town",
+    lat: 54.21,
+    lon: -1.42,
+  },
+  {
+    id: "larkmere-hollow-lane",
+    label: "Larkmere, Hollow Lane",
+    lat: 54.26,
+    lon: -1.33,
+  },
+  { id: "millbrook", label: "Millbrook", lat: 54.14, lon: -1.52 },
+  { id: "fenwick-cross", label: "Fenwick Cross", lat: 54.31, lon: -1.61 },
+];
 
 export const CALLS: readonly Call[] = [
   {

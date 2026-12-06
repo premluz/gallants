@@ -17,14 +17,48 @@ export const COPY = {
   },
   chronicle: { heading: "The Chronicle", postedBy: "Posted by" },
   profile: {
+    loading: "Opening your coat of arms",
+    failedTitle: "This device could not open your account",
     crafts: "Crafts",
-    chapter: "Chapter",
-    fellowships: "Fellowships",
-    availability: "Availability",
-    deeds: "Deeds recorded",
+    area: "Area",
     visor: "Visor",
-    visorUp: "Up: named",
     visorDown: "Down: masked",
+    keptHere:
+      "Kept on this device, and it works offline. Your Circle will see it after you join one.",
+    unfinishedHeading: "Finish your coat of arms",
+    unfinishedIntro:
+      "Your keys are on this device, but your coat of arms was not saved. Fill it in again.",
+    save: "Save my coat of arms",
+  },
+  register: {
+    heading: "Join the Order",
+    intro:
+      "You need only an alias. Everything here works offline and stays on this device until you join a Circle.",
+    alias: "Alias",
+    aliasDescription:
+      "The name other Gallants see while your visor is down. It need not be your real name.",
+    aliasEmpty: "Choose an alias.",
+    aliasTooLong: "Use 40 characters or fewer.",
+    craft: "Your first craft",
+    craftMissing: "Pick a craft.",
+    level: "How well you know it",
+    levelMissing: "Pick a level.",
+    levels: { learning: "Learning", capable: "Capable", expert: "Expert" },
+    place: "Your area",
+    placeDescription:
+      "Only a coarse area a few kilometres wide is stored, never the place you pick.",
+    placeMissing: "Pick an area.",
+    next: "Continue to the recovery phrase",
+  },
+  phrase: {
+    heading: "Write down your recovery phrase",
+    warningTitle: "These 24 words are your account",
+    warning:
+      "They are shown once and stored nowhere. Anyone who has them can act as you. If you lose this device and the words, the account cannot be restored.",
+    listLabel: "Recovery phrase",
+    confirm: "I have written the 24 words down, in order",
+    finish: "Create my coat of arms",
+    back: "Back",
   },
   calls: {
     heading: "Open Calls for Aid",

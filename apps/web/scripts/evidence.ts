@@ -5,6 +5,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { type Browser, chromium, type Page } from "playwright";
 import { preview } from "vite";
+import { offerOffline, registerOffline } from "./offlineFlows.ts";
 
 const APP_ROOT = decodeURIComponent(new URL("..", import.meta.url).pathname);
 const OUT_DIR = decodeURIComponent(
@@ -14,7 +15,13 @@ const PORT = 4173;
 const OFFLINE_VIDEO = "offline-start.webm";
 const VIEWPORT = { width: 412, height: 915 };
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
-const SCREENS = ["Chronicle", "Coat of arms", "Calls for Aid"] as const;
+// Each screen with the heading that shows it has finished loading.
+const SCREENS = [
+  { tab: "Chronicle", heading: "The Chronicle" },
+  { tab: "Coat of arms", heading: "Join the Order" },
+  { tab: "Calls for Aid", heading: "Open Calls for Aid" },
+] as const;
+type Screen = (typeof SCREENS)[number];
 const APPEARANCES = [
   { id: "light", mode: "Light", isHighContrast: false },
   { id: "dark", mode: "Dark", isHighContrast: false },
@@ -48,10 +55,11 @@ async function applyAppearance(page: Page, appearance: Appearance) {
 async function scanScreen(
   page: Page,
   appearance: Appearance,
-  screen: string,
+  { tab: screen, heading }: Screen,
 ): Promise<ScanResult> {
   await page.getByRole("tab", { name: screen, exact: true }).click();
   await page.getByRole("tab", { name: screen, selected: true }).waitFor();
+  await page.getByRole("heading", { name: heading, exact: true }).waitFor();
   const screenshot = `${OUT_DIR}${appearance.id}-${slug(screen)}.png`;
   // Park the pointer and settle transitions so the tab indicator is captured at rest.
   await page.mouse.move(0, 0);
@@ -87,21 +95,6 @@ async function scanAll(browser: Browser, url: string): Promise<ScanResult[]> {
     await context.close();
   }
   return results;
-}
-
-// TASK-027: answering a Call offline is kept across a reload, and the offered state passes
-// the same WCAG scan as every other screen.
-async function offerOffline(page: Page) {
-  await page.getByRole("button", { name: "Answer the Call" }).first().click();
-  await page.reload();
-  await page.getByRole("tab", { name: "Calls for Aid", exact: true }).click();
-  const offered = page.getByText("You offered to help", { exact: true });
-  await offered.waitFor();
-  const axe = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
-  return {
-    offersAfterReload: await offered.count(),
-    violations: axe.violations.map((v) => v.id),
-  };
 }
 
 async function installabilityErrors(page: Page): Promise<string[]> {
@@ -140,7 +133,8 @@ async function offlineStart(browser: Browser, url: string) {
     ),
   );
   await page.screenshot({ path: `${OUT_DIR}offline-start.png` });
-  const offer = await offerOffline(page);
+  const offer = await offerOffline(page, WCAG_TAGS);
+  const registration = await registerOffline(page, WCAG_TAGS);
   const video = page.video();
   await context.close();
   if (video === null) throw new Error("the offline context recorded no video");
@@ -154,6 +148,7 @@ async function offlineStart(browser: Browser, url: string) {
     servedByWorker,
     startedOffline: isNetworkCut && servedByWorker,
     offer,
+    registration,
     video: OFFLINE_VIDEO,
   };
 }
@@ -183,10 +178,13 @@ async function main() {
       offline.installErrors.length > 0 ||
       !offline.startedOffline ||
       offline.offer.offersAfterReload !== 1 ||
-      offline.offer.violations.length > 0
+      offline.offer.violations.length > 0 ||
+      !offline.registration.isPhraseComplete ||
+      offline.registration.aliasAfterReload !== 1 ||
+      offline.registration.violations.length > 0
     ) {
       throw new Error(
-        `EXP-001 evidence failed: ${failures.length} scans with violations, install errors [${offline.installErrors.join(", ")}], started offline: ${offline.startedOffline}, offer: ${JSON.stringify(offline.offer)}`,
+        `EXP-001 evidence failed: ${failures.length} scans with violations, install errors [${offline.installErrors.join(", ")}], started offline: ${offline.startedOffline}, offer: ${JSON.stringify(offline.offer)}, registration: ${JSON.stringify(offline.registration)}`,
       );
     }
   } finally {
