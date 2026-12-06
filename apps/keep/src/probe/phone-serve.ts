@@ -9,6 +9,7 @@ import {
 import { networkInterfaces, tmpdir } from "node:os";
 import { REPO_ROOT } from "../docker.ts";
 import { startProbeServer } from "./probe-server.ts";
+import { listenTlsOrRedirect } from "./tls-or-redirect.ts";
 
 /**
  * Serves the phone run (packages/store/phone.html) to phones on the same Wi-Fi, over
@@ -77,19 +78,26 @@ const events = Number(process.argv[2] ?? DEFAULT_EVENTS);
 const addresses = lanAddresses();
 if (addresses.length === 0)
   throw new Error("this computer has no network address");
-const server = await startProbeServer({
-  host: "0.0.0.0",
-  port: PORT,
+const vite = await startProbeServer({
+  // Only the front below is reachable from the network.
+  host: "127.0.0.1",
+  port: 0,
   https: throwawayCertificate(addresses),
   onResult: save,
 });
+const httpsPort = Number(new URL(vite.urls[0] ?? "").port);
+if (!Number.isInteger(httpsPort) || httpsPort === 0) {
+  throw new Error(`no port in the HTTPS server's address ${vite.urls[0]}`);
+}
+const front = await listenTlsOrRedirect(PORT, httpsPort);
 for (const address of addresses) {
   console.log(
     `Open on the phone: https://${address}:${PORT}/phone.html?events=${events}`,
   );
 }
 process.on("SIGINT", () => {
-  server.close().then(
+  front.close();
+  vite.close().then(
     () => process.exit(0),
     (error: unknown) => {
       console.error(`closing the server failed: ${String(error)}`);
