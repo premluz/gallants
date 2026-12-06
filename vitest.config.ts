@@ -29,7 +29,8 @@ export default defineConfig({
         test: {
           name: "node",
           include: [TESTS],
-          exclude: [BROWSER_TESTS, "**/node_modules/**"],
+          // .exp005 holds checkouts that EXP-005 runs as separate hosts.
+          exclude: [BROWSER_TESTS, "**/node_modules/**", ".exp005/**"],
           testTimeout: TEST_TIMEOUT_MS,
         },
       },
