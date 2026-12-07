@@ -92,6 +92,22 @@ Two devices can exchange the events of scopes both are entitled to over a local 
 receiving device validates everything it gets. Phase r3. Should. Verified by a test to be
 defined in r3 planning.
 
+## Choices made in TASK-034
+
+Needed to sync the web app with a Keep; open to review at TASK-012 and TASK-024.
+
+- The Keep answers requests from any origin (CORS, `access-control-allow-origin: *`).
+  Devices call it from the web app's origin or from the mobile shell's local one. A
+  session is a bearer token the client attaches itself, never a cookie, so another
+  origin gains nothing it could not do with its own keys.
+- A build finds its Keep under `/keep` on its own origin, where the deployment's proxy
+  puts it, unless `VITE_KEEP_URL` names another address.
+- A device syncs when an account appears on it, after a local profile save, when the
+  browser reports the network back, and when the member asks. These make postponed
+  events due at once. While something is unsent it also looks again every five
+  seconds, quietly, leaving the outbox's backoff in charge of resending.
+- Each persona says its own `hello`. Only the masked persona syncs today.
+
 ## Known risks to test
 
 - Browsers may evict storage of sites that are not installed, and limits differ by

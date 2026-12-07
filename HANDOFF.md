@@ -4,7 +4,7 @@ type: handoff
 status: active
 owner: architect
 date: 2026-12-05
-updated: 2026-12-06
+updated: 2026-12-07
 summary: The next concrete action for whoever picks up the work, and what the last session left unfinished.
 tags: [area/process, phase/r0]
 related: [DOC-002, DOC-003]
@@ -16,7 +16,7 @@ Rewritten, not appended to, whenever the next action changes. Keep under 60 line
 
 ## Last session
 
-2026-12-06, Fable 5.2: ADRs accepted (FACT-038); browser vault (PROG-032); phrase (PROG-033); web store (PROG-034); registration, restore (PROG-035, PROG-036).
+2026-12-07, Fable 5.2: ADRs accepted (FACT-038); browser vault (PROG-032); phrase (PROG-033); web store (PROG-034); registration, restore, sync (PROG-035 to PROG-037).
 
 ## Next concrete action
 
@@ -35,8 +35,8 @@ Fresh clone: `git config core.hooksPath .githooks`, `pnpm install`; `pnpm run ch
 
 ## Can start without the owner
 
-Sync from the web app to a Keep (needed by TASK-032 and TEST-005: a restored device gets
-no history yet); TASK-014 (profile editing, the real craft list, a place picker).
+TASK-014 (profile editing, the real craft list, a place picker); TASK-032 (passphrase
+bundle, second device); TASK-031 (vault in the mobile shell, with TASK-007).
 
 ## Watch out
 

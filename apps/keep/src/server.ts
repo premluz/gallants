@@ -1,5 +1,12 @@
 import { createServer, type IncomingMessage, type Server } from "node:http";
-import { HttpError, readJson, STATUS, send, stringField } from "./http-util.ts";
+import {
+  HttpError,
+  readJson,
+  STATUS,
+  send,
+  sendPreflight,
+  stringField,
+} from "./http-util.ts";
 import type { Keep } from "./keep.ts";
 import { type Session, Sessions } from "./sessions.ts";
 import { attachSubscriptions } from "./subscribe.ts";
@@ -96,6 +103,10 @@ export function createKeepServer(
 ): Server {
   const context: Context = { keep, sessions: new Sessions(options.now) };
   const server = createServer((request, response) => {
+    if (request.method === "OPTIONS") {
+      sendPreflight(response);
+      return;
+    }
     route(context, request).then(
       (body) => send(response, STATUS.ok, body),
       (error: unknown) => {

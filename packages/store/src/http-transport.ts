@@ -50,7 +50,8 @@ export class HttpTransport implements KeepTransport {
   constructor(
     baseUrl: string,
     identity: KeyPair,
-    fetcher: typeof fetch = fetch,
+    // Browsers refuse `fetch` called as a method of another object, so it is wrapped.
+    fetcher: typeof fetch = (input, init) => fetch(input, init),
   ) {
     this.keep = baseUrl.replace(/\/$/, "");
     this.identity = identity;

@@ -325,18 +325,6 @@ automatically.
   protocol package. The web app does not sync yet; it passes the pool to `LocalStore`
   when it does (r1).
 
-### TASK-027: Placeholder "Answer the Call" kept on the device
-- status: done
-- phase: r0
-- owner: agent (Opus 5.5), by owner decision of 2026-12-06 (a clickable placeholder before the TASK-012 gate)
-- depends: TASK-005 (it changes the existing Calls screen)
-- implements: none; a throwaway that TASK-018 replaces with Summons (REQ-088, REQ-089)
-- acceptance:
-  - [x] Answering a Call records an offer on the device only, with no contact details and nothing sent (PROG-031)
-  - [x] The offer can be withdrawn and survives a reload with the network off (PROG-031)
-  - [x] The offered state passes the WCAG 2.2 AA scan and `astryx doctor` (PROG-031)
-- evidence: PROG-031
-
 ### TASK-028: Root secret and the browser vault
 - status: done
 - phase: r1
@@ -362,7 +350,7 @@ automatically.
 - evidence: PROG-033, PROG-035, PROG-036
 - note: That the restored keys equal the original ones is shown by a unit test; the
   browser run shows the flow ends with an account on the clean device. History returns
-  only with a sync, which the web app does not do yet (TASK-032, TEST-005).
+  with the first sync (TASK-034, PROG-037).
 
 ### TASK-030: Registration flow on the web
 - status: done
@@ -413,3 +401,17 @@ automatically.
 - note: No screen uses it yet. Open for TASK-030: the production build of the worker, the
   WebAssembly file in the offline precache, and where the Order's founding key comes from.
 
+### TASK-034: The web app syncs with a Keep
+- status: done
+- phase: r1
+- owner: agent (Fable 5.2)
+- depends: TASK-033, TASK-030
+- implements: REQ-046, REQ-053 (first sight of it), the phrase path of TEST-005, part of TASK-013
+- acceptance:
+  - [x] A profile made on one device reaches the Keep, and a clean device with the same keys pulls it (PROG-037)
+  - [x] An unreachable Keep is reported on the screen, nothing is lost, and the event is sent once the Keep is in reach (PROG-037)
+  - [x] A device restored from its recovery phrase shows its coat of arms after syncing (PROG-037)
+  - [x] The Keep answers a browser on another origin and still demands a session (PROG-037)
+- evidence: PROG-037
+- note: Choices are in SPEC-005. Only the masked persona syncs. The sync line is on the
+  Coat of arms screen only, not yet on every screen as REQ-053 asks.

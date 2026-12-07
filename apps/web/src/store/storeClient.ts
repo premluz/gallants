@@ -3,15 +3,24 @@ import {
   type ProfileView,
   parseProfile,
   parseReply,
+  parseSyncSummary,
   type StoreCall,
   type StoreRequest,
+  type SyncSummary,
   UNADDRESSED,
 } from "./messages.ts";
+
+export type SyncRequest = Omit<Extract<StoreCall, { kind: "sync" }>, "kind">;
 
 export interface StoreClient {
   /** REQ-046: kept on the device at once; syncing to a Keep comes later. */
   record(event: SignedEvent): Promise<void>;
   profile(scope: string, persona: Hex): Promise<ProfileView | null>;
+  /**
+   * One push-then-pull with the Keep, saying hello as `identity`. A Keep that cannot
+   * be reached is reported in the summary, not thrown: the outbox keeps the events.
+   */
+  sync(request: SyncRequest): Promise<SyncSummary>;
   close(): Promise<void>;
 }
 
@@ -79,6 +88,9 @@ export async function openStoreClient(
     },
     async profile(scope, persona) {
       return parseProfile(await send({ kind: "profile", scope, persona }));
+    },
+    async sync(request) {
+      return parseSyncSummary(await send({ kind: "sync", ...request }));
     },
     async close() {
       await send({ kind: "close" });

@@ -1,12 +1,13 @@
 // The device's local store (REQ-045) for the web app. It runs in a dedicated worker
 // because the OPFS database needs synchronous file handles, which pages do not get.
-import { LocalStore, type SqlDriver } from "@gallants/store";
+import { HttpTransport, LocalStore, type SqlDriver } from "@gallants/store";
 import { openOpfsDriver } from "@gallants/store/wasm";
 import {
   parseRequest,
   requestIdOf,
   type StoreCall,
   type StoreReply,
+  type SyncSummary,
 } from "./messages.ts";
 
 type WorkerPort = {
@@ -25,6 +26,21 @@ function store(): LocalStore {
   return opened.store;
 }
 
+/** Push what this device made, then pull the scopes it follows (SPEC-005). */
+async function sync(
+  call: Extract<StoreCall, { kind: "sync" }>,
+): Promise<SyncSummary> {
+  const transport = new HttpTransport(call.keep, call.identity);
+  if (call.isRetry) store().retryNow();
+  const report = await store().sync(transport, call.scopes);
+  return {
+    pushed: report.pushed.sent,
+    pulled: report.pulled.reduce((sum, page) => sum + page.stored, 0),
+    waiting: store().status().waiting,
+    failed: report.failed?.message ?? null,
+  };
+}
+
 async function answer(call: StoreCall): Promise<unknown> {
   switch (call.kind) {
     case "open": {
@@ -38,6 +54,8 @@ async function answer(call: StoreCall): Promise<unknown> {
       return null;
     case "profile":
       return store().readModel(call.scope).profiles[call.persona] ?? null;
+    case "sync":
+      return sync(call);
     case "close":
       opened?.driver.close();
       opened = null;

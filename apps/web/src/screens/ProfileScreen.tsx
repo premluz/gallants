@@ -1,5 +1,6 @@
 import { Avatar } from "@astryxdesign/core/Avatar";
 import { Banner } from "@astryxdesign/core/Banner";
+import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
 import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
@@ -14,9 +15,10 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { AREA_PRECISION, encodeCell } from "@gallants/protocol";
 import type { ProfileSummary } from "../account/profileFields.ts";
 import { accountService } from "../account/service.ts";
-import { useAccount } from "../account/useAccount.ts";
+import { type SyncState, useAccount } from "../account/useAccount.ts";
 import { COPY } from "../copy.ts";
 import { CRAFTS, PLACES } from "../fixtures.ts";
+import type { SyncSummary } from "../store/messages.ts";
 import { RegistrationFlow } from "./RegistrationFlow.tsx";
 import { EMPTY_DRAFT, RegistrationForm } from "./RegistrationForm.tsx";
 
@@ -70,9 +72,31 @@ function CoatOfArms({ profile }: { profile: ProfileSummary }) {
   );
 }
 
+function syncText(summary: SyncSummary): string {
+  if (summary.failed !== null) return COPY.sync.failed;
+  return summary.waiting > 0 ? COPY.sync.waiting : COPY.sync.done;
+}
+
+/** REQ-053: whether this device has reached its Keep is always in view. */
+function SyncLine({ sync, onSync }: { sync: SyncState; onSync: () => void }) {
+  const copy = COPY.sync;
+  if (sync.status === "idle") return null;
+  if (sync.status === "syncing")
+    return <Spinner size="sm" label={copy.syncing} />;
+  return (
+    <HStack gap={2} vAlign="center" hAlign="between" wrap="wrap">
+      <Text type="supporting" color="secondary">
+        {syncText(sync.summary)}
+      </Text>
+      <Button label={copy.now} variant="ghost" size="sm" onClick={onSync} />
+    </HStack>
+  );
+}
+
 export function ProfileScreen() {
   const copy = COPY.profile;
-  const { state, save, restore } = useAccount(accountService());
+  const { state, sync, save, restore, syncNow } = useAccount(accountService());
+  const syncLine = <SyncLine sync={sync} onSync={() => syncNow(true)} />;
   if (state.status === "loading") return <Spinner label={copy.loading} />;
   if (state.status === "failed") {
     return (
@@ -88,7 +112,12 @@ export function ProfileScreen() {
     return <RegistrationFlow onRegister={save} onRestore={restore} />;
   }
   if (state.account.profile !== null) {
-    return <CoatOfArms profile={state.account.profile} />;
+    return (
+      <VStack gap={4}>
+        <CoatOfArms profile={state.account.profile} />
+        {syncLine}
+      </VStack>
+    );
   }
   return (
     <VStack gap={4}>
@@ -99,6 +128,7 @@ export function ProfileScreen() {
         submitLabel={copy.save}
         onSubmit={(input) => save(input, null)}
       />
+      {syncLine}
     </VStack>
   );
 }

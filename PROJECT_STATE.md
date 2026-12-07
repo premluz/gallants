@@ -4,7 +4,7 @@ type: state
 status: active
 owner: prez
 date: 2026-12-05
-updated: 2026-12-06
+updated: 2026-12-07
 summary: Where Gallants is right now: phase, what exists, what is decided, what was accepted before the gate, risks and where to look next.
 tags: [area/process, area/product, phase/r0]
 related: [DOC-005, DOC-003, PLAN-001, SPEC-001]
@@ -70,7 +70,7 @@ TASK-026: devices verify on Web Workers too; desktop 2.7x to 3x faster, phone un
 TASK-027: "Answer the Call" is a clickable placeholder kept on the device; TASK-018 replaces it (PROG-031).
 TASK-011 (location) started early: cell matching measured, no positions leak (PROG-017).
 TASK-012 (gate) stays open for the evidence review, spec statuses and the r1 plan.
-TASK-013 (identity, r1): registration and phrase restore work offline on the web (PROG-032 to PROG-036).
+TASK-013 (identity, r1): on the web, registration, phrase restore and sync with a Keep work (PROG-032 to PROG-037).
 
 ## Waiting on the owner
 

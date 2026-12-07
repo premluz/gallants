@@ -10,7 +10,11 @@ import { expect, test } from "vitest";
 import { BACKOFF, backoffMs } from "./outbox.ts";
 import { LocalStore } from "./store.ts";
 import { openMemoryDriver } from "./wasm-driver.ts";
-import { parsePullPage, parsePushOutcomes } from "./wire.ts";
+import {
+  type KeepTransport,
+  parsePullPage,
+  parsePushOutcomes,
+} from "./wire.ts";
 
 const request = makeEvent({
   type: EVENT.reportSubmitted,
@@ -53,4 +57,35 @@ test("recording the same local event twice is refused, not silently merged", asy
   store.record(request);
   expect(() => store.record(request)).toThrow();
   expect(store.status().waiting).toBe(1);
+});
+
+test("a postponed event waits out its backoff unless a retry is asked for", async () => {
+  const clock = { now: 1_000 };
+  const store = new LocalStore(
+    await openMemoryDriver(),
+    ROOT.publicKey,
+    () => clock.now,
+  );
+  store.record(request);
+  const pushes: number[] = [];
+  let isDown = true;
+  const transport: KeepTransport = {
+    keep: "test",
+    push: async (events) => {
+      if (isDown) throw new Error("the Keep is down");
+      pushes.push(events.length);
+      return events.map((event) => ({ id: event.id, status: "accepted" }));
+    },
+    pull: async () => ({ events: [], cursor: "0", more: false, lineage: "a" }),
+  };
+
+  expect((await store.sync(transport, [])).failed).not.toBeNull();
+  isDown = false;
+  expect((await store.sync(transport, [])).pushed.sent).toBe(0);
+  expect(store.status().waiting).toBe(1);
+
+  store.retryNow();
+  expect((await store.sync(transport, [])).pushed.sent).toBe(1);
+  expect(pushes).toEqual([1]);
+  expect(store.status().waiting).toBe(0);
 });

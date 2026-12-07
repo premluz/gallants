@@ -13,7 +13,7 @@ import {
   ingest,
   recordLocal,
 } from "./log.ts";
-import { type DrainResult, drainOutbox } from "./outbox.ts";
+import { type DrainResult, drainOutbox, makeDue } from "./outbox.ts";
 import { ReadModels } from "./read-models.ts";
 import { migrate } from "./schema.ts";
 import { integer, type SqlDriver, text } from "./sql.ts";
@@ -105,6 +105,11 @@ export class LocalStore {
       [entity],
     );
     return row === undefined ? 0 : integer(row, "n");
+  }
+
+  /** Ends the wait of postponed events, for a sync the member or the network asked for. */
+  retryNow(): void {
+    makeDue(this.db);
   }
 
   /**

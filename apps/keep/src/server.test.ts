@@ -53,6 +53,30 @@ describe("the Keep over HTTP", () => {
     ]);
   });
 
+  test("a browser on another origin is let through, and still needs a session", async () => {
+    const { log, transport } = await fixture(null);
+    const preflight = await fetch(`${transport.keep}/push`, {
+      method: "OPTIONS",
+      headers: {
+        origin: "https://app.example",
+        "access-control-request-method": "POST",
+        "access-control-request-headers": "authorization,content-type",
+      },
+    });
+    expect(preflight.status).toBe(204);
+    expect(preflight.headers.get("access-control-allow-origin")).toBe("*");
+    expect(preflight.headers.get("access-control-allow-headers")).toBe(
+      "authorization, content-type",
+    );
+    expect(log).toHaveLength(0);
+
+    const refused = await fetch(`${transport.keep}/pull?scope=${CIRCLE}`, {
+      headers: { origin: "https://app.example" },
+    });
+    expect(refused.status).toBe(401);
+    expect(refused.headers.get("access-control-allow-origin")).toBe("*");
+  });
+
   test("bad or unauthenticated requests get an error status and are logged", async () => {
     const { log, transport } = await fixture(null);
     await expect(transport.pull(CIRCLE, "not-a-cursor")).rejects.toThrow(/400/);

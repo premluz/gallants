@@ -30,6 +30,14 @@ export const COPY = {
       "Your keys are on this device, but it holds no coat of arms. If you restored from your recovery phrase, your history returns when this device can reach your Keep. Until then you can fill it in again.",
     save: "Save my coat of arms",
   },
+  sync: {
+    syncing: "Reaching your Keep",
+    done: "Up to date with your Keep.",
+    waiting: "Changes on this device are waiting to be sent to your Keep.",
+    failed:
+      "Could not reach your Keep. Everything is kept on this device and sent when it can be.",
+    now: "Sync now",
+  },
   register: {
     heading: "Join the Order",
     intro:

@@ -440,3 +440,16 @@ TEST-008 through the cutting proxy (seed 21, cut rate 0.2): 3 sockets cut, then 
 recovered all 20 events. `pnpm run check` passes (109 tests). Found on the way: `?.`
 skipped a sync whose result fed an optional handler.
 
+## PROG-022 (2026-12-06) TASK-009: persistence requests in real desktop browsers
+
+Task: TASK-009 (EXP-004). Agent: Opus 5.5.
+
+Done: the probe page now asks for persistent storage before it stores events, with a
+15 s deadline, and the page runner takes a browser name (`test:safari [events] [app]`).
+
+Verified: runs in Safari, Chrome, Firefox and Brave on the build machine, all with
+1,000 of 1,000 events reopened (FACT-030). Safari and Brave deny persistence to a site
+that is not installed; Chrome granted it silently; Firefox asked the user, and the
+owner accepted. `pnpm run check` passes (109
+tests). Still open for the storage criterion: phones, and eviction under pressure.
+

@@ -3,6 +3,7 @@
 import {
   type Hex,
   isHex256,
+  type KeyPair,
   parseEvent,
   type ScopeState,
   type SignedEvent,
@@ -14,6 +15,14 @@ type Call =
   | { kind: "open"; filename: string; root: Hex }
   | { kind: "record"; event: SignedEvent }
   | { kind: "profile"; scope: string; persona: Hex }
+  | {
+      kind: "sync";
+      keep: string;
+      identity: KeyPair;
+      scopes: string[];
+      /** Send postponed events now: the member asked, or the network came back. */
+      isRetry: boolean;
+    }
   | { kind: "close" };
 
 export type StoreCall = Call;
@@ -27,6 +36,35 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
+/** What one sync did, small enough to cross the worker boundary and to show. */
+export type SyncSummary = {
+  pushed: number;
+  pulled: number;
+  /** Events this device made that the Keep has not accepted yet. */
+  waiting: number;
+  /** Why the sync stopped early, or null when it ran to the end. */
+  failed: string | null;
+};
+
+function parseIdentity(input: unknown): KeyPair | null {
+  if (!isRecord(input)) return null;
+  const { secretKey, publicKey } = input;
+  return isHex256(secretKey) && isHex256(publicKey)
+    ? { secretKey, publicKey }
+    : null;
+}
+
+function parseSync(input: Record<string, unknown>): Call | null {
+  const { keep, scopes, isRetry } = input;
+  const identity = parseIdentity(input.identity);
+  if (typeof keep !== "string" || identity === null) return null;
+  if (typeof isRetry !== "boolean") return null;
+  if (!Array.isArray(scopes)) return null;
+  const texts = scopes.filter((scope) => typeof scope === "string");
+  if (texts.length !== scopes.length) return null;
+  return { kind: "sync", keep, identity, scopes: texts, isRetry };
+}
+
 function parseCall(input: Record<string, unknown>): Call {
   const { kind, filename, root, event, scope, persona } = input;
   if (kind === "close") return { kind };
@@ -35,6 +73,10 @@ function parseCall(input: Record<string, unknown>): Call {
   }
   if (kind === "profile" && typeof scope === "string" && isHex256(persona)) {
     return { kind, scope, persona };
+  }
+  if (kind === "sync") {
+    const call = parseSync(input);
+    if (call !== null) return call;
   }
   if (kind === "record") {
     const parsed = parseEvent(event);
@@ -88,4 +130,22 @@ export function parseProfile(value: unknown): ProfileView | null {
     return { fields, removed: value.removed };
   }
   throw new Error("store client: the worker sent a malformed profile");
+}
+
+export function parseSyncSummary(value: unknown): SyncSummary {
+  if (
+    isRecord(value) &&
+    typeof value.pushed === "number" &&
+    typeof value.pulled === "number" &&
+    typeof value.waiting === "number" &&
+    (value.failed === null || typeof value.failed === "string")
+  ) {
+    return {
+      pushed: value.pushed,
+      pulled: value.pulled,
+      waiting: value.waiting,
+      failed: value.failed,
+    };
+  }
+  throw new Error("store client: the worker sent a malformed sync summary");
 }

@@ -49,7 +49,7 @@
    "status": "active",
    "owner": "architect",
    "date": "2026-12-05",
-   "updated": "2026-12-06",
+   "updated": "2026-12-07",
    "tags": [
     "area/process",
     "phase/r0"
@@ -59,7 +59,7 @@
     "DOC-003"
    ],
    "summary": "The next concrete action for whoever picks up the work, and what the last session left unfinished.",
-   "sha256": "70a4e88bcac43dc84d45a7eab33443165b65638c20d63b21967ecb552710a323",
+   "sha256": "18c9e48c81219beb362fa6f279ca550c28c7687dfa6b3990a42ff616c968fe6e",
    "defines": [
     "DOC-005"
    ]
@@ -81,10 +81,9 @@
     "DOC-008"
    ],
    "summary": "Append-only log of what was done and what was verified. Newest last. Older entries are archived automatically.",
-   "sha256": "5ab15e206210d1e2ec9d14a0cf311b825d5df0e52f023ee95a5ad388dc8d1368",
+   "sha256": "6e8e22774621baf7e8d224dd1ad3f3ece797edf57c73ccc363ae63b35ccc1fae",
    "defines": [
     "DOC-004",
-    "PROG-022",
     "PROG-023",
     "PROG-024",
     "PROG-025",
@@ -98,7 +97,8 @@
     "PROG-033",
     "PROG-034",
     "PROG-035",
-    "PROG-036"
+    "PROG-036",
+    "PROG-037"
    ]
   },
   {
@@ -109,7 +109,7 @@
    "status": "active",
    "owner": "prez",
    "date": "2026-12-05",
-   "updated": "2026-12-06",
+   "updated": "2026-12-07",
    "tags": [
     "area/process",
     "area/product",
@@ -122,7 +122,7 @@
     "SPEC-001"
    ],
    "summary": "Where Gallants is right now: phase, what exists, what is decided, what was accepted before the gate, risks and where to look next.",
-   "sha256": "44a6249db0ef162d94ec5bd326dbf84cf6d254e3b3970d62ef0d5cb99ea273c5",
+   "sha256": "c5e5b21861bfc11c767cdc0368da42f1e0781d4b804a19020660b017cad26601",
    "defines": [
     "DOC-002"
    ]
@@ -170,7 +170,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "2ddd26672a233487adc25519fe2cc2a1dbfea373270b2d54148ed408ef7fbfdb",
+   "sha256": "e024730f4fc2bb06d6eeef989bca0b7124969d7131f2a5486a23a9ce2eb5b6ad",
    "defines": [
     "DOC-003",
     "TASK-001",
@@ -199,13 +199,13 @@
     "TASK-024",
     "TASK-025",
     "TASK-026",
-    "TASK-027",
     "TASK-028",
     "TASK-029",
     "TASK-030",
     "TASK-031",
     "TASK-032",
-    "TASK-033"
+    "TASK-033",
+    "TASK-034"
    ]
   },
   {
@@ -714,7 +714,7 @@
    ],
    "related": [],
    "summary": "Archived progress for 2026-12. Not loaded by default; search with --include-archive.",
-   "sha256": "f5e90252c2dc759bb8e16c0742591cf1c801541690fe680565bd4433d7e41e5e",
+   "sha256": "8e65d360b10e2e10a30db941844bcf438b6c6509209164d1db5b493864488119",
    "defines": [
     "PROG-001",
     "PROG-002",
@@ -736,7 +736,8 @@
     "PROG-018",
     "PROG-019",
     "PROG-020",
-    "PROG-021"
+    "PROG-021",
+    "PROG-022"
    ]
   },
   {
@@ -765,6 +766,25 @@
     "Q-008",
     "Q-009",
     "Q-010"
+   ]
+  },
+  {
+   "path": "docs/archive/tasks/TASKS-2026.md",
+   "id": "ARC-TASKS-2026",
+   "title": "Archived tasks, 2026",
+   "type": "archive",
+   "status": "archived",
+   "owner": "gmem",
+   "date": "2026-12-07",
+   "updated": "",
+   "tags": [
+    "area/memory"
+   ],
+   "related": [],
+   "summary": "Archived tasks for 2026. Not loaded by default; search with --include-archive.",
+   "sha256": "f0f51fe1b0e1b83a0ccdcf3e7dfda67f42aa0bb60ab38cc8ce364089996be728",
+   "defines": [
+    "TASK-027"
    ]
   },
   {
@@ -1258,7 +1278,7 @@
     "SPEC-006"
    ],
    "summary": "Local store, outbox, the scope-based sync protocol, offline capability by phase, local Keeps and device-to-device exchange.",
-   "sha256": "a478488c1b6aa2e6160175df192f7df301e016e92d8597e000990ab0048c8027",
+   "sha256": "0815af6370cf677353d2667d3ababd555760dfd966800763cc7c2ce282f6e569",
    "defines": [
     "REQ-045",
     "REQ-046",

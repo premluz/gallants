@@ -2,12 +2,16 @@
 // appearance, scans each with axe for WCAG 2.2 AA, checks installability and starts the
 // app with the network off. Prints a JSON report; throws (non-zero exit) on any failure.
 // Run `pnpm run build` first.
+
+import { startLocalKeep } from "@gallants/keep/testing";
 import { type Browser, chromium, type Page } from "playwright";
 import { preview } from "vite";
+import { KEEP_PATH, ORDER_ROOT_KEY } from "../src/order.ts";
 import {
   offerOffline,
   registerOffline,
   restoreEvidence,
+  syncWhenOnline,
 } from "./offlineFlows.ts";
 import { OUT_DIR, scanAll, VIEWPORT, WCAG_TAGS } from "./screenScans.ts";
 
@@ -53,6 +57,7 @@ async function offlineStart(browser: Browser, url: string) {
   await page.screenshot({ path: `${OUT_DIR}offline-start.png` });
   const offer = await offerOffline(page, WCAG_TAGS);
   const { phrase, ...registration } = await registerOffline(page, WCAG_TAGS);
+  const sync = await syncWhenOnline(page, context);
   const video = page.video();
   await context.close();
   if (video === null) throw new Error("the offline context recorded no video");
@@ -67,15 +72,22 @@ async function offlineStart(browser: Browser, url: string) {
     startedOffline: isNetworkCut && servedByWorker,
     offer,
     registration,
+    sync,
     phrase,
     video: OFFLINE_VIDEO,
   };
 }
 
 async function main() {
+  // An in-memory Keep behind the app's own origin, where a deployment's proxy puts it.
+  const keep = await startLocalKeep(ORDER_ROOT_KEY);
+  const toKeep = {
+    target: keep.url,
+    rewrite: (path: string) => path.slice(KEEP_PATH.length),
+  };
   const server = await preview({
     root: APP_ROOT,
-    preview: { port: PORT, strictPort: true },
+    preview: { port: PORT, strictPort: true, proxy: { [KEEP_PATH]: toKeep } },
   });
   const url = server.resolvedUrls?.local[0];
   if (url === undefined) throw new Error("vite preview reported no local URL");
@@ -109,15 +121,18 @@ async function main() {
       offline.registration.violations.length > 0 ||
       restore.wrongPhraseRefusals !== 1 ||
       restore.accountAfterReload !== 1 ||
-      restore.violations.length > 0
+      restore.violations.length > 0 ||
+      offline.sync.upToDateOnline !== 1 ||
+      restore.aliasAfterSync !== 1
     ) {
       throw new Error(
-        `EXP-001 evidence failed: ${failures.length} scans with violations, install errors [${offline.installErrors.join(", ")}], started offline: ${offline.startedOffline}, offer: ${JSON.stringify(offline.offer)}, registration: ${JSON.stringify(offline.registration)}, restore: ${JSON.stringify(restore)}`,
+        `EXP-001 evidence failed: ${failures.length} scans with violations, install errors [${offline.installErrors.join(", ")}], started offline: ${offline.startedOffline}, offer: ${JSON.stringify(offline.offer)}, registration: ${JSON.stringify(offline.registration)}, sync: ${JSON.stringify(offline.sync)}, restore: ${JSON.stringify(restore)}, Keep log: ${JSON.stringify(keep.log)}`,
       );
     }
   } finally {
     await browser.close();
     await server.close();
+    keep.close();
   }
 }
 

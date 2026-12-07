@@ -113,6 +113,9 @@ importers:
       '@axe-core/playwright':
         specifier: 4.14.1
         version: 4.14.1(playwright-core@1.65.2)
+      '@gallants/keep':
+        specifier: workspace:*
+        version: link:../keep
       '@types/react':
         specifier: 19.3.3
         version: 19.3.3

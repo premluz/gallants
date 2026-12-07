@@ -4,6 +4,7 @@ import {
   personaScopeOf,
 } from "@gallants/protocol";
 import type { RootSecretVault } from "../platform/rootSecretVault.ts";
+import type { SyncSummary } from "../store/messages.ts";
 import type { StoreClient } from "../store/storeClient.ts";
 import { firstProfileEvent, randomId } from "./firstProfile.ts";
 import {
@@ -26,12 +27,19 @@ export interface AccountService {
   /** Seals a new root secret on this device. Refuses when an account exists. */
   create(rootSecret: Hex): Promise<void>;
   saveFirstProfile(input: RegistrationInput): Promise<Account>;
+  /** One exchange with the Keep, then the account as the device now holds it. */
+  /**
+   * `isRetry` sends postponed events at once: for a sync the member asked for or the
+   * returning network caused, not for a timer.
+   */
+  sync(isRetry: boolean): Promise<{ summary: SyncSummary; account: Account }>;
 }
 
 export interface AccountDeps {
   vault: RootSecretVault;
   openStore: () => Promise<StoreClient>;
   now: () => number;
+  keepUrl: string;
 }
 
 export function createAccountService(deps: AccountDeps): AccountService {
@@ -71,6 +79,19 @@ export function createAccountService(deps: AccountDeps): AccountService {
       });
       await (await opened()).record(event);
       return accountOf(rootSecret);
+    },
+    async sync(isRetry) {
+      const rootSecret = await deps.vault.open();
+      // Only the masked persona has anything to exchange until the named one gets a
+      // profile; each persona will say its own hello, so the Keep sees no link (REQ-034).
+      const { masked } = derivePersonaKeys(rootSecret);
+      const summary = await (await opened()).sync({
+        keep: deps.keepUrl,
+        identity: masked,
+        scopes: [personaScopeOf(masked.publicKey)],
+        isRetry,
+      });
+      return { summary, account: await accountOf(rootSecret) };
     },
   };
 }

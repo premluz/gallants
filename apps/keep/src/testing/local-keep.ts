@@ -1,0 +1,42 @@
+import { once } from "node:events";
+import type { Hex } from "@gallants/protocol";
+import { Keep } from "../keep.ts";
+import { openNodeDriver } from "../node-driver.ts";
+import { createKeepServer } from "../server.ts";
+import { sqliteStorage } from "../storage/sqlite-storage.ts";
+
+const LOOPBACK = "127.0.0.1";
+
+export interface LocalKeep {
+  url: string;
+  /** What the Keep logged: one line per request it answered with an error. */
+  log: readonly string[];
+  close(): void;
+}
+
+/**
+ * An in-memory Keep on a free loopback port, for tests and evidence runs of clients
+ * that live outside this package. Nothing is kept after `close`.
+ */
+export async function startLocalKeep(root: Hex): Promise<LocalKeep> {
+  const keep = await Keep.open(sqliteStorage(openNodeDriver(":memory:")), root);
+  const log: string[] = [];
+  const server = createKeepServer(keep, {
+    log: (line) => log.push(line),
+    now: Date.now,
+  });
+  server.listen(0, LOOPBACK);
+  await once(server, "listening");
+  const address = server.address();
+  if (address === null || typeof address === "string") {
+    throw new Error("the local Keep is not listening on a TCP port");
+  }
+  return {
+    url: `http://${LOOPBACK}:${address.port}`,
+    log,
+    close: () => {
+      server.close();
+      server.closeAllConnections();
+    },
+  };
+}

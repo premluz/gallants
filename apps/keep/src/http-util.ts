@@ -5,6 +5,7 @@ export const MAX_BODY_BYTES = 4 * 1024 * 1024;
 
 export const STATUS = {
   ok: 200,
+  noContent: 204,
   badRequest: 400,
   unauthorized: 401,
   forbidden: 403,
@@ -12,6 +13,26 @@ export const STATUS = {
   tooLarge: 413,
   internal: 500,
 } as const;
+
+const PREFLIGHT_MAX_AGE_SECONDS = 600;
+
+/**
+ * Devices call the Keep from another origin: the web app's, or the local one of the
+ * mobile shell. A session is a bearer token the client attaches itself, never a
+ * cookie, so a page on any origin gains nothing it could not do with its own keys.
+ */
+export const CORS_HEADERS = {
+  "access-control-allow-origin": "*",
+  "access-control-allow-methods": "GET, POST",
+  "access-control-allow-headers": "authorization, content-type",
+  "access-control-max-age": String(PREFLIGHT_MAX_AGE_SECONDS),
+} as const;
+
+/** Answers the browser's question before a cross-origin request; no session needed. */
+export function sendPreflight(response: ServerResponse): void {
+  response.writeHead(STATUS.noContent, CORS_HEADERS);
+  response.end();
+}
 
 export class HttpError extends Error {
   readonly status: number;
@@ -49,7 +70,10 @@ export function send(
   status: number,
   body: unknown,
 ): void {
-  response.writeHead(status, { "content-type": "application/json" });
+  response.writeHead(status, {
+    ...CORS_HEADERS,
+    "content-type": "application/json",
+  });
   response.end(JSON.stringify(body));
 }
 

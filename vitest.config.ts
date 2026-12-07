@@ -59,6 +59,8 @@ export default defineConfig({
         optimizeDeps: { exclude: [SQLITE_WASM] },
         test: {
           name: "browser-opfs",
+          // Starts a local Keep for the web app's sync test and provides its address.
+          globalSetup: ["apps/web/src/store/testing/keepSetup.ts"],
           include: [
             `packages/store/${BROWSER_TESTS}`,
             // The web app's store worker opens the same OPFS database (TASK-033).

@@ -1,4 +1,4 @@
-import { ORDER_ROOT_KEY, STORE_FILENAME } from "../order.ts";
+import { keepUrl, ORDER_ROOT_KEY, STORE_FILENAME } from "../order.ts";
 import { createWebVault } from "../platform/rootSecretVault.ts";
 import { openStoreClient } from "../store/storeClient.ts";
 import { type AccountService, createAccountService } from "./accountService.ts";
@@ -12,6 +12,7 @@ export function accountService(): AccountService {
     openStore: () =>
       openStoreClient({ filename: STORE_FILENAME, root: ORDER_ROOT_KEY }),
     now: Date.now,
+    keepUrl: keepUrl(),
   });
   return service;
 }

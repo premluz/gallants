@@ -51,6 +51,14 @@ function postpone(db: SqlDriver, ids: readonly string[], now: number): void {
 export type DrainResult = { sent: number; failed: Error | null };
 
 /**
+ * Makes every waiting event due at once: the network came back, or the member asked.
+ * The attempt counts stay, so a Keep that is still down is not hammered afterwards.
+ */
+export function makeDue(db: SqlDriver): void {
+  db.run("update outbox set next_at = 0");
+}
+
+/**
  * Sends due events in batches until the outbox is empty or the Keep cannot be reached.
  * A failed batch is postponed with backoff and the error returned, never dropped.
  */

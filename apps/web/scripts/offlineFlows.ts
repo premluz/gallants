@@ -1,7 +1,7 @@
 // What a member does with the network off, for the EXP-001 evidence run. Every state
 // reached is scanned like the other screens.
 import AxeBuilder from "@axe-core/playwright";
-import type { Browser, Page } from "playwright";
+import type { Browser, BrowserContext, Page } from "playwright";
 
 const ALIAS = "Wren of Larkmere";
 const PHRASE_WORDS = 24;
@@ -122,6 +122,23 @@ async function restoreOnCleanDevice(
   };
 }
 
+const UNREACHABLE = /Could not reach your Keep/;
+const UP_TO_DATE = "Up to date with your Keep.";
+
+/**
+ * TASK-034: with the network off the screen says the Keep was not reached; with it
+ * back, one sync brings the device up to date.
+ */
+export async function syncWhenOnline(page: Page, context: BrowserContext) {
+  await page.getByText(UNREACHABLE).waitFor();
+  const unreachableOffline = await page.getByText(UNREACHABLE).count();
+  await context.setOffline(false);
+  await page.getByRole("button", { name: "Sync now", exact: true }).click();
+  const upToDate = page.getByText(UP_TO_DATE, { exact: true });
+  await upToDate.waitFor();
+  return { unreachableOffline, upToDateOnline: await upToDate.count() };
+}
+
 /** A second browser profile: nothing of the first device's storage exists in it. */
 export async function restoreEvidence(
   browser: Browser,
@@ -138,7 +155,12 @@ export async function restoreEvidence(
     );
     await context.setOffline(true);
     await page.reload();
-    return await restoreOnCleanDevice(page, phrase, options.tags);
+    const restored = await restoreOnCleanDevice(page, phrase, options.tags);
+    // TEST-005, phrase path: once the Keep is in reach the history is back.
+    const synced = await syncWhenOnline(page, context);
+    const alias = page.getByRole("heading", { name: ALIAS, exact: true });
+    await alias.waitFor();
+    return { ...restored, ...synced, aliasAfterSync: await alias.count() };
   } finally {
     await context.close();
   }
