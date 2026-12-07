@@ -79,14 +79,37 @@ test("a postponed event waits out its backoff unless a retry is asked for", asyn
     pull: async () => ({ events: [], cursor: "0", more: false, lineage: "a" }),
   };
 
-  expect((await store.sync(transport, [])).failed).not.toBeNull();
+  expect((await store.sync(transport, [CIRCLE])).failed).not.toBeNull();
   isDown = false;
-  expect((await store.sync(transport, [])).pushed.sent).toBe(0);
+  expect((await store.sync(transport, [CIRCLE])).pushed.sent).toBe(0);
   expect(store.status().waiting).toBe(1);
 
   store.retryNow();
-  expect((await store.sync(transport, [])).pushed.sent).toBe(1);
+  expect((await store.sync(transport, [CIRCLE])).pushed.sent).toBe(1);
   expect(pushes).toEqual([1]);
+  expect(store.status().waiting).toBe(0);
+});
+
+test("a sync sends only the events of its own scopes; the rest keep waiting", async () => {
+  const store = new LocalStore(await openMemoryDriver(), ROOT.publicKey);
+  store.record(request);
+  const pushed: string[] = [];
+  const transport: KeepTransport = {
+    keep: "test",
+    push: async (events) => {
+      pushed.push(...events.map((event) => event.header.scope));
+      return events.map((event) => ({ id: event.id, status: "accepted" }));
+    },
+    pull: async () => ({ events: [], cursor: "0", more: false, lineage: "a" }),
+  };
+
+  // REQ-034: another persona's session must not carry this scope's events.
+  const other = await store.sync(transport, ["persona:elsewhere"]);
+  expect(other.pushed.sent).toBe(0);
+  expect(store.status().waiting).toBe(1);
+
+  expect((await store.sync(transport, [CIRCLE])).pushed.sent).toBe(1);
+  expect(pushed).toEqual([CIRCLE]);
   expect(store.status().waiting).toBe(0);
 });
 

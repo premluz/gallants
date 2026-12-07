@@ -108,6 +108,7 @@ export function RegistrationFlow(props: RegistrationFlowProps) {
       <Heading level={2}>{COPY.register.heading}</Heading>
       <Text>{COPY.register.intro}</Text>
       <RegistrationForm
+        kind="masked"
         initial={step.draft}
         submitLabel={COPY.register.next}
         // The secret is made here and lives only in memory until the phrase is confirmed.

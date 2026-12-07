@@ -201,8 +201,8 @@ automatically.
 - status: in_progress
 - phase: r1
 - owner: agent (Fable 5.2); started before TASK-013 closed, as its web part is done and the rest waits for the mobile shell
-- note: Slices done: TASK-035 (editing), TASK-036 (availability). Still open: the named
-  persona's profile (REQ-070), the craft list as events (REQ-066, REQ-067), a map or place search
+- note: Slices done: TASK-035 (editing), TASK-036 (availability), TASK-037 (the named
+  persona's profile; TEST-006 waits for Circles). Still open: the craft list as events (REQ-066, REQ-067), a map or place search
   (REQ-068), trust marks (REQ-071), roster search (REQ-072, needs TASK-015).
 - depends: TASK-013
 - implements: SPEC-007
@@ -328,20 +328,6 @@ automatically.
   protocol package. The web app does not sync yet; it passes the pool to `LocalStore`
   when it does (r1).
 
-### TASK-030: Registration flow on the web
-- status: done
-- phase: r1
-- owner: agent (Fable 5.2)
-- depends: TASK-028, TASK-033
-- implements: REQ-031, REQ-033, REQ-065, part of TASK-013
-- acceptance:
-  - [x] With the network off a new member gives an alias, a craft and an area and lands in their profile (PROG-035)
-  - [x] Both personas exist and the first profile events are signed and kept in the local store (PROG-035)
-  - [x] The flow passes the WCAG 2.2 AA scan and `astryx doctor`, and says what happens offline (PROG-035)
-- evidence: PROG-035
-- note: Crafts and places are short invented lists until TASK-014. The Order's founding
-  key is a development constant (Q-018). One tab at a time: a second tab cannot open the store.
-
 ### TASK-031: Vault in the mobile shell
 - status: todo
 - phase: r1
@@ -419,3 +405,20 @@ automatically.
 - evidence: PROG-039
 - note: Choices are in SPEC-007. Masked persona only. When "available now" lapses and
   what hours the parts of a day mean are open (Q-019).
+
+### TASK-037: The named persona's coat of arms
+- status: done
+- phase: r1
+- owner: agent (Fable 5.2)
+- depends: TASK-036
+- implements: REQ-070, REQ-033, part of REQ-034, part of TASK-014
+- acceptance:
+  - [x] With the network off a member gives a real name and gets a second coat of arms, kept after a reload; the first one is unchanged (PROG-040)
+  - [x] Each persona's events are signed by its own key in its own scope, and no event or sync request of one carries the other's key (PROG-040)
+  - [x] A sync sends each persona's events only in that persona's own session (PROG-040)
+  - [x] After a sync a device restored from the phrase shows both coats of arms (PROG-040)
+  - [x] The new screens pass the WCAG 2.2 AA scan and `astryx doctor` (PROG-040)
+- evidence: PROG-040
+- note: Choices are in SPEC-007 and SPEC-005. This is the part of REQ-070 that one
+  device can show. TEST-006 itself (a second member watching data and traffic in a
+  shared Circle) needs Circles (TASK-015) and is not run.

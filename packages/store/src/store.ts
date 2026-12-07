@@ -130,7 +130,7 @@ export class LocalStore {
     transport: KeepTransport,
     scopes: readonly string[],
   ): Promise<Pass> {
-    const pushed = await drainOutbox(this.db, transport, this.now);
+    const pushed = await drainOutbox(this.db, transport, scopes, this.now);
     this.models.invalidate(rejectedScopes(this.db));
     const report: Pass = {
       pushed,

@@ -1,13 +1,31 @@
 // The inputs and lookups the registration form and the coat of arms editor share.
 import { Selector } from "@astryxdesign/core/Selector";
 import { TextInput } from "@astryxdesign/core/TextInput";
-import { AREA_PRECISION, encodeCell } from "@gallants/protocol";
+import {
+  AREA_PRECISION,
+  encodeCell,
+  type PersonaKind,
+} from "@gallants/protocol";
 import { aliasProblem, CRAFT_LEVELS } from "../account/profileFields.ts";
 import { COPY } from "../copy.ts";
 import { CRAFT_GROUPS, CRAFTS, PLACES } from "../fixtures.ts";
 
 const copy = COPY.register;
-const ALIAS_MESSAGES = { empty: copy.aliasEmpty, too_long: copy.aliasTooLong };
+// What a persona is called: an alias under the visor, the real name with it up.
+const DISPLAY_NAME = {
+  masked: {
+    label: copy.alias,
+    description: copy.aliasDescription,
+    autoComplete: "nickname",
+    messages: { empty: copy.aliasEmpty, too_long: copy.aliasTooLong },
+  },
+  named: {
+    label: copy.name,
+    description: copy.nameDescription,
+    autoComplete: "name",
+    messages: { empty: copy.nameEmpty, too_long: copy.aliasTooLong },
+  },
+} as const;
 
 type Option = { value: string; label: string };
 
@@ -55,25 +73,22 @@ export function fieldError(message: string) {
   return { type: "error", message } as const;
 }
 
-interface AliasFieldProps {
+interface DisplayNameFieldProps {
+  kind: PersonaKind;
   value: string;
   showProblems: boolean;
   onChange: (alias: string) => void;
 }
 
-export function AliasField({ value, showProblems, onChange }: AliasFieldProps) {
+export function DisplayNameField(props: DisplayNameFieldProps) {
+  const { kind, value, showProblems, onChange } = props;
+  const { messages, ...texts } = DISPLAY_NAME[kind];
   const problem = showProblems ? aliasProblem(value) : null;
-  const shared = {
-    label: copy.alias,
-    description: copy.aliasDescription,
-    value,
-    onChange,
-    autoComplete: "nickname",
-  };
+  const shared = { ...texts, value, onChange };
   return problem === null ? (
     <TextInput {...shared} />
   ) : (
-    <TextInput {...shared} status={fieldError(ALIAS_MESSAGES[problem])} />
+    <TextInput {...shared} status={fieldError(messages[problem])} />
   );
 }
 

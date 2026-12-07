@@ -7,6 +7,7 @@ import { Icon } from "@astryxdesign/core/Icon";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { Selector } from "@astryxdesign/core/Selector";
 import { VStack } from "@astryxdesign/core/VStack";
+import type { PersonaKind } from "@gallants/protocol";
 import { useState } from "react";
 import {
   aliasProblem,
@@ -16,11 +17,11 @@ import {
 } from "../account/profileFields.ts";
 import { COPY } from "../copy.ts";
 import {
-  AliasField,
   Choice,
   cellOfPlace,
   craftLabel,
   craftSections,
+  DisplayNameField,
   LEVEL_OPTIONS,
   PLACE_OPTIONS,
   placeOfCell,
@@ -98,13 +99,14 @@ function CraftRows({ crafts, showProblems, onChange }: CraftRowsProps) {
 }
 
 interface CoatOfArmsEditorProps {
+  kind: PersonaKind;
   profile: ProfileSummary;
   onSave: (wanted: ProfileChange) => Promise<void>;
   onCancel: () => void;
 }
 
 export function CoatOfArmsEditor(props: CoatOfArmsEditorProps) {
-  const { profile, onSave, onCancel } = props;
+  const { kind, profile, onSave, onCancel } = props;
   const [draft, setDraft] = useState<Draft>({
     alias: profile.alias,
     placeId: placeOfCell(profile.cell),
@@ -125,7 +127,8 @@ export function CoatOfArmsEditor(props: CoatOfArmsEditorProps) {
         <Banner status="error" title={copy.noCrafts} collapsible={false} />
       )}
       <FormLayout defaultOptionality="required">
-        <AliasField
+        <DisplayNameField
+          kind={kind}
           value={draft.alias}
           showProblems={showProblems}
           onChange={(alias) => set({ alias })}

@@ -106,7 +106,13 @@ Needed to sync the web app with a Keep; open to review at TASK-012 and TASK-024.
   browser reports the network back, and when the member asks. These make postponed
   events due at once. While something is unsent it also looks again every five
   seconds, quietly, leaving the outbox's backoff in charge of resending.
-- Each persona says its own `hello`. Only the masked persona syncs today.
+- Each persona says its own `hello` and syncs only its own scope (TASK-037). The named
+  persona syncs even before it has a profile, because a restored device cannot know yet
+  whether it has one. The two exchanges follow each other from the same address, so the
+  Keep can tie them: the stated limit of stage D0 (SPEC-004).
+- A sync sends only the waiting events of the scopes it was asked for. A session
+  belongs to one persona, and carrying another persona's events in it would link the
+  two at the Keep (REQ-034). Events of other scopes keep waiting for their own sync.
 
 ## Known risks to test
 

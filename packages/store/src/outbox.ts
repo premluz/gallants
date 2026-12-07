@@ -15,12 +15,22 @@ export function backoffMs(attempts: number): number {
 
 type Due = { id: string; event: SignedEvent };
 
-/** Creation order overall, which keeps creation order per entity (REQ-047). */
-function dueBatch(db: SqlDriver, now: number): Due[] {
+/**
+ * Creation order overall, which keeps creation order per entity (REQ-047). Only events
+ * of the given scopes: a session belongs to one persona, and sending it another
+ * persona's events would show the Keep that one device holds both (REQ-034).
+ */
+function dueBatch(
+  db: SqlDriver,
+  scopes: readonly string[],
+  now: number,
+): Due[] {
+  if (scopes.length === 0) return [];
   const rows = db.all(
     `select o.event_id, e.body from outbox o join events e on e.id = o.event_id
-     where o.next_at <= ? order by o.seq limit ?`,
-    [now, BACKOFF.batchSize],
+     where o.next_at <= ? and e.scope in (${scopes.map(() => "?").join(", ")})
+     order by o.seq limit ?`,
+    [now, ...scopes, BACKOFF.batchSize],
   );
   return rows.map((row) => {
     const id = text(row, "event_id");
@@ -59,17 +69,19 @@ export function makeDue(db: SqlDriver): void {
 }
 
 /**
- * Sends due events in batches until the outbox is empty or the Keep cannot be reached.
- * A failed batch is postponed with backoff and the error returned, never dropped.
+ * Sends the due events of these scopes in batches until none is left or the Keep cannot
+ * be reached. A failed batch is postponed with backoff and the error returned, never
+ * dropped.
  */
 export async function drainOutbox(
   db: SqlDriver,
   transport: KeepTransport,
+  scopes: readonly string[],
   now: () => number,
 ): Promise<DrainResult> {
   let sent = 0;
   for (;;) {
-    const batch = dueBatch(db, now());
+    const batch = dueBatch(db, scopes, now());
     if (batch.length === 0) return { sent, failed: null };
     try {
       settle(db, await transport.push(batch.map((due) => due.event)));

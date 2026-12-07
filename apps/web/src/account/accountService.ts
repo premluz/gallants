@@ -2,6 +2,7 @@ import {
   derivePersonaKeys,
   EVENT,
   type Hex,
+  type PersonaKind,
   personaScopeOf,
 } from "@gallants/protocol";
 import type { RootSecretVault } from "../platform/rootSecretVault.ts";
@@ -13,6 +14,7 @@ import {
   availabilityFields,
   summarizeAvailability,
 } from "./availabilityFields.ts";
+import { syncPersonas } from "./personaSync.ts";
 import {
   PROFILE_VISIBILITY,
   type ProfileFields,
@@ -28,30 +30,38 @@ import {
   summarize,
 } from "./profileFields.ts";
 
-/** Public keys only: private keys stay behind the vault (REQ-030). */
-export interface Account {
-  named: Hex;
-  masked: Hex;
-  /** Null when the keys exist but the first coat of arms was never saved. */
+/** One persona as this device holds it. Public key only: private keys stay behind the vault (REQ-030). */
+export interface Persona {
+  key: Hex;
+  /** Null until this persona's first coat of arms is saved. */
   profile: ProfileSummary | null;
   /** Read from the same profile; nothing set until the member sets it. */
   availability: Availability;
 }
+
+/** Each persona has its own profile and history; nothing is shared between them (REQ-070). */
+export type Account = Readonly<Record<PersonaKind, Persona>>;
 
 export interface AccountService {
   /** Null when this device holds no account. */
   load(): Promise<Account | null>;
   /** Seals a new root secret on this device. Refuses when an account exists. */
   create(rootSecret: Hex): Promise<void>;
-  saveFirstProfile(input: RegistrationInput): Promise<Account>;
+  saveFirstProfile(
+    kind: PersonaKind,
+    input: RegistrationInput,
+  ): Promise<Account>;
   /** Writes what differs from the stored coat of arms; nothing when nothing does. */
-  changeProfile(wanted: ProfileChange): Promise<Account>;
+  changeProfile(kind: PersonaKind, wanted: ProfileChange): Promise<Account>;
   /** One switch or the weekly pattern (REQ-069); nothing is written when nothing differs. */
-  changeAvailability(change: AvailabilityChange): Promise<Account>;
-  /** One exchange with the Keep, then the account as the device now holds it. */
+  changeAvailability(
+    kind: PersonaKind,
+    change: AvailabilityChange,
+  ): Promise<Account>;
   /**
-   * `isRetry` sends postponed events at once: for a sync the member asked for or the
-   * returning network caused, not for a timer.
+   * One exchange with the Keep per persona, then the account as the device now holds
+   * it. `isRetry` sends postponed events at once: for a sync the member asked for or
+   * the returning network caused, not for a timer.
    */
   sync(isRetry: boolean): Promise<{ summary: SyncSummary; account: Account }>;
 }
@@ -73,29 +83,35 @@ export function createAccountService(deps: AccountDeps): AccountService {
     return store;
   };
 
-  async function accountOf(rootSecret: Hex): Promise<Account> {
-    const { named, masked } = derivePersonaKeys(rootSecret);
-    const stored = await (await opened()).profile(
-      personaScopeOf(masked.publicKey),
-      masked.publicKey,
-    );
+  async function personaOf(kind: PersonaKind, key: Hex): Promise<Persona> {
+    const stored = await (await opened()).profile(personaScopeOf(key), key);
     const fields = stored === null || stored.removed ? null : stored.fields;
     return {
-      named: named.publicKey,
-      masked: masked.publicKey,
-      profile: fields === null ? null : summarize(fields),
+      key,
+      profile: fields === null ? null : summarize(kind, fields),
       availability: summarizeAvailability(fields ?? {}),
     };
   }
 
-  /** Signs and keeps one change to the masked persona's profile. */
-  async function write(change: ProfileFields): Promise<Account> {
+  async function accountOf(rootSecret: Hex): Promise<Account> {
+    const keys = derivePersonaKeys(rootSecret);
+    return {
+      masked: await personaOf("masked", keys.masked.publicKey),
+      named: await personaOf("named", keys.named.publicKey),
+    };
+  }
+
+  /** Signs and keeps one change to one persona's profile. */
+  async function write(
+    kind: PersonaKind,
+    change: ProfileFields,
+  ): Promise<Account> {
     const rootSecret = await deps.vault.open();
-    const { masked } = derivePersonaKeys(rootSecret);
-    const scope = personaScopeOf(masked.publicKey);
+    const { publicKey } = derivePersonaKeys(rootSecret)[kind];
+    const scope = personaScopeOf(publicKey);
     const store = await opened();
-    const head = await store.head(scope, EVENT.profileSet, masked.publicKey);
-    const event = profileEvent(rootSecret, change, {
+    const head = await store.head(scope, EVENT.profileSet, publicKey);
+    const event = profileEvent({ rootSecret, kind }, change, {
       now: deps.now(),
       salt: randomId(),
       entity: head.latest?.entity ?? randomId(),
@@ -107,16 +123,23 @@ export function createAccountService(deps: AccountDeps): AccountService {
   }
 
   /** The account as stored, for a change that needs a coat of arms to change. */
-  async function current() {
+  async function current(kind: PersonaKind) {
     const account = await accountOf(await deps.vault.open());
-    if (account.profile === null) {
-      throw new Error("Account: there is no coat of arms to change yet");
+    const { profile } = account[kind];
+    if (profile === null) {
+      throw new Error(
+        `Account: the ${kind} persona has no coat of arms to change yet`,
+      );
     }
-    return { account, profile: account.profile };
+    return { account, profile };
   }
 
-  const writeIfAny = (account: Account, change: ProfileFields) =>
-    Object.keys(change.fields).length === 0 ? account : write(change);
+  const writeIfAny = (
+    kind: PersonaKind,
+    account: Account,
+    change: ProfileFields,
+  ) =>
+    Object.keys(change.fields).length === 0 ? account : write(kind, change);
 
   return {
     async load() {
@@ -124,33 +147,32 @@ export function createAccountService(deps: AccountDeps): AccountService {
       return accountOf(await deps.vault.open());
     },
     create: (rootSecret) => deps.vault.seal(rootSecret),
-    saveFirstProfile: (input) =>
-      write({ fields: registrationFields(input), visibility: coatOfArms }),
-    async changeProfile(wanted) {
-      const { account, profile } = await current();
-      const fields = changedFields(profile, wanted);
-      return writeIfAny(account, { fields, visibility: coatOfArms });
+    saveFirstProfile: (kind, input) =>
+      write(kind, {
+        fields: registrationFields(kind, input),
+        visibility: coatOfArms,
+      }),
+    async changeProfile(kind, wanted) {
+      const { account, profile } = await current(kind);
+      const fields = changedFields(kind, profile, wanted);
+      return writeIfAny(kind, account, { fields, visibility: coatOfArms });
     },
-    async changeAvailability(change) {
-      const { account } = await current();
+    async changeAvailability(kind, change) {
+      const { account } = await current(kind);
       const fields = availabilityFields(
-        account.availability,
+        account[kind].availability,
         change,
         deps.now(),
       );
-      return writeIfAny(account, { fields, visibility: availability });
+      return writeIfAny(kind, account, { fields, visibility: availability });
     },
     async sync(isRetry) {
       const rootSecret = await deps.vault.open();
-      // Only the masked persona has anything to exchange until the named one gets a
-      // profile; each persona will say its own hello, so the Keep sees no link (REQ-034).
-      const { masked } = derivePersonaKeys(rootSecret);
-      const summary = await (await opened()).sync({
-        keep: deps.keepUrl,
-        identity: masked,
-        scopes: [personaScopeOf(masked.publicKey)],
-        isRetry,
-      });
+      const summary = await syncPersonas(
+        await opened(),
+        derivePersonaKeys(rootSecret),
+        { keep: deps.keepUrl, isRetry },
+      );
       return { summary, account: await accountOf(rootSecret) };
     },
   };

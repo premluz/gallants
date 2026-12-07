@@ -3,9 +3,10 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Browser, BrowserContext, Page } from "playwright";
 import { availabilityShown } from "./availabilityFlows.ts";
+import { namedShown } from "./personaFlows.ts";
 import { EDITED_CRAFT } from "./profileFlows.ts";
 
-const ALIAS = "Wren of Larkmere";
+export const ALIAS = "Wren of Larkmere";
 const PHRASE_WORDS = 24;
 const PHRASE_WORD = /^\d+\. [a-z]+$/;
 const NUMBERING = /^\d+\. /;
@@ -171,6 +172,8 @@ export async function restoreEvidence(
       editedCraftAfterSync: await edited.count(),
       // TASK-036: so do the availability events, which only Marshals and the member read.
       availabilityAfterSync: await availabilityShown(page),
+      // TASK-037: the named persona's own session brought its coat of arms back too.
+      namedAfterSync: await namedShown(page),
     };
   } finally {
     await context.close();

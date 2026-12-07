@@ -1,15 +1,25 @@
 // How the registration answers are written into a `profile.set` event (SPEC-007). The
 // payload is a map of text fields merged last-write-wins per field, so each craft is its
 // own field: changing one level later never overwrites another craft.
+import type { PersonaKind } from "@gallants/protocol";
+
 export const CRAFT_LEVELS = ["learning", "capable", "expert"] as const;
 export type CraftLevel = (typeof CRAFT_LEVELS)[number];
 
 export const ALIAS_FIELD = "alias";
+export const NAME_FIELD = "name";
+// What a persona is called travels under a different field on each (SPEC-007): the
+// masked one has an alias, the named one a real name.
+const DISPLAY_NAME_FIELD: Readonly<Record<PersonaKind, string>> = {
+  masked: ALIAS_FIELD,
+  named: NAME_FIELD,
+};
 export const AREA_FIELD = "area";
 export const CRAFT_FIELD_PREFIX = "craft:";
 export const ALIAS_MAX_LENGTH = 40;
 
 export interface RegistrationInput {
+  /** What the persona is called: an alias when masked, the real name when named. */
   alias: string;
   craft: string;
   level: CraftLevel;
@@ -36,9 +46,10 @@ export function aliasProblem(alias: string): AliasProblem | null {
   return null;
 }
 
-export function registrationFields(input: RegistrationInput): {
-  [name: string]: string;
-} {
+export function registrationFields(
+  kind: PersonaKind,
+  input: RegistrationInput,
+): { [name: string]: string } {
   const problem = aliasProblem(input.alias);
   if (problem !== null) {
     throw new Error(`Registration: the alias is ${problem}`);
@@ -47,18 +58,21 @@ export function registrationFields(input: RegistrationInput): {
     throw new Error("Registration: a craft and an area are required");
   }
   return {
-    [ALIAS_FIELD]: input.alias.trim(),
+    [DISPLAY_NAME_FIELD[kind]]: input.alias.trim(),
     [AREA_FIELD]: input.cell,
     [CRAFT_FIELD_PREFIX + input.craft]: input.level,
   };
 }
 
-export function summarize(fields: {
-  readonly [name: string]: string;
-}): ProfileSummary {
-  const alias = fields[ALIAS_FIELD];
+export function summarize(
+  kind: PersonaKind,
+  fields: { readonly [name: string]: string },
+): ProfileSummary {
+  const alias = fields[DISPLAY_NAME_FIELD[kind]];
   if (alias === undefined) {
-    throw new Error("Profile: the stored profile has no alias");
+    throw new Error(
+      `Profile: the stored profile has no ${DISPLAY_NAME_FIELD[kind]}`,
+    );
   }
   const crafts = Object.entries(fields).flatMap(([name, level]) =>
     name.startsWith(CRAFT_FIELD_PREFIX) && isCraftLevel(level)
@@ -75,9 +89,12 @@ export interface ProfileChange {
   crafts: readonly { craft: string; level: CraftLevel }[];
 }
 
-function fieldsOf(profile: ProfileSummary): { [name: string]: string } {
+function fieldsOf(
+  kind: PersonaKind,
+  profile: ProfileSummary,
+): { [name: string]: string } {
   const fields: { [name: string]: string } = {
-    [ALIAS_FIELD]: profile.alias.trim(),
+    [DISPLAY_NAME_FIELD[kind]]: profile.alias.trim(),
   };
   if (profile.cell !== null) fields[AREA_FIELD] = profile.cell;
   for (const { craft, level } of profile.crafts) {
@@ -100,12 +117,13 @@ const NO_LEVEL = "";
 
 /** Only the fields that differ, so an edit never rewrites what it did not touch. */
 export function changedFields(
+  kind: PersonaKind,
   current: ProfileSummary,
   wanted: ProfileChange,
 ): { [name: string]: string } {
   check(wanted);
-  const before = fieldsOf(current);
-  const after = fieldsOf(wanted);
+  const before = fieldsOf(kind, current);
+  const after = fieldsOf(kind, wanted);
   for (const name of Object.keys(before)) {
     if (!(name in after)) after[name] = NO_LEVEL;
   }

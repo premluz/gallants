@@ -1,6 +1,7 @@
 import { Button } from "@astryxdesign/core/Button";
 import { FormLayout } from "@astryxdesign/core/FormLayout";
 import { HStack } from "@astryxdesign/core/HStack";
+import type { PersonaKind } from "@gallants/protocol";
 import { useState } from "react";
 import {
   aliasProblem,
@@ -9,10 +10,10 @@ import {
 } from "../account/profileFields.ts";
 import { COPY } from "../copy.ts";
 import {
-  AliasField,
   Choice,
   cellOfPlace,
   craftSections,
+  DisplayNameField,
   LEVEL_OPTIONS,
   PLACE_OPTIONS,
 } from "./profileInputs.tsx";
@@ -43,16 +44,18 @@ function inputOf(draft: RegistrationDraft): RegistrationInput | null {
 }
 
 interface FieldsProps {
+  kind: PersonaKind;
   draft: RegistrationDraft;
   showProblems: boolean;
   onChange: (change: Partial<RegistrationDraft>) => void;
 }
 
 function Fields(props: FieldsProps) {
-  const { draft, showProblems, onChange } = props;
+  const { kind, draft, showProblems, onChange } = props;
   return (
     <FormLayout defaultOptionality="required">
-      <AliasField
+      <DisplayNameField
+        kind={kind}
         value={draft.alias}
         showProblems={showProblems}
         onChange={(alias) => onChange({ alias })}
@@ -87,6 +90,8 @@ function Fields(props: FieldsProps) {
 }
 
 interface RegistrationFormProps {
+  /** Whose first coat of arms this is: it decides what the name field asks for. */
+  kind: PersonaKind;
   initial: RegistrationDraft;
   submitLabel: string;
   onSubmit: (input: RegistrationInput, draft: RegistrationDraft) => void;
@@ -103,6 +108,7 @@ export function RegistrationForm(props: RegistrationFormProps) {
   return (
     <>
       <Fields
+        kind={props.kind}
         draft={draft}
         showProblems={showProblems}
         onChange={(change) =>

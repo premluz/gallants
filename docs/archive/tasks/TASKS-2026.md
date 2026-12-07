@@ -52,3 +52,17 @@ Moved here by `tools/gmem.py archive`. IDs stay valid. Do not edit.
   browser run shows the flow ends with an account on the clean device. History returns
   with the first sync (TASK-034, PROG-037).
 
+### TASK-030: Registration flow on the web
+- status: done
+- phase: r1
+- owner: agent (Fable 5.2)
+- depends: TASK-028, TASK-033
+- implements: REQ-031, REQ-033, REQ-065, part of TASK-013
+- acceptance:
+  - [x] With the network off a new member gives an alias, a craft and an area and lands in their profile (PROG-035)
+  - [x] Both personas exist and the first profile events are signed and kept in the local store (PROG-035)
+  - [x] The flow passes the WCAG 2.2 AA scan and `astryx doctor`, and says what happens offline (PROG-035)
+- evidence: PROG-035
+- note: Crafts and places are short invented lists until TASK-014. The Order's founding
+  key is a development constant (Q-018). One tab at a time: a second tab cannot open the store.
+

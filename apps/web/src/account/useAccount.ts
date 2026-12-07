@@ -1,4 +1,4 @@
-import type { Hex } from "@gallants/protocol";
+import type { Hex, PersonaKind } from "@gallants/protocol";
 import { useCallback, useEffect, useState } from "react";
 import type { SyncSummary } from "../store/messages.ts";
 import type { Account, AccountService } from "./accountService.ts";
@@ -96,7 +96,7 @@ export function useAccount(service: AccountService) {
     async (input: RegistrationInput, rootSecret: Hex | null) => {
       await change(async () => {
         if (rootSecret !== null) await service.create(rootSecret);
-        return service.saveFirstProfile(input);
+        return service.saveFirstProfile("masked", input);
       });
       // A new account syncs when it appears; a save on an existing one syncs here.
       if (rootSecret === null) await syncNow(true);
@@ -113,13 +113,19 @@ export function useAccount(service: AccountService) {
     [change, syncNow],
   );
   const edit = useCallback(
-    (wanted: ProfileChange) =>
-      changeAndSync(() => service.changeProfile(wanted)),
+    (kind: PersonaKind, wanted: ProfileChange) =>
+      changeAndSync(() => service.changeProfile(kind, wanted)),
     [service, changeAndSync],
   );
   const setAvailability = useCallback(
-    (wanted: AvailabilityChange) =>
-      changeAndSync(() => service.changeAvailability(wanted)),
+    (kind: PersonaKind, wanted: AvailabilityChange) =>
+      changeAndSync(() => service.changeAvailability(kind, wanted)),
+    [service, changeAndSync],
+  );
+  /** The member gives a real name: the named persona gets its first coat of arms. */
+  const raiseVisor = useCallback(
+    (input: RegistrationInput) =>
+      changeAndSync(() => service.saveFirstProfile("named", input)),
     [service, changeAndSync],
   );
 
@@ -133,5 +139,14 @@ export function useAccount(service: AccountService) {
     [service, change],
   );
 
-  return { state, sync, save, edit, setAvailability, restore, syncNow };
+  return {
+    state,
+    sync,
+    save,
+    edit,
+    setAvailability,
+    raiseVisor,
+    restore,
+    syncNow,
+  };
 }

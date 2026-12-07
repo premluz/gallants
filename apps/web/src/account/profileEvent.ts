@@ -3,6 +3,7 @@ import {
   derivePersonaKeys,
   EVENT,
   type Hex,
+  type PersonaKind,
   personaScopeOf,
   type SignedEvent,
 } from "@gallants/protocol";
@@ -40,20 +41,20 @@ export interface EventSeed {
 }
 
 /**
- * A change to the masked persona's profile: the alias belongs to that persona
- * (SPEC-007); the named one gets its profile when the member gives a real name.
+ * A change to one persona's profile, signed by that persona's key in its own scope, so
+ * nothing in it names the other persona (REQ-034, REQ-070).
  * Pure: the caller supplies the clock and the random values.
  */
 export function profileEvent(
-  rootSecret: Hex,
+  persona: { rootSecret: Hex; kind: PersonaKind },
   { fields, visibility }: ProfileFields,
   seed: EventSeed,
 ): SignedEvent {
-  const { masked } = derivePersonaKeys(rootSecret);
+  const keys = derivePersonaKeys(persona.rootSecret)[persona.kind];
   return createEvent(
     {
       type: EVENT.profileSet,
-      scope: personaScopeOf(masked.publicKey),
+      scope: personaScopeOf(keys.publicKey),
       entity: seed.entity,
       auth: null,
       lamport: seed.lamport,
@@ -62,6 +63,6 @@ export function profileEvent(
       visibility,
       payload: { fields: { ...fields }, salt: seed.salt },
     },
-    masked.secretKey,
+    keys.secretKey,
   );
 }

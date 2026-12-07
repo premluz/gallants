@@ -124,6 +124,19 @@ Added in TASK-036 (availability, REQ-069):
   as one event holding only the days that changed. A value a reader does not understand
   reads as unset.
 
+Added in TASK-037 (the named persona, REQ-070):
+
+- The named persona's profile is its own `profile.set` chain: signed by the named key,
+  in the named persona's scope, with its own entity, clock and parents. Nothing in it
+  refers to the masked persona, and the reverse.
+- Its display name is the field `name` (the real name); the masked persona's stays
+  `alias`. Crafts, area and availability use the same fields on both.
+- The member creates it by giving a real name, a craft and an area ("raise your
+  visor"). Nothing is copied from the masked profile: identical details on both would
+  help someone link them, and the interface says so.
+- How others are to know that a persona is the named one, beyond its profile carrying
+  `name`, is not decided here; REQ-039 will need it (TASK-015, TASK-018).
+
 ## Offline
 
 All profile edits work offline and sync later. Roster search runs on the local store.

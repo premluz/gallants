@@ -23,12 +23,22 @@ export const COPY = {
     area: "Area",
     visor: "Visor",
     visorDown: "Down: masked",
+    visorUp: "Up: named",
     keptHere:
       "Kept on this device, and it works offline. Your Circle will see it after you join one.",
     unfinishedHeading: "Finish your coat of arms",
     unfinishedIntro:
       "Your keys are on this device, but it holds no coat of arms. If you restored from your recovery phrase, your history returns when this device can reach your Keep. Until then you can fill it in again.",
     save: "Save my coat of arms",
+  },
+  visor: {
+    label: "Which coat of arms to show",
+    down: "Visor down",
+    up: "Visor up",
+    raiseHeading: "Raise your visor",
+    raiseIntro:
+      "With your visor up you act under your real name, which sensitive Calls for Aid require. It is a second, separate coat of arms: nothing shows other Gallants that it and your alias belong to one person. Picking the same unusual crafts and area on both could still let someone guess.",
+    save: "Save my named coat of arms",
   },
   editor: {
     open: "Edit coat of arms",
@@ -83,6 +93,9 @@ export const COPY = {
       "The name other Gallants see while your visor is down. It need not be your real name.",
     aliasEmpty: "Choose an alias.",
     aliasTooLong: "Use 40 characters or fewer.",
+    name: "Real name",
+    nameDescription: "The name other Gallants see while your visor is up.",
+    nameEmpty: "Enter your name.",
     craft: "Your first craft",
     craftMissing: "Pick a craft.",
     level: "How well you know it",

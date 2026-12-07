@@ -12,11 +12,13 @@ import {
   setAvailabilityOffline,
 } from "./availabilityFlows.ts";
 import {
+  ALIAS,
   offerOffline,
   registerOffline,
   restoreEvidence,
   syncWhenOnline,
 } from "./offlineFlows.ts";
+import { raiseVisorOffline } from "./personaFlows.ts";
 import { editOffline } from "./profileFlows.ts";
 import { OUT_DIR, scanAll, VIEWPORT, WCAG_TAGS } from "./screenScans.ts";
 
@@ -64,6 +66,7 @@ async function offlineStart(browser: Browser, url: string) {
   const { phrase, ...registration } = await registerOffline(page, WCAG_TAGS);
   const edit = await editOffline(page, WCAG_TAGS);
   const availability = await setAvailabilityOffline(page, WCAG_TAGS);
+  const named = await raiseVisorOffline(page, WCAG_TAGS, ALIAS);
   const sync = await syncWhenOnline(page, context);
   const video = page.video();
   await context.close();
@@ -81,6 +84,7 @@ async function offlineStart(browser: Browser, url: string) {
     registration,
     edit,
     availability,
+    named,
     sync,
     phrase,
     video: OFFLINE_VIDEO,
@@ -140,10 +144,16 @@ async function main() {
       restore.editedCraftAfterSync !== 1 ||
       !isAvailabilityKept(offline.availability.afterReload) ||
       offline.availability.violations.length > 0 ||
-      !isAvailabilityKept(restore.availabilityAfterSync)
+      !isAvailabilityKept(restore.availabilityAfterSync) ||
+      offline.named.namedAfterReload !== 1 ||
+      offline.named.nameOnMasked !== 0 ||
+      offline.named.aliasOnNamed !== 0 ||
+      offline.named.isNamedAvailableNow ||
+      offline.named.violations.length > 0 ||
+      restore.namedAfterSync !== 1
     ) {
       throw new Error(
-        `EXP-001 evidence failed: ${failures.length} scans with violations, install errors [${offline.installErrors.join(", ")}], started offline: ${offline.startedOffline}, offer: ${JSON.stringify(offline.offer)}, registration: ${JSON.stringify(offline.registration)}, edit: ${JSON.stringify(offline.edit)}, availability: ${JSON.stringify(offline.availability)}, sync: ${JSON.stringify(offline.sync)}, restore: ${JSON.stringify(restore)}, Keep log: ${JSON.stringify(keep.log)}`,
+        `EXP-001 evidence failed: ${failures.length} scans with violations, install errors [${offline.installErrors.join(", ")}], started offline: ${offline.startedOffline}, offer: ${JSON.stringify(offline.offer)}, registration: ${JSON.stringify(offline.registration)}, edit: ${JSON.stringify(offline.edit)}, availability: ${JSON.stringify(offline.availability)}, named: ${JSON.stringify(offline.named)}, sync: ${JSON.stringify(offline.sync)}, restore: ${JSON.stringify(restore)}, Keep log: ${JSON.stringify(keep.log)}`,
       );
     }
   } finally {

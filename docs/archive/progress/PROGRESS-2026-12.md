@@ -489,3 +489,20 @@ New tests: `restore.test.ts` (lineage change triggers re-push) and `failover.tes
 (down address skipped, refusal not). `pnpm run check` passes (112 tests). Not shown:
 a second provider, real latency, object content in the restore, sizing and cost.
 
+## PROG-025 (2026-12-06) TASK-010: load at the REQ-006 scale, sizing and cost
+
+Task: TASK-010 (EXP-005). Agent: Opus 5.5. Owner chose Hetzner (FACT-034).
+
+Done: `pnpm --filter @gallants/keep run load [seconds]` brings up the stack from a
+checkout of HEAD, seeds 200 open Calls, runs a burst of 2,000 members and a steady
+phase of 20 Marshals and 200 polling members, samples `docker stats`, and wipes the
+stack. Hetzner prices were read from its pages.
+
+Verified: FACT-035: steady use is light (5 to 30 % of one core); the all-at-once burst
+saturates the single-threaded Keep for 89 s and times out 0.7 % of pulls, which retry.
+Estimate about 9.50 EUR a month for one CX33 with IPv4. Fixed on the way: Vitest picked
+up the experiment's checkouts in `.exp005/` (now excluded; one commit had gone in with
+that gate red), and deleting the second Colima machine reset the Docker context (exp005
+now restores it). `pnpm run check` passes (112 tests). Not done on real Hetzner servers:
+that needs the owner's account.
+
