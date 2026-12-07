@@ -1,20 +1,20 @@
 ---
 id: ADR-018
 type: adr
-status: proposed
+status: accepted
 owner: architect
 date: 2026-12-07
 summary: The recovery bundle is the root secret sealed with AES-256-GCM under a scrypt key from a passphrase and a recovery name; the Keep finds it by a derived locator, with no account entry.
 tags: [area/security, area/identity, area/privacy, phase/r1]
-related: [ADR-003, ADR-016, ADR-017, SPEC-004, REQ-032, REQ-034, TASK-032, FACT-040, FACT-041, Q-020]
+related: [ADR-003, ADR-016, ADR-017, SPEC-004, REQ-032, REQ-034, TASK-032, FACT-040, FACT-041, FACT-043, Q-020]
 ---
 
 # ADR-018: The recovery bundle
 
 ## Status
 
-Proposed by the architect on 2026-12-07 for TASK-032. Not a decision until the owner
-accepts it. Adds to ADR-016; supersedes nothing.
+Proposed by the architect on 2026-12-07 for TASK-032 and accepted by the owner the
+same day (FACT-043). Adds to ADR-016; supersedes nothing.
 
 ## Context
 

@@ -47,6 +47,33 @@
     "named_public_key": "4470eca73d22381abcc5af4d39dd05b5b88365c372c7955685ae6989916ed3bf",
     "masked_public_key": "5c0bc06f57525f1c29bfb7a6e7a5783bf79c0e816c200b72d8a1de4d0324a1b0"
   },
+  "bundle": {
+    "passphrase": "Lantern orchard pebble ﬁve",
+    "recovery_name": "  Wren of Hollow ",
+    "at": 1800000000000,
+    "nonce": "a1a1a1a1a1a1a1a1a1a1a1a1",
+    "root_secret": "3333333333333333333333333333333333333333333333333333333333333333",
+    "stretched": "2532119197e392051ed70e68cc434191942313e796cd9d00ab93d187453d74478ccf08690d9d6e4ab94532e145a542546bb5bc73344ce4c1d1defe0eda9e1068",
+    "locator": "0ba3c59aa5fa7fa2f795b8b7a3608fcb70380d59469a426956499ebc53625669",
+    "sealing_key": "860054486447d7b376a835f31d4bec3f64e2057faa4c8c027d9541b6cff40185",
+    "signing_public_key": "b6a51eebc6e6cf8df19219494435bee61d654c077902c4cbaeeb83994293f33b",
+    "write": {
+      "version": 1,
+      "locator": "0ba3c59aa5fa7fa2f795b8b7a3608fcb70380d59469a426956499ebc53625669",
+      "key": "b6a51eebc6e6cf8df19219494435bee61d654c077902c4cbaeeb83994293f33b",
+      "at": 1800000000000,
+      "nonce": "a1a1a1a1a1a1a1a1a1a1a1a1",
+      "sealed": "a81840864adda4ac4e5a50a641b55d60d7b52f2810c7d0d0918336e860f3a61f12ca20b3db31d8bc8557daf89e37ae01",
+      "sig": "9972812d92581cb2ac0139438edccd368a3f69f8f2446afda48b2d912c9788866c9f493f1dee11d1fd44089f1dd668c57c06e0a1066ddf3ac33dfc50fa562d0d"
+    },
+    "delete": {
+      "version": 1,
+      "locator": "0ba3c59aa5fa7fa2f795b8b7a3608fcb70380d59469a426956499ebc53625669",
+      "key": "b6a51eebc6e6cf8df19219494435bee61d654c077902c4cbaeeb83994293f33b",
+      "at": 1800000000001,
+      "sig": "3337445d822e70ef02f1c0986717cd5aa56be2a5858a21535abe914ca096a8043678f2afb87e18d19a7416c1a094842c87c25e506143fa79c92a253212df9f03"
+    }
+  },
   "event": {
     "secret_key": "0505050505050505050505050505050505050505050505050505050505050505",
     "canonical_header": "{\"auth\":null,\"author\":\"6e7a1cdd29b0b78fd13af4c5598feff4ef2a97166e3ca6f2e4fbfccd80505bf1\",\"created_at\":0,\"entity\":\"fdbf9ef586fc384827cd243aab7bcc30\",\"lamport\":1,\"parents\":[],\"payload_enc\":\"none\",\"payload_hash\":\"6b3579af165f5ca9d069cd1bce96ab1fdf957c9ca056a9fdc537e9de2372a003\",\"scope\":\"circle:c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1\",\"type\":\"report.submitted\",\"v\":1,\"visibility\":\"circle\"}",

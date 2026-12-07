@@ -33,6 +33,11 @@ export interface KeepStorage {
   /** Files the event and returns its position in the scope. */
   insert(event: StoredEvent): Promise<number>;
   page(scope: string, after: number, limit: number): Promise<Positioned[]>;
+  /** A recovery bundle's signed write as JSON (ADR-018); null when none is filed. */
+  bundle(locator: string): Promise<string | null>;
+  /** Files the bundle under its locator, replacing what was there. */
+  putBundle(locator: string, body: string): Promise<void>;
+  removeBundle(locator: string): Promise<void>;
   /** Circles the persona wrote to or was granted a role in (`grantType` events). */
   circlesOf(persona: string, grantType: string): Promise<string[]>;
   close(): Promise<void>;

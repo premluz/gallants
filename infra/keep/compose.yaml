@@ -28,6 +28,8 @@ services:
       KEEP_PORT: "8080"
       KEEP_ROOT: ${KEEP_ROOT:?set KEEP_ROOT to the Order's root public key}
       KEEP_DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@db:5432/keep
+      # Bundle lookups are limited per client address, which only the proxy knows.
+      KEEP_TRUST_PROXY: "1"
     depends_on:
       db:
         condition: service_healthy

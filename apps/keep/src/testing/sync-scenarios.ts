@@ -5,6 +5,7 @@ import { parseEvent, type SignedEvent } from "@gallants/protocol";
 import { DARA } from "@gallants/protocol/testing";
 import { HttpTransport, LocalStore } from "@gallants/store";
 import { openMemoryDriver } from "@gallants/store/wasm";
+import { bundleScenario } from "./bundle-scenario.ts";
 import { startCuttingProxy } from "./cutting-proxy.ts";
 import { syncUntilSettled } from "./harness.ts";
 import {
@@ -155,4 +156,5 @@ export const SCENARIOS = {
   "TEST-007": test007,
   "TEST-008": test008,
   "TEST-009": test009,
+  BUNDLE: bundleScenario,
 };

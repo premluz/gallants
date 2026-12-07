@@ -7,6 +7,22 @@ export {
 } from "./batch/checked.ts";
 export { answerVerify, PooledVerifier, type VerifyPort } from "./batch/pool.ts";
 export {
+  BUNDLE_VERSION,
+  type BundleDelete,
+  type BundleWrite,
+  bundleDelete,
+  openBundle,
+  parseBundleDelete,
+  parseBundleWrite,
+  sealBundle,
+} from "./bundle.ts";
+export {
+  type BundleKeys,
+  deriveBundleKeys,
+  isPassphraseLongEnough,
+  MIN_PASSPHRASE_LENGTH,
+} from "./bundleKeys.ts";
+export {
   canonicalize,
   isJson,
   type Json,

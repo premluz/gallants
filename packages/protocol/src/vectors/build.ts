@@ -1,3 +1,6 @@
+import { bytesToHex } from "@noble/hashes/utils.js";
+import { bundleDelete, sealBundleWithNonce } from "../bundle.ts";
+import { bundleKeysFrom, stretchPassphrase } from "../bundleKeys.ts";
 import { canonicalize, type Json } from "../canonical.ts";
 import { derivePersonaKeys, sha256Hex } from "../crypto.ts";
 import { withoutPayload } from "../redaction.ts";
@@ -29,6 +32,35 @@ function personaVectors(): Json {
     root_secret: ROOT_SECRET,
     named_public_key: named.publicKey,
     masked_public_key: masked.publicKey,
+  };
+}
+
+const BUNDLE_INPUT = {
+  passphrase: "Lantern orchard pebble \ufb01ve",
+  recovery_name: "  Wren of Hollow ",
+  at: 1800000000000,
+  nonce: "a1".repeat(12),
+} as const;
+const NO_PROGRESS = () => undefined;
+
+/** ADR-018. The passphrase holds a ligature, so NFKC normalization is exercised. */
+async function bundleVectors(): Promise<Json> {
+  const { passphrase, recovery_name, at, nonce } = BUNDLE_INPUT;
+  const stretched = await stretchPassphrase(
+    passphrase,
+    recovery_name,
+    NO_PROGRESS,
+  );
+  const keys = bundleKeysFrom(stretched);
+  return {
+    ...BUNDLE_INPUT,
+    root_secret: ROOT_SECRET,
+    stretched: bytesToHex(stretched),
+    locator: keys.locator,
+    sealing_key: keys.sealingKey,
+    signing_public_key: keys.signing.publicKey,
+    write: { ...(await sealBundleWithNonce(ROOT_SECRET, keys, at, nonce)) },
+    delete: { ...bundleDelete(keys, at + 1) },
   };
 }
 
@@ -68,12 +100,13 @@ function scenarioVector(): Json {
 }
 
 /** Everything a second implementation needs to check itself against this one. */
-export function buildVectors(): Json {
+export async function buildVectors(): Promise<Json> {
   return {
     format: 1,
     note: "Hex is lowercase. Hashes are SHA-256 of the UTF-8 canonical text. All people are invented.",
     canonical: canonicalVectors(),
     personas: personaVectors(),
+    bundle: await bundleVectors(),
     event: eventVectors(),
     scenario: scenarioVector(),
   };

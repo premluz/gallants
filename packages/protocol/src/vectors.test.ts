@@ -4,8 +4,8 @@ import { buildVectors } from "./vectors/build.ts";
 import { scenarioEvents } from "./vectors/scenario.ts";
 import { verifyEvent } from "./verify.ts";
 
-test("the published test vectors match what this implementation produces", () => {
-  expect(published).toEqual(buildVectors());
+test("the published test vectors match what this implementation produces", async () => {
+  expect(published).toEqual(await buildVectors());
 });
 
 test("every scenario event in the vectors is valid or a preserved unknown type", () => {

@@ -518,3 +518,13 @@ source only). Re-verify any fact older than 90 days before relying on it for a d
   has no dependencies, draws codes (SVG among others) and reads them from camera frames
   through `qr/dom.js`, and is MIT or Apache-2.0. Its README claims no audit and reports
   decoding 58% of a photo test set. Camera access needs HTTPS. Used in ADR-019, Q-020.
+
+### FACT-043: The owner accepts ADR-018, the recovery bundle, 2026-12-07
+- status: current
+- source: Prez, "Accept ADR-018, go ahead with the bundle", in the agent session of
+  2026-12-07, after being told what the bundle needs and what it costs
+- retrieved: 2026-12-07
+- confidence: high
+- note: ADR-019 (a second device by two codes) and Q-020 (the QR library) were not
+  answered and stay open. The phone measurement of the derivation that ADR-018 asks for
+  before release is still owed.

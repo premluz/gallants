@@ -18,6 +18,7 @@ const SCHEMA: readonly string[] = [
   "create index if not exists keep_events_type on keep_events (scope, type)",
   "create index if not exists keep_events_author on keep_events (author)",
   "create table if not exists keep_meta (key text primary key, value text not null)",
+  "create table if not exists keep_bundles (locator text primary key, body text not null)",
 ];
 
 /**
@@ -73,6 +74,18 @@ export function postgresStorage(url: string): KeepStorage {
           where scope = ${scope} and seq > ${after}
           order by keep_events.seq limit ${limit}`
       ).map((row) => ({ seq: position(row), body: text(row, "body") })),
+    bundle: async (locator) => {
+      const [row] =
+        await sql`select body from keep_bundles where locator = ${locator}`;
+      return row === undefined ? null : text(row, "body");
+    },
+    putBundle: async (locator, body) => {
+      await sql`insert into keep_bundles (locator, body) values (${locator}, ${body})
+        on conflict (locator) do update set body = excluded.body`;
+    },
+    removeBundle: async (locator) => {
+      await sql`delete from keep_bundles where locator = ${locator}`;
+    },
     circlesOf: async (persona, grantType) =>
       (
         await sql`select distinct scope from keep_events

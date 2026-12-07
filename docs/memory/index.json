@@ -663,7 +663,7 @@
    "id": "ADR-018",
    "title": "ADR-018: The recovery bundle",
    "type": "adr",
-   "status": "proposed",
+   "status": "accepted",
    "owner": "architect",
    "date": "2026-12-07",
    "updated": "",
@@ -683,10 +683,11 @@
     "TASK-032",
     "FACT-040",
     "FACT-041",
+    "FACT-043",
     "Q-020"
    ],
    "summary": "The recovery bundle is the root secret sealed with AES-256-GCM under a scrypt key from a passphrase and a recovery name; the Keep finds it by a derived locator, with no account entry.",
-   "sha256": "49df20e38498b839ba87fc98fd6243d752defe1650a32eaaabfab4fac5f26b18",
+   "sha256": "f5fabb0000db508b5e2e02fcd29359c974c5ed381d0975b9942db009e3df67fd",
    "defines": [
     "ADR-018"
    ]
@@ -964,7 +965,7 @@
     "ADR-005"
    ],
    "summary": "Verified findings with source, retrieval date and confidence. Only facts with provenance belong here.",
-   "sha256": "4c15374f1477d22ad161f9eb43f58c0974de298cf693931eedd5bb66591f907f",
+   "sha256": "dea6baf57ba4bbb4912dd1075f9952568d9f07302c85710f7ba5222b2d408130",
    "defines": [
     "DOC-010",
     "FACT-001",
@@ -1005,7 +1006,8 @@
     "FACT-039",
     "FACT-040",
     "FACT-041",
-    "FACT-042"
+    "FACT-042",
+    "FACT-043"
    ]
   },
   {

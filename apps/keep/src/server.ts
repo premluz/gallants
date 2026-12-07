@@ -1,5 +1,11 @@
 import { createServer, type IncomingMessage, type Server } from "node:http";
 import {
+  BUNDLE_ROUTES,
+  type BundleContext,
+  bundleRoute,
+  LookupLimit,
+} from "./bundleRoutes.ts";
+import {
   HttpError,
   readJson,
   STATUS,
@@ -14,7 +20,7 @@ import { attachSubscriptions } from "./subscribe.ts";
 const CURSOR = /^\d+$/;
 const BEARER = /^Bearer ([0-9a-f]+)$/;
 
-type Context = { keep: Keep; sessions: Sessions };
+type Context = { keep: Keep; sessions: Sessions } & BundleContext;
 
 function sessionOf(context: Context, request: IncomingMessage): Session {
   const match = BEARER.exec(request.headers.authorization ?? "");
@@ -84,6 +90,8 @@ async function route(
     return { challenge: context.sessions.challenge() };
   if (where === "POST /hello") return hello(context, request);
   if (where === "GET /pull") return pull(context, request, url);
+  if (BUNDLE_ROUTES.has(where))
+    return bundleRoute(context, request, where, url);
   if (where === "POST /push") {
     sessionOf(context, request);
     const body = await readJson(request);
@@ -94,14 +102,28 @@ async function route(
   throw new HttpError(STATUS.notFound, `no route ${where}`);
 }
 
+export interface KeepServerOptions {
+  log: (line: string) => void;
+  now: () => number;
+  /** True only behind a proxy that sets X-Forwarded-For (the Compose stack). */
+  trustProxy?: boolean;
+}
+
 /**
- * The SPEC-005 endpoints: hello, push and pull over HTTP, subscribe over WebSocket.
+ * The SPEC-005 endpoints: hello, push and pull over HTTP, subscribe over WebSocket;
+ * and the recovery bundles of ADR-018, which need no session.
  */
 export function createKeepServer(
   keep: Keep,
-  options: { log: (line: string) => void; now: () => number },
+  options: KeepServerOptions,
 ): Server {
-  const context: Context = { keep, sessions: new Sessions(options.now) };
+  const context: Context = {
+    keep,
+    sessions: new Sessions(options.now),
+    bundles: keep.bundles,
+    lookups: new LookupLimit(options.now),
+    trustProxy: options.trustProxy ?? false,
+  };
   const server = createServer((request, response) => {
     if (request.method === "OPTIONS") {
       sendPreflight(response);

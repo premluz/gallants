@@ -17,6 +17,7 @@ const SCHEMA: readonly string[] = [
   "create index if not exists keep_events_type on keep_events (scope, type)",
   "create index if not exists keep_events_author on keep_events (author)",
   "create table if not exists keep_meta (key text primary key, value text not null)",
+  "create table if not exists keep_bundles (locator text primary key, body text not null)",
 ];
 
 /** Keep storage on any SQLite driver: Node.js's for tests, WebAssembly in sync tests. */
@@ -75,6 +76,21 @@ export function sqliteStorage(db: SqlDriver): KeepStorage {
           [scope, after, limit],
         )
         .map((row) => ({ seq: integer(row, "seq"), body: text(row, "body") })),
+    bundle: async (locator) => {
+      const [row] = db.all("select body from keep_bundles where locator = ?", [
+        locator,
+      ]);
+      return row === undefined ? null : text(row, "body");
+    },
+    putBundle: async (locator, body) => {
+      db.run(
+        "insert into keep_bundles (locator, body) values (?, ?) on conflict (locator) do update set body = excluded.body",
+        [locator, body],
+      );
+    },
+    removeBundle: async (locator) => {
+      db.run("delete from keep_bundles where locator = ?", [locator]);
+    },
     circlesOf: async (persona, grantType) =>
       db
         .all(

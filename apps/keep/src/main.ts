@@ -44,5 +44,7 @@ const keep = await Keep.open(storage(), required("KEEP_ROOT"), verifier);
 const server = createKeepServer(keep, {
   log: (line) => console.error(line),
   now: Date.now,
+  // Set by the Compose stack, where Caddy is the only way in.
+  trustProxy: process.env.KEEP_TRUST_PROXY === "1",
 });
 server.listen(port, () => console.error(`Keep listening on port ${port}`));

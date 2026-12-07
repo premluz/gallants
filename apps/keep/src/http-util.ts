@@ -10,7 +10,9 @@ export const STATUS = {
   unauthorized: 401,
   forbidden: 403,
   notFound: 404,
+  conflict: 409,
   tooLarge: 413,
+  tooMany: 429,
   internal: 500,
 } as const;
 

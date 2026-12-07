@@ -9,6 +9,7 @@ import {
   type Verifier,
 } from "@gallants/protocol";
 import type { PullPage, PushOutcome } from "@gallants/store";
+import { BundleShelf } from "./bundles.ts";
 import type { KeepStorage } from "./storage/keep-storage.ts";
 
 export const PAGE_SIZE = 500;
@@ -44,6 +45,8 @@ export class Keep {
   private queue: Promise<unknown> = Promise.resolve();
 
   private readonly verifier: Verifier;
+  /** Recovery bundles (ADR-018), in the same database so a restore brings them back. */
+  readonly bundles: BundleShelf;
 
   private constructor(
     storage: KeepStorage,
@@ -55,6 +58,7 @@ export class Keep {
     this.root = root;
     this.lineage = lineage;
     this.verifier = verifier;
+    this.bundles = new BundleShelf(storage);
   }
 
   /** `verifier` defaults to the calling thread; main.ts passes a VerifierPool. */
