@@ -345,12 +345,13 @@ automatically.
 - depends: TASK-029, TASK-030
 - implements: REQ-032 (b), TEST-005, part of TASK-013
 - acceptance:
-  - [ ] A passphrase-protected bundle on the Keep restores both personas and their history on a new device
+  - [x] A passphrase-protected bundle on the Keep restores both personas and their history on a new device (PROG-043)
   - [ ] A second device is added by scanning a code from the first
-  - [ ] With neither phrase nor bundle the account cannot be restored, and the interface says so
-- note: Proposed, not yet accepted: ADR-018 (the bundle: scrypt and AES-GCM, no new
-  dependency) and ADR-019 (two codes; needs a QR library, Q-020). No feature code until
-  the owner accepts them (PROG-042).
+  - [x] With neither phrase nor bundle the account cannot be restored, and the interface says so (PROG-043)
+- note: ADR-018 accepted (FACT-043) and built (PROG-043). Still open for the bundle:
+  changing the passphrase does not yet delete the old bundle from the web app (ADR-018,
+  decision 6; the Keep supports it), and the phone timing of the derivation. The second
+  device waits on ADR-019 (proposed) and Q-020 (a QR library).
 
 ### TASK-034: The web app syncs with a Keep
 - status: done

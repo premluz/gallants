@@ -16,7 +16,10 @@ const CHOICES = [
   ["Your area", "Millbrook"],
 ] as const;
 
-async function violations(page: Page, tags: string[]): Promise<string[]> {
+export async function violations(
+  page: Page,
+  tags: string[],
+): Promise<string[]> {
   const axe = await new AxeBuilder({ page }).withTags(tags).analyze();
   return axe.violations.map((v) => v.id);
 }
@@ -36,7 +39,7 @@ export async function offerOffline(page: Page, tags: string[]) {
 }
 
 // TASK-030: registering offline, and the coat of arms is still there after a reload.
-async function openCoatOfArms(page: Page) {
+export async function openCoatOfArms(page: Page) {
   await page.getByRole("tab", { name: "Coat of arms", exact: true }).click();
 }
 
@@ -94,7 +97,7 @@ async function restoreOnCleanDevice(
 ) {
   await openCoatOfArms(page);
   await page
-    .getByRole("button", { name: "I have a recovery phrase", exact: true })
+    .getByRole("button", { name: "I already have an account", exact: true })
     .click();
   const field = page.getByRole("textbox", { name: "Recovery phrase" });
   const restore = page.getByRole("button", {

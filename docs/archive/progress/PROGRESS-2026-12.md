@@ -539,3 +539,22 @@ verified in 2,305 ms, persistence granted, 1,000 of 1,000 events reopened, match
 4.1 ms). `phone:serve` answered 200 over HTTPS on localhost and on the network address.
 `pnpm run check` passes (115 tests). No phone has run it yet.
 
+## PROG-028 (2026-12-06) First phone run
+
+Tasks: TASK-008, TASK-009, TASK-011. Agent: Opus 5.5, then Sonnet 5.5; the owner ran
+the page (DOC-016, Part A) on an Android phone.
+
+Done: the phone reached `phone:serve` and its result was saved (FACT-037). The first
+attempt showed "empty response": the address had been opened as plain http on the
+HTTPS port, reproduced with curl (exit 52). It worked once opened as https. A fix that
+redirects plain http to https on the same port is written (`tls-or-redirect.ts`) but not
+yet run, so it is not committed.
+
+Verified: the saved JSON. Verify of 10,000 events missed the budget (7.1 s against 5 s);
+matching met it (p95 12 ms against 1 s). The owner's first paste was the Mac's own
+Chrome tab from a smoke test, not the phone; the file in `docs/evidence/phones/` is the
+phone's, told apart by its user agent and timings.
+
+Not done: an iPhone, other Android browsers, eviction over days, the protocol property
+tests on the phone, the native shell on a device (DOC-016 Part B).
+

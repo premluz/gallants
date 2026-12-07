@@ -1,0 +1,114 @@
+// REQ-032 (b) on the web, after ADR-018: the root secret sealed under the passphrase
+// and filed on the home Keep, and found again with nothing but the passphrase and the
+// recovery name. Storing and finding both need the network; nothing else here does.
+import {
+  type BundleKeys,
+  type BundleWrite,
+  type Hex,
+  isPassphraseLongEnough,
+  MIN_PASSPHRASE_LENGTH,
+  openBundle,
+  parseBundleWrite,
+  sealBundle,
+} from "@gallants/protocol";
+import type { RootSecretVault } from "../platform/rootSecretVault.ts";
+import { isRecord } from "../store/messages.ts";
+
+export interface BundleInput {
+  passphrase: string;
+  recoveryName: string;
+}
+
+export type Derive = (
+  passphrase: string,
+  recoveryName: string,
+  onProgress: (share: number) => void,
+) => Promise<BundleKeys>;
+
+export interface RecoveryBundles {
+  /** Seals this device's root secret and files it on the Keep. */
+  store(input: BundleInput, onProgress: (share: number) => void): Promise<void>;
+  /** The root secret, or null when the Keep holds nothing for this pair. */
+  recover(
+    input: BundleInput,
+    onProgress: (share: number) => void,
+  ): Promise<Hex | null>;
+}
+
+export interface BundleDeps {
+  vault: RootSecretVault;
+  keepUrl: string;
+  now: () => number;
+  derive: Derive;
+  fetch: typeof fetch;
+}
+
+/** The checks the form makes before the slow part; both must hold to store. */
+export function bundleInputProblems(input: BundleInput) {
+  return {
+    isNameMissing: input.recoveryName.trim() === "",
+    isPassphraseShort: !isPassphraseLongEnough(input.passphrase),
+  };
+}
+
+async function answer(response: Response, action: string): Promise<unknown> {
+  const body: unknown = await response.json();
+  if (!response.ok) {
+    const reason = isRecord(body) ? body.error : body;
+    throw new Error(
+      `Keep: ${action} failed with ${response.status}: ${String(reason)}`,
+    );
+  }
+  return body;
+}
+
+export function createRecoveryBundles(deps: BundleDeps): RecoveryBundles {
+  async function filed(locator: Hex): Promise<BundleWrite | null> {
+    const body = await answer(
+      await deps.fetch(`${deps.keepUrl}/bundle?locator=${locator}`),
+      "finding the bundle",
+    );
+    if (!isRecord(body) || body.bundle === null) return null;
+    const bundle = parseBundleWrite(body.bundle);
+    if (bundle === null) {
+      throw new Error("Keep: the bundle it returned is damaged or unsigned");
+    }
+    return bundle;
+  }
+
+  return {
+    async store(input, onProgress) {
+      const { isNameMissing, isPassphraseShort } = bundleInputProblems(input);
+      if (isNameMissing || isPassphraseShort) {
+        throw new Error(
+          `Recovery bundle: needs a recovery name and a passphrase of ${MIN_PASSPHRASE_LENGTH} characters or more`,
+        );
+      }
+      const rootSecret = await deps.vault.open();
+      const keys = await deps.derive(
+        input.passphrase,
+        input.recoveryName,
+        onProgress,
+      );
+      const bundle = await sealBundle(rootSecret, keys, deps.now());
+      await answer(
+        await deps.fetch(`${deps.keepUrl}/bundle`, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(bundle),
+        }),
+        "storing the bundle",
+      );
+    },
+    async recover(input, onProgress) {
+      const keys = await deps.derive(
+        input.passphrase,
+        input.recoveryName,
+        onProgress,
+      );
+      const bundle = await filed(keys.locator);
+      // Filed under this pair's locator and still not opening is damage, not a typo.
+      return bundle === null ? null : openBundle(bundle, keys);
+    },
+  };
+}

@@ -107,7 +107,7 @@ export const COPY = {
       "Only a coarse area a few kilometres wide is stored, never the place you pick.",
     placeMissing: "Pick an area.",
     next: "Continue to the recovery phrase",
-    haveAccount: "I have a recovery phrase",
+    haveAccount: "I already have an account",
   },
   restore: {
     heading: "Restore your account",
@@ -119,12 +119,46 @@ export const COPY = {
       "These are not a recovery phrase. Check each word, the order, and that there are 24.",
     restore: "Restore my account",
     back: "Back",
+    method: "Restore with",
+    byPhrase: "Recovery phrase",
+    byBundle: "Recovery bundle",
+    bundleIntro:
+      "Type the recovery name and passphrase you chose when you stored a recovery bundle. This needs a connection to your Keep.",
+    unsealing: "Unsealing your keys",
+    notFound:
+      "Your Keep holds no bundle for this recovery name and passphrase. Check both, including the spaces in the passphrase.",
+    unreachable:
+      "Your Keep could not be reached. A recovery bundle needs a connection; the recovery phrase works offline.",
+    neither:
+      "Without the recovery phrase or a recovery bundle the account cannot be restored. Nobody holds another way back in, not even your Keep.",
+  },
+  bundle: {
+    heading: "Recovery bundle",
+    intro:
+      "Store a sealed copy of your keys on your Keep. With the recovery name and passphrase, any device can restore your account and both coats of arms, even without your 24 words. Storing needs a connection.",
+    name: "Recovery name",
+    nameDescription:
+      "Any name you will not forget, such as your alias. It is not secret and never leaves this device.",
+    nameMissing: "Give a recovery name.",
+    passphrase: "Passphrase",
+    passphraseDescription:
+      "At least 12 characters. Several unrelated words are easy to remember and hard to guess.",
+    passphraseShort: "Use at least 12 characters.",
+    warningTitle: "Only the passphrase protects the copy",
+    warning:
+      "Whoever runs your Keep can try to guess it. A short or common passphrase can be guessed, and then your account is theirs.",
+    store: "Store on my Keep",
+    sealing: "Sealing your keys",
+    stored:
+      "Stored on your Keep. Keep the recovery name and passphrase somewhere safe.",
+    unreachable:
+      "Your Keep could not be reached, so nothing was stored. Try again when this device is online.",
   },
   phrase: {
     heading: "Write down your recovery phrase",
     warningTitle: "These 24 words are your account",
     warning:
-      "They are shown once and stored nowhere. Anyone who has them can act as you. If you lose this device and the words, the account cannot be restored.",
+      "They are shown once and stored nowhere. Anyone who has them can act as you. If you lose this device and the words, and have stored no recovery bundle, the account cannot be restored.",
     listLabel: "Recovery phrase",
     confirm: "I have written the 24 words down, in order",
     finish: "Create my coat of arms",

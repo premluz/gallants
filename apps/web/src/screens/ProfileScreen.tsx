@@ -18,6 +18,7 @@ import { CraftListContext, useCraftList } from "../account/useCraftList.ts";
 import { COPY } from "../copy.ts";
 import type { SyncSummary } from "../store/messages.ts";
 import { PersonaView } from "./PersonaView.tsx";
+import { RecoveryBundleCard } from "./RecoveryBundleCard.tsx";
 import { RegistrationFlow } from "./RegistrationFlow.tsx";
 import { EMPTY_DRAFT, RegistrationForm } from "./RegistrationForm.tsx";
 
@@ -143,9 +144,17 @@ function Profile(props: ReturnType<typeof useAccount>) {
   if (state.account === null) {
     return <RegistrationFlow onRegister={save} onRestore={restore} />;
   }
-  if (state.account.masked.profile !== null) {
+  const { profile } = state.account.masked;
+  if (profile !== null) {
     return (
-      <Personas account={state.account} actions={actions} syncLine={syncLine} />
+      <VStack gap={6}>
+        <Personas
+          account={state.account}
+          actions={actions}
+          syncLine={syncLine}
+        />
+        <RecoveryBundleCard alias={profile.alias} />
+      </VStack>
     );
   }
   return (

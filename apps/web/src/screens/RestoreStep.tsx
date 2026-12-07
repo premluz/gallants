@@ -1,12 +1,17 @@
 import { Button } from "@astryxdesign/core/Button";
 import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
+import {
+  SegmentedControl,
+  SegmentedControlItem,
+} from "@astryxdesign/core/SegmentedControl";
 import { Text } from "@astryxdesign/core/Text";
 import { TextArea } from "@astryxdesign/core/TextArea";
 import { VStack } from "@astryxdesign/core/VStack";
 import { type Hex, rootSecretFromPhrase } from "@gallants/protocol";
 import { useState } from "react";
 import { COPY } from "../copy.ts";
+import { BundleRestore } from "./BundleRestore.tsx";
 
 const PHRASE_ROWS = 4;
 
@@ -25,7 +30,40 @@ interface RestoreStepProps {
   onRestore: (rootSecret: Hex) => Promise<void>;
 }
 
+type Method = "phrase" | "bundle";
+
+function isMethod(value: string): value is Method {
+  return value === "phrase" || value === "bundle";
+}
+
+/** REQ-032: either way back in, and plain words about there being no third. */
 export function RestoreStep({ onBack, onRestore }: RestoreStepProps) {
+  const copy = COPY.restore;
+  const [method, setMethod] = useState<Method>("phrase");
+  return (
+    <VStack gap={4}>
+      <Heading level={2}>{copy.heading}</Heading>
+      <SegmentedControl
+        label={copy.method}
+        value={method}
+        onChange={(value) => isMethod(value) && setMethod(value)}
+      >
+        <SegmentedControlItem value="phrase" label={copy.byPhrase} />
+        <SegmentedControlItem value="bundle" label={copy.byBundle} />
+      </SegmentedControl>
+      {method === "phrase" ? (
+        <PhraseRestore onBack={onBack} onRestore={onRestore} />
+      ) : (
+        <BundleRestore onBack={onBack} onRestore={onRestore} />
+      )}
+      <Text type="supporting" color="secondary">
+        {copy.neither}
+      </Text>
+    </VStack>
+  );
+}
+
+function PhraseRestore({ onBack, onRestore }: RestoreStepProps) {
   const copy = COPY.restore;
   const [phrase, setPhrase] = useState("");
   const [isRefused, setRefused] = useState(false);
@@ -48,7 +86,6 @@ export function RestoreStep({ onBack, onRestore }: RestoreStepProps) {
   } as const;
   return (
     <VStack gap={4}>
-      <Heading level={2}>{copy.heading}</Heading>
       <Text>{copy.intro}</Text>
       {isRefused ? (
         <TextArea

@@ -11,6 +11,7 @@ import {
   isAvailabilityKept,
   setAvailabilityOffline,
 } from "./availabilityFlows.ts";
+import { bundleRestoreEvidence, storeBundle } from "./bundleFlows.ts";
 import {
   ALIAS,
   offerOffline,
@@ -79,6 +80,7 @@ async function offlineStart(browser: Browser, url: string) {
   const named = await raiseVisorOffline(page, WCAG_TAGS, ALIAS);
   const sync = await syncWhenOnline(page, context);
   const seededCraftAfterSync = await pickSeededCraft(page, SEEDED_CRAFT.label);
+  const bundle = await storeBundle(page, WCAG_TAGS);
   const video = page.video();
   await context.close();
   if (video === null) throw new Error("the offline context recorded no video");
@@ -97,6 +99,7 @@ async function offlineStart(browser: Browser, url: string) {
     availability,
     named,
     sync,
+    bundle,
     isSeededCraftOfferedOffline,
     seededCraftAfterSync,
     phrase,
@@ -126,6 +129,10 @@ async function main() {
       viewport: VIEWPORT,
       tags: WCAG_TAGS,
     });
+    const bundleRestore = await bundleRestoreEvidence(browser, url, {
+      viewport: VIEWPORT,
+      tags: WCAG_TAGS,
+    });
     const report = {
       url,
       viewport: VIEWPORT,
@@ -133,6 +140,7 @@ async function main() {
       scans,
       offline,
       restore,
+      bundleRestore,
     };
     console.log(JSON.stringify(report, null, 2));
     const failures = scans.filter((s) => s.violations.length > 0);
@@ -165,10 +173,18 @@ async function main() {
       offline.named.violations.length > 0 ||
       restore.namedAfterSync !== 1 ||
       offline.isSeededCraftOfferedOffline ||
-      offline.seededCraftAfterSync !== 1
+      offline.seededCraftAfterSync !== 1 ||
+      !offline.bundle.isShortRefused ||
+      offline.bundle.stored !== 1 ||
+      offline.bundle.violations.length > 0 ||
+      bundleRestore.neither !== 1 ||
+      !bundleRestore.isWrongRefused ||
+      bundleRestore.aliasAfterSync !== 1 ||
+      bundleRestore.namedAfterSync !== 1 ||
+      bundleRestore.violations.length > 0
     ) {
       throw new Error(
-        `EXP-001 evidence failed: ${failures.length} scans with violations, install errors [${offline.installErrors.join(", ")}], started offline: ${offline.startedOffline}, offer: ${JSON.stringify(offline.offer)}, registration: ${JSON.stringify(offline.registration)}, edit: ${JSON.stringify(offline.edit)}, availability: ${JSON.stringify(offline.availability)}, named: ${JSON.stringify(offline.named)}, sync: ${JSON.stringify(offline.sync)}, restore: ${JSON.stringify(restore)}, Keep log: ${JSON.stringify(keep.log)}`,
+        `EXP-001 evidence failed: ${failures.length} scans with violations, install errors [${offline.installErrors.join(", ")}], started offline: ${offline.startedOffline}, offer: ${JSON.stringify(offline.offer)}, registration: ${JSON.stringify(offline.registration)}, edit: ${JSON.stringify(offline.edit)}, availability: ${JSON.stringify(offline.availability)}, named: ${JSON.stringify(offline.named)}, sync: ${JSON.stringify(offline.sync)}, restore: ${JSON.stringify(restore)}, bundle: ${JSON.stringify(offline.bundle)}, bundle restore: ${JSON.stringify(bundleRestore)}, Keep log: ${JSON.stringify(keep.log)}`,
       );
     }
   } finally {

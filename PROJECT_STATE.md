@@ -47,7 +47,7 @@ ADR-002 to ADR-011 and ADR-013 to ADR-016, accepted by the owner on 2026-12-06 a
 TASK-012 (FACT-038); the open experiments may still supersede one. In short:
 signed event log, user-held keys with a named and a masked persona, TypeScript monorepo,
 PWA plus Capacitor shell, local SQLite with outbox sync, portable Keep on one EU server,
-staged decentralization D0 to D3. One-line texts are in the generated index.
+staged decentralization D0 to D3; later ADR-017 (FACT-039) and ADR-018 (FACT-043).
 
 ## Active work
 
@@ -70,7 +70,7 @@ TASK-026: devices verify on Web Workers too; desktop 2.7x to 3x faster, phone un
 TASK-027: "Answer the Call" is a clickable placeholder kept on the device; TASK-018 replaces it (PROG-031).
 TASK-011 (location) started early: cell matching measured, no positions leak (PROG-017).
 TASK-012 (gate) stays open for the evidence review, spec statuses and the r1 plan.
-TASK-013, TASK-014 (r1): on the web, registration, phrase restore, sync with a Keep, profile editing, availability, both personas and the Order's craft list work (PROG-032 to PROG-041).
+TASK-013, TASK-014 (r1): on the web, registration, phrase restore, sync with a Keep, profile editing, availability, both personas, the Order's craft list and the recovery bundle work (PROG-032 to PROG-043).
 
 ## Waiting on the owner
 
