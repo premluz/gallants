@@ -38,6 +38,9 @@ test("the reference scenario reduces to the state the rules describe", () => {
   });
   expect(state.reports[LATE_REPORT]?.status).toBe("submitted");
   expect(state.summonses[SUMMONS]?.subject).toBe(DARA.publicKey);
+  expect(state.skills).toEqual({
+    nursing: { fields: { label: "Nursing", regulated: "yes" } },
+  });
   expect(["accepted", "declined"]).toContain(state.summonses[SUMMONS]?.status);
   expect(state.profiles[DARA.publicKey]).toEqual({
     fields: { alias: "Dara", area: "north" },
@@ -50,7 +53,7 @@ test("the reference scenario reduces to the state the rules describe", () => {
       .filter((g) => g.authorized)
       .map((g) => g.role)
       .sort(),
-  ).toEqual(["marshal", "steward", "warden"]);
+  ).toEqual(["marshal", "seneschal", "steward", "warden"]);
   expect(grants.find((g) => g.role === "warden" && g.authorized)?.revoked).toBe(
     true,
   );
@@ -59,6 +62,8 @@ test("the reference scenario reduces to the state the rules describe", () => {
     "superseded",
     "unauthorized",
     "unauthorized",
+    "unauthorized",
+    // The member's entry in the Order's skill list.
     "unauthorized",
     "unknown_type",
   ]);

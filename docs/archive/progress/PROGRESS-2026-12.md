@@ -506,3 +506,18 @@ that gate red), and deleting the second Colima machine reset the Docker context 
 now restores it). `pnpm run check` passes (112 tests). Not done on real Hetzner servers:
 that needs the owner's account.
 
+## PROG-026 (2026-12-06) TASK-025: verification on worker threads
+
+Task: TASK-025, added by owner decision after PROG-025. Agent: Opus 5.5.
+
+Done: `apps/keep/src/verify/`: a `Verifier` seam with an inline default and a
+`VerifierPool` of worker threads (one per core, or `KEEP_VERIFY_THREADS`). The Keep
+verifies a push before taking its push lock, so pushes verify in parallel and pulls are
+not held up; workers answer with small verdicts the main thread checks. A failed worker
+breaks the pool and the Keep exits, for the container to restart it.
+
+Verified: `verify-pool.test.ts`, 3 tests: worker verdicts equal main-thread verdicts on
+120 valid, altered and malformed inputs; a Keep on the pool refuses an altered event; a
+non-verdict answer is refused. Load again (FACT-036): burst 89 s to 21.9 s, no failures.
+`pnpm run check` passes (115 tests).
+

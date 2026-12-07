@@ -56,6 +56,13 @@ These were needed to implement the envelope and are open to review at TASK-012.
 - In the experiment only the author of an event can redact it, and a redaction cannot be
   redacted. Erasure by Wardens and Stewards (REQ-041) is still to be designed.
 - Test vectors for a second implementation: `packages/protocol/vectors/v1.json`.
+- The `skill` entity is written with `skill.set` (TASK-038): a payload of `skill` (the
+  key, lowercase words joined by hyphens) and `fields` (a text map). It counts only when
+  its author cites a grant that allows `manage_order` in the same scope, which today
+  means a Seneschal. Entries merge per field, last write wins, keyed by the skill key
+  and not by entity, so two Seneschals adding one skill meet in one entry. The reducer
+  does not look at the scope's name; the shared list is what the `order` scope reduces
+  to. The vectors gained a Seneschal grant and two skill events.
 
 ## Scopes and visibility
 

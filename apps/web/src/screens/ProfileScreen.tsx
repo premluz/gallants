@@ -14,6 +14,7 @@ import { type ReactNode, useState } from "react";
 import type { Account } from "../account/accountService.ts";
 import { accountService } from "../account/service.ts";
 import { type SyncState, useAccount } from "../account/useAccount.ts";
+import { CraftListContext, useCraftList } from "../account/useCraftList.ts";
 import { COPY } from "../copy.ts";
 import type { SyncSummary } from "../store/messages.ts";
 import { PersonaView } from "./PersonaView.tsx";
@@ -112,11 +113,21 @@ function Personas({ account, actions, syncLine }: PersonasProps) {
   );
 }
 
+/** Every picker and label below reads the craft list the device holds after its last sync. */
 export function ProfileScreen() {
-  const copy = COPY.profile;
-  const { state, sync, save, restore, syncNow, ...actions } = useAccount(
-    accountService(),
+  const service = accountService();
+  const crafts = useCraftList(service);
+  const account = useAccount(service, crafts.reload);
+  return (
+    <CraftListContext value={crafts.list}>
+      <Profile {...account} />
+    </CraftListContext>
   );
+}
+
+function Profile(props: ReturnType<typeof useAccount>) {
+  const copy = COPY.profile;
+  const { state, sync, save, restore, syncNow, ...actions } = props;
   const syncLine = <SyncLine sync={sync} onSync={() => syncNow(true)} />;
   if (state.status === "loading") return <Spinner label={copy.loading} />;
   if (state.status === "failed") {

@@ -103,6 +103,7 @@ Added in TASK-035:
   and readers leave out any craft whose level is not learning, capable or expert.
 - The craft list in the web app is a fixed two-level stand-in; the Order's list as
   events (REQ-066, suggestions, the regulated mark of REQ-067) is still to be built.
+  (TASK-038 built the list and the mark; see below.)
 
 Added in TASK-036 (availability, REQ-069):
 
@@ -136,6 +137,24 @@ Added in TASK-037 (the named persona, REQ-070):
   help someone link them, and the interface says so.
 - How others are to know that a persona is the named one, beyond its profile carrying
   `name`, is not decided here; REQ-039 will need it (TASK-015, TASK-018).
+
+Added in TASK-038 (the craft list, REQ-066 and REQ-067):
+
+- The list is the Order's `skill.set` entries (SPEC-003). Fields: `label`; `group`, the
+  key of the group the craft belongs to (an entry without one is itself a group);
+  `regulated` and `retired`, each `yes` or empty. Labels are in one language until
+  REQ-141 is built.
+- A craft's key is what a profile stores in `craft:<key>`, so a key is never reused for
+  another craft.
+- Every build carries a copy of the list. A device that has not met a Keep registers
+  from that copy, offline (REQ-065). Once synced, the Order's entries are laid over the
+  copy field by field: they add crafts and groups and override the copy's fields. A
+  retired craft is no longer offered but keeps its name on profiles that hold it.
+- The masked persona's session also reads the `order` scope. That scope is the same
+  for every member, so reading it tells the Keep nothing about the reader.
+- A regulated craft is shown as "unconfirmed" on the coat of arms. Recording that a
+  Steward saw a credential needs Circles (TASK-015); leaving unconfirmed crafts out of
+  matching belongs to TASK-018. Suggesting a new craft is not built.
 
 ## Offline
 

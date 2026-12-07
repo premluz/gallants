@@ -31,6 +31,7 @@ export function orderDoesNotMatter(): Record<string, number> {
     movedReports: 0,
     summonses: 0,
     removed: 0,
+    skills: 0,
   };
   fc.assert(
     fc.property(setAndOrder, ([events, reordered]) => {
@@ -48,6 +49,7 @@ export function orderDoesNotMatter(): Record<string, number> {
       ).length;
       seen.summonses += Object.keys(state.summonses).length;
       seen.removed += reports.filter((r) => r.removed).length;
+      seen.skills += Object.keys(state.skills).length;
     }),
     { numRuns: PROPERTY_RUNS },
   );

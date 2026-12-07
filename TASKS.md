@@ -202,7 +202,8 @@ automatically.
 - phase: r1
 - owner: agent (Fable 5.2); started before TASK-013 closed, as its web part is done and the rest waits for the mobile shell
 - note: Slices done: TASK-035 (editing), TASK-036 (availability), TASK-037 (the named
-  persona's profile; TEST-006 waits for Circles). Still open: the craft list as events (REQ-066, REQ-067), a map or place search
+  persona's profile; TEST-006 waits for Circles), TASK-038 (the craft list as events and
+  the regulated mark). Still open: suggesting a craft and confirming a regulated one, the craft list as events (REQ-066, REQ-067), a map or place search
   (REQ-068), trust marks (REQ-071), roster search (REQ-072, needs TASK-015).
 - depends: TASK-013
 - implements: SPEC-007
@@ -349,20 +350,6 @@ automatically.
   - [ ] With neither phrase nor bundle the account cannot be restored, and the interface says so
 - note: The memory-hard key derivation needs a library choice recorded in an ADR first.
 
-### TASK-033: Local store in the web app
-- status: done
-- phase: r1
-- owner: agent (Fable 5.2)
-- depends: TASK-005 (it wraps the local store as it stands)
-- implements: REQ-045 and REQ-046 in the web client, part of TASK-013
-- acceptance:
-  - [x] The page records a signed event in a store worker on the origin private file system and reads the profile back (PROG-034)
-  - [x] The profile is still there after the store is closed and reopened (PROG-034)
-  - [x] A malformed request is refused with a message and the store keeps working (PROG-034)
-- evidence: PROG-034
-- note: No screen uses it yet. Open for TASK-030: the production build of the worker, the
-  WebAssembly file in the offline precache, and where the Order's founding key comes from.
-
 ### TASK-034: The web app syncs with a Keep
 - status: done
 - phase: r1
@@ -422,3 +409,19 @@ automatically.
 - note: Choices are in SPEC-007 and SPEC-005. This is the part of REQ-070 that one
   device can show. TEST-006 itself (a second member watching data and traffic in a
   shared Circle) needs Circles (TASK-015) and is not run.
+
+### TASK-038: The craft list as events
+- status: done
+- phase: r1
+- owner: agent (Fable 5.2)
+- depends: TASK-037
+- implements: REQ-066 (the shared list), REQ-067 (the regulated mark), part of TASK-014
+- acceptance:
+  - [x] A craft set by a Seneschal in the Order's scope is reduced into the list; one set without that authority is not, in any arrival order (PROG-041)
+  - [x] A device that has never met a Keep still offers the list bundled with the build, offline (PROG-041)
+  - [x] After a sync a craft the Seneschal added can be picked, and a regulated craft shows as unconfirmed on the coat of arms (PROG-041)
+  - [x] The screens pass the WCAG 2.2 AA scan and `astryx doctor` (PROG-041)
+- evidence: PROG-041
+- note: Choices are in SPEC-003 and SPEC-007. Not built: suggesting a craft, a
+  Steward's confirmation of a regulated craft (needs TASK-015), any screen for a
+  Seneschal to edit the list.

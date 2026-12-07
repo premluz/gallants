@@ -1,5 +1,6 @@
 // The device's local store (REQ-045) for the web app. It runs in a dedicated worker
 // because the OPFS database needs synchronous file handles, which pages do not get.
+import { ORDER_SCOPE } from "@gallants/protocol";
 import { HttpTransport, LocalStore, type SqlDriver } from "@gallants/store";
 import { openOpfsDriver } from "@gallants/store/wasm";
 import {
@@ -54,6 +55,8 @@ async function answer(call: StoreCall): Promise<unknown> {
       return null;
     case "profile":
       return store().readModel(call.scope).profiles[call.persona] ?? null;
+    case "skills":
+      return store().readModel(ORDER_SCOPE).skills;
     case "head":
       return store().head(call.scope, call.type, call.author);
     case "sync":

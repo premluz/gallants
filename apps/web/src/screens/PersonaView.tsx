@@ -11,19 +11,21 @@ import { Text } from "@astryxdesign/core/Text";
 import { Token } from "@astryxdesign/core/Token";
 import { VStack } from "@astryxdesign/core/VStack";
 import type { PersonaKind } from "@gallants/protocol";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useContext, useState } from "react";
 import type {
   Availability,
   AvailabilityChange,
 } from "../account/availabilityFields.ts";
+import { type CraftList, craftLabel, craftOf } from "../account/craftList.ts";
 import type {
   ProfileChange,
   ProfileSummary,
 } from "../account/profileFields.ts";
+import { CraftListContext } from "../account/useCraftList.ts";
 import { COPY } from "../copy.ts";
 import { AvailabilityCard } from "./AvailabilityCard.tsx";
 import { CoatOfArmsEditor } from "./CoatOfArmsEditor.tsx";
-import { areaLabel, craftLabel } from "./profileInputs.tsx";
+import { areaLabel } from "./profileInputs.tsx";
 import { WeeklyPatternEditor } from "./WeeklyPatternEditor.tsx";
 
 const AVATAR_SIZE = "xl";
@@ -31,6 +33,16 @@ const VISOR_TEXT = {
   masked: COPY.profile.visorDown,
   named: COPY.profile.visorUp,
 } as const;
+
+type HeldCraft = ProfileSummary["crafts"][number];
+
+/** REQ-067: a regulated craft says it is unconfirmed until a Steward has seen a credential. */
+function craftText(list: CraftList, { craft, level }: HeldCraft): string {
+  const text = `${craftLabel(list, craft)}: ${COPY.register.levels[level]}`;
+  return craftOf(list, craft)?.isRegulated === true
+    ? `${text}, ${COPY.profile.unconfirmed}`
+    : text;
+}
 
 interface CoatOfArmsProps {
   kind: PersonaKind;
@@ -40,6 +52,7 @@ interface CoatOfArmsProps {
 
 function CoatOfArms({ kind, profile, onEdit }: CoatOfArmsProps) {
   const copy = COPY.profile;
+  const list = useContext(CraftListContext);
   return (
     <VStack gap={4}>
       <HStack gap={4} vAlign="center">
@@ -50,10 +63,10 @@ function CoatOfArms({ kind, profile, onEdit }: CoatOfArmsProps) {
         <MetadataList>
           <MetadataListItem label={copy.crafts}>
             <HStack gap={1} wrap="wrap">
-              {profile.crafts.map(({ craft, level }) => (
+              {profile.crafts.map((held) => (
                 <Token
-                  key={craft}
-                  label={`${craftLabel(craft)}: ${COPY.register.levels[level]}`}
+                  key={held.craft}
+                  label={craftText(list, held)}
                   size="sm"
                 />
               ))}

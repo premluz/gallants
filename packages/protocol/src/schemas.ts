@@ -4,6 +4,7 @@ import { isRole } from "./permissions.ts";
 
 export const EVENT = {
   profileSet: "profile.set",
+  skillSet: "skill.set",
   roleGranted: "role.granted",
   roleRevoked: "role.revoked",
   reportSubmitted: "report.submitted",
@@ -39,6 +40,7 @@ const CHECKS: Readonly<Record<Kind, (value: unknown) => boolean>> = {
 // unknown type and preserves the event without applying it (REQ-022).
 const SCHEMAS: Readonly<Record<string, Schema>> = {
   [EVENT.profileSet]: { fields: "text_map" },
+  [EVENT.skillSet]: { skill: "text", fields: "text_map" },
   [EVENT.roleGranted]: { grantee: "key", role: "role" },
   [EVENT.roleRevoked]: {},
   [EVENT.reportSubmitted]: { summary: "text" },

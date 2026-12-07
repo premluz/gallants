@@ -18,8 +18,13 @@ import {
   restoreEvidence,
   syncWhenOnline,
 } from "./offlineFlows.ts";
+import { orderSeed, SEEDED_CRAFT } from "./orderSeed.ts";
 import { raiseVisorOffline } from "./personaFlows.ts";
-import { editOffline } from "./profileFlows.ts";
+import {
+  editOffline,
+  isCraftOffered,
+  pickSeededCraft,
+} from "./profileFlows.ts";
 import { OUT_DIR, scanAll, VIEWPORT, WCAG_TAGS } from "./screenScans.ts";
 
 const APP_ROOT = decodeURIComponent(new URL("..", import.meta.url).pathname);
@@ -64,10 +69,16 @@ async function offlineStart(browser: Browser, url: string) {
   await page.screenshot({ path: `${OUT_DIR}offline-start.png` });
   const offer = await offerOffline(page, WCAG_TAGS);
   const { phrase, ...registration } = await registerOffline(page, WCAG_TAGS);
+  // TASK-038: offline and never synced, the list is the one bundled with the build.
+  const isSeededCraftOfferedOffline = await isCraftOffered(
+    page,
+    SEEDED_CRAFT.label,
+  );
   const edit = await editOffline(page, WCAG_TAGS);
   const availability = await setAvailabilityOffline(page, WCAG_TAGS);
   const named = await raiseVisorOffline(page, WCAG_TAGS, ALIAS);
   const sync = await syncWhenOnline(page, context);
+  const seededCraftAfterSync = await pickSeededCraft(page, SEEDED_CRAFT.label);
   const video = page.video();
   await context.close();
   if (video === null) throw new Error("the offline context recorded no video");
@@ -86,6 +97,8 @@ async function offlineStart(browser: Browser, url: string) {
     availability,
     named,
     sync,
+    isSeededCraftOfferedOffline,
+    seededCraftAfterSync,
     phrase,
     video: OFFLINE_VIDEO,
   };
@@ -93,7 +106,7 @@ async function offlineStart(browser: Browser, url: string) {
 
 async function main() {
   // An in-memory Keep behind the app's own origin, where a deployment's proxy puts it.
-  const keep = await startLocalKeep(ORDER_ROOT_KEY);
+  const keep = await startLocalKeep(ORDER_ROOT_KEY, orderSeed());
   const toKeep = {
     target: keep.url,
     rewrite: (path: string) => path.slice(KEEP_PATH.length),
@@ -132,7 +145,7 @@ async function main() {
       !offline.registration.isPhraseComplete ||
       offline.registration.aliasAfterReload !== 1 ||
       offline.registration.violations.length > 0 ||
-      restore.wrongPhraseRefusals !== 1 ||
+      !restore.isWrongPhraseRefused ||
       restore.accountAfterReload !== 1 ||
       restore.violations.length > 0 ||
       offline.sync.upToDateOnline !== 1 ||
@@ -150,7 +163,9 @@ async function main() {
       offline.named.aliasOnNamed !== 0 ||
       offline.named.isNamedAvailableNow ||
       offline.named.violations.length > 0 ||
-      restore.namedAfterSync !== 1
+      restore.namedAfterSync !== 1 ||
+      offline.isSeededCraftOfferedOffline ||
+      offline.seededCraftAfterSync !== 1
     ) {
       throw new Error(
         `EXP-001 evidence failed: ${failures.length} scans with violations, install errors [${offline.installErrors.join(", ")}], started offline: ${offline.startedOffline}, offer: ${JSON.stringify(offline.offer)}, registration: ${JSON.stringify(offline.registration)}, edit: ${JSON.stringify(offline.edit)}, availability: ${JSON.stringify(offline.availability)}, named: ${JSON.stringify(offline.named)}, sync: ${JSON.stringify(offline.sync)}, restore: ${JSON.stringify(restore)}, Keep log: ${JSON.stringify(keep.log)}`,

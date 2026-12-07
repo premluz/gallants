@@ -41,7 +41,11 @@ function useLoadedAccount(service: AccountService) {
   return [state, setState] as const;
 }
 
-export function useAccount(service: AccountService) {
+/** `onSynced` runs after each exchange with the Keep, whatever it brought. */
+export function useAccount(
+  service: AccountService,
+  onSynced: () => Promise<void>,
+) {
   const [state, setState] = useLoadedAccount(service);
   const [sync, setSync] = useState<SyncState>({ status: "idle" });
   const hasAccount = state.status === "loaded" && state.account !== null;
@@ -54,11 +58,12 @@ export function useAccount(service: AccountService) {
         const { summary, account } = await service.sync(isAsked);
         setState({ status: "loaded", account });
         setSync({ status: "done", summary });
+        await onSynced();
       } catch (error) {
         setState(failed(error));
       }
     },
-    [service, setState],
+    [service, setState, onSynced],
   );
 
   // REQ-046: local first. The Keep hears of it as soon as there is an account on the

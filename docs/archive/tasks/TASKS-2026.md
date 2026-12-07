@@ -66,3 +66,17 @@ Moved here by `tools/gmem.py archive`. IDs stay valid. Do not edit.
 - note: Crafts and places are short invented lists until TASK-014. The Order's founding
   key is a development constant (Q-018). One tab at a time: a second tab cannot open the store.
 
+### TASK-033: Local store in the web app
+- status: done
+- phase: r1
+- owner: agent (Fable 5.2)
+- depends: TASK-005 (it wraps the local store as it stands)
+- implements: REQ-045 and REQ-046 in the web client, part of TASK-013
+- acceptance:
+  - [x] The page records a signed event in a store worker on the origin private file system and reads the profile back (PROG-034)
+  - [x] The profile is still there after the store is closed and reopened (PROG-034)
+  - [x] A malformed request is refused with a message and the store keeps working (PROG-034)
+- evidence: PROG-034
+- note: No screen uses it yet. Open for TASK-030: the production build of the worker, the
+  WebAssembly file in the offline precache, and where the Order's founding key comes from.
+

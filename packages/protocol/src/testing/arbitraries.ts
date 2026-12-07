@@ -44,6 +44,7 @@ const COMMON_TYPES = [
   EVENT.roleRevoked,
   EVENT.summonsSent,
   EVENT.summonsAccepted,
+  EVENT.skillSet,
 ];
 const ONE_IN = { redaction: 8, uncited: 4 };
 
@@ -164,6 +165,8 @@ const founding = fc.tuple(
     call: entityId("call"),
     gallant: ALDA.publicKey,
   }),
+  grantOf("seneschal", ROOT, DARA),
+  forced(EVENT.skillSet, DARA, { skill: "carpentry", fields: { label: "" } }),
 );
 
 /**

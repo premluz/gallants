@@ -141,7 +141,8 @@ test("each persona says its own hello for its own scope; no request names both",
     {
       keep: KEEP_URL,
       persona: masked.publicKey,
-      scopes: [personaScopeOf(masked.publicKey)],
+      // The Order's scope (the craft list) is public to members and read once.
+      scopes: [personaScopeOf(masked.publicKey), "order"],
       isRetry: true,
     },
     {

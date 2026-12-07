@@ -17,6 +17,7 @@ type Call =
   | { kind: "open"; filename: string; root: Hex }
   | { kind: "record"; event: SignedEvent }
   | { kind: "profile"; scope: string; persona: Hex }
+  | { kind: "skills" }
   | { kind: "head"; scope: string; type: string; author: Hex }
   | {
       kind: "sync";
@@ -35,7 +36,7 @@ export type StoreReply =
   | { id: number; ok: true; value: unknown }
   | { id: number; ok: false; message: string };
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
@@ -70,7 +71,7 @@ function parseSync(input: Record<string, unknown>): Call | null {
 
 function parseCall(input: Record<string, unknown>): Call {
   const { kind, filename, root, event, scope, persona } = input;
-  if (kind === "close") return { kind };
+  if (kind === "close" || kind === "skills") return { kind };
   if (kind === "open" && typeof filename === "string" && isHex256(root)) {
     return { kind, filename, root };
   }

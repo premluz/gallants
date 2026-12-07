@@ -24,6 +24,7 @@ export const COPY = {
     visor: "Visor",
     visorDown: "Down: masked",
     visorUp: "Up: named",
+    unconfirmed: "unconfirmed",
     keptHere:
       "Kept on this device, and it works offline. Your Circle will see it after you join one.",
     unfinishedHeading: "Finish your coat of arms",

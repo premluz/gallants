@@ -3,6 +3,7 @@
 import {
   compareEvents,
   type Hex,
+  ORDER_SCOPE,
   reduceEvents,
   type SignedEvent,
 } from "@gallants/protocol";
@@ -46,6 +47,11 @@ function memoryStore() {
         events.filter((event) => event.header.scope === scope),
         ROOT.publicKey,
       ).profiles[persona] ?? null,
+    skills: async () =>
+      reduceEvents(
+        events.filter((event) => event.header.scope === ORDER_SCOPE),
+        ROOT.publicKey,
+      ).skills,
     head: async (scope, type, author) => {
       const mine = events
         .filter(({ header }) => header.scope === scope)

@@ -1,5 +1,6 @@
 import {
   type KeyPair,
+  ORDER_SCOPE,
   type PersonaKind,
   personaScopeOf,
 } from "@gallants/protocol";
@@ -7,6 +8,12 @@ import type { SyncSummary } from "../store/messages.ts";
 import type { StoreClient } from "../store/storeClient.ts";
 
 const PERSONA_KINDS = ["masked", "named"] as const;
+// The Order's own scope (the skill list) is the same for everyone, so reading it says
+// nothing about the reader. One session fetches it; the masked one always exists.
+const ALSO_READS: Readonly<Record<PersonaKind, readonly string[]>> = {
+  masked: [ORDER_SCOPE],
+  named: [],
+};
 
 /** `waiting` counts the whole outbox, so the latest exchange has the current figure. */
 function combined(summaries: readonly SyncSummary[]): SyncSummary {
@@ -36,7 +43,7 @@ export async function syncPersonas(
       await store.sync({
         ...options,
         identity,
-        scopes: [personaScopeOf(identity.publicKey)],
+        scopes: [personaScopeOf(identity.publicKey), ...ALSO_READS[kind]],
       }),
     );
   }

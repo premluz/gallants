@@ -67,6 +67,7 @@ export {
 export { honorRedactions, withoutPayload } from "./redaction.ts";
 export { reduceEvents, type ScopeState } from "./reduce.ts";
 export { personaScopeOf } from "./reducers/profile.ts";
+export { ORDER_SCOPE, type SkillState } from "./reducers/skills.ts";
 export { EVENT, isKnownType } from "./schemas.ts";
 export {
   parseEvent,

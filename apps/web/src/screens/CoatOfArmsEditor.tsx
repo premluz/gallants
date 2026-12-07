@@ -8,18 +8,19 @@ import { IconButton } from "@astryxdesign/core/IconButton";
 import { Selector } from "@astryxdesign/core/Selector";
 import { VStack } from "@astryxdesign/core/VStack";
 import type { PersonaKind } from "@gallants/protocol";
-import { useState } from "react";
+import { useContext, useState } from "react";
+import { craftLabel } from "../account/craftList.ts";
 import {
   aliasProblem,
   isCraftLevel,
   type ProfileChange,
   type ProfileSummary,
 } from "../account/profileFields.ts";
+import { CraftListContext } from "../account/useCraftList.ts";
 import { COPY } from "../copy.ts";
 import {
   Choice,
   cellOfPlace,
-  craftLabel,
   craftSections,
   DisplayNameField,
   LEVEL_OPTIONS,
@@ -61,6 +62,7 @@ interface CraftRowsProps {
 }
 
 function CraftRows({ crafts, showProblems, onChange }: CraftRowsProps) {
+  const list = useContext(CraftListContext);
   const setLevel = (craft: string, level: string | null) =>
     onChange(crafts.map((c) => (c.craft === craft ? { craft, level } : c)));
   return (
@@ -68,7 +70,7 @@ function CraftRows({ crafts, showProblems, onChange }: CraftRowsProps) {
       {crafts.map(({ craft, level }) => (
         <HStack key={craft} gap={2} vAlign="end">
           <Choice
-            label={craftLabel(craft)}
+            label={craftLabel(list, craft)}
             missing={COPY.register.levelMissing}
             options={LEVEL_OPTIONS}
             value={level}
@@ -76,7 +78,7 @@ function CraftRows({ crafts, showProblems, onChange }: CraftRowsProps) {
             onChange={(next) => setLevel(craft, next)}
           />
           <IconButton
-            label={`${copy.remove} ${craftLabel(craft)}`}
+            label={`${copy.remove} ${craftLabel(list, craft)}`}
             icon={<Icon icon="close" />}
             variant="ghost"
             onClick={() => onChange(crafts.filter((c) => c.craft !== craft))}
@@ -85,7 +87,10 @@ function CraftRows({ crafts, showProblems, onChange }: CraftRowsProps) {
       ))}
       <Selector
         label={copy.addCraft}
-        options={craftSections(crafts.map((c) => c.craft))}
+        options={craftSections(
+          list,
+          crafts.map((c) => c.craft),
+        )}
         hasClear
         hasSearch
         isOptional

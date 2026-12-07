@@ -19,6 +19,13 @@ function payloads(
     [EVENT.profileSet]: fc.record({
       fields: fc.dictionary(fc.constantFrom("alias", "about", "area"), text),
     }),
+    [EVENT.skillSet]: fc.record({
+      skill: fc.constantFrom("carpentry", "nursing", "Not a key"),
+      fields: fc.dictionary(
+        fc.constantFrom("label", "group", "regulated"),
+        text,
+      ),
+    }),
     [EVENT.roleGranted]: fc.record({
       grantee: person.map((key) => key.publicKey),
       role: fc.constantFrom(...WORKING_ROLES, ...WORKING_ROLES, ...ROLES),

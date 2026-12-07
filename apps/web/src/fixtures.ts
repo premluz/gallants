@@ -57,10 +57,13 @@ export interface Craft {
   id: string;
   group: string;
   label: string;
+  /** Needs a credential seen by a Steward before it counts (REQ-067). */
+  isRegulated?: true;
 }
 
-// A stand-in for the Order's shared two-level list of crafts (SPEC-007, REQ-066) until
-// the list itself is kept as events in the Order's scope.
+// The Order's two-level list of crafts as this build knew it (SPEC-007, REQ-066). A
+// device that has not met a Keep yet registers from this copy, offline; the Order's
+// own entries, once synced, override and extend it.
 export const CRAFT_GROUPS: readonly CraftGroup[] = [
   { id: "care", label: "Care" },
   { id: "transport", label: "Transport" },
@@ -79,6 +82,7 @@ export const CRAFTS: readonly Craft[] = [
   { id: "plumbing", group: "repair", label: "Plumbing" },
   { id: "carpentry", group: "repair", label: "Carpentry" },
   { id: "first-aid", group: "health", label: "First aid" },
+  { id: "nursing", group: "health", label: "Nursing", isRegulated: true },
   { id: "translation", group: "knowledge", label: "Translation" },
   { id: "tutoring", group: "knowledge", label: "Tutoring" },
   { id: "paperwork", group: "knowledge", label: "Paperwork" },

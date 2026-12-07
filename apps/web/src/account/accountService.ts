@@ -14,6 +14,7 @@ import {
   availabilityFields,
   summarizeAvailability,
 } from "./availabilityFields.ts";
+import { type CraftList, craftListOf } from "./craftList.ts";
 import { syncPersonas } from "./personaSync.ts";
 import {
   PROFILE_VISIBILITY,
@@ -64,6 +65,8 @@ export interface AccountService {
    * the returning network caused, not for a timer.
    */
   sync(isRetry: boolean): Promise<{ summary: SyncSummary; account: Account }>;
+  /** The craft list as this device holds it: the bundled copy before the first sync. */
+  crafts(): Promise<CraftList>;
 }
 
 export interface AccountDeps {
@@ -166,6 +169,7 @@ export function createAccountService(deps: AccountDeps): AccountService {
       );
       return writeIfAny(kind, account, { fields, visibility: availability });
     },
+    crafts: async () => craftListOf(await (await opened()).skills()),
     async sync(isRetry) {
       const rootSecret = await deps.vault.open();
       const summary = await syncPersonas(

@@ -11,6 +11,7 @@ import {
   type SyncSummary,
   UNADDRESSED,
 } from "./messages.ts";
+import { parseSkills, type SkillsView } from "./skillMessages.ts";
 
 export type SyncRequest = Omit<Extract<StoreCall, { kind: "sync" }>, "kind">;
 
@@ -18,6 +19,8 @@ export interface StoreClient {
   /** REQ-046: kept on the device at once; syncing to a Keep comes later. */
   record(event: SignedEvent): Promise<void>;
   profile(scope: string, persona: Hex): Promise<ProfileView | null>;
+  /** The Order's skill list as this device holds it; empty before the first sync. */
+  skills(): Promise<SkillsView>;
   /** What the next event `author` writes for its entity of `type` needs. */
   head(scope: string, type: string, author: Hex): Promise<EntityHead>;
   /**
@@ -92,6 +95,9 @@ export async function openStoreClient(
     },
     async profile(scope, persona) {
       return parseProfile(await send({ kind: "profile", scope, persona }));
+    },
+    async skills() {
+      return parseSkills(await send({ kind: "skills" }));
     },
     async head(scope, type, author) {
       return parseHead(await send({ kind: "head", scope, type, author }));

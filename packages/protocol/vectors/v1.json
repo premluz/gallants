@@ -672,6 +672,81 @@
           "title": "A type this version does not know",
           "salt": "ec9018197f6e501f0cbc918ef4ee385a"
         }
+      },
+      {
+        "header": {
+          "v": 1,
+          "type": "role.granted",
+          "scope": "order",
+          "entity": "948f0cfddd269d2fcfee4fd66be1e51e",
+          "author": "8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c",
+          "auth": null,
+          "lamport": 1,
+          "parents": [],
+          "created_at": 0,
+          "visibility": "circle",
+          "payload_hash": "decbaf554f2fe849f6841aafde631a30d85fab9c5f172d28c18f7f02d1451360",
+          "payload_enc": "none"
+        },
+        "id": "bb83b27795aac6538c191af8310e125f4988a74d0a0222c4c77334929f012fb3",
+        "sig": "edfb5e9e7ce6a58fb605160acbffac7fd450122eacf17bf4d3128336e76f535f3129e8f4017ac0000478b8cbf9c4135070c1e84576f684eeaefef6ee32af9102",
+        "payload": {
+          "grantee": "8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394",
+          "role": "seneschal",
+          "salt": "3d95acd245874cf3e2061abf0f42f933"
+        }
+      },
+      {
+        "header": {
+          "v": 1,
+          "type": "skill.set",
+          "scope": "order",
+          "entity": "bf39c8c8adda3db5997d103d28b35a04",
+          "author": "8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394",
+          "auth": "bb83b27795aac6538c191af8310e125f4988a74d0a0222c4c77334929f012fb3",
+          "lamport": 2,
+          "parents": [],
+          "created_at": 0,
+          "visibility": "circle",
+          "payload_hash": "ffcec21e22004f5d1ac2d13ad37e52696adbe2746c4003555fa4066601e38b61",
+          "payload_enc": "none"
+        },
+        "id": "1142d0f6035fefaaf37ef000d70486688f6cef03620fe74385167aa9c46c49e1",
+        "sig": "a24001b1fb87a991f98adfda4bc3af92d65b2e76278d23d7e09ab69bbecb6514dcadd74231b645460ea50c34d0d017531bd3ea8b02bacdeb0fb962b766ea200e",
+        "payload": {
+          "skill": "nursing",
+          "fields": {
+            "label": "Nursing",
+            "regulated": "yes"
+          },
+          "salt": "ee4608f23debb811f670d3139622ddc3"
+        }
+      },
+      {
+        "header": {
+          "v": 1,
+          "type": "skill.set",
+          "scope": "order",
+          "entity": "bf39c8c8adda3db5997d103d28b35a04",
+          "author": "6e7a1cdd29b0b78fd13af4c5598feff4ef2a97166e3ca6f2e4fbfccd80505bf1",
+          "auth": null,
+          "lamport": 3,
+          "parents": [],
+          "created_at": 0,
+          "visibility": "circle",
+          "payload_hash": "e70518a88f49ae71a47da2068d1553d86d217d0c7513cecf268697f684fdd640",
+          "payload_enc": "none"
+        },
+        "id": "1d0be5eb6de45b13b812389f5e407dc336828fb29107d0828f59966857444630",
+        "sig": "07c5e2057f736100f895d0f9d3b27dcb116e3aac9a5a357dfa39ef5623f1276546c2d18ed620400cb9747296d17877c7bb84d9ec690aa850a0fcf5e2cd5b8f0a",
+        "payload": {
+          "skill": "nursing",
+          "fields": {
+            "label": "Not listed",
+            "regulated": "yes"
+          },
+          "salt": "0e0dd8f9d73d2bb49e183e2725daf27a"
+        }
       }
     ],
     "state": {
@@ -690,6 +765,15 @@
           "scope": "circle:c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1",
           "grantee": "8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394",
           "role": "steward",
+          "authorized": true,
+          "revoked": false,
+          "removed": false
+        },
+        "bb83b27795aac6538c191af8310e125f4988a74d0a0222c4c77334929f012fb3": {
+          "entity": "948f0cfddd269d2fcfee4fd66be1e51e",
+          "scope": "order",
+          "grantee": "8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394",
+          "role": "seneschal",
           "authorized": true,
           "revoked": false,
           "removed": false
@@ -750,13 +834,22 @@
           "removed": false
         }
       },
+      "skills": {
+        "nursing": {
+          "fields": {
+            "label": "Nursing",
+            "regulated": "yes"
+          }
+        }
+      },
       "skipped": {
         "1a2ada25a5a1e258441a313896c18d0230f3b6e0ee80dac598f4f4dd9ec42a1a": "unknown_type",
         "c1c1d43aff8eaa0202d9548f498a41a613168510bcebf3b53790fb08b27b69d8": "unauthorized",
         "24a54e73295879f5e12f48f66a24edcd396ac96519196b135eace0d2c7723540": "superseded",
         "4bea74fe4c3d37a650aa4df70af8291e489f32ca3a447917ddbf788fae98d607": "unauthorized",
         "8112d48361c27d4374ddbe92a0e3e7636205faaf1b08afe4b4bcfb472830a7dc": "superseded",
-        "f22ee9467346e33ce24e71027684a902ba429fecc502bd94e2eac4a58e8dcab7": "unauthorized"
+        "f22ee9467346e33ce24e71027684a902ba429fecc502bd94e2eac4a58e8dcab7": "unauthorized",
+        "1d0be5eb6de45b13b812389f5e407dc336828fb29107d0828f59966857444630": "unauthorized"
       }
     }
   }

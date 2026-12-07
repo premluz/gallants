@@ -6,9 +6,10 @@ import {
   encodeCell,
   type PersonaKind,
 } from "@gallants/protocol";
+import { type CraftList, pickableByGroup } from "../account/craftList.ts";
 import { aliasProblem, CRAFT_LEVELS } from "../account/profileFields.ts";
 import { COPY } from "../copy.ts";
-import { CRAFT_GROUPS, CRAFTS, PLACES } from "../fixtures.ts";
+import { PLACES } from "../fixtures.ts";
 
 const copy = COPY.register;
 // What a persona is called: an alias under the visor, the real name with it up.
@@ -39,18 +40,12 @@ export const LEVEL_OPTIONS: Option[] = CRAFT_LEVELS.map((level) => ({
 }));
 
 /** The Order's crafts by group, without the ones in `held`. */
-export function craftSections(held: readonly string[]) {
-  return CRAFT_GROUPS.map((group) => ({
+export function craftSections(list: CraftList, held: readonly string[]) {
+  return pickableByGroup(list, held).map(({ group, crafts }) => ({
     type: "section" as const,
     title: group.label,
-    options: CRAFTS.filter(
-      (craft) => craft.group === group.id && !held.includes(craft.id),
-    ).map(({ id, label }) => ({ value: id, label })),
-  })).filter((section) => section.options.length > 0);
-}
-
-export function craftLabel(id: string): string {
-  return CRAFTS.find((craft) => craft.id === id)?.label ?? id;
+    options: crafts.map(({ id, label }) => ({ value: id, label })),
+  }));
 }
 
 /** The place is reduced to its coarse cell on the device (REQ-068). */

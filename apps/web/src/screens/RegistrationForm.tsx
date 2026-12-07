@@ -2,12 +2,13 @@ import { Button } from "@astryxdesign/core/Button";
 import { FormLayout } from "@astryxdesign/core/FormLayout";
 import { HStack } from "@astryxdesign/core/HStack";
 import type { PersonaKind } from "@gallants/protocol";
-import { useState } from "react";
+import { useContext, useState } from "react";
 import {
   aliasProblem,
   isCraftLevel,
   type RegistrationInput,
 } from "../account/profileFields.ts";
+import { CraftListContext } from "../account/useCraftList.ts";
 import { COPY } from "../copy.ts";
 import {
   Choice,
@@ -52,6 +53,7 @@ interface FieldsProps {
 
 function Fields(props: FieldsProps) {
   const { kind, draft, showProblems, onChange } = props;
+  const craftList = useContext(CraftListContext);
   return (
     <FormLayout defaultOptionality="required">
       <DisplayNameField
@@ -63,7 +65,7 @@ function Fields(props: FieldsProps) {
       <Choice
         label={copy.craft}
         missing={copy.craftMissing}
-        options={craftSections([])}
+        options={craftSections(craftList, [])}
         value={draft.craft}
         showProblems={showProblems}
         onChange={(craft) => onChange({ craft })}

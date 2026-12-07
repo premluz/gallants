@@ -105,7 +105,9 @@ async function restoreOnCleanDevice(
   await restore.click();
   const refusal = page.getByText(/These are not a recovery phrase/);
   await refusal.waitFor();
-  const refusals = await refusal.count();
+  // The message can be on the page twice for a moment (shown, and announced to screen
+  // readers), so the count of its text is not stable. The field's own state is.
+  const isRefused = (await field.getAttribute("aria-invalid")) === "true";
   const restoreViolations = await violations(page, tags);
   await field.fill(phrase);
   await restore.click();
@@ -119,7 +121,7 @@ async function restoreOnCleanDevice(
   await openCoatOfArms(page);
   await restored.waitFor();
   return {
-    wrongPhraseRefusals: refusals,
+    isWrongPhraseRefused: isRefused,
     accountAfterReload: await restored.count(),
     violations: [...restoreViolations, ...restoredViolations],
   };

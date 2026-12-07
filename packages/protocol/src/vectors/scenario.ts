@@ -1,4 +1,5 @@
 import type { SignedEvent } from "../envelope.ts";
+import { ORDER_SCOPE } from "../reducers/skills.ts";
 import { EVENT } from "../schemas.ts";
 import {
   ALDA,
@@ -146,6 +147,29 @@ function otherEvents(marshal: SignedEvent): SignedEvent[] {
   ];
 }
 
+// The Order's skill list: a Seneschal's entry counts, a member's does not.
+function skillEvents(): SignedEvent[] {
+  const inOrder = { scope: ORDER_SCOPE, entity: entityId("skill-nursing") };
+  const seneschal = makeEvent({
+    type: EVENT.roleGranted,
+    by: ROOT,
+    entity: entityId("grant-seneschal"),
+    lamport: 1,
+    scope: ORDER_SCOPE,
+    fields: { grantee: ALDA.publicKey, role: "seneschal" },
+  });
+  const set = (by: typeof ROOT, lamport: number, label: string) =>
+    makeEvent({
+      ...inOrder,
+      type: EVENT.skillSet,
+      by,
+      lamport,
+      fields: { skill: "nursing", fields: { label, regulated: "yes" } },
+      ...(by === ALDA ? { auth: seneschal } : {}),
+    });
+  return [seneschal, set(ALDA, 2, "Nursing"), set(DARA, 3, "Not listed")];
+}
+
 /** One small Circle history that exercises every rule of the reducers. */
 export function scenarioEvents(): SignedEvent[] {
   const { steward, warden, marshal, wardenRevoked, forged } = roles();
@@ -157,6 +181,7 @@ export function scenarioEvents(): SignedEvent[] {
     forged,
     ...reportEvents(warden, forged),
     ...otherEvents(marshal),
+    ...skillEvents(),
   ];
 }
 
