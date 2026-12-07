@@ -339,16 +339,18 @@ automatically.
   - [ ] The same vault interface keeps the root secret in Keychain on iOS and Keystore on Android across a restart
 
 ### TASK-032: Recovery bundle and a second device
-- status: todo
+- status: in_progress
 - phase: r1
-- owner: unassigned
+- owner: agent (Fable 5.2)
 - depends: TASK-029, TASK-030
 - implements: REQ-032 (b), TEST-005, part of TASK-013
 - acceptance:
   - [ ] A passphrase-protected bundle on the Keep restores both personas and their history on a new device
   - [ ] A second device is added by scanning a code from the first
   - [ ] With neither phrase nor bundle the account cannot be restored, and the interface says so
-- note: The memory-hard key derivation needs a library choice recorded in an ADR first.
+- note: Proposed, not yet accepted: ADR-018 (the bundle: scrypt and AES-GCM, no new
+  dependency) and ADR-019 (two codes; needs a QR library, Q-020). No feature code until
+  the owner accepts them (PROG-042).
 
 ### TASK-034: The web app syncs with a Keep
 - status: done

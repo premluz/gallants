@@ -14,24 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-027 (2026-12-06) Phone run page and the owner's checklist
-
-Tasks: TASK-008, TASK-009, TASK-011 (and TASK-007 Part B). Agent: Opus 5.5, at the
-owner's request.
-
-Done: `packages/store/phone.html` runs, in a phone browser, the 10,000-event protocol
-benchmark, a persistence request, the storage probe and the 200-Call matching timing,
-and posts the result. `pnpm --filter @gallants/keep run phone:serve` serves it over
-HTTPS on the local network with a one-day self-signed certificate made by openssl and
-saves each result in `docs/evidence/phones/`. The serving code is shared with
-`test:safari` (`probe-server.ts`); the persistence request is shared with the probe page.
-DOC-016 is the owner's checklist, including the native shell on a real device.
-
-Verified: the page in desktop Chrome over localhost: all four steps ok (10,000 events
-verified in 2,305 ms, persistence granted, 1,000 of 1,000 events reopened, matching p95
-4.1 ms). `phone:serve` answered 200 over HTTPS on localhost and on the network address.
-`pnpm run check` passes (115 tests). No phone has run it yet.
-
 ## PROG-028 (2026-12-06) First phone run
 
 Tasks: TASK-008, TASK-009, TASK-011. Agent: Opus 5.5, then Sonnet 5.5; the owner ran
@@ -372,3 +354,18 @@ yet check visibility. Why the refusal text was sometimes on the page twice was a
 (a screen reader announcement), not confirmed. No person has looked at the screens;
 Firefox, Safari and phones were not run. A device in a Circle with a different Order
 key would trust no entry: the founding key is still the build's constant (Q-018).
+
+## PROG-042 (2026-12-07) TASK-032: proposals for the recovery bundle and a second device
+
+Tasks: TASK-032. Agent: Fable 5.2.
+
+Done: no feature code. Wrote ADR-018 (the recovery bundle) and ADR-019 (a second device
+by two codes), both proposed, with the facts behind them (FACT-040 to FACT-042) and
+Q-020 (a QR library is a new dependency).
+
+Verified: what the installed `@noble/hashes` offers and what its audit covers, read
+from its README; the OWASP settings and the QR facts, quoted by a fetch agent; one
+scrypt timing in Node.js (275 ms at the proposed setting on a laptop).
+
+Not done: the owner has not accepted either ADR. No browser or phone timing of scrypt.
+The QR library was not installed or tried.

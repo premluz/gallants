@@ -134,3 +134,15 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
 - default: The switch stays on until the member turns it off; the parts of a day are
   labels without hours, in the member's local time.
 
+### Q-020: May a library be added to draw and read the codes for a second device?
+- status: open
+- asked: 2026-12-07
+- context: ADR-019 adds a second device by two scanned codes. Browsers have no feature
+  that both draws and reads QR codes everywhere (FACT-042), so this needs a new
+  dependency, which the owner approves. The candidate is `qr` 0.7.2: no dependencies,
+  same author as the cryptographic libraries, not audited, and its reader's accuracy on
+  photos is modest by its own figures. The mobile shell could later use a native
+  scanner plugin instead. Before use, its version and behaviour must be checked on real
+  phones and recorded as a fact.
+- default: The second-device part of TASK-032 waits. The recovery phrase stays the way
+  to add a device, and the bundle (ADR-018) is built first once accepted.

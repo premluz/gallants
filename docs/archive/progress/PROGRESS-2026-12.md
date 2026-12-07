@@ -521,3 +521,21 @@ Verified: `verify-pool.test.ts`, 3 tests: worker verdicts equal main-thread verd
 non-verdict answer is refused. Load again (FACT-036): burst 89 s to 21.9 s, no failures.
 `pnpm run check` passes (115 tests).
 
+## PROG-027 (2026-12-06) Phone run page and the owner's checklist
+
+Tasks: TASK-008, TASK-009, TASK-011 (and TASK-007 Part B). Agent: Opus 5.5, at the
+owner's request.
+
+Done: `packages/store/phone.html` runs, in a phone browser, the 10,000-event protocol
+benchmark, a persistence request, the storage probe and the 200-Call matching timing,
+and posts the result. `pnpm --filter @gallants/keep run phone:serve` serves it over
+HTTPS on the local network with a one-day self-signed certificate made by openssl and
+saves each result in `docs/evidence/phones/`. The serving code is shared with
+`test:safari` (`probe-server.ts`); the persistence request is shared with the probe page.
+DOC-016 is the owner's checklist, including the native shell on a real device.
+
+Verified: the page in desktop Chrome over localhost: all four steps ok (10,000 events
+verified in 2,305 ms, persistence granted, 1,000 of 1,000 events reopened, matching p95
+4.1 ms). `phone:serve` answered 200 over HTTPS on localhost and on the network address.
+`pnpm run check` passes (115 tests). No phone has run it yet.
+

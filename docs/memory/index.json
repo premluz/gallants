@@ -59,7 +59,7 @@
     "DOC-003"
    ],
    "summary": "The next concrete action for whoever picks up the work, and what the last session left unfinished.",
-   "sha256": "b2db3f4b9aa705b764bd5bbe71f5eb3583648348deefd67d8cdcd3f3bce1be2e",
+   "sha256": "5a16d392a276c03a85aaeebd38b31847a4d71a93c54f3d7f689d53e67318b24f",
    "defines": [
     "DOC-005"
    ]
@@ -81,10 +81,9 @@
     "DOC-008"
    ],
    "summary": "Append-only log of what was done and what was verified. Newest last. Older entries are archived automatically.",
-   "sha256": "632954f0fa0480092ce3f641ad90f53d85645c74c371ea9c78f4965abe376348",
+   "sha256": "4ac807188fedd08aab4d3457216dc7320963090601b8a16447fbdcd1eb7ce0c0",
    "defines": [
     "DOC-004",
-    "PROG-027",
     "PROG-028",
     "PROG-029",
     "PROG-030",
@@ -98,7 +97,8 @@
     "PROG-038",
     "PROG-039",
     "PROG-040",
-    "PROG-041"
+    "PROG-041",
+    "PROG-042"
    ]
   },
   {
@@ -170,7 +170,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "64cc4d4298374f551a8fc038c49e026f19edcc589d0619bd5fadcc09a7346951",
+   "sha256": "a9fe3b383d5475687e6a5516bb5f13ff8bffd5fbb28836fc060b52d92ab6f582",
    "defines": [
     "DOC-003",
     "TASK-001",
@@ -659,6 +659,70 @@
    ]
   },
   {
+   "path": "docs/adr/ADR-018-recovery-bundle.md",
+   "id": "ADR-018",
+   "title": "ADR-018: The recovery bundle",
+   "type": "adr",
+   "status": "proposed",
+   "owner": "architect",
+   "date": "2026-12-07",
+   "updated": "",
+   "tags": [
+    "area/security",
+    "area/identity",
+    "area/privacy",
+    "phase/r1"
+   ],
+   "related": [
+    "ADR-003",
+    "ADR-016",
+    "ADR-017",
+    "SPEC-004",
+    "REQ-032",
+    "REQ-034",
+    "TASK-032",
+    "FACT-040",
+    "FACT-041",
+    "Q-020"
+   ],
+   "summary": "The recovery bundle is the root secret sealed with AES-256-GCM under a scrypt key from a passphrase and a recovery name; the Keep finds it by a derived locator, with no account entry.",
+   "sha256": "49df20e38498b839ba87fc98fd6243d752defe1650a32eaaabfab4fac5f26b18",
+   "defines": [
+    "ADR-018"
+   ]
+  },
+  {
+   "path": "docs/adr/ADR-019-second-device-by-two-codes.md",
+   "id": "ADR-019",
+   "title": "ADR-019: Adding a second device by two codes",
+   "type": "adr",
+   "status": "proposed",
+   "owner": "architect",
+   "date": "2026-12-07",
+   "updated": "",
+   "tags": [
+    "area/security",
+    "area/identity",
+    "area/offline",
+    "phase/r1"
+   ],
+   "related": [
+    "ADR-003",
+    "ADR-016",
+    "ADR-018",
+    "SPEC-004",
+    "REQ-032",
+    "TASK-032",
+    "FACT-042",
+    "Q-020"
+   ],
+   "summary": "A second device is added offline by two scanned codes: the new device shows a one-time public key, the first device answers with the root secret sealed to it.",
+   "sha256": "a41f91cc9e12c8db40c0ad4d79b1383294cf976600f31ed6ecb15c7c6291663a",
+   "defines": [
+    "ADR-019"
+   ]
+  },
+  {
    "path": "docs/archive/README.md",
    "id": "DOC-014",
    "title": "Archive",
@@ -714,7 +778,7 @@
    ],
    "related": [],
    "summary": "Archived progress for 2026-12. Not loaded by default; search with --include-archive.",
-   "sha256": "e40ddf15df19aa0d61fcd67bf14cfa81e4eb6e95f84a4285bc666f337496b9a6",
+   "sha256": "db88421fe3f89409650003236135aef3be6c3b05afc627c8b49b71441fd7820d",
    "defines": [
     "PROG-001",
     "PROG-002",
@@ -741,7 +805,8 @@
     "PROG-023",
     "PROG-024",
     "PROG-025",
-    "PROG-026"
+    "PROG-026",
+    "PROG-027"
    ]
   },
   {
@@ -899,7 +964,7 @@
     "ADR-005"
    ],
    "summary": "Verified findings with source, retrieval date and confidence. Only facts with provenance belong here.",
-   "sha256": "8bdb269afdc15c46ece39ab95f55e412ff38a28b8f237735113677d7ebe18552",
+   "sha256": "4c15374f1477d22ad161f9eb43f58c0974de298cf693931eedd5bb66591f907f",
    "defines": [
     "DOC-010",
     "FACT-001",
@@ -937,7 +1002,10 @@
     "FACT-036",
     "FACT-037",
     "FACT-038",
-    "FACT-039"
+    "FACT-039",
+    "FACT-040",
+    "FACT-041",
+    "FACT-042"
    ]
   },
   {
@@ -983,7 +1051,7 @@
     "DOC-002"
    ],
    "summary": "Open questions for the owner, each with the default agents take until it is answered.",
-   "sha256": "0d9293ce5743189d4d66525a27c4a051ab1cbbe85636cb104064edf3e8ccc48b",
+   "sha256": "93574734ff1af8031a7059e6121c6700e536595cf277c00916179cab4cfcbaf7",
    "defines": [
     "DOC-011",
     "Q-011",
@@ -994,7 +1062,8 @@
     "Q-016",
     "Q-017",
     "Q-018",
-    "Q-019"
+    "Q-019",
+    "Q-020"
    ]
   },
   {

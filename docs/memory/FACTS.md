@@ -477,3 +477,44 @@ source only). Re-verify any fact older than 90 days before relying on it for a d
   version 2.2.0, scope everything. So the release in use is two minor versions past the
   last audit of any kind and far past the independent one. Used in ADR-017.
 
+### FACT-040: OWASP's current settings for scrypt and Argon2id, 2026-12-07
+- status: current
+- source: OWASP Password Storage Cheat Sheet,
+  https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html,
+  read through a fetch agent that quoted the page
+- retrieved: 2026-12-07
+- confidence: medium: quoted by an agent, not read directly; the guidance is written for
+  storing login passwords on a server, not for sealing a key
+- note: scrypt: N=2^17, r=8, p=1 (128 MiB), or N=2^16 with p=2, N=2^15 with p=3, N=2^14
+  with p=5, N=2^13 with p=10. Argon2id: at least 19 MiB with 2 iterations, or 46 MiB
+  with 1. "While Argon2id should be the best choice for password hashing, scrypt should
+  be used when the former is not available." Used in ADR-018.
+
+### FACT-041: scrypt and argon2 in `@noble/hashes` 2.4.0: audit, advice and speed, 2026-12-07
+- status: current
+- source: the README shipped in the installed package and the one on the main branch
+  (through a fetch agent); a timing run with `node` in `packages/protocol`
+- retrieved: 2026-12-07
+- confidence: high for what the README says; the audit is the maintainer's statement;
+  the timing is one run on one machine
+- note: The Cure53 audit of January 2022 (version 1.0.0) covered everything except
+  blake3, sha3-addons, sha1 and argon2, so scrypt is inside it and argon2 is not. The
+  README says "Argon2 can't be fast in JS" and suggests scrypt, says increasing `p` is
+  meaningless in JavaScript, offers `scryptAsync` with `onProgress`, and says being
+  about five times slower than native code gives attackers an advantage. Measured:
+  scrypt with r=8, p=1 and 64 bytes out took 84 ms at N=2^15, 150 ms at 2^16 and 275 ms
+  at 2^17 in Node.js 22.22.2 on an Apple M3 Max. No browser or phone was measured.
+  Used in ADR-018.
+
+### FACT-042: Drawing and reading QR codes in a browser, 2026-12-07
+- status: current
+- source: MDN, Barcode Detection API; the README of github.com/paulmillr/qr and the npm
+  registry entry for `qr`, all through a fetch agent
+- retrieved: 2026-12-07
+- confidence: medium: quoted by an agent; nothing was installed or run
+- note: MDN marks the Barcode Detection API experimental and of limited availability,
+  "not Baseline because it does not work in some of the most widely-used browsers", and
+  it only reads codes. The package `qr` 0.7.2, by the author of the noble libraries,
+  has no dependencies, draws codes (SVG among others) and reads them from camera frames
+  through `qr/dom.js`, and is MIT or Apache-2.0. Its README claims no audit and reports
+  decoding 58% of a photo test set. Camera access needs HTTPS. Used in ADR-019, Q-020.
