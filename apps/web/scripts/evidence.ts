@@ -178,7 +178,7 @@ async function main() {
       offline.bundle.stored !== 1 ||
       offline.bundle.violations.length > 0 ||
       bundleRestore.neither !== 1 ||
-      !bundleRestore.isWrongRefused ||
+      !bundleRestore.isOldBundleGone ||
       bundleRestore.aliasAfterSync !== 1 ||
       bundleRestore.namedAfterSync !== 1 ||
       bundleRestore.violations.length > 0

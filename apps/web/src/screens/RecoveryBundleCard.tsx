@@ -18,7 +18,7 @@ import {
 type Run =
   | { status: "idle" }
   | { status: "sealing"; share: number }
-  | { status: "stored" }
+  | { status: "stored"; retiredLeft: number }
   | { status: "failed"; message: string };
 
 function Outcome({ run }: { run: Run }) {
@@ -27,7 +27,16 @@ function Outcome({ run }: { run: Run }) {
     return <SealingProgress label={copy.sealing} share={run.share} />;
   }
   if (run.status === "stored") {
-    return <Banner status="success" title={copy.stored} collapsible={false} />;
+    return run.retiredLeft > 0 ? (
+      <Banner
+        status="warning"
+        title={copy.stored}
+        description={copy.retiredLeft}
+        collapsible={false}
+      />
+    ) : (
+      <Banner status="success" title={copy.stored} collapsible={false} />
+    );
   }
   if (run.status === "failed") {
     return <Banner status="error" title={run.message} collapsible={false} />;
@@ -47,10 +56,10 @@ export function RecoveryBundleCard({ alias }: { alias: string }) {
     if (isNameMissing || isPassphraseShort) return;
     setRun({ status: "sealing", share: 0 });
     try {
-      await recoveryBundles().store(input, (share) =>
+      const { retiredLeft } = await recoveryBundles().store(input, (share) =>
         setRun({ status: "sealing", share }),
       );
-      setRun({ status: "stored" });
+      setRun({ status: "stored", retiredLeft });
       setInput({ ...input, passphrase: "" });
       setShowProblems(false);
     } catch (error) {

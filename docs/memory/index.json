@@ -59,7 +59,7 @@
     "DOC-003"
    ],
    "summary": "The next concrete action for whoever picks up the work, and what the last session left unfinished.",
-   "sha256": "13d05e33461a1a049ffb33041efec5d37ddfa5711db96ce2a4fa7b4258e6e533",
+   "sha256": "e125fa136552c7548fb0336b798db15a94320c1c1d7892e1f1009f2bf42f44c9",
    "defines": [
     "DOC-005"
    ]
@@ -81,10 +81,9 @@
     "DOC-008"
    ],
    "summary": "Append-only log of what was done and what was verified. Newest last. Older entries are archived automatically.",
-   "sha256": "8452fdf51e5f8d483773a5a30d45372e885381d5bd6bfe453524c2747888b45b",
+   "sha256": "ad0def36107281359dffb2a5e8197bfb1e4568166c7e0701102fceecea96ee69",
    "defines": [
     "DOC-004",
-    "PROG-029",
     "PROG-030",
     "PROG-031",
     "PROG-032",
@@ -98,7 +97,8 @@
     "PROG-040",
     "PROG-041",
     "PROG-042",
-    "PROG-043"
+    "PROG-043",
+    "PROG-044"
    ]
   },
   {
@@ -170,7 +170,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "ec114861ab93acbed94e0b6fd2a010ba2622c1c1f78a4e65686d543fdcb2b288",
+   "sha256": "50b31ed67ac7e115a3abf96bcf0592976d01b1b452b6c006955bb9cc873462c5",
    "defines": [
     "DOC-003",
     "TASK-001",
@@ -779,7 +779,7 @@
    ],
    "related": [],
    "summary": "Archived progress for 2026-12. Not loaded by default; search with --include-archive.",
-   "sha256": "ce5a2c006a188bace641e575b086fafd7ccc64f855c84abb717ed7f55acb19ca",
+   "sha256": "77edd93aa65e54ff733f793a8500a7d0a26eb58f42cc3c6a640eab4dd091d07a",
    "defines": [
     "PROG-001",
     "PROG-002",
@@ -808,7 +808,8 @@
     "PROG-025",
     "PROG-026",
     "PROG-027",
-    "PROG-028"
+    "PROG-028",
+    "PROG-029"
    ]
   },
   {
@@ -1314,7 +1315,7 @@
     "SPEC-013"
    ],
    "summary": "User-held keys, named and masked personas, recovery, verification of Gallants, coarse location, erasure, and the threat model.",
-   "sha256": "b3573a7770c52bd3063b28a491d2279a9075984f4974eb6bbbce5340fa06ccbf",
+   "sha256": "4f70e98341d79cc1d6b477138afac0ff1843bb16dcd0f6bf5ee1cbf01751229d",
    "defines": [
     "REQ-030",
     "REQ-031",

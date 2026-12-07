@@ -135,7 +135,11 @@ export async function openBundle(
   }
 }
 
-export function bundleDelete(keys: BundleKeys, at: number): BundleDelete {
+/** Needs only the locator and the bundle key, which a device may keep to retire it. */
+export function bundleDelete(
+  keys: Pick<BundleKeys, "locator" | "signing">,
+  at: number,
+): BundleDelete {
   const unsigned: Unsigned<BundleDelete> = {
     version: BUNDLE_VERSION,
     locator: keys.locator,

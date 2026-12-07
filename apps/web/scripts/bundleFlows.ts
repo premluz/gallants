@@ -1,12 +1,14 @@
 // TASK-032, TEST-005 bundle path: the first device files a recovery bundle on the Keep;
 // a second browser profile, with nothing of the first, finds it with the recovery name
-// and passphrase alone and regains both personas once it syncs.
+// and passphrase alone and regains both personas once it syncs. Before that the member
+// changes the passphrase, and the bundle under the old one is gone (ADR-018, decision 6).
 import type { Browser, Page } from "playwright";
 import { ALIAS, openCoatOfArms, violations } from "./offlineFlows.ts";
 import { namedShown } from "./personaFlows.ts";
 
 // Invented, like every person in the evidence; the recovery name is the alias.
-const PASSPHRASE = "copper kettle north meadow";
+const OLD_PASSPHRASE = "copper kettle north meadow";
+const PASSPHRASE = "violet anchor quiet harbour";
 const STORED =
   "Stored on your Keep. Keep the recovery name and passphrase somewhere safe.";
 const NOT_FOUND = /Your Keep holds no bundle for this recovery name/;
@@ -30,9 +32,18 @@ export async function storeBundle(page: Page, tags: string[]) {
   const isShortRefused =
     (await passphraseField(page).getAttribute("aria-invalid")) === "true";
   const formViolations = await violations(page, tags);
-  await passphraseField(page).fill(PASSPHRASE);
+  await passphraseField(page).fill(OLD_PASSPHRASE);
   await button(page, "Store on my Keep").click();
   const stored = page.getByText(STORED, { exact: true });
+  await stored.waitFor();
+  await passphraseField(page).fill(PASSPHRASE);
+  await button(page, "Store on my Keep").click();
+  // A store that succeeds empties the field; the banner was already there.
+  await page.waitForFunction(
+    () =>
+      document.querySelector<HTMLInputElement>('input[type="password"]')
+        ?.value === "",
+  );
   await stored.waitFor();
   return {
     isShortRefused,
@@ -49,15 +60,16 @@ async function restoreByBundle(page: Page, tags: string[]) {
     .click();
   const neither = await page.getByText(/cannot be restored/).count();
   await page.getByLabel("Recovery name", { exact: true }).fill(ALIAS);
-  await passphraseField(page).fill(`${PASSPHRASE} wrong`);
+  // The passphrase before the change: its bundle was deleted with the change.
+  await passphraseField(page).fill(OLD_PASSPHRASE);
   await button(page, "Restore my account").click();
   const notFound = page.getByText(NOT_FOUND);
   await notFound.waitFor();
-  const isWrongRefused = (await notFound.count()) > 0;
+  const isOldBundleGone = (await notFound.count()) > 0;
   const formViolations = await violations(page, tags);
   await passphraseField(page).fill(PASSPHRASE);
   await button(page, "Restore my account").click();
-  return { neither, isWrongRefused, violations: formViolations };
+  return { neither, isOldBundleGone, violations: formViolations };
 }
 
 /** A second browser profile, online: a bundle cannot be found without the Keep. */

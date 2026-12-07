@@ -348,10 +348,9 @@ automatically.
   - [x] A passphrase-protected bundle on the Keep restores both personas and their history on a new device (PROG-043)
   - [ ] A second device is added by scanning a code from the first
   - [x] With neither phrase nor bundle the account cannot be restored, and the interface says so (PROG-043)
-- note: ADR-018 accepted (FACT-043) and built (PROG-043). Still open for the bundle:
-  changing the passphrase does not yet delete the old bundle from the web app (ADR-018,
-  decision 6; the Keep supports it), and the phone timing of the derivation. The second
-  device waits on ADR-019 (proposed) and Q-020 (a QR library).
+- note: ADR-018 accepted (FACT-043) and built (PROG-043); a new passphrase deletes the
+  old bundle (PROG-044). Still open for the bundle: the phone timing of the derivation.
+  The second device waits on ADR-019 (proposed) and Q-020 (a QR library).
 
 ### TASK-034: The web app syncs with a Keep
 - status: done

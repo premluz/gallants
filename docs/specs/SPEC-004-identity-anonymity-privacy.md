@@ -60,6 +60,17 @@ memory-hard key derivation or by a passkey. A second device is added by scanning
 from the first. Losing every device and every recovery method loses the account; the
 interface says so plainly. Phase r1. Must. Verified by TEST-005.
 
+Added in TASK-032 (the bundle of ADR-018):
+
+- A device remembers the locator and bundle key of its current bundle, sealed in its
+  vault beside the root secret. They let it replace or delete that bundle, never open
+  it. A device restored from a bundle takes that bundle as its current one.
+- Storing under a new passphrase or name deletes the replaced bundle. A delete the Keep
+  could not be reached for stays on the device and is sent again with the next store;
+  the interface says the old bundle still exists until then.
+- A device restored from the phrase knows no bundle, so a bundle stored from another
+  device stays until it is replaced from a device that knows it.
+
 ### REQ-033: Two personas per account
 An account has one named and one masked persona, each with its own key pair, profile and
 trust history. Phase r1. Must. Verified by TEST-006.

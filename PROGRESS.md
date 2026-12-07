@@ -14,25 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-029 (2026-12-06) Redirect on the phone port; property tests on the phone page
-
-Tasks: TASK-008. Agent: Opus 5.5.
-
-Done: `phone:serve` now listens on 5443 with a small front (`tls-or-redirect.ts`) that
-passes TLS to the local HTTPS server and answers plain http with a 308 to https, the
-cause of PROG-028's "empty response". TEST-001 to TEST-003 moved from the three protocol
-test files into `packages/protocol/src/testing/properties*.ts` (export
-`@gallants/protocol/properties`); the Vitest tests call them, and the phone page runs them
-as a "properties" step after the benchmark. Every assertion was kept.
-
-Verified: on spare port 5444, curl over http got 308 with the same path and query;
-https GET and POST reached the server; a request without Host got 400. `pnpm run check`
-passes (115 tests, same count as before). The runner in Node.js: all six checks pass in
-about 10 s. The phone page in headless Chromium: all five steps ok, properties about
-3.6 s, TEST-003 reached every rule kind (at least 64 hits each).
-
-Not done: a phone run of the new step; the web view run TASK-008 also needs (TASK-007).
-
 ## PROG-030 (2026-12-06) Devices verify pulled events on every core
 
 Tasks: TASK-026. Agent: Opus 5.5.
@@ -378,3 +359,24 @@ not remember it). No phone or browser timing of the derivation (FACT-041 is Node
 laptop). Firefox and Safari not run. No human has looked at the new card and restore
 form. The first full check failed in the browser project while Vite optimized the newly
 imported scrypt module; a rerun passed. A second device waits on ADR-019 and Q-020.
+
+## PROG-044 (2026-12-07) TASK-032: a new passphrase deletes the old bundle
+
+Tasks: TASK-032. Agent: Opus 5.5.
+
+Done: ADR-018, decision 6. The web app keeps the current bundle's locator and bundle
+key in a second sealed vault record; storing under another locator retires the old one
+and deletes it on the Keep, and a delete that could not reach the Keep stays retired
+and is sent with the next store, which the card then says. A bundle restore adopts the
+bundle it came from. Recorded in SPEC-004 under REQ-032.
+
+Verified: `pnpm run check` (63 files, 236 tests), with service tests against a local
+Keep for the change, a cut delete retried on the next store, and an adopted bundle
+retired; the sealed record in Chromium and WebKit. `pnpm --filter @gallants/web run
+evidence` exit 0: the first device stores a bundle, then stores again under a new
+passphrase; in a second browser profile the old passphrase finds nothing and the new
+one restores both coats of arms after sync; no axe violations. Astryx doctor clean.
+
+Not done: a device restored from the phrase cannot delete a bundle stored elsewhere.
+Retired deletes are retried only on the next store, not on sync. Phone timing, Firefox
+and Safari still not run; no human has looked at the screens.

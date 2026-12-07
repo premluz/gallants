@@ -151,6 +151,8 @@ export const COPY = {
     sealing: "Sealing your keys",
     stored:
       "Stored on your Keep. Keep the recovery name and passphrase somewhere safe.",
+    retiredLeft:
+      "The bundle it replaces could not be deleted yet, because your Keep was out of reach. Store again when online to delete it.",
     unreachable:
       "Your Keep could not be reached, so nothing was stored. Try again when this device is online.",
   },

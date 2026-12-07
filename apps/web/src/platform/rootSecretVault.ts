@@ -61,20 +61,20 @@ function isSealedSecret(value: unknown): value is SealedSecret {
   );
 }
 
-export function createWebVault(options: VaultOptions): RootSecretVault {
-  const { idb, subtle, dbName = DEFAULT_DB_NAME } = options;
+function recordsIn(options: VaultOptions) {
+  const { idb, dbName = DEFAULT_DB_NAME } = options;
 
-  async function read(): Promise<SealedSecret | undefined> {
+  async function read(record: string): Promise<SealedSecret | undefined> {
     const db = await openDatabase(idb, dbName);
     try {
       const store = db
         .transaction(VAULT_STORE, "readonly")
         .objectStore(VAULT_STORE);
-      const stored: unknown = await settled(store.get(VAULT_RECORD), "reading");
+      const stored: unknown = await settled(store.get(record), "reading");
       if (stored === undefined) return undefined;
       if (!isSealedSecret(stored)) {
         throw new Error(
-          `Vault: the record in ${dbName} is not a sealed secret`,
+          `Vault: the record ${record} in ${dbName} is not a sealed secret`,
         );
       }
       return stored;
@@ -83,63 +83,112 @@ export function createWebVault(options: VaultOptions): RootSecretVault {
     }
   }
 
-  async function write(sealed: SealedSecret): Promise<void> {
+  /** `add` refuses an existing record; `put` replaces it. */
+  async function write(
+    record: string,
+    sealed: SealedSecret,
+    mode: "add" | "put",
+  ): Promise<void> {
     const db = await openDatabase(idb, dbName);
     try {
       const store = db
         .transaction(VAULT_STORE, "readwrite")
         .objectStore(VAULT_STORE);
-      // add, not put: a second account written between the check and here must fail.
-      await settled(
-        store.add(sealed, VAULT_RECORD),
-        "storing the sealed secret",
-      );
+      await settled(store[mode](sealed, record), `storing ${record}`);
     } finally {
       db.close();
     }
   }
 
+  return { dbName, read, write };
+}
+
+/** Each record gets its own non-extractable key. */
+async function sealText(
+  subtle: SubtleCrypto,
+  text: string,
+): Promise<SealedSecret> {
+  const key = await subtle.generateKey(
+    { name: WRAP_ALGORITHM, length: WRAP_KEY_BITS },
+    false,
+    ["encrypt", "decrypt"],
+  );
+  const nonce = crypto.getRandomValues(new Uint8Array(NONCE_BYTES));
+  const ciphertext = await subtle.encrypt(
+    { name: WRAP_ALGORITHM, iv: nonce },
+    key,
+    new TextEncoder().encode(text),
+  );
+  return { key, nonce, ciphertext };
+}
+
+async function openText(
+  subtle: SubtleCrypto,
+  sealed: SealedSecret,
+): Promise<string> {
+  const plain = await subtle.decrypt(
+    { name: WRAP_ALGORITHM, iv: sealed.nonce },
+    sealed.key,
+    sealed.ciphertext,
+  );
+  return new TextDecoder().decode(plain);
+}
+
+export function createWebVault(options: VaultOptions): RootSecretVault {
+  const { subtle } = options;
+  const { dbName, read, write } = recordsIn(options);
   return {
     async hasSecret() {
-      return (await read()) !== undefined;
+      return (await read(VAULT_RECORD)) !== undefined;
     },
 
     async seal(rootSecret) {
       if (!isHex256(rootSecret)) {
         throw new TypeError("Vault: the root secret must be 32 bytes of hex");
       }
-      if ((await read()) !== undefined) {
+      if ((await read(VAULT_RECORD)) !== undefined) {
         throw new Error(`Vault: ${dbName} already holds a root secret`);
       }
-      const key = await subtle.generateKey(
-        { name: WRAP_ALGORITHM, length: WRAP_KEY_BITS },
-        false,
-        ["encrypt", "decrypt"],
-      );
-      const nonce = crypto.getRandomValues(new Uint8Array(NONCE_BYTES));
-      const ciphertext = await subtle.encrypt(
-        { name: WRAP_ALGORITHM, iv: nonce },
-        key,
-        new TextEncoder().encode(rootSecret),
-      );
-      await write({ key, nonce, ciphertext });
+      // add, not put: a second account written between the check and here must fail.
+      await write(VAULT_RECORD, await sealText(subtle, rootSecret), "add");
     },
 
     async open() {
-      const sealed = await read();
+      const sealed = await read(VAULT_RECORD);
       if (sealed === undefined) {
         throw new Error(`Vault: ${dbName} holds no root secret`);
       }
-      const plain = await subtle.decrypt(
-        { name: WRAP_ALGORITHM, iv: sealed.nonce },
-        sealed.key,
-        sealed.ciphertext,
-      );
-      const rootSecret = new TextDecoder().decode(plain);
+      const rootSecret = await openText(subtle, sealed);
       if (!isHex256(rootSecret)) {
         throw new Error(`Vault: the secret opened from ${dbName} is malformed`);
       }
       return rootSecret;
+    },
+  };
+}
+
+/** A replaceable text kept beside the root secret and sealed the same way. */
+export interface SealedRecord {
+  read(): Promise<string | null>;
+  write(text: string): Promise<void>;
+}
+
+export function createSealedRecord(
+  options: VaultOptions,
+  record: string,
+): SealedRecord {
+  if (record === VAULT_RECORD) {
+    throw new Error(`Vault: ${record} is the root secret's record`);
+  }
+  const { subtle } = options;
+  const { read, write } = recordsIn(options);
+  return {
+    async read() {
+      const sealed = await read(record);
+      return sealed === undefined ? null : openText(subtle, sealed);
+    },
+    async write(text) {
+      await write(record, await sealText(subtle, text), "put");
     },
   };
 }

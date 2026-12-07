@@ -1,6 +1,7 @@
 import { generateRootSecret } from "@gallants/protocol";
 import { afterEach, expect, test } from "vitest";
 import {
+  createSealedRecord,
   createWebVault,
   type RootSecretVault,
   VAULT_RECORD,
@@ -94,4 +95,18 @@ test("storage holds only ciphertext and a key that cannot be exported", async ()
   await expect(crypto.subtle.exportKey("raw", record.key)).rejects.toThrow();
   const stored = new TextDecoder().decode(record.ciphertext);
   expect(stored).not.toContain(rootSecret);
+});
+
+test("a sealed record beside the secret can be replaced and never touches the secret", async () => {
+  const dbName = freshName();
+  const options = { idb: indexedDB, subtle: crypto.subtle, dbName };
+  const record = createSealedRecord(options, "bundle");
+  expect(await record.read()).toBeNull();
+  await record.write("first");
+  await record.write("second");
+  expect(await createSealedRecord(options, "bundle").read()).toBe("second");
+  expect(await vaultFor(dbName).hasSecret()).toBe(false);
+  expect(() => createSealedRecord(options, VAULT_RECORD)).toThrow(
+    /root secret/,
+  );
 });

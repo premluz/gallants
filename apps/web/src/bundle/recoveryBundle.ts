@@ -11,8 +11,18 @@ import {
   parseBundleWrite,
   sealBundle,
 } from "@gallants/protocol";
-import type { RootSecretVault } from "../platform/rootSecretVault.ts";
+import type {
+  RootSecretVault,
+  SealedRecord,
+} from "../platform/rootSecretVault.ts";
 import { isRecord } from "../store/messages.ts";
+import {
+  afterStoring,
+  type BundleRecord,
+  deleteOf,
+  parseBundleRecord,
+  refOf,
+} from "./bundleRecord.ts";
 
 export interface BundleInput {
   passphrase: string;
@@ -26,17 +36,28 @@ export type Derive = (
 ) => Promise<BundleKeys>;
 
 export interface RecoveryBundles {
-  /** Seals this device's root secret and files it on the Keep. */
-  store(input: BundleInput, onProgress: (share: number) => void): Promise<void>;
-  /** The root secret, or null when the Keep holds nothing for this pair. */
+  /**
+   * Seals this device's root secret and files it on the Keep, then deletes the bundle
+   * it replaces. `retiredLeft` counts replaced bundles the Keep could not be reached to
+   * delete; the next store tries them again.
+   */
+  store(
+    input: BundleInput,
+    onProgress: (share: number) => void,
+  ): Promise<{ retiredLeft: number }>;
+  /** The root secret and the bundle's keys, or null when the Keep holds nothing. */
   recover(
     input: BundleInput,
     onProgress: (share: number) => void,
-  ): Promise<Hex | null>;
+  ): Promise<{ rootSecret: Hex; keys: BundleKeys } | null>;
+  /** A device restored from a bundle takes it as its current one. */
+  adopt(keys: BundleKeys): Promise<void>;
 }
 
 export interface BundleDeps {
   vault: RootSecretVault;
+  /** What this device knows of its bundles, sealed beside the root secret. */
+  record: SealedRecord;
   keepUrl: string;
   now: () => number;
   derive: Derive;
@@ -63,6 +84,18 @@ async function answer(response: Response, action: string): Promise<unknown> {
 }
 
 export function createRecoveryBundles(deps: BundleDeps): RecoveryBundles {
+  const post = async (path: string, body: unknown, action: string) =>
+    answer(
+      await deps.fetch(`${deps.keepUrl}${path}`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(body),
+      }),
+      action,
+    );
+  const remember = (record: BundleRecord) =>
+    deps.record.write(JSON.stringify(record));
+
   async function filed(locator: Hex): Promise<BundleWrite | null> {
     const body = await answer(
       await deps.fetch(`${deps.keepUrl}/bundle?locator=${locator}`),
@@ -74,6 +107,21 @@ export function createRecoveryBundles(deps: BundleDeps): RecoveryBundles {
       throw new Error("Keep: the bundle it returned is damaged or unsigned");
     }
     return bundle;
+  }
+
+  /** Deletes what it can; a Keep out of reach leaves the rest retired, other refusals throw. */
+  async function deleteRetired(record: BundleRecord): Promise<number> {
+    const left = [];
+    for (const ref of record.retired) {
+      try {
+        await post("/bundle/delete", deleteOf(ref, deps.now()), "deleting");
+      } catch (error) {
+        if (!(error instanceof TypeError)) throw error;
+        left.push(ref);
+      }
+    }
+    await remember({ ...record, retired: left });
+    return left.length;
   }
 
   return {
@@ -91,14 +139,12 @@ export function createRecoveryBundles(deps: BundleDeps): RecoveryBundles {
         onProgress,
       );
       const bundle = await sealBundle(rootSecret, keys, deps.now());
-      await answer(
-        await deps.fetch(`${deps.keepUrl}/bundle`, {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify(bundle),
-        }),
-        "storing the bundle",
-      );
+      await post("/bundle", bundle, "storing the bundle");
+      // Remembered before deleting, so a cut connection cannot lose a retired bundle.
+      const known = parseBundleRecord(await deps.record.read());
+      const record = afterStoring(known, refOf(keys));
+      await remember(record);
+      return { retiredLeft: await deleteRetired(record) };
     },
     async recover(input, onProgress) {
       const keys = await deps.derive(
@@ -107,8 +153,13 @@ export function createRecoveryBundles(deps: BundleDeps): RecoveryBundles {
         onProgress,
       );
       const bundle = await filed(keys.locator);
+      if (bundle === null) return null;
       // Filed under this pair's locator and still not opening is damage, not a typo.
-      return bundle === null ? null : openBundle(bundle, keys);
+      return { rootSecret: await openBundle(bundle, keys), keys };
+    },
+    async adopt(keys) {
+      const known = parseBundleRecord(await deps.record.read());
+      await remember(afterStoring(known, refOf(keys)));
     },
   };
 }

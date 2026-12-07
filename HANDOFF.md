@@ -16,7 +16,7 @@ Rewritten, not appended to, whenever the next action changes. Keep under 60 line
 
 ## Last session
 
-2026-12-07, Fable 5.2: ADRs accepted (FACT-038); browser vault (PROG-032); phrase (PROG-033); web store (PROG-034); registration, restore, sync, profile editing, availability, named persona, craft list (PROG-035 to PROG-041); ADR-018, ADR-019 proposed (PROG-042); ADR-018 accepted and the recovery bundle built (PROG-043, Opus 5.5).
+2026-12-07, Fable 5.2: ADRs accepted (FACT-038); browser vault (PROG-032); phrase (PROG-033); web store (PROG-034); registration, restore, sync, profile editing, availability, named persona, craft list (PROG-035 to PROG-041); ADR-018, ADR-019 proposed (PROG-042); ADR-018 accepted and the recovery bundle built (PROG-043, PROG-044, Opus 5.5).
 
 ## Next concrete action
 
@@ -35,8 +35,8 @@ Fresh clone: `git config core.hooksPath .githooks`, `pnpm install`; `pnpm run ch
 
 ## Can start without the owner
 
-TASK-032: delete the old bundle when the passphrase changes (ADR-018, decision 6); the
-second device waits on ADR-019, Q-020. TASK-014 needs a new dependency; TASK-015, Q-018.
+Nothing in TASK-032 (the bundle is done; a phone timing is owed); the second device
+waits on ADR-019, Q-020. TASK-014 needs a new dependency; TASK-015, Q-018.
 
 ## Watch out
 

@@ -3,7 +3,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import type { Hex } from "@gallants/protocol";
+import type { BundleKeys, Hex } from "@gallants/protocol";
 import { useState } from "react";
 import { recoveryBundles } from "../account/service.ts";
 import { COPY } from "../copy.ts";
@@ -31,9 +31,9 @@ export function BundleRestore({ onBack, onRestore }: BundleRestoreProps) {
   const [run, setRun] = useState<Run>({ status: "idle" });
   const handleRestore = async () => {
     setRun({ status: "unsealing", share: 0 });
-    let rootSecret: Hex | null;
+    let found: { rootSecret: Hex; keys: BundleKeys } | null;
     try {
-      rootSecret = await recoveryBundles().recover(input, (share) =>
+      found = await recoveryBundles().recover(input, (share) =>
         setRun({ status: "unsealing", share }),
       );
     } catch (error) {
@@ -45,11 +45,13 @@ export function BundleRestore({ onBack, onRestore }: BundleRestoreProps) {
       setRun({ status: "refused", message });
       return;
     }
-    if (rootSecret === null) {
+    if (found === null) {
       setRun({ status: "refused", message: copy.notFound });
       return;
     }
-    await onRestore(rootSecret);
+    await onRestore(found.rootSecret);
+    // So a new passphrase chosen on this device retires the bundle it came from.
+    await recoveryBundles().adopt(found.keys);
   };
   return (
     <VStack gap={4}>
