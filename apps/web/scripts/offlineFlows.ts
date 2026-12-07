@@ -2,6 +2,7 @@
 // reached is scanned like the other screens.
 import AxeBuilder from "@axe-core/playwright";
 import type { Browser, BrowserContext, Page } from "playwright";
+import { availabilityShown } from "./availabilityFlows.ts";
 import { EDITED_CRAFT } from "./profileFlows.ts";
 
 const ALIAS = "Wren of Larkmere";
@@ -168,6 +169,8 @@ export async function restoreEvidence(
       ...synced,
       aliasAfterSync: await alias.count(),
       editedCraftAfterSync: await edited.count(),
+      // TASK-036: so do the availability events, which only Marshals and the member read.
+      availabilityAfterSync: await availabilityShown(page),
     };
   } finally {
     await context.close();

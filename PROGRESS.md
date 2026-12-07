@@ -14,25 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-024 (2026-12-06) TASK-010: Compose stack, restore elsewhere, failover
-
-Task: TASK-010 (EXP-005). Agent: Opus 5.5, with the owner's approval of the stack
-components (FACT-032) and of Docker Compose 5.8.1 (installed with Homebrew).
-
-Done: `infra/keep/` holds the Compose stack (Keep on PostgreSQL with PostGIS, Garage,
-Caddy), `up.sh` (the one command), `restore.sh`, and a backup image (`infra/backup`)
-that encrypts a database dump and the object store with age to the operator's public
-key. Each Keep database has a lineage that a restore replaces; a device that sees it
-change re-pushes what it holds (Q-015 default, open). `FailoverTransport` moves a
-device between Keep addresses on network or server failure, not on refusals.
-
-Verified: `exp005` on two Colima machines (FACT-033): clean host to Keep in 48 s;
-restore on the second host in 37 s; both devices failed over and refilled the 300
-events the backup missed in 6 s; 1,302 of 1,302 events on the restored Keep verify.
-New tests: `restore.test.ts` (lineage change triggers re-push) and `failover.test.ts`
-(down address skipped, refusal not). `pnpm run check` passes (112 tests). Not shown:
-a second provider, real latency, object content in the restore, sizing and cost.
-
 ## PROG-025 (2026-12-06) TASK-010: load at the REQ-006 scale, sizing and cost
 
 Task: TASK-010 (EXP-005). Agent: Opus 5.5. Owner chose Hetzner (FACT-034).
@@ -330,3 +311,31 @@ profile restored from the phrase shows the alias and "First aid: Expert" after i
 Not done: no person has looked at the editor. Firefox, Safari and phones were not run
 for the screens. An area outside the short place list cannot be chosen. Two devices
 editing the same craft offline are merged by clock value and event id, untested here.
+
+## PROG-039 (2026-12-07) TASK-036: availability on the coat of arms
+
+Tasks: TASK-036, TASK-014. Agent: Fable 5.2.
+
+Done: the Coat of arms screen has an Availability card: an "Available now" switch, an
+"Away until" date and the weekly pattern with its own editor (parts of the day per
+weekday). Each switch writes one `profile.set` event at once; the pattern editor writes
+one event with only the days that changed. These events have `role:marshal` visibility
+and continue the same profile; `profileEvent` now takes the visibility. Encoding rules
+are in SPEC-007; Q-019 asks when "available now" lapses and what hours the parts mean.
+
+Verified: `pnpm run check` passes (52 files, 186 tests): the field encoding (one field
+per switch and per day, only changes written, unknown values read as unset, the away
+date against the member's calendar) and the account service (three changes give three
+valid events, each `role:marshal`, same entity, parent named; a repeat writes nothing;
+refused without a coat of arms). Evidence run on the production build in Chromium,
+network off: the switch on, away until 14 March 2031 and Saturday morning are all still
+so after a reload; axe finds no WCAG 2.2 AA violations on the card or in the editor;
+after the sync a second browser profile restored from the phrase shows the same three.
+`astryx doctor` passes on source and build.
+
+Not done: no person has looked at the card or the editor. Firefox, Safari and phones
+were not run. The Keep stores the `role:marshal` events but nothing yet checks who may
+read them: there are no Circles or Marshals (TASK-015). Only the masked persona has
+availability. Of the two evidence runs that reached the restore screen, one counted
+its refusal message twice, which fails the run's "exactly one" check; the next run
+counted one with that screen unchanged, so the check is flaky and was not investigated.

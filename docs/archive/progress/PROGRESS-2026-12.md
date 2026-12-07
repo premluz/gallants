@@ -470,3 +470,22 @@ text alias of `seq` sorted positions as strings; fixed. `test:container` still p
 on SQLite; `pnpm run check` passes (109 tests). Docker Compose is not installed on the
 build machine, so the Compose stack waits on the owner.
 
+## PROG-024 (2026-12-06) TASK-010: Compose stack, restore elsewhere, failover
+
+Task: TASK-010 (EXP-005). Agent: Opus 5.5, with the owner's approval of the stack
+components (FACT-032) and of Docker Compose 5.8.1 (installed with Homebrew).
+
+Done: `infra/keep/` holds the Compose stack (Keep on PostgreSQL with PostGIS, Garage,
+Caddy), `up.sh` (the one command), `restore.sh`, and a backup image (`infra/backup`)
+that encrypts a database dump and the object store with age to the operator's public
+key. Each Keep database has a lineage that a restore replaces; a device that sees it
+change re-pushes what it holds (Q-015 default, open). `FailoverTransport` moves a
+device between Keep addresses on network or server failure, not on refusals.
+
+Verified: `exp005` on two Colima machines (FACT-033): clean host to Keep in 48 s;
+restore on the second host in 37 s; both devices failed over and refilled the 300
+events the backup missed in 6 s; 1,302 of 1,302 events on the restored Keep verify.
+New tests: `restore.test.ts` (lineage change triggers re-push) and `failover.test.ts`
+(down address skipped, refusal not). `pnpm run check` passes (112 tests). Not shown:
+a second provider, real latency, object content in the restore, sizing and cost.
+

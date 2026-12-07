@@ -104,6 +104,26 @@ Added in TASK-035:
 - The craft list in the web app is a fixed two-level stand-in; the Order's list as
   events (REQ-066, suggestions, the regulated mark of REQ-067) is still to be built.
 
+Added in TASK-036 (availability, REQ-069):
+
+- Visibility belongs to a whole event, so availability is written in its own
+  `profile.set` events with `role:marshal` visibility, on the same profile entity and in
+  the same chain of parents as the `circle` events. A reader allowed only `circle`
+  events never receives them.
+- `availability:now` holds the instant the switch went on (ISO 8601) and is empty when
+  off. No rule yet says when an old "available now" stops counting (Q-019).
+- `availability:away_until` holds the first day back as a calendar date (YYYY-MM-DD) on
+  the member's own calendar, and is empty when cleared. The member is away while that
+  day is still ahead.
+- The weekly pattern is one field per weekday, `availability:mon` to `availability:sun`,
+  each a comma-separated list of the parts of the day the member can usually help
+  (`morning`, `afternoon`, `evening`), empty for none. One field per day lets two
+  devices change different days without overwriting each other. The parts have no clock
+  hours yet (Q-019).
+- Each switch writes its one field at once; the weekly pattern is saved from an editor
+  as one event holding only the days that changed. A value a reader does not understand
+  reads as unset.
+
 ## Offline
 
 All profile edits work offline and sync later. Roster search runs on the local store.

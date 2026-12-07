@@ -8,6 +8,10 @@ import { type Browser, chromium, type Page } from "playwright";
 import { preview } from "vite";
 import { KEEP_PATH, ORDER_ROOT_KEY } from "../src/order.ts";
 import {
+  isAvailabilityKept,
+  setAvailabilityOffline,
+} from "./availabilityFlows.ts";
+import {
   offerOffline,
   registerOffline,
   restoreEvidence,
@@ -59,6 +63,7 @@ async function offlineStart(browser: Browser, url: string) {
   const offer = await offerOffline(page, WCAG_TAGS);
   const { phrase, ...registration } = await registerOffline(page, WCAG_TAGS);
   const edit = await editOffline(page, WCAG_TAGS);
+  const availability = await setAvailabilityOffline(page, WCAG_TAGS);
   const sync = await syncWhenOnline(page, context);
   const video = page.video();
   await context.close();
@@ -75,6 +80,7 @@ async function offlineStart(browser: Browser, url: string) {
     offer,
     registration,
     edit,
+    availability,
     sync,
     phrase,
     video: OFFLINE_VIDEO,
@@ -131,10 +137,13 @@ async function main() {
       offline.edit.removedAfterReload !== 0 ||
       offline.edit.areaAfterReload !== 1 ||
       offline.edit.violations.length > 0 ||
-      restore.editedCraftAfterSync !== 1
+      restore.editedCraftAfterSync !== 1 ||
+      !isAvailabilityKept(offline.availability.afterReload) ||
+      offline.availability.violations.length > 0 ||
+      !isAvailabilityKept(restore.availabilityAfterSync)
     ) {
       throw new Error(
-        `EXP-001 evidence failed: ${failures.length} scans with violations, install errors [${offline.installErrors.join(", ")}], started offline: ${offline.startedOffline}, offer: ${JSON.stringify(offline.offer)}, registration: ${JSON.stringify(offline.registration)}, edit: ${JSON.stringify(offline.edit)}, sync: ${JSON.stringify(offline.sync)}, restore: ${JSON.stringify(restore)}, Keep log: ${JSON.stringify(keep.log)}`,
+        `EXP-001 evidence failed: ${failures.length} scans with violations, install errors [${offline.installErrors.join(", ")}], started offline: ${offline.startedOffline}, offer: ${JSON.stringify(offline.offer)}, registration: ${JSON.stringify(offline.registration)}, edit: ${JSON.stringify(offline.edit)}, availability: ${JSON.stringify(offline.availability)}, sync: ${JSON.stringify(offline.sync)}, restore: ${JSON.stringify(restore)}, Keep log: ${JSON.stringify(keep.log)}`,
       );
     }
   } finally {

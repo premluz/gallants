@@ -16,7 +16,7 @@ Rewritten, not appended to, whenever the next action changes. Keep under 60 line
 
 ## Last session
 
-2026-12-07, Fable 5.2: ADRs accepted (FACT-038); browser vault (PROG-032); phrase (PROG-033); web store (PROG-034); registration, restore, sync, profile editing (PROG-035 to PROG-038).
+2026-12-07, Fable 5.2: ADRs accepted (FACT-038); browser vault (PROG-032); phrase (PROG-033); web store (PROG-034); registration, restore, sync, profile editing, availability (PROG-035 to PROG-039).
 
 ## Next concrete action
 
@@ -35,7 +35,7 @@ Fresh clone: `git config core.hooksPath .githooks`, `pnpm install`; `pnpm run ch
 
 ## Can start without the owner
 
-TASK-014, next slices: availability (REQ-069), the named persona's profile (REQ-070);
+TASK-014, next slice: the named persona's profile (REQ-070);
 TASK-032 (passphrase bundle, second device); TASK-015 (Circles, needs Q-018 settled).
 
 ## Watch out
@@ -56,5 +56,5 @@ TASK-032 (passphrase bundle, second device); TASK-015 (Circles, needs Q-018 sett
 
 ## Open questions touching the next tasks
 
-Open: Q-016 (TEST-004 against page script), Q-018 (the Order key is a development constant),
+Open: Q-019 (when "available now" lapses; hours of the day parts), Q-016 (TEST-004 against page script), Q-018 (the Order key is a development constant),
 Q-015 (how devices notice a restored Keep). Q-012: verify once on arrival. Q-008: the host.

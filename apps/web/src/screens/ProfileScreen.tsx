@@ -13,15 +13,22 @@ import { Text } from "@astryxdesign/core/Text";
 import { Token } from "@astryxdesign/core/Token";
 import { VStack } from "@astryxdesign/core/VStack";
 import { useState } from "react";
-import type { ProfileSummary } from "../account/profileFields.ts";
+import type { Account } from "../account/accountService.ts";
+import type { AvailabilityChange } from "../account/availabilityFields.ts";
+import type {
+  ProfileChange,
+  ProfileSummary,
+} from "../account/profileFields.ts";
 import { accountService } from "../account/service.ts";
 import { type SyncState, useAccount } from "../account/useAccount.ts";
 import { COPY } from "../copy.ts";
 import type { SyncSummary } from "../store/messages.ts";
+import { AvailabilityCard } from "./AvailabilityCard.tsx";
 import { CoatOfArmsEditor } from "./CoatOfArmsEditor.tsx";
 import { areaLabel, craftLabel } from "./profileInputs.tsx";
 import { RegistrationFlow } from "./RegistrationFlow.tsx";
 import { EMPTY_DRAFT, RegistrationForm } from "./RegistrationForm.tsx";
+import { WeeklyPatternEditor } from "./WeeklyPatternEditor.tsx";
 
 const AVATAR_SIZE = "xl";
 
@@ -92,12 +99,54 @@ function SyncLine({ sync, onSync }: { sync: SyncState; onSync: () => void }) {
   );
 }
 
+interface MemberProps {
+  profile: ProfileSummary;
+  availability: Account["availability"];
+  onEdit: (wanted: ProfileChange) => Promise<void>;
+  onAvailability: (change: AvailabilityChange) => Promise<void>;
+  syncLine: React.ReactNode;
+}
+
+/** A member with a coat of arms: the view, or one of its two editors. */
+function Member(props: MemberProps) {
+  const { profile, availability, onEdit, onAvailability, syncLine } = props;
+  const [mode, setMode] = useState<"view" | "coatOfArms" | "week">("view");
+  const close = () => setMode("view");
+  if (mode === "coatOfArms") {
+    return (
+      <CoatOfArmsEditor
+        profile={profile}
+        onCancel={close}
+        onSave={(wanted) => onEdit(wanted).then(close)}
+      />
+    );
+  }
+  if (mode === "week") {
+    return (
+      <WeeklyPatternEditor
+        week={availability.week}
+        onCancel={close}
+        onSave={(week) => onAvailability({ kind: "week", week }).then(close)}
+      />
+    );
+  }
+  return (
+    <VStack gap={4}>
+      <CoatOfArms profile={profile} onEdit={() => setMode("coatOfArms")} />
+      <AvailabilityCard
+        availability={availability}
+        onChange={onAvailability}
+        onEditWeek={() => setMode("week")}
+      />
+      {syncLine}
+    </VStack>
+  );
+}
+
 export function ProfileScreen() {
   const copy = COPY.profile;
-  const [isEditing, setEditing] = useState(false);
-  const { state, sync, save, edit, restore, syncNow } = useAccount(
-    accountService(),
-  );
+  const { state, sync, save, edit, setAvailability, restore, syncNow } =
+    useAccount(accountService());
   const syncLine = <SyncLine sync={sync} onSync={() => syncNow(true)} />;
   if (state.status === "loading") return <Spinner label={copy.loading} />;
   if (state.status === "failed") {
@@ -113,22 +162,16 @@ export function ProfileScreen() {
   if (state.account === null) {
     return <RegistrationFlow onRegister={save} onRestore={restore} />;
   }
-  const { profile } = state.account;
-  if (profile !== null && isEditing) {
-    return (
-      <CoatOfArmsEditor
-        profile={profile}
-        onCancel={() => setEditing(false)}
-        onSave={(wanted) => edit(wanted).then(() => setEditing(false))}
-      />
-    );
-  }
+  const { profile, availability } = state.account;
   if (profile !== null) {
     return (
-      <VStack gap={4}>
-        <CoatOfArms profile={profile} onEdit={() => setEditing(true)} />
-        {syncLine}
-      </VStack>
+      <Member
+        profile={profile}
+        availability={availability}
+        onEdit={edit}
+        onAvailability={setAvailability}
+        syncLine={syncLine}
+      />
     );
   }
   return (

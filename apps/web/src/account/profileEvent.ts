@@ -8,8 +8,20 @@ import {
 } from "@gallants/protocol";
 
 const ID_BYTES = 16;
-// SPEC-007: alias, crafts and area are shown to the member's Circles.
-const PROFILE_VISIBILITY = "circle";
+// SPEC-007's table: alias, crafts and area are shown to the member's Circles,
+// availability only to Marshals. Visibility belongs to a whole event, so the two kinds
+// of field never share one.
+export const PROFILE_VISIBILITY = {
+  coatOfArms: "circle",
+  availability: "role:marshal",
+} as const;
+export type ProfileVisibility =
+  (typeof PROFILE_VISIBILITY)[keyof typeof PROFILE_VISIBILITY];
+
+export interface ProfileFields {
+  fields: { readonly [name: string]: string };
+  visibility: ProfileVisibility;
+}
 
 /** 128 random bits as hex: entity ids and payload salts (SPEC-003). */
 export function randomId(): Hex {
@@ -34,7 +46,7 @@ export interface EventSeed {
  */
 export function profileEvent(
   rootSecret: Hex,
-  fields: { readonly [name: string]: string },
+  { fields, visibility }: ProfileFields,
   seed: EventSeed,
 ): SignedEvent {
   const { masked } = derivePersonaKeys(rootSecret);
@@ -47,7 +59,7 @@ export function profileEvent(
       lamport: seed.lamport,
       parents: seed.parents,
       created_at: seed.now,
-      visibility: PROFILE_VISIBILITY,
+      visibility,
       payload: { fields: { ...fields }, salt: seed.salt },
     },
     masked.secretKey,

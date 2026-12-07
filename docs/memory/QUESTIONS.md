@@ -122,3 +122,15 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
   generated and kept by the owner before TASK-023; until then no build is given to real
   members.
 
+### Q-019: When does "available now" lapse, and what hours are the parts of a day?
+- status: open
+- asked: 2026-12-07
+- context: REQ-069 asks for an "available now" switch and a weekly pattern but not how
+  matching (SPEC-009) reads them. A switch left on for a week misleads a Marshal, and
+  "morning, afternoon, evening" need clock hours and a time zone before a Call's time
+  window can be compared with them. TASK-036 stores the instant the switch went on, so
+  any lapse rule can be applied later without changing the format. For the architect,
+  before TASK-018 (matching).
+- default: The switch stays on until the member turns it off; the parts of a day are
+  labels without hours, in the member's local time.
+

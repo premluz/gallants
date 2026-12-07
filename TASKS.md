@@ -201,8 +201,8 @@ automatically.
 - status: in_progress
 - phase: r1
 - owner: agent (Fable 5.2); started before TASK-013 closed, as its web part is done and the rest waits for the mobile shell
-- note: First slice is TASK-035. Still open: availability (REQ-069), the named persona's
-  profile (REQ-070), the craft list as events (REQ-066, REQ-067), a map or place search
+- note: Slices done: TASK-035 (editing), TASK-036 (availability). Still open: the named
+  persona's profile (REQ-070), the craft list as events (REQ-066, REQ-067), a map or place search
   (REQ-068), trust marks (REQ-071), roster search (REQ-072, needs TASK-015).
 - depends: TASK-013
 - implements: SPEC-007
@@ -328,20 +328,6 @@ automatically.
   protocol package. The web app does not sync yet; it passes the pool to `LocalStore`
   when it does (r1).
 
-### TASK-029: Recovery phrase
-- status: done
-- phase: r1
-- owner: agent (Fable 5.2)
-- depends: TASK-028
-- implements: REQ-032 (a), ADR-017, part of TASK-013
-- acceptance:
-  - [x] The root secret is shown once as a phrase and the phrase restores both personas on a clean device (PROG-035, PROG-036)
-  - [x] A mistyped phrase is refused by its checksum (PROG-033, PROG-036)
-- evidence: PROG-033, PROG-035, PROG-036
-- note: That the restored keys equal the original ones is shown by a unit test; the
-  browser run shows the flow ends with an account on the clean device. History returns
-  with the first sync (TASK-034, PROG-037).
-
 ### TASK-030: Registration flow on the web
 - status: done
 - phase: r1
@@ -418,3 +404,18 @@ automatically.
   - [x] After a sync another device with the same keys shows the edited coat of arms (PROG-038)
   - [x] The editor passes the WCAG 2.2 AA scan and `astryx doctor` (PROG-038)
 - evidence: PROG-038
+
+### TASK-036: Availability on the coat of arms
+- status: done
+- phase: r1
+- owner: agent (Fable 5.2)
+- depends: TASK-035
+- implements: REQ-069, part of TASK-014
+- acceptance:
+  - [x] With the network off a member turns "available now" on, sets "away until" and changes the weekly pattern, and it is so after a reload (PROG-039)
+  - [x] Each switch is one action and one signed event with `role:marshal` visibility, continuing the same profile (PROG-039)
+  - [x] After a sync another device with the same keys shows the same availability (PROG-039)
+  - [x] The availability controls pass the WCAG 2.2 AA scan and `astryx doctor` (PROG-039)
+- evidence: PROG-039
+- note: Choices are in SPEC-007. Masked persona only. When "available now" lapses and
+  what hours the parts of a day mean are open (Q-019).

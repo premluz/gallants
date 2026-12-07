@@ -38,3 +38,17 @@ Moved here by `tools/gmem.py archive`. IDs stay valid. Do not edit.
 - evidence: PROG-032
 - note: TEST-004 is not met by this alone: see Q-016.
 
+### TASK-029: Recovery phrase
+- status: done
+- phase: r1
+- owner: agent (Fable 5.2)
+- depends: TASK-028
+- implements: REQ-032 (a), ADR-017, part of TASK-013
+- acceptance:
+  - [x] The root secret is shown once as a phrase and the phrase restores both personas on a clean device (PROG-035, PROG-036)
+  - [x] A mistyped phrase is refused by its checksum (PROG-033, PROG-036)
+- evidence: PROG-033, PROG-035, PROG-036
+- note: That the restored keys equal the original ones is shown by a unit test; the
+  browser run shows the flow ends with an account on the clean device. History returns
+  with the first sync (TASK-034, PROG-037).
+

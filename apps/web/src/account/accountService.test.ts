@@ -7,6 +7,7 @@ import {
   verifyEvent,
 } from "@gallants/protocol";
 import { expect, test } from "vitest";
+import { EMPTY_WEEK } from "./availabilityFields.ts";
 import { KEEP_URL, NOW, service } from "./testing/fakes.ts";
 
 const INPUT = {
@@ -37,6 +38,7 @@ test("registering gives both personas and a signed first profile on the masked o
       cell: "gcwf1",
       crafts: [{ craft: "carpentry", level: "capable" }],
     },
+    availability: { nowSince: null, awayUntil: null, week: EMPTY_WEEK },
   });
   expect(await accounts.load()).toEqual(account);
   expect(opens()).toBe(1);
@@ -94,6 +96,54 @@ test("an edit continues the same profile: next clock value, same entity, parent 
 
   await accounts.changeProfile(wanted);
   expect(events).toHaveLength(2);
+});
+
+test("each availability change is one event for Marshals only, on the same profile", async () => {
+  const { accounts, events } = service();
+  await accounts.create(generateRootSecret());
+  await accounts.saveFirstProfile(INPUT);
+
+  await accounts.changeAvailability({ kind: "now", isOn: true });
+  await accounts.changeAvailability({ kind: "away", until: "2027-02-01" });
+  const week = { ...EMPTY_WEEK, sat: ["morning"] } as const;
+  const account = await accounts.changeAvailability({ kind: "week", week });
+
+  const since = new Date(NOW).toISOString();
+  expect(account.availability).toEqual({
+    nowSince: since,
+    awayUntil: "2027-02-01",
+    week,
+  });
+  // The coat of arms is untouched by fields it does not know.
+  expect(account.profile?.crafts).toEqual([
+    { craft: "carpentry", level: "capable" },
+  ]);
+
+  const [first, now, away, pattern] = events;
+  expect(events).toHaveLength(4);
+  expect(first?.header.visibility).toBe("circle");
+  expect(now?.payload?.fields).toEqual({ "availability:now": since });
+  expect(away?.payload?.fields).toEqual({
+    "availability:away_until": "2027-02-01",
+  });
+  expect(pattern?.payload?.fields).toEqual({ "availability:sat": "morning" });
+  for (const [index, event] of [now, away, pattern].entries()) {
+    expect(verifyEvent(event).status).toBe("valid");
+    expect(event?.header.visibility).toBe("role:marshal");
+    expect(event?.header.entity).toBe(first?.header.entity);
+    expect(event?.header.parents).toEqual([events[index]?.id]);
+  }
+
+  await accounts.changeAvailability({ kind: "now", isOn: true });
+  expect(events).toHaveLength(4);
+});
+
+test("availability cannot be set before there is a coat of arms", async () => {
+  const { accounts } = service();
+  await accounts.create(generateRootSecret());
+  await expect(
+    accounts.changeAvailability({ kind: "now", isOn: true }),
+  ).rejects.toThrow(/no coat of arms/);
 });
 
 test("sync says hello as the masked persona, for its own scope only", async () => {
