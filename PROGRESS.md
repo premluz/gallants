@@ -14,23 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-023 (2026-12-06) TASK-010: the Keep runs on PostgreSQL
-
-Task: TASK-010 (EXP-005), started early by owner decision FACT-031. Agent: Opus 5.5.
-
-Done: the Keep's storage sits behind an async `KeepStorage` seam with a SQLite and a
-PostgreSQL implementation (`postgres` 4.2.0, FACT-032). The Keep serializes its own
-pushes, so a check and its insert never interleave. `KEEP_DATABASE_URL` selects
-PostgreSQL. TEST-007 to TEST-009 moved to `testing/sync-scenarios.ts` so they run
-against any Keep over HTTP; `test:postgres` runs them on a Keep backed by the PostGIS
-image, one fresh database per scenario.
-
-Verified: `test:postgres`: TEST-007, TEST-008 (750 events, 22 cuts, none lost or
-doubled) and TEST-009 pass. The first run lost 49 events in paging: ordering by the
-text alias of `seq` sorted positions as strings; fixed. `test:container` still passes
-on SQLite; `pnpm run check` passes (109 tests). Docker Compose is not installed on the
-build machine, so the Compose stack waits on the owner.
-
 ## PROG-024 (2026-12-06) TASK-010: Compose stack, restore elsewhere, failover
 
 Task: TASK-010 (EXP-005). Agent: Opus 5.5, with the owner's approval of the stack
@@ -321,3 +304,29 @@ phones and the mobile shells were not run. The sync line is on one screen. The f
 version said "up to date" while an event was still postponed; the evidence run caught
 it, and the summary now counts waiting events. The quiet five-second look also pulls
 each time while online, which is more traffic than needed.
+
+## PROG-038 (2026-12-07) TASK-035: editing the coat of arms
+
+Tasks: TASK-035, TASK-014 (started). Agent: Fable 5.2.
+
+Done: "Edit coat of arms" opens an editor for the alias, the area and the crafts: a
+level per craft, a remove button, and a searchable "Add a craft" grouped as in SPEC-007.
+Saving writes one `profile.set` event with only the changed fields, at the next clock
+value of the scope, and syncs. The store gained `head` (the next clock value and the
+author's latest event of a type) and the worker a call for it; the store's queries moved
+to their own file. The craft list is now twelve crafts in six groups, still a stand-in.
+Encoding rules are in SPEC-007.
+
+Verified: `pnpm run check` passes (51 files, 178 tests): the field diff (only changes,
+an empty level for a craft given up, nothing for no change, no crafts refused); the
+account service (the edit is valid, clock value 2, same entity, parent named, and a
+repeat writes nothing); the store's `head`. Evidence run on the production build in
+Chromium, network off: First aid added as Expert, Carpentry removed, the area changed
+to Fenwick Cross, all still so after a reload; axe finds no WCAG 2.2 AA violations in
+the editor; with the network back the device is up to date, and a second browser
+profile restored from the phrase shows the alias and "First aid: Expert" after its sync.
+`astryx doctor` passes on source and build.
+
+Not done: no person has looked at the editor. Firefox, Safari and phones were not run
+for the screens. An area outside the short place list cannot be chosen. Two devices
+editing the same craft offline are merged by clock value and event id, untested here.

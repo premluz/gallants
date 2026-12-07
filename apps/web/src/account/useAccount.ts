@@ -2,7 +2,7 @@ import type { Hex } from "@gallants/protocol";
 import { useCallback, useEffect, useState } from "react";
 import type { SyncSummary } from "../store/messages.ts";
 import type { Account, AccountService } from "./accountService.ts";
-import type { RegistrationInput } from "./profileFields.ts";
+import type { ProfileChange, RegistrationInput } from "./profileFields.ts";
 
 export type AccountState =
   | { status: "loading" }
@@ -103,6 +103,14 @@ export function useAccount(service: AccountService) {
     [service, change, syncNow],
   );
 
+  const edit = useCallback(
+    async (wanted: ProfileChange) => {
+      await change(() => service.changeProfile(wanted));
+      await syncNow(true);
+    },
+    [service, change, syncNow],
+  );
+
   /** A restored device has its keys back; its history returns with the sync. */
   const restore = useCallback(
     (rootSecret: Hex) =>
@@ -113,5 +121,5 @@ export function useAccount(service: AccountService) {
     [service, change],
   );
 
-  return { state, sync, save, restore, syncNow };
+  return { state, sync, save, edit, restore, syncNow };
 }

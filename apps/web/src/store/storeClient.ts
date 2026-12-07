@@ -1,6 +1,8 @@
 import type { Hex, SignedEvent } from "@gallants/protocol";
+import type { EntityHead } from "@gallants/store";
 import {
   type ProfileView,
+  parseHead,
   parseProfile,
   parseReply,
   parseSyncSummary,
@@ -16,6 +18,8 @@ export interface StoreClient {
   /** REQ-046: kept on the device at once; syncing to a Keep comes later. */
   record(event: SignedEvent): Promise<void>;
   profile(scope: string, persona: Hex): Promise<ProfileView | null>;
+  /** What the next event `author` writes for its entity of `type` needs. */
+  head(scope: string, type: string, author: Hex): Promise<EntityHead>;
   /**
    * One push-then-pull with the Keep, saying hello as `identity`. A Keep that cannot
    * be reached is reported in the summary, not thrown: the outbox keeps the events.
@@ -88,6 +92,9 @@ export async function openStoreClient(
     },
     async profile(scope, persona) {
       return parseProfile(await send({ kind: "profile", scope, persona }));
+    },
+    async head(scope, type, author) {
+      return parseHead(await send({ kind: "head", scope, type, author }));
     },
     async sync(request) {
       return parseSyncSummary(await send({ kind: "sync", ...request }));

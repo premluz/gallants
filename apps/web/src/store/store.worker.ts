@@ -54,6 +54,8 @@ async function answer(call: StoreCall): Promise<unknown> {
       return null;
     case "profile":
       return store().readModel(call.scope).profiles[call.persona] ?? null;
+    case "head":
+      return store().head(call.scope, call.type, call.author);
     case "sync":
       return sync(call);
     case "close":

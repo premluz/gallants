@@ -48,19 +48,41 @@ export const CHRONICLE: readonly ChroniclePost[] = [
   },
 ];
 
-export interface Craft {
+export interface CraftGroup {
   id: string;
   label: string;
 }
 
-// A stand-in for the Order's shared list of crafts (REQ-066) until TASK-014 syncs it.
+export interface Craft {
+  id: string;
+  group: string;
+  label: string;
+}
+
+// A stand-in for the Order's shared two-level list of crafts (SPEC-007, REQ-066) until
+// the list itself is kept as events in the Order's scope.
+export const CRAFT_GROUPS: readonly CraftGroup[] = [
+  { id: "care", label: "Care" },
+  { id: "transport", label: "Transport" },
+  { id: "repair", label: "Repair" },
+  { id: "health", label: "Health" },
+  { id: "knowledge", label: "Knowledge" },
+  { id: "tech", label: "Tech" },
+];
+
 export const CRAFTS: readonly Craft[] = [
-  { id: "first-aid", label: "First aid" },
-  { id: "carpentry", label: "Carpentry" },
-  { id: "driving", label: "Driving" },
-  { id: "shopping", label: "Shopping and errands" },
-  { id: "tutoring", label: "Tutoring" },
-  { id: "phone-help", label: "Phone and computer help" },
+  { id: "company", group: "care", label: "Company" },
+  { id: "shopping", group: "care", label: "Shopping and errands" },
+  { id: "childcare", group: "care", label: "Childcare" },
+  { id: "driving", group: "transport", label: "Driving" },
+  { id: "moving", group: "transport", label: "Moving" },
+  { id: "plumbing", group: "repair", label: "Plumbing" },
+  { id: "carpentry", group: "repair", label: "Carpentry" },
+  { id: "first-aid", group: "health", label: "First aid" },
+  { id: "translation", group: "knowledge", label: "Translation" },
+  { id: "tutoring", group: "knowledge", label: "Tutoring" },
+  { id: "paperwork", group: "knowledge", label: "Paperwork" },
+  { id: "phone-help", group: "tech", label: "Phone and computer help" },
 ];
 
 export interface Place {

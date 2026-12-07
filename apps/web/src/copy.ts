@@ -30,6 +30,15 @@ export const COPY = {
       "Your keys are on this device, but it holds no coat of arms. If you restored from your recovery phrase, your history returns when this device can reach your Keep. Until then you can fill it in again.",
     save: "Save my coat of arms",
   },
+  editor: {
+    open: "Edit coat of arms",
+    heading: "Edit your coat of arms",
+    addCraft: "Add a craft",
+    remove: "Remove",
+    noCrafts: "Keep at least one craft.",
+    save: "Save changes",
+    cancel: "Cancel",
+  },
   sync: {
     syncing: "Reaching your Keep",
     done: "Up to date with your Keep.",

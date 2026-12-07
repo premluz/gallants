@@ -2,6 +2,7 @@ import { expect, test } from "vitest";
 import {
   ALIAS_MAX_LENGTH,
   aliasProblem,
+  changedFields,
   registrationFields,
   summarize,
 } from "./profileFields.ts";
@@ -46,4 +47,48 @@ test("a stored profile without an alias fails loudly", () => {
 test("a craft with an unknown level is left out", () => {
   const summary = summarize({ alias: "Wren", "craft:driving": "legendary" });
   expect(summary.crafts).toEqual([]);
+});
+
+const CURRENT = {
+  alias: "Wren of Larkmere",
+  cell: "gcwf1",
+  crafts: [
+    { craft: "carpentry", level: "capable" },
+    { craft: "driving", level: "learning" },
+  ],
+} as const;
+
+test("an edit writes only what changed, and a craft given up becomes an empty level", () => {
+  const fields = changedFields(CURRENT, {
+    alias: "Wren of Larkmere",
+    cell: "gcwf4",
+    crafts: [
+      { craft: "carpentry", level: "expert" },
+      { craft: "first-aid", level: "capable" },
+    ],
+  });
+  expect(fields).toEqual({
+    area: "gcwf4",
+    "craft:carpentry": "expert",
+    "craft:first-aid": "capable",
+    "craft:driving": "",
+  });
+  const merged = summarize({
+    alias: "Wren of Larkmere",
+    area: "gcwf1",
+    "craft:carpentry": "capable",
+    "craft:driving": "learning",
+    ...fields,
+  });
+  expect(merged.crafts).toEqual([
+    { craft: "carpentry", level: "expert" },
+    { craft: "first-aid", level: "capable" },
+  ]);
+});
+
+test("an edit that changes nothing writes nothing, and one without crafts is refused", () => {
+  expect(changedFields(CURRENT, CURRENT)).toEqual({});
+  expect(() => changedFields(CURRENT, { ...CURRENT, crafts: [] })).toThrow(
+    /at least one craft/,
+  );
 });

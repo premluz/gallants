@@ -14,9 +14,16 @@ import {
   recordLocal,
 } from "./log.ts";
 import { type DrainResult, drainOutbox, makeDue } from "./outbox.ts";
+import {
+  countEntity,
+  countEvents,
+  type EntityHead,
+  entityHead,
+  rejectedScopes,
+} from "./queries.ts";
 import { ReadModels } from "./read-models.ts";
 import { migrate } from "./schema.ts";
-import { integer, type SqlDriver, text } from "./sql.ts";
+import type { SqlDriver } from "./sql.ts";
 import { isPending, type SyncStatus, syncStatus } from "./status.ts";
 import type { KeepTransport } from "./wire.ts";
 
@@ -87,24 +94,16 @@ export class LocalStore {
   }
 
   countEvents(scope: string, type?: string): number {
-    const [row] =
-      type === undefined
-        ? this.db.all("select count(*) as n from events where scope = ?", [
-            scope,
-          ])
-        : this.db.all(
-            "select count(*) as n from events where scope = ? and type = ?",
-            [scope, type],
-          );
-    return row === undefined ? 0 : integer(row, "n");
+    return countEvents(this.db, scope, type);
   }
 
   countEntity(entity: string): number {
-    const [row] = this.db.all(
-      "select count(*) as n from events where entity = ?",
-      [entity],
-    );
-    return row === undefined ? 0 : integer(row, "n");
+    return countEntity(this.db, entity);
+  }
+
+  /** What the next event this author writes for its single entity of `type` needs. */
+  head(scope: string, type: string, author: Hex): EntityHead {
+    return entityHead(this.db, { scope, type, author });
   }
 
   /** Ends the wait of postponed events, for a sync the member or the network asked for. */
@@ -132,7 +131,7 @@ export class LocalStore {
     scopes: readonly string[],
   ): Promise<Pass> {
     const pushed = await drainOutbox(this.db, transport, this.now);
-    this.models.invalidate(this.rejectedScopes());
+    this.models.invalidate(rejectedScopes(this.db));
     const report: Pass = {
       pushed,
       pulled: [],
@@ -194,11 +193,5 @@ export class LocalStore {
       report.pulled.push(result);
       if (!page.more) return;
     }
-  }
-
-  private rejectedScopes(): string[] {
-    return this.db
-      .all("select distinct scope from events where status = 'rejected'")
-      .map((row) => text(row, "scope"));
   }
 }

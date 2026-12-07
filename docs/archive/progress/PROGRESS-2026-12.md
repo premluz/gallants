@@ -453,3 +453,20 @@ that is not installed; Chrome granted it silently; Firefox asked the user, and t
 owner accepted. `pnpm run check` passes (109
 tests). Still open for the storage criterion: phones, and eviction under pressure.
 
+## PROG-023 (2026-12-06) TASK-010: the Keep runs on PostgreSQL
+
+Task: TASK-010 (EXP-005), started early by owner decision FACT-031. Agent: Opus 5.5.
+
+Done: the Keep's storage sits behind an async `KeepStorage` seam with a SQLite and a
+PostgreSQL implementation (`postgres` 4.2.0, FACT-032). The Keep serializes its own
+pushes, so a check and its insert never interleave. `KEEP_DATABASE_URL` selects
+PostgreSQL. TEST-007 to TEST-009 moved to `testing/sync-scenarios.ts` so they run
+against any Keep over HTTP; `test:postgres` runs them on a Keep backed by the PostGIS
+image, one fresh database per scenario.
+
+Verified: `test:postgres`: TEST-007, TEST-008 (750 events, 22 cuts, none lost or
+doubled) and TEST-009 pass. The first run lost 49 events in paging: ordering by the
+text alias of `seq` sorted positions as strings; fixed. `test:container` still passes
+on SQLite; `pnpm run check` passes (109 tests). Docker Compose is not installed on the
+build machine, so the Compose stack waits on the owner.
+

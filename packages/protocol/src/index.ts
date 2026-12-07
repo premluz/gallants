@@ -16,6 +16,7 @@ export {
   derivePersonaKeys,
   generateRootSecret,
   type Hex,
+  isHex128,
   isHex256,
   type KeyPair,
   type PersonaKind,

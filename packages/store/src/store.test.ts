@@ -89,3 +89,27 @@ test("a postponed event waits out its backoff unless a retry is asked for", asyn
   expect(pushes).toEqual([1]);
   expect(store.status().waiting).toBe(0);
 });
+
+test("the head of a scope gives the next clock value and the author's latest event", async () => {
+  const store = new LocalStore(await openMemoryDriver(), ROOT.publicKey);
+  expect(store.head(CIRCLE, EVENT.reportSubmitted, DARA.publicKey)).toEqual({
+    lamport: 0,
+    latest: null,
+  });
+  store.record(request);
+  const later = makeEvent({
+    type: EVENT.reportSubmitted,
+    by: DARA,
+    entity: entityId("store-unit"),
+    lamport: 7,
+    fields: { summary: "Invented request, later" },
+  });
+  store.record(later);
+  expect(store.head(CIRCLE, EVENT.reportSubmitted, DARA.publicKey)).toEqual({
+    lamport: 7,
+    latest: { id: later.id, entity: entityId("store-unit") },
+  });
+  expect(
+    store.head(CIRCLE, EVENT.profileSet, DARA.publicKey).latest,
+  ).toBeNull();
+});

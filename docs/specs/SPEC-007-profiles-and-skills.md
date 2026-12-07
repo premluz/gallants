@@ -91,8 +91,18 @@ Needed to build registration; open to review with TASK-014.
 - Registration with an alias (REQ-031) writes the first profile of the masked persona,
   as the table above gives the alias to that persona. The named persona has keys but no
   profile until the member gives a real name.
-- The first profile event has `circle` visibility and stays on the device until the
-  member joins a Circle.
+- The first profile event has `circle` visibility. (TASK-034 changed what follows: the
+  event goes to the Keep in the persona's own scope at the next sync.)
+
+Added in TASK-035:
+
+- An edit writes one `profile.set` event holding only the fields that changed. It takes
+  the next clock value of the persona's scope, keeps the profile's entity id and names
+  the previous profile event as its parent.
+- Fields are never deleted. A craft the member gives up is written with an empty level,
+  and readers leave out any craft whose level is not learning, capable or expert.
+- The craft list in the web app is a fixed two-level stand-in; the Order's list as
+  events (REQ-066, suggestions, the regulated mark of REQ-067) is still to be built.
 
 ## Offline
 

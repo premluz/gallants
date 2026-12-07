@@ -16,7 +16,7 @@ Rewritten, not appended to, whenever the next action changes. Keep under 60 line
 
 ## Last session
 
-2026-12-07, Fable 5.2: ADRs accepted (FACT-038); browser vault (PROG-032); phrase (PROG-033); web store (PROG-034); registration, restore, sync (PROG-035 to PROG-037).
+2026-12-07, Fable 5.2: ADRs accepted (FACT-038); browser vault (PROG-032); phrase (PROG-033); web store (PROG-034); registration, restore, sync, profile editing (PROG-035 to PROG-038).
 
 ## Next concrete action
 
@@ -35,8 +35,8 @@ Fresh clone: `git config core.hooksPath .githooks`, `pnpm install`; `pnpm run ch
 
 ## Can start without the owner
 
-TASK-014 (profile editing, the real craft list, a place picker); TASK-032 (passphrase
-bundle, second device); TASK-031 (vault in the mobile shell, with TASK-007).
+TASK-014, next slices: availability (REQ-069), the named persona's profile (REQ-070);
+TASK-032 (passphrase bundle, second device); TASK-015 (Circles, needs Q-018 settled).
 
 ## Watch out
 

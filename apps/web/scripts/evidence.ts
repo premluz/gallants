@@ -13,6 +13,7 @@ import {
   restoreEvidence,
   syncWhenOnline,
 } from "./offlineFlows.ts";
+import { editOffline } from "./profileFlows.ts";
 import { OUT_DIR, scanAll, VIEWPORT, WCAG_TAGS } from "./screenScans.ts";
 
 const APP_ROOT = decodeURIComponent(new URL("..", import.meta.url).pathname);
@@ -57,6 +58,7 @@ async function offlineStart(browser: Browser, url: string) {
   await page.screenshot({ path: `${OUT_DIR}offline-start.png` });
   const offer = await offerOffline(page, WCAG_TAGS);
   const { phrase, ...registration } = await registerOffline(page, WCAG_TAGS);
+  const edit = await editOffline(page, WCAG_TAGS);
   const sync = await syncWhenOnline(page, context);
   const video = page.video();
   await context.close();
@@ -72,6 +74,7 @@ async function offlineStart(browser: Browser, url: string) {
     startedOffline: isNetworkCut && servedByWorker,
     offer,
     registration,
+    edit,
     sync,
     phrase,
     video: OFFLINE_VIDEO,
@@ -123,10 +126,15 @@ async function main() {
       restore.accountAfterReload !== 1 ||
       restore.violations.length > 0 ||
       offline.sync.upToDateOnline !== 1 ||
-      restore.aliasAfterSync !== 1
+      restore.aliasAfterSync !== 1 ||
+      offline.edit.addedAfterReload !== 1 ||
+      offline.edit.removedAfterReload !== 0 ||
+      offline.edit.areaAfterReload !== 1 ||
+      offline.edit.violations.length > 0 ||
+      restore.editedCraftAfterSync !== 1
     ) {
       throw new Error(
-        `EXP-001 evidence failed: ${failures.length} scans with violations, install errors [${offline.installErrors.join(", ")}], started offline: ${offline.startedOffline}, offer: ${JSON.stringify(offline.offer)}, registration: ${JSON.stringify(offline.registration)}, sync: ${JSON.stringify(offline.sync)}, restore: ${JSON.stringify(restore)}, Keep log: ${JSON.stringify(keep.log)}`,
+        `EXP-001 evidence failed: ${failures.length} scans with violations, install errors [${offline.installErrors.join(", ")}], started offline: ${offline.startedOffline}, offer: ${JSON.stringify(offline.offer)}, registration: ${JSON.stringify(offline.registration)}, edit: ${JSON.stringify(offline.edit)}, sync: ${JSON.stringify(offline.sync)}, restore: ${JSON.stringify(restore)}, Keep log: ${JSON.stringify(keep.log)}`,
       );
     }
   } finally {

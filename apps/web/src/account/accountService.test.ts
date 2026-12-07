@@ -1,19 +1,13 @@
 import {
   derivePersonaKeys,
   generateRootSecret,
-  type Hex,
   personaScopeOf,
   recoveryPhraseOf,
-  reduceEvents,
   rootSecretFromPhrase,
-  type SignedEvent,
   verifyEvent,
 } from "@gallants/protocol";
-import { ROOT } from "@gallants/protocol/testing";
 import { expect, test } from "vitest";
-import type { RootSecretVault } from "../platform/rootSecretVault.ts";
-import type { StoreClient } from "../store/storeClient.ts";
-import { createAccountService } from "./accountService.ts";
+import { KEEP_URL, NOW, service } from "./testing/fakes.ts";
 
 const INPUT = {
   alias: "Wren of Larkmere",
@@ -21,69 +15,6 @@ const INPUT = {
   level: "capable",
   cell: "gcwf1",
 } as const;
-const NOW = 1_800_000_000_000;
-const KEEP_URL = "https://keep.example";
-
-function memoryVault(): RootSecretVault {
-  let secret: Hex | null = null;
-  return {
-    hasSecret: async () => secret !== null,
-    seal: async (rootSecret) => {
-      if (secret !== null) throw new Error("already holds a root secret");
-      secret = rootSecret;
-    },
-    open: async () => {
-      if (secret === null) throw new Error("holds no root secret");
-      return secret;
-    },
-  };
-}
-
-function memoryStore() {
-  const events: SignedEvent[] = [];
-  const syncs: {
-    keep: string;
-    persona: Hex;
-    scopes: string[];
-    isRetry: boolean;
-  }[] = [];
-  const client: StoreClient = {
-    record: async (event) => {
-      events.push(event);
-    },
-    profile: async (scope, persona) =>
-      reduceEvents(
-        events.filter((event) => event.header.scope === scope),
-        ROOT.publicKey,
-      ).profiles[persona] ?? null,
-    sync: async ({ keep, identity, scopes, isRetry }) => {
-      syncs.push({ keep, persona: identity.publicKey, scopes, isRetry });
-      return { pushed: 0, pulled: 0, waiting: 0, failed: null };
-    },
-    close: async () => {},
-  };
-  return { client, events, syncs };
-}
-
-function service() {
-  const store = memoryStore();
-  let opens = 0;
-  const accounts = createAccountService({
-    vault: memoryVault(),
-    openStore: async () => {
-      opens += 1;
-      return store.client;
-    },
-    now: () => NOW,
-    keepUrl: KEEP_URL,
-  });
-  return {
-    accounts,
-    events: store.events,
-    syncs: store.syncs,
-    opens: () => opens,
-  };
-}
 
 test("a device without a root secret has no account", async () => {
   expect(await service().accounts.load()).toBeNull();
@@ -134,6 +65,35 @@ test("the recovery phrase gives a clean device the same two personas", async () 
   expect(restored?.masked).toBe(original.masked);
   // History lives in the store and returns with a sync, which this device has not had.
   expect(restored?.profile).toBeNull();
+});
+
+test("an edit continues the same profile: next clock value, same entity, parent named", async () => {
+  const { accounts, events } = service();
+  await accounts.create(generateRootSecret());
+  await accounts.saveFirstProfile(INPUT);
+
+  const wanted = {
+    alias: "Wren of Larkmere",
+    cell: "gcwf4",
+    crafts: [{ craft: "first-aid", level: "expert" }],
+  } as const;
+  const account = await accounts.changeProfile(wanted);
+  expect(account.profile).toEqual(wanted);
+
+  const [first, edit] = events;
+  expect(events).toHaveLength(2);
+  expect(verifyEvent(edit).status).toBe("valid");
+  expect(edit?.header.lamport).toBe(2);
+  expect(edit?.header.entity).toBe(first?.header.entity);
+  expect(edit?.header.parents).toEqual([first?.id]);
+  expect(edit?.payload?.fields).toEqual({
+    area: "gcwf4",
+    "craft:carpentry": "",
+    "craft:first-aid": "expert",
+  });
+
+  await accounts.changeProfile(wanted);
+  expect(events).toHaveLength(2);
 });
 
 test("sync says hello as the masked persona, for its own scope only", async () => {

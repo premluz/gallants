@@ -2,12 +2,14 @@
 // receive: a worker boundary is typed `any`, and a malformed message must fail loudly.
 import {
   type Hex,
+  isHex128,
   isHex256,
   type KeyPair,
   parseEvent,
   type ScopeState,
   type SignedEvent,
 } from "@gallants/protocol";
+import type { EntityHead } from "@gallants/store";
 
 export type ProfileView = ScopeState["profiles"][string];
 
@@ -15,6 +17,7 @@ type Call =
   | { kind: "open"; filename: string; root: Hex }
   | { kind: "record"; event: SignedEvent }
   | { kind: "profile"; scope: string; persona: Hex }
+  | { kind: "head"; scope: string; type: string; author: Hex }
   | {
       kind: "sync";
       keep: string;
@@ -73,6 +76,11 @@ function parseCall(input: Record<string, unknown>): Call {
   }
   if (kind === "profile" && typeof scope === "string" && isHex256(persona)) {
     return { kind, scope, persona };
+  }
+  if (kind === "head" && typeof scope === "string" && isHex256(input.author)) {
+    if (typeof input.type === "string") {
+      return { kind, scope, type: input.type, author: input.author };
+    }
   }
   if (kind === "sync") {
     const call = parseSync(input);
@@ -148,4 +156,18 @@ export function parseSyncSummary(value: unknown): SyncSummary {
     };
   }
   throw new Error("store client: the worker sent a malformed sync summary");
+}
+
+export function parseHead(value: unknown): EntityHead {
+  if (isRecord(value) && typeof value.lamport === "number") {
+    const { latest } = value;
+    if (latest === null) return { lamport: value.lamport, latest };
+    if (isRecord(latest) && isHex256(latest.id) && isHex128(latest.entity)) {
+      return {
+        lamport: value.lamport,
+        latest: { id: latest.id, entity: latest.entity },
+      };
+    }
+  }
+  throw new Error("store client: the worker sent a malformed scope head");
 }

@@ -12,29 +12,25 @@ import { Spinner } from "@astryxdesign/core/Spinner";
 import { Text } from "@astryxdesign/core/Text";
 import { Token } from "@astryxdesign/core/Token";
 import { VStack } from "@astryxdesign/core/VStack";
-import { AREA_PRECISION, encodeCell } from "@gallants/protocol";
+import { useState } from "react";
 import type { ProfileSummary } from "../account/profileFields.ts";
 import { accountService } from "../account/service.ts";
 import { type SyncState, useAccount } from "../account/useAccount.ts";
 import { COPY } from "../copy.ts";
-import { CRAFTS, PLACES } from "../fixtures.ts";
 import type { SyncSummary } from "../store/messages.ts";
+import { CoatOfArmsEditor } from "./CoatOfArmsEditor.tsx";
+import { areaLabel, craftLabel } from "./profileInputs.tsx";
 import { RegistrationFlow } from "./RegistrationFlow.tsx";
 import { EMPTY_DRAFT, RegistrationForm } from "./RegistrationForm.tsx";
 
 const AVATAR_SIZE = "xl";
 
-function craftLabel(id: string): string {
-  return CRAFTS.find((craft) => craft.id === id)?.label ?? id;
+interface CoatOfArmsProps {
+  profile: ProfileSummary;
+  onEdit: () => void;
 }
 
-/** Only the cell is stored, so a cell shared by two listed places shows the first. */
-function areaLabel(cell: string): string {
-  const place = PLACES.find((p) => encodeCell(p, AREA_PRECISION) === cell);
-  return place?.label ?? cell;
-}
-
-function CoatOfArms({ profile }: { profile: ProfileSummary }) {
+function CoatOfArms({ profile, onEdit }: CoatOfArmsProps) {
   const copy = COPY.profile;
   return (
     <VStack gap={4}>
@@ -68,6 +64,9 @@ function CoatOfArms({ profile }: { profile: ProfileSummary }) {
       <Text type="supporting" color="secondary">
         {copy.keptHere}
       </Text>
+      <HStack hAlign="end">
+        <Button label={COPY.editor.open} onClick={onEdit} />
+      </HStack>
     </VStack>
   );
 }
@@ -95,7 +94,10 @@ function SyncLine({ sync, onSync }: { sync: SyncState; onSync: () => void }) {
 
 export function ProfileScreen() {
   const copy = COPY.profile;
-  const { state, sync, save, restore, syncNow } = useAccount(accountService());
+  const [isEditing, setEditing] = useState(false);
+  const { state, sync, save, edit, restore, syncNow } = useAccount(
+    accountService(),
+  );
   const syncLine = <SyncLine sync={sync} onSync={() => syncNow(true)} />;
   if (state.status === "loading") return <Spinner label={copy.loading} />;
   if (state.status === "failed") {
@@ -111,10 +113,20 @@ export function ProfileScreen() {
   if (state.account === null) {
     return <RegistrationFlow onRegister={save} onRestore={restore} />;
   }
-  if (state.account.profile !== null) {
+  const { profile } = state.account;
+  if (profile !== null && isEditing) {
+    return (
+      <CoatOfArmsEditor
+        profile={profile}
+        onCancel={() => setEditing(false)}
+        onSave={(wanted) => edit(wanted).then(() => setEditing(false))}
+      />
+    );
+  }
+  if (profile !== null) {
     return (
       <VStack gap={4}>
-        <CoatOfArms profile={state.account.profile} />
+        <CoatOfArms profile={profile} onEdit={() => setEditing(true)} />
         {syncLine}
       </VStack>
     );

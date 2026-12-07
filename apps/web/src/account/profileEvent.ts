@@ -6,10 +6,8 @@ import {
   personaScopeOf,
   type SignedEvent,
 } from "@gallants/protocol";
-import { type RegistrationInput, registrationFields } from "./profileFields.ts";
 
 const ID_BYTES = 16;
-const FIRST_LAMPORT = 1;
 // SPEC-007: alias, crafts and area are shown to the member's Circles.
 const PROFILE_VISIBILITY = "circle";
 
@@ -23,16 +21,20 @@ export interface EventSeed {
   now: number;
   entity: Hex;
   salt: Hex;
+  /** One more than the highest clock value seen in the persona's scope (SPEC-003). */
+  lamport: number;
+  /** The persona's latest profile event, when there is one. */
+  parents: Hex[];
 }
 
 /**
- * The alias belongs to the masked persona (SPEC-007); the named persona gets its
- * profile when the member chooses to give a real name. Pure: the caller supplies the
- * clock and the random values.
+ * A change to the masked persona's profile: the alias belongs to that persona
+ * (SPEC-007); the named one gets its profile when the member gives a real name.
+ * Pure: the caller supplies the clock and the random values.
  */
-export function firstProfileEvent(
+export function profileEvent(
   rootSecret: Hex,
-  input: RegistrationInput,
+  fields: { readonly [name: string]: string },
   seed: EventSeed,
 ): SignedEvent {
   const { masked } = derivePersonaKeys(rootSecret);
@@ -42,11 +44,11 @@ export function firstProfileEvent(
       scope: personaScopeOf(masked.publicKey),
       entity: seed.entity,
       auth: null,
-      lamport: FIRST_LAMPORT,
-      parents: [],
+      lamport: seed.lamport,
+      parents: seed.parents,
       created_at: seed.now,
       visibility: PROFILE_VISIBILITY,
-      payload: { fields: registrationFields(input), salt: seed.salt },
+      payload: { fields: { ...fields }, salt: seed.salt },
     },
     masked.secretKey,
   );

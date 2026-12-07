@@ -67,3 +67,49 @@ export function summarize(fields: {
   );
   return { alias, cell: fields[AREA_FIELD] ?? null, crafts };
 }
+
+/** The coat of arms as the member wants it after an edit. */
+export interface ProfileChange {
+  alias: string;
+  cell: string;
+  crafts: readonly { craft: string; level: CraftLevel }[];
+}
+
+function fieldsOf(profile: ProfileSummary): { [name: string]: string } {
+  const fields: { [name: string]: string } = {
+    [ALIAS_FIELD]: profile.alias.trim(),
+  };
+  if (profile.cell !== null) fields[AREA_FIELD] = profile.cell;
+  for (const { craft, level } of profile.crafts) {
+    fields[CRAFT_FIELD_PREFIX + craft] = level;
+  }
+  return fields;
+}
+
+function check(wanted: ProfileChange): void {
+  const problem = aliasProblem(wanted.alias);
+  if (problem !== null) throw new Error(`Profile: the alias is ${problem}`);
+  if (wanted.crafts.length === 0 || wanted.cell.length === 0) {
+    throw new Error("Profile: at least one craft and an area are required");
+  }
+}
+
+// Fields merge last-write-wins and are never deleted, so a craft given up is written
+// as an empty level, which `summarize` leaves out.
+const NO_LEVEL = "";
+
+/** Only the fields that differ, so an edit never rewrites what it did not touch. */
+export function changedFields(
+  current: ProfileSummary,
+  wanted: ProfileChange,
+): { [name: string]: string } {
+  check(wanted);
+  const before = fieldsOf(current);
+  const after = fieldsOf(wanted);
+  for (const name of Object.keys(before)) {
+    if (!(name in after)) after[name] = NO_LEVEL;
+  }
+  return Object.fromEntries(
+    Object.entries(after).filter(([name, value]) => before[name] !== value),
+  );
+}

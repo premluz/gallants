@@ -1,15 +1,19 @@
 import {
   derivePersonaKeys,
+  EVENT,
   type Hex,
   personaScopeOf,
 } from "@gallants/protocol";
 import type { RootSecretVault } from "../platform/rootSecretVault.ts";
 import type { SyncSummary } from "../store/messages.ts";
 import type { StoreClient } from "../store/storeClient.ts";
-import { firstProfileEvent, randomId } from "./firstProfile.ts";
+import { profileEvent, randomId } from "./profileEvent.ts";
 import {
+  changedFields,
+  type ProfileChange,
   type ProfileSummary,
   type RegistrationInput,
+  registrationFields,
   summarize,
 } from "./profileFields.ts";
 
@@ -27,6 +31,8 @@ export interface AccountService {
   /** Seals a new root secret on this device. Refuses when an account exists. */
   create(rootSecret: Hex): Promise<void>;
   saveFirstProfile(input: RegistrationInput): Promise<Account>;
+  /** Writes what differs from the stored coat of arms; nothing when nothing does. */
+  changeProfile(wanted: ProfileChange): Promise<Account>;
   /** One exchange with the Keep, then the account as the device now holds it. */
   /**
    * `isRetry` sends postponed events at once: for a sync the member asked for or the
@@ -64,21 +70,38 @@ export function createAccountService(deps: AccountDeps): AccountService {
     };
   }
 
+  /** Signs and keeps one change to the masked persona's profile. */
+  async function write(fields: { [name: string]: string }): Promise<Account> {
+    const rootSecret = await deps.vault.open();
+    const { masked } = derivePersonaKeys(rootSecret);
+    const scope = personaScopeOf(masked.publicKey);
+    const store = await opened();
+    const head = await store.head(scope, EVENT.profileSet, masked.publicKey);
+    const event = profileEvent(rootSecret, fields, {
+      now: deps.now(),
+      salt: randomId(),
+      entity: head.latest?.entity ?? randomId(),
+      lamport: head.lamport + 1,
+      parents: head.latest === null ? [] : [head.latest.id],
+    });
+    await store.record(event);
+    return accountOf(rootSecret);
+  }
+
   return {
     async load() {
       if (!(await deps.vault.hasSecret())) return null;
       return accountOf(await deps.vault.open());
     },
     create: (rootSecret) => deps.vault.seal(rootSecret),
-    async saveFirstProfile(input) {
-      const rootSecret = await deps.vault.open();
-      const event = firstProfileEvent(rootSecret, input, {
-        now: deps.now(),
-        entity: randomId(),
-        salt: randomId(),
-      });
-      await (await opened()).record(event);
-      return accountOf(rootSecret);
+    saveFirstProfile: (input) => write(registrationFields(input)),
+    async changeProfile(wanted) {
+      const account = await accountOf(await deps.vault.open());
+      if (account.profile === null) {
+        throw new Error("Account: there is no coat of arms to change yet");
+      }
+      const fields = changedFields(account.profile, wanted);
+      return Object.keys(fields).length === 0 ? account : write(fields);
     },
     async sync(isRetry) {
       const rootSecret = await deps.vault.open();

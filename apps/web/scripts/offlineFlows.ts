@@ -2,6 +2,7 @@
 // reached is scanned like the other screens.
 import AxeBuilder from "@axe-core/playwright";
 import type { Browser, BrowserContext, Page } from "playwright";
+import { EDITED_CRAFT } from "./profileFlows.ts";
 
 const ALIAS = "Wren of Larkmere";
 const PHRASE_WORDS = 24;
@@ -160,7 +161,14 @@ export async function restoreEvidence(
     const synced = await syncWhenOnline(page, context);
     const alias = page.getByRole("heading", { name: ALIAS, exact: true });
     await alias.waitFor();
-    return { ...restored, ...synced, aliasAfterSync: await alias.count() };
+    // The edit made on the first device arrives too: both events merged.
+    const edited = page.getByText(EDITED_CRAFT, { exact: true });
+    return {
+      ...restored,
+      ...synced,
+      aliasAfterSync: await alias.count(),
+      editedCraftAfterSync: await edited.count(),
+    };
   } finally {
     await context.close();
   }

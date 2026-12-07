@@ -25,3 +25,16 @@ Moved here by `tools/gmem.py archive`. IDs stay valid. Do not edit.
   - [x] The offered state passes the WCAG 2.2 AA scan and `astryx doctor` (PROG-031)
 - evidence: PROG-031
 
+### TASK-028: Root secret and the browser vault
+- status: done
+- phase: r1
+- owner: agent (Fable 5.2)
+- depends: TASK-005 (it builds on the protocol core as it stands)
+- implements: REQ-030 (browser half), part of TASK-013
+- acceptance:
+  - [x] A root secret is generated on the device and gives both personas (PROG-032)
+  - [x] In the browser it rests encrypted under a non-extractable key and opens again after a restart of the page (PROG-032)
+  - [x] An existing account is never overwritten; a missing or malformed secret fails loudly (PROG-032)
+- evidence: PROG-032
+- note: TEST-004 is not met by this alone: see Q-016.
+

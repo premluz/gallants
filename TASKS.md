@@ -198,9 +198,12 @@ automatically.
   have and the three scenarios pass end to end.
 
 ### TASK-014: Profiles and skills
-- status: todo
+- status: in_progress
 - phase: r1
-- owner: unassigned
+- owner: agent (Fable 5.2); started before TASK-013 closed, as its web part is done and the rest waits for the mobile shell
+- note: First slice is TASK-035. Still open: availability (REQ-069), the named persona's
+  profile (REQ-070), the craft list as events (REQ-066, REQ-067), a map or place search
+  (REQ-068), trust marks (REQ-071), roster search (REQ-072, needs TASK-015).
 - depends: TASK-013
 - implements: SPEC-007
 - acceptance:
@@ -325,19 +328,6 @@ automatically.
   protocol package. The web app does not sync yet; it passes the pool to `LocalStore`
   when it does (r1).
 
-### TASK-028: Root secret and the browser vault
-- status: done
-- phase: r1
-- owner: agent (Fable 5.2)
-- depends: TASK-005 (it builds on the protocol core as it stands)
-- implements: REQ-030 (browser half), part of TASK-013
-- acceptance:
-  - [x] A root secret is generated on the device and gives both personas (PROG-032)
-  - [x] In the browser it rests encrypted under a non-extractable key and opens again after a restart of the page (PROG-032)
-  - [x] An existing account is never overwritten; a missing or malformed secret fails loudly (PROG-032)
-- evidence: PROG-032
-- note: TEST-004 is not met by this alone: see Q-016.
-
 ### TASK-029: Recovery phrase
 - status: done
 - phase: r1
@@ -415,3 +405,16 @@ automatically.
 - evidence: PROG-037
 - note: Choices are in SPEC-005. Only the masked persona syncs. The sync line is on the
   Coat of arms screen only, not yet on every screen as REQ-053 asks.
+
+### TASK-035: Edit the coat of arms
+- status: done
+- phase: r1
+- owner: agent (Fable 5.2)
+- depends: TASK-030, TASK-034
+- implements: REQ-066 (levels, from a stand-in list), REQ-068 (cell only), part of TASK-014
+- acceptance:
+  - [x] With the network off a member adds a craft with a level, gives one up and changes the area, and it is so after a reload (PROG-038)
+  - [x] The edit is one signed event with only the changed fields, continuing the same profile (PROG-038)
+  - [x] After a sync another device with the same keys shows the edited coat of arms (PROG-038)
+  - [x] The editor passes the WCAG 2.2 AA scan and `astryx doctor` (PROG-038)
+- evidence: PROG-038
