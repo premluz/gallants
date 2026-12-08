@@ -10,9 +10,9 @@ import { Spinner } from "@astryxdesign/core/Spinner";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import type { PersonaKind } from "@gallants/protocol";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useCallback, useState } from "react";
 import type { Account } from "../account/accountService.ts";
-import { accountService } from "../account/service.ts";
+import { accountService, recoveryBundles } from "../account/service.ts";
 import { type SyncState, useAccount } from "../account/useAccount.ts";
 import { CraftListContext, useCraftList } from "../account/useCraftList.ts";
 import { COPY } from "../copy.ts";
@@ -118,7 +118,13 @@ function Personas({ account, actions, syncLine }: PersonasProps) {
 export function ProfileScreen() {
   const service = accountService();
   const crafts = useCraftList(service);
-  const account = useAccount(service, crafts.reload);
+  const { reload } = crafts;
+  // A replaced bundle the Keep was out of reach to delete goes at the next sync.
+  const afterSync = useCallback(async () => {
+    await reload();
+    await recoveryBundles().retryRetired();
+  }, [reload]);
+  const account = useAccount(service, afterSync);
   return (
     <CraftListContext value={crafts.list}>
       <Profile {...account} />

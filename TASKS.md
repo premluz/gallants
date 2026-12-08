@@ -349,7 +349,7 @@ automatically.
   - [ ] A second device is added by scanning a code from the first
   - [x] With neither phrase nor bundle the account cannot be restored, and the interface says so (PROG-043)
 - note: ADR-018 accepted (FACT-043) and built (PROG-043); a new passphrase deletes the
-  old bundle (PROG-044). Still open for the bundle: the phone timing of the derivation.
+  old bundle (PROG-044), retried after every sync (PROG-046). Still open for the bundle: the phone timing of the derivation.
   The second device: `qr` approved (FACT-044, PROG-045); waits on Q-021, a flaw in
   ADR-019's check number, then the owner's acceptance of ADR-019.
 

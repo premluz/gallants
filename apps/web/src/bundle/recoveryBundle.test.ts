@@ -137,6 +137,26 @@ test("a delete the Keep never got stays retired and is sent with the next store"
   expect(await clean.recover(FIRST, ignore)).toBeNull();
 });
 
+test("a delete still owed is sent by the retry after a sync, and nothing is sent when none is owed", async () => {
+  const url = await freshKeep();
+  let isCut = false;
+  const { bundles, record } = device(url, ROOT_SECRET, () => isCut);
+  expect(await bundles.retryRetired()).toBe(0);
+  expect(record.text()).toBeNull();
+  await bundles.store(FIRST, ignore);
+  isCut = true;
+  await bundles.store(SECOND, ignore);
+  expect(await bundles.retryRetired()).toBe(1);
+  const clean = device(url, null).bundles;
+  expect(await clean.recover(FIRST, ignore)).not.toBeNull();
+
+  isCut = false;
+  expect(await bundles.retryRetired()).toBe(0);
+  expect(parseBundleRecord(record.text()).retired).toEqual([]);
+  expect(await clean.recover(FIRST, ignore)).toBeNull();
+  expect(await clean.recover(SECOND, ignore)).not.toBeNull();
+});
+
 test("a device restored from a bundle retires that bundle when it stores a new one", async () => {
   const url = await freshKeep();
   await device(url, ROOT_SECRET).bundles.store(FIRST, ignore);

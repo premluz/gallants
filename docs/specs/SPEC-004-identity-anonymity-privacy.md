@@ -66,8 +66,8 @@ Added in TASK-032 (the bundle of ADR-018):
   vault beside the root secret. They let it replace or delete that bundle, never open
   it. A device restored from a bundle takes that bundle as its current one.
 - Storing under a new passphrase or name deletes the replaced bundle. A delete the Keep
-  could not be reached for stays on the device and is sent again with the next store;
-  the interface says the old bundle still exists until then.
+  could not be reached for stays on the device and is sent again after every sync with
+  the Keep and with the next store; the interface says the old bundle still exists.
 - A device restored from the phrase knows no bundle, so a bundle stored from another
   device stays until it is replaced from a device that knows it.
 

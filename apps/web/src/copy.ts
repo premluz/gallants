@@ -152,7 +152,7 @@ export const COPY = {
     stored:
       "Stored on your Keep. Keep the recovery name and passphrase somewhere safe.",
     retiredLeft:
-      "The bundle it replaces could not be deleted yet, because your Keep was out of reach. Store again when online to delete it.",
+      "The bundle it replaces could not be deleted yet, because your Keep was out of reach. It will be deleted the next time this device syncs with your Keep.",
     unreachable:
       "Your Keep could not be reached, so nothing was stored. Try again when this device is online.",
   },

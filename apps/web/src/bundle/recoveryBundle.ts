@@ -52,6 +52,8 @@ export interface RecoveryBundles {
   ): Promise<{ rootSecret: Hex; keys: BundleKeys } | null>;
   /** A device restored from a bundle takes it as its current one. */
   adopt(keys: BundleKeys): Promise<void>;
+  /** Sends deletes still owed for replaced bundles; returns how many are still owed. */
+  retryRetired(): Promise<number>;
 }
 
 export interface BundleDeps {
@@ -160,6 +162,12 @@ export function createRecoveryBundles(deps: BundleDeps): RecoveryBundles {
     async adopt(keys) {
       const known = parseBundleRecord(await deps.record.read());
       await remember(afterStoring(known, refOf(keys)));
+    },
+    async retryRetired() {
+      const known = parseBundleRecord(await deps.record.read());
+      // Called after every sync: with nothing owed, the vault is not written.
+      if (known.retired.length === 0) return 0;
+      return deleteRetired(known);
     },
   };
 }

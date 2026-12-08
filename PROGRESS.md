@@ -14,25 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-031 (2026-12-06) A placeholder "Answer the Call" that works offline
-
-Tasks: TASK-027. Agent: Opus 5.5.
-
-Done: on the Calls for Aid screen, "Answer the Call" records an offer to help in the
-browser's local storage and the card shows "You offered to help" with a note that the
-offer stays on this device; "Withdraw offer" removes it. No address or contact is shown
-or sent, as REQ-089 keeps those until a Summons is accepted. TASK-018 replaces it.
-The EXP-001 evidence script now answers a Call with the network off, reloads, and scans
-the offered state.
-
-Verified: four unit tests on the offer store (reload, withdraw, other Calls untouched,
-corrupt data fails loudly); `pnpm --filter @gallants/web run evidence` passes: the
-offer is present after an offline reload and axe finds no violations; `astryx doctor`
-passes on source and build; `pnpm run check` passes.
-
-Not done: no person has looked at the offered state yet; it is in the refreshed
-`docs/evidence/exp-001/offline-start.webm`.
-
 ## PROG-032 (2026-12-06) ADRs accepted by the owner; root secret and browser vault
 
 Tasks: TASK-012 (note only), TASK-013, TASK-028. Agent: Fable 5.2.
@@ -371,3 +352,18 @@ device before the secret leaves the first device, and a number from one key alon
 be forged by trying keys. Raised as Q-021 for the architect; ADR-019 stays proposed.
 
 Verified: `python3 tools/gmem.py closeout`. No product code changed.
+
+## PROG-046 (2026-12-08) TASK-032: a delete still owed is retried after every sync
+
+Tasks: TASK-032. Agent: Opus 5.5.
+
+A replaced bundle that the Keep was out of reach to delete is now deleted after every
+sync, as well as with the next store. The recovery bundles gained `retryRetired`, which
+writes nothing when no delete is owed; the profile screen calls it after each exchange
+with the Keep. The card's warning now says so. SPEC-004 under REQ-032 updated.
+
+Verified: `pnpm run check` (63 files, 237 tests), with a new service test against a
+local Keep: no write when nothing is owed, a delete cut by the network stays owed, the
+retry sends it once the Keep is reachable, and the old passphrase then finds nothing.
+Not run, at the owner's word ("without test"): the browser evidence run. The call from
+the profile screen after a sync has no test of its own.
