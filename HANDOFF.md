@@ -4,7 +4,7 @@ type: handoff
 status: active
 owner: architect
 date: 2026-12-05
-updated: 2026-12-07
+updated: 2026-12-08
 summary: The next concrete action for whoever picks up the work, and what the last session left unfinished.
 tags: [area/process, phase/r0]
 related: [DOC-002, DOC-003]
@@ -16,7 +16,7 @@ Rewritten, not appended to, whenever the next action changes. Keep under 60 line
 
 ## Last session
 
-2026-12-07, Fable 5.2: ADRs accepted (FACT-038); browser vault (PROG-032); phrase (PROG-033); web store (PROG-034); registration, restore, sync, profile editing, availability, named persona, craft list (PROG-035 to PROG-041); ADR-018, ADR-019 proposed (PROG-042); ADR-018 accepted and the recovery bundle built (PROG-043, PROG-044, Opus 5.5).
+2026-12-07, Fable 5.2: ADRs accepted (FACT-038); browser vault (PROG-032); phrase (PROG-033); web store (PROG-034); registration, restore, sync, profile editing, availability, named persona, craft list (PROG-035 to PROG-041); ADR-018, ADR-019 proposed (PROG-042); ADR-018 accepted and the recovery bundle built (PROG-043, PROG-044, Opus 5.5). 2026-12-08: `qr` approved, ADR-019 flaw raised as Q-021 (PROG-045).
 
 ## Next concrete action
 
@@ -36,7 +36,7 @@ Fresh clone: `git config core.hooksPath .githooks`, `pnpm install`; `pnpm run ch
 ## Can start without the owner
 
 Nothing in TASK-032 (the bundle is done; a phone timing is owed); the second device
-waits on ADR-019, Q-020. TASK-014 needs a new dependency; TASK-015, Q-018.
+waits on Q-021 (architect, Fable) and then ADR-019's acceptance; `qr` is approved. TASK-014 needs a new dependency; TASK-015, Q-018.
 
 ## Watch out
 
@@ -56,5 +56,5 @@ waits on ADR-019, Q-020. TASK-014 needs a new dependency; TASK-015, Q-018.
 
 ## Open questions touching the next tasks
 
-Open: Q-019 (when "available now" lapses; hours of the day parts), Q-016 (TEST-004 against page script), Q-018 (the Order key is a development constant),
+Open: Q-021 (ADR-019's check number), Q-019 (when "available now" lapses; hours of the day parts), Q-016 (TEST-004 against page script), Q-018 (the Order key is a development constant),
 Q-015 (how devices notice a restored Keep). Q-012: verify once on arrival. Q-008: the host.

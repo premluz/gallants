@@ -95,3 +95,12 @@ Moved here by `tools/gmem.py archive`. IDs stay valid. Do not edit.
 - default: A private GitHub repository created by the owner. Until then work is committed
   locally and checked by the pre-commit hook; a server-side check is added with the remote.
 
+### Q-011: Is emergency escalation in scope?
+- status: answered
+- answered: 2026-12-05
+- resolution: FACT-020
+- asked: 2026-12-05
+- context: Reports may describe emergencies the network cannot handle.
+- default: No. Gallants is not an emergency service (PRIN-011); intake shows the local
+  emergency number and Wardens can mark a report as referred. See REQ-079.
+

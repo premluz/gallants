@@ -15,15 +15,6 @@ An open question keeps its uncertainty visible. Each one states the default that
 proceeds on. To answer: record the answer in an ADR, fact or spec, then set
 `status: answered`, `answered: <date>` and `resolution: <ID>`.
 
-### Q-011: Is emergency escalation in scope?
-- status: answered
-- answered: 2026-12-05
-- resolution: FACT-020
-- asked: 2026-12-05
-- context: Reports may describe emergencies the network cannot handle.
-- default: No. Gallants is not an emergency service (PRIN-011); intake shows the local
-  emergency number and Wardens can mark a report as referred. See REQ-079.
-
 ### Q-012: How should signature verification meet the time budget of EXP-003?
 - status: answered
 - answered: 2026-12-05
@@ -135,7 +126,9 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
   labels without hours, in the member's local time.
 
 ### Q-020: May a library be added to draw and read the codes for a second device?
-- status: open
+- status: answered
+- answered: 2026-12-08
+- resolution: FACT-044
 - asked: 2026-12-07
 - context: ADR-019 adds a second device by two scanned codes. Browsers have no feature
   that both draws and reads QR codes everywhere (FACT-042), so this needs a new
@@ -146,3 +139,17 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
   phones and recorded as a fact.
 - default: The second-device part of TASK-032 waits. The recovery phrase stays the way
   to add a device, and the bundle (ADR-018) is built first once accepted.
+
+### Q-021: ADR-019's check number cannot be compared before the secret is shown
+- status: open
+- asked: 2026-12-08
+- context: ADR-019 step 4 has both devices show a check number from both one-time public
+  keys before the first device shows its answer code. The new device learns the first
+  device's key only from that answer code, so it cannot show the number in time. A
+  number from the new device's key alone does not help: someone who photographs the new
+  device's code can try about a million keys of their own in seconds until one gives the
+  same six digits, then show that code to the first device. A sound check needs a third
+  step (a commitment, or a code shown back) or a much longer comparison. This is
+  security design, for the architect (FACT-008) and then the owner's acceptance.
+- default: ADR-019 stays proposed and the second device is not built. The recovery
+  phrase and the bundle stay the ways to add a device.

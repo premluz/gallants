@@ -350,7 +350,8 @@ automatically.
   - [x] With neither phrase nor bundle the account cannot be restored, and the interface says so (PROG-043)
 - note: ADR-018 accepted (FACT-043) and built (PROG-043); a new passphrase deletes the
   old bundle (PROG-044). Still open for the bundle: the phone timing of the derivation.
-  The second device waits on ADR-019 (proposed) and Q-020 (a QR library).
+  The second device: `qr` approved (FACT-044, PROG-045); waits on Q-021, a flaw in
+  ADR-019's check number, then the owner's acceptance of ADR-019.
 
 ### TASK-034: The web app syncs with a Keep
 - status: done

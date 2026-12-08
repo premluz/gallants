@@ -14,28 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-030 (2026-12-06) Devices verify pulled events on every core
-
-Tasks: TASK-026. Agent: Opus 5.5.
-
-Done: the Keep's verifier pool became `PooledVerifier` in `packages/protocol/src/batch/`
-over a small worker port; the Keep wraps Node.js threads, the store wraps Web Workers
-(`@gallants/store/browser-verify`). `LocalStore` takes a `Verifier` (default: the
-calling thread) and verifies each pulled page before the write transaction; `ingest`
-takes the verdicts. A request that cannot be sent to a worker now fails that call
-instead of staying pending forever, a gap the Keep's pool also had. The phone page has
-a "pooled" step: 10,000 events on one worker per core, first and second call.
-
-Verified: `pnpm run check` passes (119 tests); the new browser tests show worker
-verdicts equal the page's, in order, in Chromium and Firefox. The phone page in
-headless browsers on the Mac, 10,000 events, one thread against the pool's second call:
-Chromium 16 workers 2,307 to 850 ms, Chromium 4 workers 3,281 to 1,134 ms, Firefox 4
-workers 12,179 to 3,982 ms. First calls, which include starting workers: 1,908, 1,676
-and 4,157 ms.
-
-Not done: a phone run of the pooled step. That the phone gets under 5 s is a projection
-from these ratios, not a measurement.
-
 ## PROG-031 (2026-12-06) A placeholder "Answer the Call" that works offline
 
 Tasks: TASK-027. Agent: Opus 5.5.
@@ -380,3 +358,16 @@ one restores both coats of arms after sync; no axe violations. Astryx doctor cle
 Not done: a device restored from the phrase cannot delete a bundle stored elsewhere.
 Retired deletes are retried only on the next store, not on sync. Phone timing, Firefox
 and Safari still not run; no human has looked at the screens.
+
+## PROG-045 (2026-12-08) TASK-032: the QR library approved; ADR-019 held back by a flaw
+
+Tasks: TASK-032. Agent: Opus 5.5.
+
+The owner approved a QR library (FACT-044, answering Q-020). `qr` 0.7.2 was fetched with
+`npm pack` and read: still the latest release, no dependencies, no install scripts,
+typed exports for drawing SVG and reading camera frames. It was not installed. Before
+building, ADR-019 was checked step by step: its check number cannot be shown on the new
+device before the secret leaves the first device, and a number from one key alone can
+be forged by trying keys. Raised as Q-021 for the architect; ADR-019 stays proposed.
+
+Verified: `python3 tools/gmem.py closeout`. No product code changed.

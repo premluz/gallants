@@ -528,3 +528,18 @@ source only). Re-verify any fact older than 90 days before relying on it for a d
 - note: ADR-019 (a second device by two codes) and Q-020 (the QR library) were not
   answered and stay open. The phone measurement of the derivation that ADR-018 asks for
   before release is still owed.
+
+### FACT-044: The owner approves the `qr` library for the second device, 2026-12-08
+- status: current
+- source: Prez, "add QR library" and "go ahead with rest", in the agent session of
+  2026-12-08, answering Q-020; the package `qr` 0.7.2 as fetched from the npm registry
+  with `npm pack` on 2026-12-08
+- retrieved: 2026-12-08
+- confidence: high for the approval; the package facts were read from the tarball
+- note: 0.7.2 is still the latest release (published 2026-09-28, past any release-age
+  gate). Its package.json lists no dependencies and no install scripts. It exports
+  `encodeQR` (SVG output among others) from `qr`, a decoder from `qr/decode.js`, and
+  `QRCamera`, `rearCamera`, `frameLoop` from `qr/dom.js`, all typed. Not installed yet:
+  the second device waits on Q-021, a flaw in ADR-019's check number. Behaviour on real
+  phones is still unchecked (Q-020's condition).
+

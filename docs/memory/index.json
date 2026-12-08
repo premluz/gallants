@@ -49,7 +49,7 @@
    "status": "active",
    "owner": "architect",
    "date": "2026-12-05",
-   "updated": "2026-12-07",
+   "updated": "2026-12-08",
    "tags": [
     "area/process",
     "phase/r0"
@@ -59,7 +59,7 @@
     "DOC-003"
    ],
    "summary": "The next concrete action for whoever picks up the work, and what the last session left unfinished.",
-   "sha256": "e125fa136552c7548fb0336b798db15a94320c1c1d7892e1f1009f2bf42f44c9",
+   "sha256": "96cd7051020d69f08409cafc692bdd75a8d624753ca0977f361535ceef580200",
    "defines": [
     "DOC-005"
    ]
@@ -81,10 +81,9 @@
     "DOC-008"
    ],
    "summary": "Append-only log of what was done and what was verified. Newest last. Older entries are archived automatically.",
-   "sha256": "ad0def36107281359dffb2a5e8197bfb1e4568166c7e0701102fceecea96ee69",
+   "sha256": "ce23ea7200d0502cdcfd3605b4fd25a3a5327f494b915fb21f76e560d5da29e1",
    "defines": [
     "DOC-004",
-    "PROG-030",
     "PROG-031",
     "PROG-032",
     "PROG-033",
@@ -98,7 +97,8 @@
     "PROG-041",
     "PROG-042",
     "PROG-043",
-    "PROG-044"
+    "PROG-044",
+    "PROG-045"
    ]
   },
   {
@@ -109,7 +109,7 @@
    "status": "active",
    "owner": "prez",
    "date": "2026-12-05",
-   "updated": "2026-12-07",
+   "updated": "2026-12-08",
    "tags": [
     "area/process",
     "area/product",
@@ -122,7 +122,7 @@
     "SPEC-001"
    ],
    "summary": "Where Gallants is right now: phase, what exists, what is decided, what was accepted before the gate, risks and where to look next.",
-   "sha256": "c58eb61552f5150085a29e0cf4cdd873754674b5be683de603fad740763fdb53",
+   "sha256": "8948d05dbe9665f4cef67607e75d740d5bc141e4d46cc137de6f2faa0a0787b9",
    "defines": [
     "DOC-002"
    ]
@@ -170,7 +170,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "50b31ed67ac7e115a3abf96bcf0592976d01b1b452b6c006955bb9cc873462c5",
+   "sha256": "50d2750663997c3f0a4c2d8a0430a2b530bedd302696a9bfa654b0428459c3c0",
    "defines": [
     "DOC-003",
     "TASK-001",
@@ -715,10 +715,12 @@
     "REQ-032",
     "TASK-032",
     "FACT-042",
-    "Q-020"
+    "Q-020",
+    "Q-021",
+    "FACT-044"
    ],
    "summary": "A second device is added offline by two scanned codes: the new device shows a one-time public key, the first device answers with the root secret sealed to it.",
-   "sha256": "a41f91cc9e12c8db40c0ad4d79b1383294cf976600f31ed6ecb15c7c6291663a",
+   "sha256": "d7e5bfaa231d96b71aa6c7d24b87808fc28d26798f123989835ca1204f40a16c",
    "defines": [
     "ADR-019"
    ]
@@ -779,7 +781,7 @@
    ],
    "related": [],
    "summary": "Archived progress for 2026-12. Not loaded by default; search with --include-archive.",
-   "sha256": "77edd93aa65e54ff733f793a8500a7d0a26eb58f42cc3c6a640eab4dd091d07a",
+   "sha256": "6eb2105e47cdc1caaa6bb16762bb950bbd1bb37ee6ecfca3b07605b0ec73c3f8",
    "defines": [
     "PROG-001",
     "PROG-002",
@@ -809,7 +811,8 @@
     "PROG-026",
     "PROG-027",
     "PROG-028",
-    "PROG-029"
+    "PROG-029",
+    "PROG-030"
    ]
   },
   {
@@ -826,7 +829,7 @@
    ],
    "related": [],
    "summary": "Archived questions for 2026. Not loaded by default; search with --include-archive.",
-   "sha256": "01245d4dc6e176bc34557f63514490e8e62c6bef731527285dd1b48b240a0146",
+   "sha256": "129df9180ead6fb67eaa659b1109844048694740757b246a52acee0f35dff150",
    "defines": [
     "Q-001",
     "Q-002",
@@ -837,7 +840,8 @@
     "Q-007",
     "Q-008",
     "Q-009",
-    "Q-010"
+    "Q-010",
+    "Q-011"
    ]
   },
   {
@@ -967,7 +971,7 @@
     "ADR-005"
    ],
    "summary": "Verified findings with source, retrieval date and confidence. Only facts with provenance belong here.",
-   "sha256": "dea6baf57ba4bbb4912dd1075f9952568d9f07302c85710f7ba5222b2d408130",
+   "sha256": "93585eaab286b1e78ff64cb2c97ac883c75b963ff5b74d5f145137606604438f",
    "defines": [
     "DOC-010",
     "FACT-001",
@@ -1009,7 +1013,8 @@
     "FACT-040",
     "FACT-041",
     "FACT-042",
-    "FACT-043"
+    "FACT-043",
+    "FACT-044"
    ]
   },
   {
@@ -1055,10 +1060,9 @@
     "DOC-002"
    ],
    "summary": "Open questions for the owner, each with the default agents take until it is answered.",
-   "sha256": "93574734ff1af8031a7059e6121c6700e536595cf277c00916179cab4cfcbaf7",
+   "sha256": "f74b4cd69493727672323e1b365881b9f38f44139ffe04d097e35a4ad3af5dc2",
    "defines": [
     "DOC-011",
-    "Q-011",
     "Q-012",
     "Q-013",
     "Q-014",
@@ -1067,7 +1071,8 @@
     "Q-017",
     "Q-018",
     "Q-019",
-    "Q-020"
+    "Q-020",
+    "Q-021"
    ]
   },
   {

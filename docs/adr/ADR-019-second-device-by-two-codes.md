@@ -6,7 +6,7 @@ owner: architect
 date: 2026-12-07
 summary: A second device is added offline by two scanned codes: the new device shows a one-time public key, the first device answers with the root secret sealed to it.
 tags: [area/security, area/identity, area/offline, phase/r1]
-related: [ADR-003, ADR-016, ADR-018, SPEC-004, REQ-032, TASK-032, FACT-042, Q-020]
+related: [ADR-003, ADR-016, ADR-018, SPEC-004, REQ-032, TASK-032, FACT-042, Q-020, Q-021, FACT-044]
 ---
 
 # ADR-019: Adding a second device by two codes
@@ -14,8 +14,8 @@ related: [ADR-003, ADR-016, ADR-018, SPEC-004, REQ-032, TASK-032, FACT-042, Q-02
 ## Status
 
 Proposed by the architect on 2026-12-07 for TASK-032. Not a decision until the owner
-accepts it, and it cannot be built until Q-020 (a library to draw and read the codes)
-is answered.
+accepts it. Q-020 is answered: the `qr` library is approved (FACT-044). Step 4 has a
+flaw (Q-021) that the architect must resolve before the owner accepts.
 
 ## Context
 
