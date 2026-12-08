@@ -59,7 +59,7 @@
     "DOC-003"
    ],
    "summary": "The next concrete action for whoever picks up the work, and what the last session left unfinished.",
-   "sha256": "49e7198c1a7cbcf6acc7b0d4f4f27b9187977289a45ec9a5f3d7e3fa705819cf",
+   "sha256": "7c707e0f2c7a3d96c8f9882f82df6b2af03e845c9f787285095f33755250ee8a",
    "defines": [
     "DOC-005"
    ]
@@ -170,7 +170,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "0b611a298704d4b021b7c1355f6b05f269d6126672ca55e828ea3e74f24ce4e0",
+   "sha256": "4bba2c05952c94395504321fd845c66eb842de6eac47f81c4ebdf6c1b97ec5c5",
    "defines": [
     "DOC-003",
     "TASK-001",
@@ -1061,7 +1061,7 @@
     "DOC-002"
    ],
    "summary": "Open questions for the owner, each with the default agents take until it is answered.",
-   "sha256": "f74b4cd69493727672323e1b365881b9f38f44139ffe04d097e35a4ad3af5dc2",
+   "sha256": "9ecf043f0dc3cfd340e6466abb630b8bc947f0734c805fe34f0392a8335f69a6",
    "defines": [
     "DOC-011",
     "Q-012",
@@ -1073,7 +1073,8 @@
     "Q-018",
     "Q-019",
     "Q-020",
-    "Q-021"
+    "Q-021",
+    "Q-022"
    ]
   },
   {

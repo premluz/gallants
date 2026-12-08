@@ -153,3 +153,20 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
   security design, for the architect (FACT-008) and then the owner's acceptance.
 - default: ADR-019 stays proposed and the second device is not built. The recovery
   phrase and the bundle stay the ways to add a device.
+
+### Q-022: How are Circles founded, joined and authorized, before TASK-015 is built?
+- status: open
+- asked: 2026-12-08
+- context: TASK-015 (TEST-019, TEST-020) needs protocol decisions that no ADR records:
+  (1) how a device and the Keep learn each Circle's founding key, since the Keep and
+  `reduceEvents` take one root today, and how a Seneschal's approval of a Charter is
+  checked (REQ-111); (2) the Charter, membership, invite and vouch event schemas, and
+  the membership state machine (REQ-112, SPEC-003 entity catalog); (3) how an invite
+  code is signed and checked offline, and whether it expires; (4) how the Accolade
+  becomes Gallant status, as a `gallant` grant or a derived state (REQ-038); (5) how
+  anyone can tell a named persona from a masked one to refuse sensitive roles (REQ-122)
+  without linking the two (REQ-034); (6) how the Keep filters reads by membership and
+  role (REQ-120, SPEC-003 visibility), replacing `scopesFor`'s stopgap. Architecture
+  work for Fable (FACT-008), then the owner's acceptance.
+- default: TASK-015 waits. No Circle code is written until an accepted ADR answers these.
+

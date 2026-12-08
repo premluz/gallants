@@ -218,6 +218,8 @@ automatically.
 - implements: SPEC-012, SPEC-013
 - acceptance:
   - [ ] TEST-019 and TEST-020 pass
+- note: Waits on Q-022 (2026-12-08): an ADR for Circle founding, membership, invites,
+  the Accolade, named-only roles and read filtering, by the architect.
 
 ### TASK-016: Report form and Report log
 - status: todo

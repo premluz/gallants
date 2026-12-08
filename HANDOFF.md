@@ -56,5 +56,5 @@ waits on Q-021 (architect, Fable) and then ADR-019's acceptance; `qr` is approve
 
 ## Open questions touching the next tasks
 
-Open: Q-021 (ADR-019's check number), Q-019 (when "available now" lapses; hours of the day parts), Q-016 (TEST-004 against page script), Q-018 (the Order key is a development constant),
+Open: Q-022 (Circle design, blocks TASK-015), Q-021 (ADR-019's check number), Q-019 (when "available now" lapses; hours of the day parts), Q-016 (TEST-004 against page script), Q-018 (the Order key is a development constant),
 Q-015 (how devices notice a restored Keep). Q-012: verify once on arrival. Q-008: the host.
