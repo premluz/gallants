@@ -217,9 +217,12 @@ automatically.
 - depends: TASK-013
 - implements: SPEC-012, SPEC-013
 - acceptance:
-  - [ ] TEST-019 and TEST-020 pass
+  - [x] TEST-019 and TEST-020 pass
+- evidence: PROG-050, PROG-051
 - note: ADR-020 accepted (FACT-046). Split to session size into TASK-039 to TASK-042;
-  this task closes when they have.
+  this task closes when they have. TEST-020 here means the actions built by then; the
+  rest moved to TASK-016 to TASK-021 (FACT-047). Its own work is done; it stays open
+  only until TASK-013 closes, and TASK-016 to TASK-021 may start meanwhile (FACT-047).
 
 ### TASK-016: Report form and Report log
 - status: todo
@@ -247,6 +250,7 @@ automatically.
 - implements: SPEC-009
 - acceptance:
   - [ ] TEST-015, TEST-016 and TEST-026 pass
+  - [ ] TEST-020 cells for be_summoned pass in `apps/keep/src/matrix.test.ts` and the client (FACT-047)
 
 ### TASK-019: The Chronicle
 - status: todo
@@ -256,6 +260,7 @@ automatically.
 - implements: SPEC-010
 - acceptance:
   - [ ] TEST-017 passes
+  - [ ] TEST-020 cells for read_order_content (Q-024), post_in_circle, publish_circle_news pass in `apps/keep/src/matrix.test.ts` and the client (FACT-047)
 
 ### TASK-020: Quests and Musters
 - status: todo
@@ -265,6 +270,7 @@ automatically.
 - implements: SPEC-011
 - acceptance:
   - [ ] TEST-018 passes
+  - [ ] TEST-020 cells for join_quests, propose_quest pass in `apps/keep/src/matrix.test.ts` and the client (FACT-047)
 
 ### TASK-021: Admin and moderation consoles
 - status: todo
@@ -274,6 +280,7 @@ automatically.
 - implements: SPEC-014
 - acceptance:
   - [ ] TEST-021 passes
+  - [ ] TEST-020 cells for handle_flags, view_audit_log pass in `apps/keep/src/matrix.test.ts` and the client (FACT-047)
 
 ### TASK-022: Notifications
 - status: todo
@@ -355,23 +362,6 @@ automatically.
   The second device: `qr` approved (FACT-044, PROG-045); waits on Q-021, a flaw in
   ADR-019's check number, then the owner's acceptance of ADR-019.
 
-### TASK-037: The named persona's coat of arms
-- status: done
-- phase: r1
-- owner: agent (Fable 5.2)
-- depends: TASK-036
-- implements: REQ-070, REQ-033, part of REQ-034, part of TASK-014
-- acceptance:
-  - [x] With the network off a member gives a real name and gets a second coat of arms, kept after a reload; the first one is unchanged (PROG-040)
-  - [x] Each persona's events are signed by its own key in its own scope, and no event or sync request of one carries the other's key (PROG-040)
-  - [x] A sync sends each persona's events only in that persona's own session (PROG-040)
-  - [x] After a sync a device restored from the phrase shows both coats of arms (PROG-040)
-  - [x] The new screens pass the WCAG 2.2 AA scan and `astryx doctor` (PROG-040)
-- evidence: PROG-040
-- note: Choices are in SPEC-007 and SPEC-005. This is the part of REQ-070 that one
-  device can show. TEST-006 itself (a second member watching data and traffic in a
-  shared Circle) needs Circles (TASK-015) and is not run.
-
 ### TASK-038: The craft list as events
 - status: done
 - phase: r1
@@ -427,15 +417,14 @@ automatically.
 - evidence: PROG-050
 
 ### TASK-042: The permission matrix holds everywhere
-- status: blocked
+- status: done
 - phase: r1
 - owner: Opus 5.5
 - depends: TASK-041
 - implements: TEST-020, REQ-120, REQ-121, part of TASK-015
 - acceptance:
-  - [ ] A generated test per matrix cell: the client hides the action, the Keep refuses the event and the read, a Keep administrator included
+  - [x] A generated test per matrix cell of the actions built so far: the client hides the action, the Keep refuses the event and the read, a Keep administrator included
 - evidence: PROG-051
-- note: 7 of 15 actions are generated and pass on the Keep and the client, read from
-  SPEC-013's own table (120 cells, Seneschal included); the other 8 are `test.todo` until
-  their features exist: post, news (TASK-019), Order content (TASK-019, Q-024), Quests
-  (TASK-020), Summons by role (TASK-018), flags and audit log (TASK-021).
+- note: 7 of 15 actions, read from SPEC-013's own table (120 cells, Seneschal
+  included). The other 8 are `test.todo` cells in `apps/keep/src/matrix.test.ts`, moved
+  to the tasks that build them (FACT-047).

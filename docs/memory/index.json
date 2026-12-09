@@ -59,7 +59,7 @@
     "DOC-003"
    ],
    "summary": "The next concrete action for whoever picks up the work, and what the last session left unfinished.",
-   "sha256": "75b1b9acbbde927ed244ad5d8e828f9eec2d2ef5f2b0d6469820760116fce41b",
+   "sha256": "00e48b9618a2ff386850e6816d449456dbe0b3f9a1c173acf6e52e6cf9b3e989",
    "defines": [
     "DOC-005"
    ]
@@ -122,7 +122,7 @@
     "SPEC-001"
    ],
    "summary": "Where Gallants is right now: phase, what exists, what is decided, what was accepted before the gate, risks and where to look next.",
-   "sha256": "9ab6e2b180886951139c0e8586a896ec6413dc0e496cd1d18a247de19c3e8e9f",
+   "sha256": "0ad621a0cce31d70fd0467fa0a93b2cdcb682107661442dc7462fd6192c4c59e",
    "defines": [
     "DOC-002"
    ]
@@ -170,7 +170,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "a49546f12a7672bd73bde5c1685e3d8aab7b4a4581fe2ecc37cf0a8188b6f6f5",
+   "sha256": "260c80c28d504bb7db44716be3a1e72ab546e05a405718045aac7ac5136daae2",
    "defines": [
     "DOC-003",
     "TASK-001",
@@ -201,7 +201,6 @@
     "TASK-026",
     "TASK-031",
     "TASK-032",
-    "TASK-037",
     "TASK-038",
     "TASK-039",
     "TASK-040",
@@ -913,7 +912,7 @@
    ],
    "related": [],
    "summary": "Archived tasks for 2026. Not loaded by default; search with --include-archive.",
-   "sha256": "089f64b37ab763e546bda885544efc4d4c45e8aefc242c5d795e9ce25062752f",
+   "sha256": "2fe72c945799b674f5ce3378751d4cd5b5a94a1bf8db12f854ff6f0c77f0971c",
    "defines": [
     "TASK-027",
     "TASK-028",
@@ -922,7 +921,8 @@
     "TASK-033",
     "TASK-034",
     "TASK-035",
-    "TASK-036"
+    "TASK-036",
+    "TASK-037"
    ]
   },
   {
@@ -1029,7 +1029,7 @@
     "ADR-005"
    ],
    "summary": "Verified findings with source, retrieval date and confidence. Only facts with provenance belong here.",
-   "sha256": "da9e244f8c51d0888c5251c83e49d4f6ca5c73352d48cbfd3cf90e3395466329",
+   "sha256": "eebc4c04d04694a26796a6b2a5d05c9748c9a7b399a63da234c322c2c59d4c0d",
    "defines": [
     "DOC-010",
     "FACT-001",
@@ -1074,7 +1074,8 @@
     "FACT-043",
     "FACT-044",
     "FACT-045",
-    "FACT-046"
+    "FACT-046",
+    "FACT-047"
    ]
   },
   {

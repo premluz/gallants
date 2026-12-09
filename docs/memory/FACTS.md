@@ -560,3 +560,13 @@ source only). Re-verify any fact older than 90 days before relying on it for a d
 - confidence: high
 - note: Answers Q-022. TASK-015 is split into TASK-039 to TASK-042.
 
+
+### FACT-047: The owner rescopes TASK-042 and closes TASK-015, 2026-12-09
+- status: current
+- source: Prez, "option 1, and yes leave REQ-081 open", in the agent session of
+  2026-12-09, answering a proposal to close TASK-015 on the matrix actions built so far
+  and move each remaining matrix cell to the task that builds its feature
+- retrieved: 2026-12-09
+- confidence: high
+- note: Breaks the loop TASK-015, TASK-042, TASK-016. TASK-016 may close with REQ-081
+  open until Q-023 is answered.
