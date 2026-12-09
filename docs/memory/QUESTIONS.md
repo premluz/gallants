@@ -169,4 +169,5 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
   role (REQ-120, SPEC-003 visibility), replacing `scopesFor`'s stopgap. Architecture
   work for Fable (FACT-008), then the owner's acceptance.
 - default: TASK-015 waits. No Circle code is written until an accepted ADR answers these.
+  ADR-020 (proposed 2026-12-09) answers them once the owner accepts it.
 

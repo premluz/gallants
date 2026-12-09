@@ -543,3 +543,12 @@ source only). Re-verify any fact older than 90 days before relying on it for a d
   the second device waits on Q-021, a flaw in ADR-019's check number. Behaviour on real
   phones is still unchecked (Q-020's condition).
 
+### FACT-045: The owner has Opus draft the Circle ADR, 2026-12-09
+- status: current
+- source: Prez, "draft the ADR yourself", in the agent session of 2026-12-09, after
+  being told that AGENTS.md section 8 (FACT-008) gives architecture work to Fable 5.2
+- retrieved: 2026-12-09
+- confidence: high
+- note: An exception for ADR-020 (Q-022) only; FACT-008 stands otherwise. The owner
+  still accepts the ADR; drafting it is not acceptance.
+

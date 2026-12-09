@@ -219,7 +219,8 @@ automatically.
 - acceptance:
   - [ ] TEST-019 and TEST-020 pass
 - note: Waits on Q-022 (2026-12-08): an ADR for Circle founding, membership, invites,
-  the Accolade, named-only roles and read filtering, by the architect.
+  the Accolade, named-only roles and read filtering. ADR-020 drafted (proposed,
+  FACT-045, PROG-047); waits on the owner's acceptance.
 
 ### TASK-016: Report form and Report log
 - status: todo

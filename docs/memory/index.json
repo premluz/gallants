@@ -49,7 +49,7 @@
    "status": "active",
    "owner": "architect",
    "date": "2026-12-05",
-   "updated": "2026-12-08",
+   "updated": "2026-12-09",
    "tags": [
     "area/process",
     "phase/r0"
@@ -59,7 +59,7 @@
     "DOC-003"
    ],
    "summary": "The next concrete action for whoever picks up the work, and what the last session left unfinished.",
-   "sha256": "7c707e0f2c7a3d96c8f9882f82df6b2af03e845c9f787285095f33755250ee8a",
+   "sha256": "f8fb1655e006191795c69713b5155652658b3cbc8bcf25a83fa12d03d061884d",
    "defines": [
     "DOC-005"
    ]
@@ -81,10 +81,9 @@
     "DOC-008"
    ],
    "summary": "Append-only log of what was done and what was verified. Newest last. Older entries are archived automatically.",
-   "sha256": "aef5e8ef682bd62ea3b66d2b0c8c1b9823bc7a4881bdc3b31e6aac5ae4f93007",
+   "sha256": "8572edda09f3b9af45acf9ee28b3b70bdb45ffcda595722b5ce1a456efcab6d3",
    "defines": [
     "DOC-004",
-    "PROG-032",
     "PROG-033",
     "PROG-034",
     "PROG-035",
@@ -98,7 +97,8 @@
     "PROG-043",
     "PROG-044",
     "PROG-045",
-    "PROG-046"
+    "PROG-046",
+    "PROG-047"
    ]
   },
   {
@@ -109,7 +109,7 @@
    "status": "active",
    "owner": "prez",
    "date": "2026-12-05",
-   "updated": "2026-12-08",
+   "updated": "2026-12-09",
    "tags": [
     "area/process",
     "area/product",
@@ -122,7 +122,7 @@
     "SPEC-001"
    ],
    "summary": "Where Gallants is right now: phase, what exists, what is decided, what was accepted before the gate, risks and where to look next.",
-   "sha256": "8948d05dbe9665f4cef67607e75d740d5bc141e4d46cc137de6f2faa0a0787b9",
+   "sha256": "404789288c9e11a7ecd2d37b863880b273d74749085b67894abbd411f2b75ad5",
    "defines": [
     "DOC-002"
    ]
@@ -170,7 +170,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "4bba2c05952c94395504321fd845c66eb842de6eac47f81c4ebdf6c1b97ec5c5",
+   "sha256": "71d508deb4df5d2bb3037be69146b68be820c4f534154b696c52bb22533afc84",
    "defines": [
     "DOC-003",
     "TASK-001",
@@ -726,6 +726,52 @@
    ]
   },
   {
+   "path": "docs/adr/ADR-020-circles-founding-membership-authority.md",
+   "id": "ADR-020",
+   "title": "ADR-020: Circles: founding, membership and authority",
+   "type": "adr",
+   "status": "proposed",
+   "owner": "architect",
+   "date": "2026-12-09",
+   "updated": "",
+   "tags": [
+    "area/circles",
+    "area/roles",
+    "area/security",
+    "area/privacy",
+    "phase/r1"
+   ],
+   "related": [
+    "ADR-002",
+    "ADR-003",
+    "ADR-009",
+    "ADR-011",
+    "SPEC-003",
+    "SPEC-004",
+    "SPEC-012",
+    "SPEC-013",
+    "REQ-026",
+    "REQ-034",
+    "REQ-035",
+    "REQ-038",
+    "REQ-111",
+    "REQ-112",
+    "REQ-119",
+    "REQ-120",
+    "REQ-122",
+    "REQ-123",
+    "TASK-015",
+    "Q-018",
+    "Q-022",
+    "FACT-045"
+   ],
+   "summary": "A Circle is named by a one-use founding key a Seneschal recognizes; joining, invites, vouches and the visor are Circle events; the Keep serves events by visibility.",
+   "sha256": "78d496201dcb5f01dadcc9adef22a977d3c6d627a22e382c1497aedbfe5fe9cf",
+   "defines": [
+    "ADR-020"
+   ]
+  },
+  {
    "path": "docs/archive/README.md",
    "id": "DOC-014",
    "title": "Archive",
@@ -781,7 +827,7 @@
    ],
    "related": [],
    "summary": "Archived progress for 2026-12. Not loaded by default; search with --include-archive.",
-   "sha256": "d1176382a2705d00f506c4abf58f294878bfe6d115b391925973df4603ebde51",
+   "sha256": "16a16a4fef403c3787ba54d5424e31089b24a26e142cad78d1ac51b861708945",
    "defines": [
     "PROG-001",
     "PROG-002",
@@ -813,7 +859,8 @@
     "PROG-028",
     "PROG-029",
     "PROG-030",
-    "PROG-031"
+    "PROG-031",
+    "PROG-032"
    ]
   },
   {
@@ -972,7 +1019,7 @@
     "ADR-005"
    ],
    "summary": "Verified findings with source, retrieval date and confidence. Only facts with provenance belong here.",
-   "sha256": "93585eaab286b1e78ff64cb2c97ac883c75b963ff5b74d5f145137606604438f",
+   "sha256": "57a15609feee5b7a93ca3ad76e42af9ab07f400171a9d0d25edba1d80add830a",
    "defines": [
     "DOC-010",
     "FACT-001",
@@ -1015,7 +1062,8 @@
     "FACT-041",
     "FACT-042",
     "FACT-043",
-    "FACT-044"
+    "FACT-044",
+    "FACT-045"
    ]
   },
   {
@@ -1061,7 +1109,7 @@
     "DOC-002"
    ],
    "summary": "Open questions for the owner, each with the default agents take until it is answered.",
-   "sha256": "9ecf043f0dc3cfd340e6466abb630b8bc947f0734c805fe34f0392a8335f69a6",
+   "sha256": "07904f64239cf532a20d3ca274bace711caa4fb4ee5ac20579a230dd5cfb2b18",
    "defines": [
     "DOC-011",
     "Q-012",

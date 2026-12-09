@@ -14,27 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-032 (2026-12-06) ADRs accepted by the owner; root secret and browser vault
-
-Tasks: TASK-012 (note only), TASK-013, TASK-028. Agent: Fable 5.2.
-
-Done: recorded the owner's acceptance of ADR-002 to ADR-011 and ADR-013 to ADR-016
-(FACT-038) in each ADR, the state and the handoff; TASK-012 stays open for the evidence
-review. Split TASK-013 into TASK-028 to TASK-032. Built TASK-028: `generateRootSecret`
-in the protocol core, and a browser vault in `apps/web/src/platform/rootSecretVault.ts`
-that keeps the root secret in IndexedDB encrypted with AES-GCM under a non-extractable
-WebCrypto key. Raised Q-016 and Q-017.
-
-Verified: `pnpm run check` passes. New tests: the root secret is 32 random bytes and
-gives two distinct, repeatable personas (Node.js, Chromium, WebKit); in Chromium and
-WebKit the vault opens the same secret from a new instance, refuses a second account,
-refuses a malformed secret, and the stored record holds a key that `exportKey` rejects
-and no plaintext.
-
-Not done: nothing uses the vault yet, so there is nothing to see in the app. TEST-004
-is not met (Q-016): no network capture was made, and page script can still open the
-secret. Firefox and the mobile shells were not run.
-
 ## PROG-033 (2026-12-06) TASK-029: recovery phrase encoding
 
 Tasks: TASK-029. Agent: Fable 5.2.
@@ -367,3 +346,15 @@ local Keep: no write when nothing is owed, a delete cut by the network stays owe
 retry sends it once the Keep is reachable, and the old passphrase then finds nothing.
 Not run, at the owner's word ("without test"): the browser evidence run. The call from
 the profile screen after a sync has no test of its own.
+
+## PROG-047 (2026-12-09) TASK-015: ADR-020 proposed for Circles
+
+Tasks: TASK-015. Agent: Opus 5.5, drafting at the owner's instruction (FACT-045).
+
+ADR-020 answers Q-022: a Circle's scope is named by a one-use founding key that a
+Seneschal recognizes in the Order scope; the Charter, membership machine, offline
+invites, vouches and the per-Circle visor are signed events in the Circle; Gallant
+status is a grant that needs two vouches; sensitive roles need the named visor; the
+Keep serves each event by its visibility.
+
+Verified: `python3 tools/gmem.py closeout`. No product code changed.

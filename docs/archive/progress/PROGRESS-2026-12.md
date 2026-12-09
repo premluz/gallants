@@ -618,3 +618,24 @@ passes on source and build; `pnpm run check` passes.
 Not done: no person has looked at the offered state yet; it is in the refreshed
 `docs/evidence/exp-001/offline-start.webm`.
 
+## PROG-032 (2026-12-06) ADRs accepted by the owner; root secret and browser vault
+
+Tasks: TASK-012 (note only), TASK-013, TASK-028. Agent: Fable 5.2.
+
+Done: recorded the owner's acceptance of ADR-002 to ADR-011 and ADR-013 to ADR-016
+(FACT-038) in each ADR, the state and the handoff; TASK-012 stays open for the evidence
+review. Split TASK-013 into TASK-028 to TASK-032. Built TASK-028: `generateRootSecret`
+in the protocol core, and a browser vault in `apps/web/src/platform/rootSecretVault.ts`
+that keeps the root secret in IndexedDB encrypted with AES-GCM under a non-extractable
+WebCrypto key. Raised Q-016 and Q-017.
+
+Verified: `pnpm run check` passes. New tests: the root secret is 32 random bytes and
+gives two distinct, repeatable personas (Node.js, Chromium, WebKit); in Chromium and
+WebKit the vault opens the same secret from a new instance, refuses a second account,
+refuses a malformed secret, and the stored record holds a key that `exportKey` rejects
+and no plaintext.
+
+Not done: nothing uses the vault yet, so there is nothing to see in the app. TEST-004
+is not met (Q-016): no network capture was made, and page script can still open the
+secret. Firefox and the mobile shells were not run.
+
