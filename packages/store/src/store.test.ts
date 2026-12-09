@@ -4,6 +4,7 @@ import {
   DARA,
   entityId,
   makeEvent,
+  namedMember,
   ROOT,
 } from "@gallants/protocol/testing";
 import { expect, test } from "vitest";
@@ -111,6 +112,26 @@ test("a sync sends only the events of its own scopes; the rest keep waiting", as
   expect((await store.sync(transport, [CIRCLE])).pushed.sent).toBe(1);
   expect(pushed).toEqual([CIRCLE]);
   expect(store.status().waiting).toBe(0);
+});
+
+test("a Circle asked to join is pushed to but only pulled where the Keep lets it read", async () => {
+  const store = new LocalStore(await openMemoryDriver(), ROOT.publicKey);
+  store.record(namedMember(DARA));
+  expect(store.circlesJoinedBy(DARA.publicKey)).toEqual([CIRCLE]);
+  expect(store.circlesJoinedBy(ROOT.publicKey)).toEqual([]);
+  const pulled: string[] = [];
+  const transport: KeepTransport = {
+    keep: "test",
+    push: async (events) =>
+      events.map((event) => ({ id: event.id, status: "accepted" })),
+    pull: async (scope) => {
+      pulled.push(scope);
+      return { events: [], cursor: "0", more: false, lineage: "a" };
+    },
+  };
+  const report = await store.sync(transport, [CIRCLE], []);
+  expect(report.pushed.sent).toBe(1);
+  expect(pulled).toEqual([]);
 });
 
 test("the head of a scope gives the next clock value and the author's latest event", async () => {

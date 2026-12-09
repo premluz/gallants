@@ -3,6 +3,10 @@ import {
   createRecoveryBundles,
   type RecoveryBundles,
 } from "../bundle/recoveryBundle.ts";
+import {
+  type CircleService,
+  createCircleService,
+} from "../circles/circleService.ts";
 import { keepUrl, ORDER_ROOT_KEY, STORE_FILENAME } from "../order.ts";
 import {
   createSealedRecord,
@@ -10,10 +14,12 @@ import {
   type RootSecretVault,
   type VaultOptions,
 } from "../platform/rootSecretVault.ts";
-import { openStoreClient } from "../store/storeClient.ts";
+import { openStoreClient, type StoreClient } from "../store/storeClient.ts";
 import { type AccountService, createAccountService } from "./accountService.ts";
 
 let service: AccountService | null = null;
+let circles: CircleService | null = null;
+let store: Promise<StoreClient> | null = null;
 let bundles: RecoveryBundles | null = null;
 let vault: RootSecretVault | null = null;
 
@@ -28,16 +34,30 @@ const webVault = () => {
   return vault;
 };
 
+/** The database file admits a single opener, so every service shares this one. */
+const sharedStore = () => {
+  store ??= openStoreClient({ filename: STORE_FILENAME, root: ORDER_ROOT_KEY });
+  return store;
+};
+
 /** One per page: the vault and the store each admit a single owner. */
 export function accountService(): AccountService {
   service ??= createAccountService({
     vault: webVault(),
-    openStore: () =>
-      openStoreClient({ filename: STORE_FILENAME, root: ORDER_ROOT_KEY }),
+    openStore: sharedStore,
     now: Date.now,
     keepUrl: keepUrl(),
   });
   return service;
+}
+
+export function circleService(): CircleService {
+  circles ??= createCircleService({
+    vault: webVault(),
+    store: sharedStore,
+    now: Date.now,
+  });
+  return circles;
 }
 
 export function recoveryBundles(): RecoveryBundles {

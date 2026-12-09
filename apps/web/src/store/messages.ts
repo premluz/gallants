@@ -19,11 +19,15 @@ type Call =
   | { kind: "profile"; scope: string; persona: Hex }
   | { kind: "skills" }
   | { kind: "head"; scope: string; type: string; author: Hex }
+  | { kind: "circles"; persona: Hex }
+  | { kind: "circle"; scope: string }
   | {
       kind: "sync";
       keep: string;
       identity: KeyPair;
       scopes: string[];
+      /** Pushed to; pulled only where the Keep's hello lists them (ADR-020). */
+      circles: string[];
       /** Send postponed events now: the member asked, or the network came back. */
       isRetry: boolean;
     }
@@ -58,15 +62,21 @@ function parseIdentity(input: unknown): KeyPair | null {
     : null;
 }
 
+function textsOf(value: unknown): string[] | null {
+  if (!Array.isArray(value)) return null;
+  const texts = value.filter((item) => typeof item === "string");
+  return texts.length === value.length ? texts : null;
+}
+
 function parseSync(input: Record<string, unknown>): Call | null {
-  const { keep, scopes, isRetry } = input;
+  const { keep, isRetry } = input;
   const identity = parseIdentity(input.identity);
   if (typeof keep !== "string" || identity === null) return null;
   if (typeof isRetry !== "boolean") return null;
-  if (!Array.isArray(scopes)) return null;
-  const texts = scopes.filter((scope) => typeof scope === "string");
-  if (texts.length !== scopes.length) return null;
-  return { kind: "sync", keep, identity, scopes: texts, isRetry };
+  const scopes = textsOf(input.scopes);
+  const circles = textsOf(input.circles);
+  if (scopes === null || circles === null) return null;
+  return { kind: "sync", keep, identity, scopes, circles, isRetry };
 }
 
 function parseCall(input: Record<string, unknown>): Call {
@@ -78,6 +88,8 @@ function parseCall(input: Record<string, unknown>): Call {
   if (kind === "profile" && typeof scope === "string" && isHex256(persona)) {
     return { kind, scope, persona };
   }
+  if (kind === "circles" && isHex256(persona)) return { kind, persona };
+  if (kind === "circle" && typeof scope === "string") return { kind, scope };
   if (kind === "head" && typeof scope === "string" && isHex256(input.author)) {
     if (typeof input.type === "string") {
       return { kind, scope, type: input.type, author: input.author };

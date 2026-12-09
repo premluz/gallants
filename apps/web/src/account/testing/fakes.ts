@@ -2,13 +2,21 @@
 // tested in Node.js. The fake store reduces events with the real protocol reducer.
 import {
   compareEvents,
+  EVENT,
   type Hex,
   ORDER_SCOPE,
   reduceEvents,
   type SignedEvent,
+  scopeReaders,
 } from "@gallants/protocol";
 import { ROOT } from "@gallants/protocol/testing";
+import { createCircleService } from "../../circles/circleService.ts";
 import type { RootSecretVault } from "../../platform/rootSecretVault.ts";
+import {
+  type CircleSource,
+  circleSummaries,
+  circleView,
+} from "../../store/circleView.ts";
 import type { StoreClient } from "../../store/storeClient.ts";
 import { createAccountService } from "../accountService.ts";
 
@@ -30,14 +38,38 @@ function memoryVault(): RootSecretVault {
   };
 }
 
+function sourceOf(events: readonly SignedEvent[]): CircleSource {
+  const inScope = (scope: string) =>
+    events.filter((event) => event.header.scope === scope);
+  return {
+    state: (scope) => reduceEvents(inScope(scope), ROOT.publicKey),
+    readers: (scope) => scopeReaders(inScope(scope), scope, ROOT.publicKey),
+    order: () => reduceEvents(inScope(ORDER_SCOPE), ROOT.publicKey),
+  };
+}
+
+function joinedBy(events: readonly SignedEvent[], persona: Hex): string[] {
+  const scopes = events
+    .filter(
+      ({ header }) =>
+        header.type === EVENT.membershipJoined && header.author === persona,
+    )
+    .map(({ header }) => header.scope);
+  return [...new Set(scopes)].sort();
+}
+
+/** Events this device would push and pull, and the Circles it was asked to follow. */
+export type SyncCall = {
+  keep: string;
+  persona: Hex;
+  scopes: string[];
+  circles: string[];
+  isRetry: boolean;
+};
+
 function memoryStore() {
   const events: SignedEvent[] = [];
-  const syncs: {
-    keep: string;
-    persona: Hex;
-    scopes: string[];
-    isRetry: boolean;
-  }[] = [];
+  const syncs: SyncCall[] = [];
   const client: StoreClient = {
     record: async (event) => {
       events.push(event);
@@ -67,8 +99,17 @@ function memoryStore() {
             : { id: latest.id, entity: latest.header.entity },
       };
     },
-    sync: async ({ keep, identity, scopes, isRetry }) => {
-      syncs.push({ keep, persona: identity.publicKey, scopes, isRetry });
+    circles: async (persona) =>
+      circleSummaries(sourceOf(events), persona, joinedBy(events, persona)),
+    circle: async (scope) => circleView(sourceOf(events), scope),
+    sync: async ({ keep, identity, scopes, circles, isRetry }) => {
+      syncs.push({
+        keep,
+        persona: identity.publicKey,
+        scopes,
+        circles,
+        isRetry,
+      });
       return { pushed: 0, pulled: 0, waiting: 0, failed: null };
     },
     close: async () => {},
@@ -78,9 +119,10 @@ function memoryStore() {
 
 export function service() {
   const store = memoryStore();
+  const vault = memoryVault();
   let opens = 0;
   const accounts = createAccountService({
-    vault: memoryVault(),
+    vault,
     openStore: async () => {
       opens += 1;
       return store.client;
@@ -88,8 +130,14 @@ export function service() {
     now: () => NOW,
     keepUrl: KEEP_URL,
   });
+  const circles = createCircleService({
+    vault,
+    store: async () => store.client,
+    now: () => NOW,
+  });
   return {
     accounts,
+    circles,
     events: store.events,
     syncs: store.syncs,
     opens: () => opens,

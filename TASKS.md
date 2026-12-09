@@ -431,9 +431,9 @@ automatically.
 - evidence: PROG-049
 
 ### TASK-041: Circles on the web
-- status: todo
+- status: in_progress
 - phase: r1
-- owner: unassigned
+- owner: Opus 5.5
 - depends: TASK-040
 - implements: REQ-111, REQ-112, REQ-115, REQ-124, the web path of TEST-019, part of TASK-015
 - acceptance:

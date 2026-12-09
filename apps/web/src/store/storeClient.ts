@@ -1,6 +1,12 @@
 import type { Hex, SignedEvent } from "@gallants/protocol";
 import type { EntityHead } from "@gallants/store";
 import {
+  type CircleSummary,
+  type CircleView,
+  parseCircle,
+  parseCircles,
+} from "./circleMessages.ts";
+import {
   type ProfileView,
   parseHead,
   parseProfile,
@@ -23,6 +29,9 @@ export interface StoreClient {
   skills(): Promise<SkillsView>;
   /** What the next event `author` writes for its entity of `type` needs. */
   head(scope: string, type: string, author: Hex): Promise<EntityHead>;
+  /** The Circles `persona` asked to join, as this device holds them. */
+  circles(persona: Hex): Promise<CircleSummary[]>;
+  circle(scope: string): Promise<CircleView>;
   /**
    * One push-then-pull with the Keep, saying hello as `identity`. A Keep that cannot
    * be reached is reported in the summary, not thrown: the outbox keeps the events.
@@ -101,6 +110,12 @@ export async function openStoreClient(
     },
     async head(scope, type, author) {
       return parseHead(await send({ kind: "head", scope, type, author }));
+    },
+    async circles(persona) {
+      return parseCircles(await send({ kind: "circles", persona }));
+    },
+    async circle(scope) {
+      return parseCircle(await send({ kind: "circle", scope }));
     },
     async sync(request) {
       return parseSyncSummary(await send({ kind: "sync", ...request }));

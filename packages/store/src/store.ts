@@ -1,20 +1,16 @@
 import {
   type Hex,
   inlineVerifier,
+  type Readers,
   type ScopeState,
   type SignedEvent,
   type Verifier,
 } from "@gallants/protocol";
 import { followLineage } from "./lineage.ts";
+import { cursorFor, discard, ingest, recordLocal } from "./log.ts";
+import { drainOutbox, makeDue } from "./outbox.ts";
 import {
-  cursorFor,
-  discard,
-  type IngestResult,
-  ingest,
-  recordLocal,
-} from "./log.ts";
-import { type DrainResult, drainOutbox, makeDue } from "./outbox.ts";
-import {
+  circlesJoinedBy,
   countEntity,
   countEvents,
   type EntityHead,
@@ -25,27 +21,15 @@ import { ReadModels } from "./read-models.ts";
 import { migrate } from "./schema.ts";
 import type { SqlDriver } from "./sql.ts";
 import { isPending, type SyncStatus, syncStatus } from "./status.ts";
+import {
+  asError,
+  type Pass,
+  type SyncReport,
+  withoutRestart,
+} from "./sync-report.ts";
 import type { KeepTransport } from "./wire.ts";
 
-export type SyncReport = {
-  pushed: DrainResult;
-  pulled: IngestResult[];
-  /** The first network or Keep error; sync stops there and resumes next time. */
-  failed: Error | null;
-  /** Events pushed again because the Keep's lineage changed (REQ-058). */
-  replayed: number;
-};
-
-/** One push-then-pull pass; `restart` asks for another after a lineage change. */
-type Pass = SyncReport & { restart: boolean };
-
-function withoutRestart({ restart: _, ...report }: Pass): SyncReport {
-  return report;
-}
-
-function asError(error: unknown): Error {
-  return error instanceof Error ? error : new Error(String(error));
-}
+export type { SyncReport };
 
 /** The device's local store (REQ-045): the log, the outbox, cursors and read models. */
 export class LocalStore {
@@ -81,6 +65,16 @@ export class LocalStore {
     return this.models.get(scope);
   }
 
+  /** Who may read the scope and who holds which role in it now (ADR-020). */
+  readers(scope: string): Readers {
+    return this.models.readers(scope);
+  }
+
+  /** The Circles `author` has asked to join, which its sessions follow. */
+  circlesJoinedBy(author: Hex): string[] {
+    return circlesJoinedBy(this.db, author);
+  }
+
   isPending(id: string): boolean {
     return isPending(this.db, id);
   }
@@ -112,23 +106,26 @@ export class LocalStore {
   }
 
   /**
-   * Push first so the Keep sees this device's changes, then pull every scope. When
-   * the Keep turns out to have been restored, a second pass pushes what was queued
-   * again and pulls from the start.
+   * Push first so the Keep sees this device's changes, then pull. When the Keep turns
+   * out to have been restored, a second pass pushes what was queued again and pulls
+   * from the start. `pull` defaults to `scopes`; a Circle the persona asked to join
+   * is pushed to before the Keep lets it read there.
    */
   async sync(
     transport: KeepTransport,
     scopes: readonly string[],
+    pull: readonly string[] = scopes,
   ): Promise<SyncReport> {
-    const first = await this.syncPass(transport, scopes);
+    const first = await this.syncPass(transport, scopes, pull);
     if (!first.restart) return withoutRestart(first);
-    const second = await this.syncPass(transport, scopes);
+    const second = await this.syncPass(transport, scopes, pull);
     return { ...withoutRestart(second), replayed: first.replayed };
   }
 
   private async syncPass(
     transport: KeepTransport,
     scopes: readonly string[],
+    pull: readonly string[],
   ): Promise<Pass> {
     const pushed = await drainOutbox(this.db, transport, scopes, this.now);
     this.models.invalidate(rejectedScopes(this.db));
@@ -140,7 +137,7 @@ export class LocalStore {
       restart: false,
     };
     if (pushed.failed !== null) return report;
-    for (const scope of scopes) {
+    for (const scope of pull) {
       try {
         await this.pullScope(transport, scope, scopes, report);
       } catch (error) {

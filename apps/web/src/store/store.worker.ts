@@ -4,6 +4,11 @@ import { ORDER_SCOPE } from "@gallants/protocol";
 import { HttpTransport, LocalStore, type SqlDriver } from "@gallants/store";
 import { openOpfsDriver } from "@gallants/store/wasm";
 import {
+  type CircleSource,
+  circleSummaries,
+  circleView,
+} from "./circleView.ts";
+import {
   parseRequest,
   requestIdOf,
   type StoreCall,
@@ -27,19 +32,55 @@ function store(): LocalStore {
   return opened.store;
 }
 
-/** Push what this device made, then pull the scopes it follows (SPEC-005). */
+function source(): CircleSource {
+  const local = store();
+  return {
+    state: (scope) => local.readModel(scope),
+    readers: (scope) => local.readers(scope),
+    order: () => local.readModel(ORDER_SCOPE),
+  };
+}
+
+/**
+ * Push what this device made, then pull the scopes it follows (SPEC-005). A Circle is
+ * pulled only once the Keep counts the persona a member; until then its join and the
+ * founding events are pushed and wait there.
+ */
 async function sync(
   call: Extract<StoreCall, { kind: "sync" }>,
 ): Promise<SyncSummary> {
   const transport = new HttpTransport(call.keep, call.identity);
   if (call.isRetry) store().retryNow();
-  const report = await store().sync(transport, call.scopes);
+  const pushTo = [...call.scopes, ...call.circles];
+  const listed = await readableOf(transport, call.circles);
+  const report = await store().sync(transport, pushTo, [
+    ...call.scopes,
+    ...listed.readable,
+  ]);
   return {
     pushed: report.pushed.sent,
     pulled: report.pulled.reduce((sum, page) => sum + page.stored, 0),
     waiting: store().status().waiting,
-    failed: report.failed?.message ?? null,
+    failed: report.failed?.message ?? listed.failed,
   };
+}
+
+/** The Circles the Keep lets this persona read; a failed hello reads none and says why. */
+async function readableOf(
+  transport: HttpTransport,
+  circles: readonly string[],
+): Promise<{ readable: string[]; failed: string | null }> {
+  if (circles.length === 0) return { readable: [], failed: null };
+  try {
+    const listed = new Set(await transport.scopes());
+    return {
+      readable: circles.filter((scope) => listed.has(scope)),
+      failed: null,
+    };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    return { readable: [], failed: `hello: ${message}` };
+  }
 }
 
 async function answer(call: StoreCall): Promise<unknown> {
@@ -59,6 +100,14 @@ async function answer(call: StoreCall): Promise<unknown> {
       return store().readModel(ORDER_SCOPE).skills;
     case "head":
       return store().head(call.scope, call.type, call.author);
+    case "circles":
+      return circleSummaries(
+        source(),
+        call.persona,
+        store().circlesJoinedBy(call.persona),
+      );
+    case "circle":
+      return circleView(source(), call.scope);
     case "sync":
       return sync(call);
     case "close":

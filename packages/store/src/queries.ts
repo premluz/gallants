@@ -1,4 +1,4 @@
-import type { Hex } from "@gallants/protocol";
+import { EVENT, type Hex } from "@gallants/protocol";
 import { integer, type SqlDriver, text } from "./sql.ts";
 
 export function countEvents(
@@ -14,6 +14,16 @@ export function countEvents(
           [scope, type],
         );
   return row === undefined ? 0 : integer(row, "n");
+}
+
+export function circlesJoinedBy(db: SqlDriver, author: Hex): string[] {
+  return db
+    .all(
+      `select distinct scope from events
+       where type = ? and author = ? and scope like 'circle:%' order by scope`,
+      [EVENT.membershipJoined, author],
+    )
+    .map((row) => text(row, "scope"));
 }
 
 export function countEntity(db: SqlDriver, entity: string): number {

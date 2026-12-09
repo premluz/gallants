@@ -1,9 +1,11 @@
 import {
   type Hex,
   parseEvent,
+  type Readers,
   reduceEvents,
   type ScopeState,
   type SignedEvent,
+  scopeReaders,
 } from "@gallants/protocol";
 import { type SqlDriver, text } from "./sql.ts";
 
@@ -32,6 +34,11 @@ export class ReadModels {
     const state = reduceEvents(this.logOf(scope), this.root);
     this.cache.set(scope, state);
     return state;
+  }
+
+  /** Not cached: it is asked for once per screen, not per event. */
+  readers(scope: string): Readers {
+    return scopeReaders(this.logOf(scope), scope, this.root);
   }
 
   private logOf(scope: string): SignedEvent[] {

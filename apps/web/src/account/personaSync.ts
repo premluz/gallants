@@ -26,6 +26,21 @@ function combined(summaries: readonly SyncSummary[]): SyncSummary {
 }
 
 /**
+ * The Circles a persona follows once a Seneschal's recognition reached this device;
+ * before that their events wait here (ADR-020, decision 2). The masked persona syncs
+ * first and brings the Order's recognitions with it.
+ */
+async function recognizedCircles(
+  store: StoreClient,
+  persona: KeyPair,
+): Promise<string[]> {
+  const circles = await store.circles(persona.publicKey);
+  return circles
+    .filter((circle) => circle.kind !== null)
+    .map((circle) => circle.scope);
+}
+
+/**
  * One exchange with the Keep per persona. Each says its own hello for its own scope, so
  * no request names both keys (REQ-034). The Keep can still tie the two by address and
  * timing: SPEC-004 states that limit of stage D0. The named persona syncs even before
@@ -44,6 +59,7 @@ export async function syncPersonas(
         ...options,
         identity,
         scopes: [personaScopeOf(identity.publicKey), ...ALSO_READS[kind]],
+        circles: await recognizedCircles(store, identity),
       }),
     );
   }
