@@ -6,7 +6,7 @@ owner: architect
 date: 2026-12-05
 summary: Circles: Chapters (local groups) and Fellowships (tribes), their Charter, membership, areas and autonomy.
 tags: [area/circles, area/roles, phase/r1, phase/r2]
-related: [SPEC-003, SPEC-006, SPEC-013, SPEC-014, DOC-007]
+related: [SPEC-003, SPEC-006, SPEC-013, SPEC-014, DOC-007, ADR-020]
 ---
 
 # SPEC-012: Circles
@@ -58,6 +58,19 @@ has agreed to assist that Chapter. Phase r1. Should. Verified by TEST-015.
 A Circle keeps working if every other Circle disappears, and its Stewards can move it to
 another Keep with its full history (REQ-060, PRIN-007). Phase r2. Must. Verified by
 TEST-029.
+
+## Design (ADR-020)
+
+- Founding, recognition, membership, invites, the Accolade and named-only roles are
+  decided in ADR-020. Details settled while building (TASK-039):
+- A join while already requested or a member changes only the declared visor. The
+  authority checks read the latest join, so the membership shows the same visor.
+- An invite also carries `lamport`, the Steward's clock in the Circle when inviting. A
+  device with no copy of the Circle's log writes its join above it, so the Steward's
+  grant comes before the join and can be checked.
+- The membership entity is the first 128 bits of SHA-256 over the canonical form of
+  context `gallants/v1/membership`, the scope and the persona key. A Charter with no
+  `join` field admits by request.
 
 ## Offline
 

@@ -4,17 +4,8 @@ import type { JsonObject } from "../canonical.ts";
 import type { KeyPair } from "../crypto.ts";
 import { createEvent, type SignedEvent } from "../envelope.ts";
 import { EVENT } from "../schemas.ts";
-import {
-  ALDA,
-  BRAN,
-  CATO,
-  CIRCLE,
-  DARA,
-  entityId,
-  PEOPLE,
-  personaScope,
-  ROOT,
-} from "./fixtures.ts";
+import { entityForStep, scopeForStep, startingFacts } from "./circleSteps.ts";
+import { ALDA, BRAN, CATO, DARA, entityId, PEOPLE, ROOT } from "./fixtures.ts";
 import { payloadFor, payloadTypes } from "./payloads.ts";
 
 const SALT_BYTES = 16;
@@ -38,13 +29,20 @@ const COMMON_TYPES = [
   EVENT.roleGranted,
   EVENT.reportSubmitted,
   EVENT.reportSubmitted,
+  EVENT.reportSubmitted,
   EVENT.reportReviewStarted,
+  EVENT.reportReviewStarted,
+  EVENT.reportQualified,
   EVENT.reportQualified,
   EVENT.reportRejected,
   EVENT.roleRevoked,
   EVENT.summonsSent,
   EVENT.summonsAccepted,
   EVENT.skillSet,
+  EVENT.membershipJoined,
+  EVENT.membershipJoined,
+  EVENT.vouchGiven,
+  EVENT.vouchGiven,
 ];
 const ONE_IN = { redaction: 8, uncited: 4 };
 
@@ -97,7 +95,10 @@ function grantToCite(
 ): SignedEvent | undefined {
   if (!step.citesGrant) return undefined;
   const grants = earlier.filter((e) => e.header.type === EVENT.roleGranted);
-  const own = grants.filter((e) => e.payload?.grantee === by.publicKey);
+  // Gallant status is held, seldom cited: the working role is what an action needs.
+  const own = grants.filter(
+    (e) => e.payload?.grantee === by.publicKey && e.payload.role !== "gallant",
+  );
   return pickFrom(own.length > 0 ? own : grants, step.pick);
 }
 
@@ -114,12 +115,15 @@ function build(step: Plan, earlier: readonly SignedEvent[]): SignedEvent {
   const by =
     PEOPLE.find((key) => key.publicKey === target?.header.author) ?? step.by;
   const cited = grantToCite(step, by, earlier);
-  const profile = step.type === EVENT.profileSet && step.ownScope;
+  const scope = scopeForStep(step, by, target?.header.scope);
   return createEvent(
     {
       type: target === undefined ? step.type : EVENT.redacted,
-      scope: profile ? personaScope(by) : (target?.header.scope ?? CIRCLE),
-      entity: step.entity,
+      scope,
+      entity:
+        target === undefined
+          ? entityForStep(step, by, scope, step.pick % ONE_IN.uncited === 0)
+          : step.entity,
       auth: cited?.id ?? null,
       lamport: lamportAfter(step, cited),
       parents: [],
@@ -167,6 +171,11 @@ const founding = fc.tuple(
   }),
   grantOf("seneschal", ROOT, DARA),
   forced(EVENT.skillSet, DARA, { skill: "carpentry", fields: { label: "" } }),
+  forced(EVENT.charterSet, ROOT, { fields: { join: "open" } }),
+  forced(EVENT.circleRecognized, DARA, {
+    circle: ROOT.publicKey,
+    kind: "chapter",
+  }),
 );
 
 /**
@@ -179,7 +188,7 @@ export const eventSet: fc.Arbitrary<SignedEvent[]> = fc
     fc.array(plan, { minLength: MIN_EVENTS, maxLength: MAX_EVENTS }),
   )
   .map(([first, rest]) => {
-    const events: SignedEvent[] = [];
+    const events: SignedEvent[] = startingFacts();
     for (const step of [...first, ...rest]) events.push(build(step, events));
     return events;
   });

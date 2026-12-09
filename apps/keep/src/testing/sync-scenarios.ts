@@ -14,6 +14,7 @@ import {
   ROOT,
   report,
   reviewByBran,
+  roleHolders,
   steward,
   warden,
   wardenRevoked,
@@ -131,7 +132,7 @@ async function test008(keep: KeepEndpoint): Promise<object> {
 
 async function test009(keep: KeepEndpoint): Promise<object> {
   const request = report("c-review", 3);
-  await seed(keep, [steward, warden, request]);
+  await seed(keep, [...roleHolders, steward, warden, request]);
   const { clock, store } = await device();
   const transport = new HttpTransport(keep.url, DARA);
   await syncUntilSettled(store, transport, clock);

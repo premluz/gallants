@@ -1,4 +1,5 @@
 import { isRecord, type JsonObject } from "./canonical.ts";
+import { isCircleKind, isVisor } from "./circles/scope.ts";
 import { isHex128, isHex256 } from "./crypto.ts";
 import { isRole } from "./permissions.ts";
 
@@ -7,6 +8,13 @@ export const EVENT = {
   skillSet: "skill.set",
   roleGranted: "role.granted",
   roleRevoked: "role.revoked",
+  circleRecognized: "circle.recognized",
+  charterSet: "charter.set",
+  membershipJoined: "membership.joined",
+  membershipAdmitted: "membership.admitted",
+  membershipLeft: "membership.left",
+  membershipRemoved: "membership.removed",
+  vouchGiven: "vouch.given",
   reportSubmitted: "report.submitted",
   reportReviewStarted: "report.review_started",
   reportInfoRequested: "report.info_requested",
@@ -22,7 +30,15 @@ export const EVENT = {
   redacted: "event.redacted",
 } as const;
 
-type Kind = "text" | "key" | "event_id" | "entity_id" | "role" | "text_map";
+type Kind =
+  | "text"
+  | "key"
+  | "event_id"
+  | "entity_id"
+  | "role"
+  | "text_map"
+  | "circle_kind"
+  | "visor";
 type Schema = Readonly<Record<string, Kind>>;
 
 const CHECKS: Readonly<Record<Kind, (value: unknown) => boolean>> = {
@@ -31,6 +47,8 @@ const CHECKS: Readonly<Record<Kind, (value: unknown) => boolean>> = {
   event_id: isHex256,
   entity_id: isHex128,
   role: isRole,
+  circle_kind: isCircleKind,
+  visor: isVisor,
   text_map: (value) =>
     isRecord(value) &&
     Object.values(value).every((item) => typeof item === "string"),
@@ -43,6 +61,14 @@ const SCHEMAS: Readonly<Record<string, Schema>> = {
   [EVENT.skillSet]: { skill: "text", fields: "text_map" },
   [EVENT.roleGranted]: { grantee: "key", role: "role" },
   [EVENT.roleRevoked]: {},
+  [EVENT.circleRecognized]: { circle: "key", kind: "circle_kind" },
+  [EVENT.charterSet]: { fields: "text_map" },
+  // An optional `invite` is checked by the membership reducer (ADR-020, decision 6).
+  [EVENT.membershipJoined]: { visor: "visor" },
+  [EVENT.membershipAdmitted]: { member: "key" },
+  [EVENT.membershipLeft]: {},
+  [EVENT.membershipRemoved]: { member: "key" },
+  [EVENT.vouchGiven]: { member: "key" },
   [EVENT.reportSubmitted]: { summary: "text" },
   [EVENT.reportReviewStarted]: {},
   [EVENT.reportInfoRequested]: { question: "text" },

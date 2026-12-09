@@ -211,16 +211,15 @@ automatically.
   - [ ] TEST-006 and TEST-027 pass; roster search works offline
 
 ### TASK-015: Circles and roles
-- status: todo
+- status: in_progress
 - phase: r1
-- owner: unassigned
+- owner: agent (Opus 5.5)
 - depends: TASK-013
 - implements: SPEC-012, SPEC-013
 - acceptance:
   - [ ] TEST-019 and TEST-020 pass
-- note: Waits on Q-022 (2026-12-08): an ADR for Circle founding, membership, invites,
-  the Accolade, named-only roles and read filtering. ADR-020 drafted (proposed,
-  FACT-045, PROG-047); waits on the owner's acceptance.
+- note: ADR-020 accepted (FACT-046). Split to session size into TASK-039 to TASK-042;
+  this task closes when they have.
 
 ### TASK-016: Report form and Report log
 - status: todo
@@ -356,21 +355,6 @@ automatically.
   The second device: `qr` approved (FACT-044, PROG-045); waits on Q-021, a flaw in
   ADR-019's check number, then the owner's acceptance of ADR-019.
 
-### TASK-034: The web app syncs with a Keep
-- status: done
-- phase: r1
-- owner: agent (Fable 5.2)
-- depends: TASK-033, TASK-030
-- implements: REQ-046, REQ-053 (first sight of it), the phrase path of TEST-005, part of TASK-013
-- acceptance:
-  - [x] A profile made on one device reaches the Keep, and a clean device with the same keys pulls it (PROG-037)
-  - [x] An unreachable Keep is reported on the screen, nothing is lost, and the event is sent once the Keep is in reach (PROG-037)
-  - [x] A device restored from its recovery phrase shows its coat of arms after syncing (PROG-037)
-  - [x] The Keep answers a browser on another origin and still demands a session (PROG-037)
-- evidence: PROG-037
-- note: Choices are in SPEC-005. Only the masked persona syncs. The sync line is on the
-  Coat of arms screen only, not yet on every screen as REQ-053 asks.
-
 ### TASK-035: Edit the coat of arms
 - status: done
 - phase: r1
@@ -431,3 +415,48 @@ automatically.
 - note: Choices are in SPEC-003 and SPEC-007. Not built: suggesting a craft, a
   Steward's confirmation of a regulated craft (needs TASK-015), any screen for a
   Seneschal to edit the list.
+
+### TASK-039: Circles in the protocol
+- status: done
+- phase: r1
+- owner: agent (Opus 5.5)
+- depends: TASK-038
+- implements: ADR-020 decisions 1 to 8, REQ-026, REQ-038, REQ-111, REQ-112, REQ-119, REQ-122, part of TASK-015
+- acceptance:
+  - [x] A Circle's events count only under its founding key and after a Seneschal's recognition, in any arrival order (PROG-048)
+  - [x] Joining (open, by request, by invite), admitting, leaving and removing follow the membership machine; an invite admits once, before it expires, while its Steward holds the grant (PROG-048)
+  - [x] A `gallant` grant counts only after two vouches; Warden, Marshal and Steward only for a named visor with Gallant status (PROG-048)
+  - [x] Property tests show order independence with all of these mixed; vectors regenerated (PROG-048)
+- evidence: PROG-048
+- note: Details beyond ADR-020 are in SPEC-012 (a repeat join changes the visor; an
+  invite carries the Steward's lamport). The Keep loads joins, vouches and the Charter
+  for its checks but does not yet refuse unrecognized Circles (TASK-040).
+
+### TASK-040: The Keep holds Circles
+- status: todo
+- phase: r1
+- owner: unassigned
+- depends: TASK-039
+- implements: ADR-020 decisions 2, 9, 10, REQ-120, REQ-123, part of TASK-015
+- acceptance:
+  - [ ] The Keep refuses events in an unrecognized Circle and events by a revoked role holder
+  - [ ] A reader gets only what its membership and roles admit, headers included; `hello` lists only its Circles
+
+### TASK-041: Circles on the web
+- status: todo
+- phase: r1
+- owner: unassigned
+- depends: TASK-040
+- implements: REQ-111, REQ-112, REQ-115, REQ-124, the web path of TEST-019, part of TASK-015
+- acceptance:
+  - [ ] Found a Chapter, invite by code offline, vouch twice, confirm an Accolade, grant and revoke a Marshal, see role holders, end to end against a local Keep
+  - [ ] The screens pass the WCAG 2.2 AA scan and `astryx doctor`
+
+### TASK-042: The permission matrix holds everywhere
+- status: todo
+- phase: r1
+- owner: unassigned
+- depends: TASK-041
+- implements: TEST-020, REQ-120, REQ-121, part of TASK-015
+- acceptance:
+  - [ ] A generated test per matrix cell: the client hides the action, the Keep refuses the event and the read, a Keep administrator included

@@ -80,3 +80,18 @@ Moved here by `tools/gmem.py archive`. IDs stay valid. Do not edit.
 - note: No screen uses it yet. Open for TASK-030: the production build of the worker, the
   WebAssembly file in the offline precache, and where the Order's founding key comes from.
 
+### TASK-034: The web app syncs with a Keep
+- status: done
+- phase: r1
+- owner: agent (Fable 5.2)
+- depends: TASK-033, TASK-030
+- implements: REQ-046, REQ-053 (first sight of it), the phrase path of TEST-005, part of TASK-013
+- acceptance:
+  - [x] A profile made on one device reaches the Keep, and a clean device with the same keys pulls it (PROG-037)
+  - [x] An unreachable Keep is reported on the screen, nothing is lost, and the event is sent once the Keep is in reach (PROG-037)
+  - [x] A device restored from its recovery phrase shows its coat of arms after syncing (PROG-037)
+  - [x] The Keep answers a browser on another origin and still demands a session (PROG-037)
+- evidence: PROG-037
+- note: Choices are in SPEC-005. Only the masked persona syncs. The sync line is on the
+  Coat of arms screen only, not yet on every screen as REQ-053 asks.
+

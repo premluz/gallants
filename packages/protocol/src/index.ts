@@ -29,6 +29,38 @@ export {
   type JsonObject,
 } from "./canonical.ts";
 export {
+  DEFAULT_JOIN_MODE,
+  JOIN_MODES,
+  type JoinMode,
+  joinModeOf,
+} from "./circles/charter.ts";
+export type {
+  CircleState,
+  RecognizedCircles,
+} from "./circles/circleLog.ts";
+export {
+  INVITE_VALIDITY_MS,
+  type Invite,
+  type InviteTerms,
+  isInviteCurrent,
+  parseInvite,
+  signInvite,
+} from "./circles/invite.ts";
+export type {
+  MembershipState,
+  MembershipStatus,
+} from "./circles/membership.ts";
+export {
+  CIRCLE_KINDS,
+  type CircleKind,
+  circleScopeOf,
+  foundingKeyOf,
+  membershipEntity,
+  rootOfScope,
+  VISORS,
+  type Visor,
+} from "./circles/scope.ts";
+export {
   derivePersonaKeys,
   generateRootSecret,
   type Hex,
@@ -81,7 +113,7 @@ export {
   rootSecretFromPhrase,
 } from "./recovery.ts";
 export { honorRedactions, withoutPayload } from "./redaction.ts";
-export { reduceEvents, type ScopeState } from "./reduce.ts";
+export { reduceCircle, reduceEvents, type ScopeState } from "./reduce.ts";
 export { personaScopeOf } from "./reducers/profile.ts";
 export { ORDER_SCOPE, type SkillState } from "./reducers/skills.ts";
 export { EVENT, isKnownType } from "./schemas.ts";

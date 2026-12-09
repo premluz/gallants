@@ -1,6 +1,8 @@
 import type { JsonObject } from "../canonical.ts";
+import { membershipEntity } from "../circles/scope.ts";
 import { type KeyPair, publicKeyOf, sha256Hex } from "../crypto.ts";
 import { createEvent, type SignedEvent } from "../envelope.ts";
+import { EVENT } from "../schemas.ts";
 
 const SECRET_KEY_BYTES = 32;
 const SALT_HEX_LENGTH = 32;
@@ -20,7 +22,9 @@ export const EDDA = keyFromByte("06");
 
 export const PEOPLE: readonly KeyPair[] = [ROOT, ALDA, BRAN, CATO, DARA, EDDA];
 
-export const CIRCLE = `circle:${"c1".repeat(16)}`;
+// Root doubles as the founding key of the test Circle (ADR-020), so grants it signs
+// there end the chain as they did before Circles had their own roots.
+export const CIRCLE = `circle:${ROOT.publicKey}`;
 
 export function personaScope(person: KeyPair): string {
   return `persona:${person.publicKey}`;
@@ -62,6 +66,36 @@ export function makeEvent(spec: EventSpec): SignedEvent {
     },
     spec.by.secretKey,
   );
+}
+
+/** A join to the test Circle declaring the named visor, before anything else happens. */
+export function namedMember(person: KeyPair, lamport = 0): SignedEvent {
+  return makeEvent({
+    type: EVENT.membershipJoined,
+    by: person,
+    entity: membershipEntity(CIRCLE, person.publicKey),
+    lamport,
+    fields: { visor: "named" },
+  });
+}
+
+/** Gallant status from the founding key, which needs no vouches (ADR-020, decision 7). */
+export function foundingGallant(person: KeyPair, lamport = 0): SignedEvent {
+  return makeEvent({
+    type: EVENT.roleGranted,
+    by: ROOT,
+    entity: entityId(`gallant-${person.publicKey}`),
+    lamport,
+    fields: { grantee: person.publicKey, role: "gallant" },
+  });
+}
+
+/** Named members with Gallant status, as a working Circle's role holders need to be. */
+export function qualified(...people: KeyPair[]): SignedEvent[] {
+  return people.flatMap((person) => [
+    namedMember(person),
+    foundingGallant(person),
+  ]);
 }
 
 export { seededRandom } from "./random.ts";

@@ -7,6 +7,7 @@ import {
   entityId,
   makeEvent,
   personaScope,
+  qualified,
   ROOT,
 } from "../testing/fixtures.ts";
 
@@ -67,7 +68,8 @@ function wardenGrant(): SignedEvent[] {
     auth: steward,
     fields: { grantee: BRAN.publicKey, role: "warden" },
   });
-  return [steward, warden];
+  // The Warden and the Steward who granted it must be qualified (ADR-020).
+  return [...qualified(ALDA, BRAN), steward, warden];
 }
 
 function profileEvent(index: number, by: KeyPair): SignedEvent {

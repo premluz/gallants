@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { compareEvents } from "./order.ts";
 import { reduceEvents } from "./reduce.ts";
 import { EVENT } from "./schemas.ts";
-import { DARA, ROOT } from "./testing/fixtures.ts";
+import { ALDA, BRAN, CATO, DARA, EDDA, ROOT } from "./testing/fixtures.ts";
 import {
   copiesDoNotMatter,
   orderDoesNotMatter,
@@ -53,7 +53,18 @@ test("the reference scenario reduces to the state the rules describe", () => {
       .filter((g) => g.authorized)
       .map((g) => g.role)
       .sort(),
-  ).toEqual(["marshal", "seneschal", "steward", "warden"]);
+  ).toEqual([
+    ...Array<string>(5).fill("gallant"),
+    "marshal",
+    "seneschal",
+    "steward",
+    "warden",
+  ]);
+  // Dara's Gallant grant is authorized but has one vouch, so it does not stand.
+  const gallants = grants.filter((g) => g.role === "gallant" && g.stands);
+  expect(gallants.map((g) => g.grantee).sort()).toEqual(
+    [ALDA, BRAN, CATO, EDDA].map((p) => p.publicKey).sort(),
+  );
   expect(grants.find((g) => g.role === "warden" && g.authorized)?.revoked).toBe(
     true,
   );
@@ -67,4 +78,18 @@ test("the reference scenario reduces to the state the rules describe", () => {
     "unauthorized",
     "unknown_type",
   ]);
+  expect(state.circles).toEqual({ [ROOT.publicKey]: { kind: "chapter" } });
+  expect(state.charter).toEqual({
+    name: "Chapter of the Mill",
+    join: "request",
+  });
+  expect(state.memberships[EDDA.publicKey]).toMatchObject({
+    status: "member",
+    visor: "masked",
+    invited: false,
+  });
+  expect(state.memberships[ALDA.publicKey]?.status).toBe("requested");
+  expect(state.vouches[EDDA.publicKey]).toEqual(
+    [BRAN, CATO].map((p) => p.publicKey).sort(),
+  );
 });

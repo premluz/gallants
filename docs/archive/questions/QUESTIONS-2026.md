@@ -104,3 +104,19 @@ Moved here by `tools/gmem.py archive`. IDs stay valid. Do not edit.
 - default: No. Gallants is not an emergency service (PRIN-011); intake shows the local
   emergency number and Wardens can mark a report as referred. See REQ-079.
 
+### Q-012: How should signature verification meet the time budget of EXP-003?
+- status: answered
+- answered: 2026-12-05
+- resolution: FACT-020
+- asked: 2026-12-05
+- context: Pure JavaScript verification of 10,000 events took about 9.3 s on a desktop
+  processor against a budget of 5 s on a mid-range phone; reducing them took about 20 ms
+  (PROG-005). The platform's own Ed25519 checked the same signatures in about 1 s but is
+  asynchronous. In desktop Chromium and WebKit the same pure JavaScript took 2.6 to 3.9 s
+  (PROG-006). Decide at TASK-012.
+- default: Keep the synchronous core. Verify each event once, when it arrives, in a
+  background worker, and store the result, so a cold rebuild of state reduces events
+  without verifying them again. Measure on a phone before choosing anything heavier.
+  The owner said on 2026-12-05 to proceed on best judgment, so work continues on this
+  default; it is not yet a recorded decision.
+

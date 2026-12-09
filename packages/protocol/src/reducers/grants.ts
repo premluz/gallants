@@ -8,6 +8,8 @@ export type GrantState = {
   grantee: string | null;
   role: string | null;
   authorized: boolean;
+  /** Authorized and, for a Circle's `gallant` grant, vouched for (ADR-020). */
+  stands: boolean;
   revoked: boolean;
   removed: boolean;
 };
@@ -27,6 +29,7 @@ export function reduceGrants(
       grantee: payload === null ? null : readText(payload, "grantee"),
       role: payload === null ? null : readText(payload, "role"),
       authorized: authority.allows(event, GRANTING_ACTION),
+      stands: authority.stands(event),
       revoked: authority.isRevoked(event),
       removed: payload === null,
     };

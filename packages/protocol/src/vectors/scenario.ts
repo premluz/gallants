@@ -10,8 +10,10 @@ import {
   entityId,
   makeEvent,
   personaScope,
+  qualified,
   ROOT,
 } from "../testing/fixtures.ts";
+import { circleEvents, seneschalGrant } from "./circleScenario.ts";
 
 const REPORT = entityId("report-1");
 const ERASED_REPORT = entityId("report-2");
@@ -148,16 +150,8 @@ function otherEvents(marshal: SignedEvent): SignedEvent[] {
 }
 
 // The Order's skill list: a Seneschal's entry counts, a member's does not.
-function skillEvents(): SignedEvent[] {
+function skillEvents(seneschal: SignedEvent): SignedEvent[] {
   const inOrder = { scope: ORDER_SCOPE, entity: entityId("skill-nursing") };
-  const seneschal = makeEvent({
-    type: EVENT.roleGranted,
-    by: ROOT,
-    entity: entityId("grant-seneschal"),
-    lamport: 1,
-    scope: ORDER_SCOPE,
-    fields: { grantee: ALDA.publicKey, role: "seneschal" },
-  });
   const set = (by: typeof ROOT, lamport: number, label: string) =>
     makeEvent({
       ...inOrder,
@@ -170,10 +164,12 @@ function skillEvents(): SignedEvent[] {
   return [seneschal, set(ALDA, 2, "Nursing"), set(DARA, 3, "Not listed")];
 }
 
-/** One small Circle history that exercises every rule of the reducers. */
+/** One small history that exercises every rule; role holders are qualified (ADR-020). */
 export function scenarioEvents(): SignedEvent[] {
   const { steward, warden, marshal, wardenRevoked, forged } = roles();
+  const seneschal = seneschalGrant();
   return [
+    ...qualified(ALDA, BRAN, CATO),
     steward,
     warden,
     marshal,
@@ -181,7 +177,8 @@ export function scenarioEvents(): SignedEvent[] {
     forged,
     ...reportEvents(warden, forged),
     ...otherEvents(marshal),
-    ...skillEvents(),
+    ...skillEvents(seneschal),
+    ...circleEvents({ seneschal, steward, warden, marshal }),
   ];
 }
 

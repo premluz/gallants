@@ -639,3 +639,19 @@ Not done: nothing uses the vault yet, so there is nothing to see in the app. TES
 is not met (Q-016): no network capture was made, and page script can still open the
 secret. Firefox and the mobile shells were not run.
 
+## PROG-033 (2026-12-06) TASK-029: recovery phrase encoding
+
+Tasks: TASK-029. Agent: Fable 5.2.
+
+Done: the owner approved `@scure/bip39` (Q-017, FACT-039); ADR-017 records the
+construction. `recoveryPhraseOf` and `rootSecretFromPhrase` in the protocol core turn the
+root secret into 24 BIP-39 English words and back.
+
+Verified: `pnpm run check` passes. `recovery.test.ts` in Node.js, Chromium and WebKit:
+the published BIP-39 vector for 32 zero bytes; a round-trip property over random
+secrets; the phrase restores both personas; spacing and case are ignored; an unknown
+word, a failed checksum and a 12-word phrase are refused.
+
+Not done: no screen shows or accepts a phrase yet, so "shown once" and "restores on a
+clean device" are open. The library's audit claims were read, not checked (FACT-039).
+

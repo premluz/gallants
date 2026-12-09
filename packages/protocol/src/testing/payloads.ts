@@ -1,5 +1,6 @@
 import fc from "fast-check";
 import type { JsonObject } from "../canonical.ts";
+import { CIRCLE_KINDS, VISORS } from "../circles/scope.ts";
 import type { KeyPair } from "../crypto.ts";
 import { ROLES } from "../permissions.ts";
 import { EVENT } from "../schemas.ts";
@@ -10,6 +11,8 @@ const WORKING_ROLES = ["steward", "warden", "marshal"] as const;
 const text = fc.string({ maxLength: 12 });
 
 const none: fc.Arbitrary<JsonObject> = fc.constant({});
+const member = (person: fc.Arbitrary<KeyPair>) =>
+  fc.record({ member: person.map((key) => key.publicKey) });
 
 function payloads(
   person: fc.Arbitrary<KeyPair>,
@@ -46,6 +49,24 @@ function payloads(
     [EVENT.summonsAccepted]: none,
     [EVENT.summonsDeclined]: none,
     [EVENT.summonsWithdrawn]: none,
+    [EVENT.circleRecognized]: fc.record({
+      circle: person.map((key) => key.publicKey),
+      kind: fc.constantFrom(...CIRCLE_KINDS),
+    }),
+    [EVENT.charterSet]: fc.record({
+      fields: fc.dictionary(
+        fc.constantFrom("name", "join"),
+        fc.constantFrom("open", "request", "invite", "Mill"),
+      ),
+    }),
+    // Mostly named, or a role holder's later masked join would void most roles.
+    [EVENT.membershipJoined]: fc.record({
+      visor: fc.constantFrom("named", "named", "named", ...VISORS),
+    }),
+    [EVENT.membershipAdmitted]: member(person),
+    [EVENT.membershipLeft]: none,
+    [EVENT.membershipRemoved]: member(person),
+    [EVENT.vouchGiven]: member(person),
   };
 }
 

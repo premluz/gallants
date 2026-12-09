@@ -16,7 +16,7 @@ Rewritten, not appended to, whenever the next action changes. Keep under 60 line
 
 ## Last session
 
-2026-12-07, Fable 5.2: ADRs accepted (FACT-038); browser vault (PROG-032); phrase (PROG-033); web store (PROG-034); registration, restore, sync, profile editing, availability, named persona, craft list (PROG-035 to PROG-041); ADR-018, ADR-019 proposed (PROG-042); ADR-018 accepted and the recovery bundle built (PROG-043, PROG-044, Opus 5.5). 2026-12-08: `qr` approved, ADR-019 flaw raised as Q-021 (PROG-045); owed bundle deletes retried on sync (PROG-046). 2026-12-09: ADR-020 (Circles) proposed (PROG-047).
+2026-12-07, Fable 5.2: ADRs accepted (FACT-038); browser vault (PROG-032); phrase (PROG-033); web store (PROG-034); registration, restore, sync, profile editing, availability, named persona, craft list (PROG-035 to PROG-041); ADR-018, ADR-019 proposed (PROG-042); ADR-018 accepted and the recovery bundle built (PROG-043, PROG-044, Opus 5.5). 2026-12-08: `qr` approved, ADR-019 flaw raised as Q-021 (PROG-045); owed bundle deletes retried on sync (PROG-046). 2026-12-09: ADR-020 (Circles) accepted (FACT-046); TASK-039, Circles in the protocol, done (PROG-048).
 
 ## Next concrete action
 
@@ -35,8 +35,8 @@ Fresh clone: `git config core.hooksPath .githooks`, `pnpm install`; `pnpm run ch
 
 ## Can start without the owner
 
-Nothing in TASK-032 (the bundle is done; a phone timing is owed); the second device
-waits on Q-021 (architect, Fable) and then ADR-019's acceptance; `qr` is approved. TASK-014 needs a new dependency; TASK-015, Q-018.
+TASK-040 (the Keep refuses unrecognized Circles, filters reads by membership and role),
+then TASK-041, TASK-042. TASK-032's second device waits on Q-021; `qr` is approved.
 
 ## Watch out
 
@@ -50,11 +50,10 @@ waits on Q-021 (architect, Fable) and then ADR-019's acceptance; `qr` is approve
 - Shell: build web with `VITE_SHELL_SELFCHECK=1`, then `pnpm exec cap sync` in
   `apps/mobile`. Android needs `JAVA_HOME=/opt/homebrew/opt/openjdk@21`. Debug builds
   log plugin arguments, secrets included (PROG-008).
-- Every ADR is accepted (FACT-038), ahead of the evidence review: TASK-012 still reviews
-  SPEC-003's authority and redaction rules. ADR-010's comparison is unverified.
+- ADRs were accepted ahead of TASK-012's evidence review (FACT-038).
 - Use invented people and places in every fixture.
 
 ## Open questions touching the next tasks
 
-Open: Q-022 (Circle design; ADR-020 awaits the owner, then TASK-015), Q-021 (ADR-019's check number), Q-019 (when "available now" lapses; hours of the day parts), Q-016 (TEST-004 against page script), Q-018 (the Order key is a development constant),
+Open: Q-021 (ADR-019's check number), Q-019 (when "available now" lapses; hours of the day parts), Q-016 (TEST-004 against page script), Q-018 (the Order key is a development constant),
 Q-015 (how devices notice a restored Keep). Q-012: verify once on arrival. Q-008: the host.

@@ -1,3 +1,10 @@
+import {
+  type CircleState,
+  type RecognizedCircles,
+  reduceCircleLog,
+  reduceRecognitions,
+} from "./circles/circleLog.ts";
+import { foundingKeyOf } from "./circles/scope.ts";
 import type { Hex } from "./crypto.ts";
 import type { SignedEvent } from "./envelope.ts";
 import { orderedUnique } from "./order.ts";
@@ -17,14 +24,17 @@ export type ScopeState = {
   summonses: { [entity: string]: EntityState };
   /** The shared skill list where this scope is the Order's, by skill key. */
   skills: { [key: string]: SkillState };
+  /** Circles a Seneschal recognized, where this scope is the Order's (ADR-020). */
+  circles: RecognizedCircles;
   /** Events that were kept but changed nothing, with the reason, by event id. */
   skipped: { [eventId: string]: string };
-};
+} & CircleState;
 
 /**
  * Derives state from a set of events that `verifyEvent` accepted or classed as
  * unknown. The result depends only on the set, never on its order (REQ-023).
- * `root` is the founding key that the chain of role grants ends at.
+ * `root` is the Order's founding key; a Circle's chain ends at the key its scope is
+ * named by. Use `reduceCircle` for a Circle, so its recognition is checked.
  */
 export function reduceEvents(
   events: readonly SignedEvent[],
@@ -46,6 +56,29 @@ export function reduceEvents(
     reports: runMachine(ordered, REPORT_MACHINE, authority, skip),
     summonses: runMachine(ordered, SUMMONS_MACHINE, authority, skip),
     skills: reduceSkills(ordered, authority, skip),
+    circles: reduceRecognitions(ordered, authority, skip),
+    ...reduceCircleLog(ordered, authority, skip),
     skipped,
   };
+}
+
+/**
+ * A Circle's events count only once a Seneschal has recognized it (ADR-020, decision
+ * 2). `recognized` comes from the Order's state; events of any other Circle are kept
+ * and skipped as `unrecognized`.
+ */
+export function reduceCircle(
+  events: readonly SignedEvent[],
+  root: Hex,
+  recognized: RecognizedCircles,
+): ScopeState {
+  const isRecognized = (event: SignedEvent) => {
+    const key = foundingKeyOf(event.header.scope);
+    return key === null || Object.hasOwn(recognized, key);
+  };
+  const state = reduceEvents(events.filter(isRecognized), root);
+  for (const event of events) {
+    if (!isRecognized(event)) state.skipped[event.id] = "unrecognized";
+  }
+  return state;
 }

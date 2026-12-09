@@ -14,7 +14,8 @@ export function personaScopeOf(publicKey: string): string {
   return PERSONA_SCOPE_PREFIX + publicKey;
 }
 
-function textFields(event: SignedEvent): [string, string][] {
+/** The text entries of a `fields` map; anything else in it is ignored. */
+export function textFields(event: SignedEvent): [string, string][] {
   const fields = event.payload?.fields;
   if (!isRecord(fields)) return [];
   return Object.entries(fields).flatMap(([name, value]) =>

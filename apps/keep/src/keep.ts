@@ -17,8 +17,19 @@ export const PAGE_SIZE = 500;
 /** Reducer skip reasons that mean the author had no right to the change (TEST-009). */
 const REFUSED = new Set(["unauthorized", "not_owner"]);
 
-/** Events that decide who holds which role; every authorization check needs them. */
-const AUTHORITY_TYPES = [EVENT.roleGranted, EVENT.roleRevoked, EVENT.redacted];
+/**
+ * Events that decide who holds which role; every authorization check needs them. In a
+ * Circle a role also needs its holder's visor and vouches, and a join the Charter's
+ * join mode (ADR-020).
+ */
+const AUTHORITY_TYPES = [
+  EVENT.roleGranted,
+  EVENT.roleRevoked,
+  EVENT.redacted,
+  EVENT.membershipJoined,
+  EVENT.vouchGiven,
+  EVENT.charterSet,
+];
 
 function idOf(input: unknown): string {
   if (typeof input === "object" && input !== null && "id" in input) {

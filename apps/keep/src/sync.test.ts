@@ -11,6 +11,7 @@ import {
   ROOT,
   report,
   reviewByBran,
+  roleHolders,
   SCOPES,
   steward,
   warden,
@@ -101,7 +102,7 @@ describe("TEST-009: rejections are shown", () => {
       cutRate: 0,
     });
     const request = report("needs-review", 3);
-    await keep.push([steward, warden, request]);
+    await keep.push([...roleHolders, steward, warden, request]);
     await syncUntilSettled(device, transport, clock);
     // The revocation reaches the Keep while the device is not looking.
     await keep.push([wardenRevoked]);
@@ -121,6 +122,7 @@ describe("TEST-009: rejections are shown", () => {
     expect(device.readModel(CIRCLE).skipped[review.id]).toBeUndefined();
     device.discard(review.id);
     expect(device.status().rejected).toEqual([]);
-    expect(device.countEvents(CIRCLE)).toBe(4);
+    // The seeded events and the revocation; the discarded review is gone.
+    expect(device.countEvents(CIRCLE)).toBe(roleHolders.length + 4);
   });
 });

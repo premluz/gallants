@@ -59,7 +59,7 @@
     "DOC-003"
    ],
    "summary": "The next concrete action for whoever picks up the work, and what the last session left unfinished.",
-   "sha256": "f8fb1655e006191795c69713b5155652658b3cbc8bcf25a83fa12d03d061884d",
+   "sha256": "de103a33386b04f0bfd24478b52c1e3bee6d88c9111e7d42345f3333f9b7f2f7",
    "defines": [
     "DOC-005"
    ]
@@ -81,10 +81,9 @@
     "DOC-008"
    ],
    "summary": "Append-only log of what was done and what was verified. Newest last. Older entries are archived automatically.",
-   "sha256": "8572edda09f3b9af45acf9ee28b3b70bdb45ffcda595722b5ce1a456efcab6d3",
+   "sha256": "b4633ca737f8c88fbeeaccee222fe251ec39feb29ca1374e9fb4aefec0ae24ab",
    "defines": [
     "DOC-004",
-    "PROG-033",
     "PROG-034",
     "PROG-035",
     "PROG-036",
@@ -98,7 +97,8 @@
     "PROG-044",
     "PROG-045",
     "PROG-046",
-    "PROG-047"
+    "PROG-047",
+    "PROG-048"
    ]
   },
   {
@@ -122,7 +122,7 @@
     "SPEC-001"
    ],
    "summary": "Where Gallants is right now: phase, what exists, what is decided, what was accepted before the gate, risks and where to look next.",
-   "sha256": "404789288c9e11a7ecd2d37b863880b273d74749085b67894abbd411f2b75ad5",
+   "sha256": "747f2be825ee2fc879a5cbdb51863248ef038fb1a9ab667728cb4f7e06bcb21c",
    "defines": [
     "DOC-002"
    ]
@@ -170,7 +170,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "71d508deb4df5d2bb3037be69146b68be820c4f534154b696c52bb22533afc84",
+   "sha256": "39eafb8f2807a6d62e9f2479739dc01f9bf7701ad6aa395497e18fe40b1a31c3",
    "defines": [
     "DOC-003",
     "TASK-001",
@@ -201,11 +201,14 @@
     "TASK-026",
     "TASK-031",
     "TASK-032",
-    "TASK-034",
     "TASK-035",
     "TASK-036",
     "TASK-037",
-    "TASK-038"
+    "TASK-038",
+    "TASK-039",
+    "TASK-040",
+    "TASK-041",
+    "TASK-042"
    ]
   },
   {
@@ -730,7 +733,7 @@
    "id": "ADR-020",
    "title": "ADR-020: Circles: founding, membership and authority",
    "type": "adr",
-   "status": "proposed",
+   "status": "accepted",
    "owner": "architect",
    "date": "2026-12-09",
    "updated": "",
@@ -763,10 +766,11 @@
     "TASK-015",
     "Q-018",
     "Q-022",
-    "FACT-045"
+    "FACT-045",
+    "FACT-046"
    ],
    "summary": "A Circle is named by a one-use founding key a Seneschal recognizes; joining, invites, vouches and the visor are Circle events; the Keep serves events by visibility.",
-   "sha256": "78d496201dcb5f01dadcc9adef22a977d3c6d627a22e382c1497aedbfe5fe9cf",
+   "sha256": "2691f020bb61f3586978ccbbfde8abc1436c8645b6edc5840fe6b8b91743d9ed",
    "defines": [
     "ADR-020"
    ]
@@ -827,7 +831,7 @@
    ],
    "related": [],
    "summary": "Archived progress for 2026-12. Not loaded by default; search with --include-archive.",
-   "sha256": "16a16a4fef403c3787ba54d5424e31089b24a26e142cad78d1ac51b861708945",
+   "sha256": "8b5edc8a24a4732eb678e0fced15b1a13da4d590139272e2435c538e9c0084d4",
    "defines": [
     "PROG-001",
     "PROG-002",
@@ -860,7 +864,8 @@
     "PROG-029",
     "PROG-030",
     "PROG-031",
-    "PROG-032"
+    "PROG-032",
+    "PROG-033"
    ]
   },
   {
@@ -877,7 +882,7 @@
    ],
    "related": [],
    "summary": "Archived questions for 2026. Not loaded by default; search with --include-archive.",
-   "sha256": "129df9180ead6fb67eaa659b1109844048694740757b246a52acee0f35dff150",
+   "sha256": "7d9715409e1878118208fd61130312bb185f0a9f05aca968c1841bc3da1f3a19",
    "defines": [
     "Q-001",
     "Q-002",
@@ -889,7 +894,8 @@
     "Q-008",
     "Q-009",
     "Q-010",
-    "Q-011"
+    "Q-011",
+    "Q-012"
    ]
   },
   {
@@ -906,13 +912,14 @@
    ],
    "related": [],
    "summary": "Archived tasks for 2026. Not loaded by default; search with --include-archive.",
-   "sha256": "370352fa2f7c14dbd5b656df1de7a9f54fec4d1ff97e27c7c3ce360befc3571f",
+   "sha256": "828d477839dd21d4e777b74ed468d4ac8602b3d2021129395fb1b068b8ed740e",
    "defines": [
     "TASK-027",
     "TASK-028",
     "TASK-029",
     "TASK-030",
-    "TASK-033"
+    "TASK-033",
+    "TASK-034"
    ]
   },
   {
@@ -1019,7 +1026,7 @@
     "ADR-005"
    ],
    "summary": "Verified findings with source, retrieval date and confidence. Only facts with provenance belong here.",
-   "sha256": "57a15609feee5b7a93ca3ad76e42af9ab07f400171a9d0d25edba1d80add830a",
+   "sha256": "da9e244f8c51d0888c5251c83e49d4f6ca5c73352d48cbfd3cf90e3395466329",
    "defines": [
     "DOC-010",
     "FACT-001",
@@ -1063,7 +1070,8 @@
     "FACT-042",
     "FACT-043",
     "FACT-044",
-    "FACT-045"
+    "FACT-045",
+    "FACT-046"
    ]
   },
   {
@@ -1109,10 +1117,9 @@
     "DOC-002"
    ],
    "summary": "Open questions for the owner, each with the default agents take until it is answered.",
-   "sha256": "07904f64239cf532a20d3ca274bace711caa4fb4ee5ac20579a230dd5cfb2b18",
+   "sha256": "d1d2b380c8a09026f412c4710747675b083b7523fbf817ea890748ed5de1ac74",
    "defines": [
     "DOC-011",
-    "Q-012",
     "Q-013",
     "Q-014",
     "Q-015",
@@ -1325,12 +1332,13 @@
     "ADR-002",
     "ADR-009",
     "ADR-011",
+    "ADR-020",
     "SPEC-002",
     "SPEC-004",
     "SPEC-005"
    ],
    "summary": "The signed event envelope, scopes and visibility, entity catalog, deterministic reducers, conflict rules and redaction.",
-   "sha256": "68441128874a6ea060ea4d5f7b31d547716da3703b53bc5a90b0ffdc1a7c3e75",
+   "sha256": "c38f6fa56ddd7d98397ef53781e2a94bba9421e6b8363d4665ab3c1ce861748b",
    "defines": [
     "REQ-020",
     "REQ-021",
@@ -1675,10 +1683,11 @@
     "SPEC-006",
     "SPEC-013",
     "SPEC-014",
-    "DOC-007"
+    "DOC-007",
+    "ADR-020"
    ],
    "summary": "Circles: Chapters (local groups) and Fellowships (tribes), their Charter, membership, areas and autonomy.",
-   "sha256": "9b6f26e9ebf152c953fdca318424ff8a638d8d4ece4694d92bc7a64202fd82c8",
+   "sha256": "c9d35ca696fcf33f4cc43cbc41b22732a35b1be9cf3b7d9b3a3d845067ab9d62",
    "defines": [
     "REQ-111",
     "REQ-112",

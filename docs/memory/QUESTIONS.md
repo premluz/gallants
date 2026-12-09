@@ -15,22 +15,6 @@ An open question keeps its uncertainty visible. Each one states the default that
 proceeds on. To answer: record the answer in an ADR, fact or spec, then set
 `status: answered`, `answered: <date>` and `resolution: <ID>`.
 
-### Q-012: How should signature verification meet the time budget of EXP-003?
-- status: answered
-- answered: 2026-12-05
-- resolution: FACT-020
-- asked: 2026-12-05
-- context: Pure JavaScript verification of 10,000 events took about 9.3 s on a desktop
-  processor against a budget of 5 s on a mid-range phone; reducing them took about 20 ms
-  (PROG-005). The platform's own Ed25519 checked the same signatures in about 1 s but is
-  asynchronous. In desktop Chromium and WebKit the same pure JavaScript took 2.6 to 3.9 s
-  (PROG-006). Decide at TASK-012.
-- default: Keep the synchronous core. Verify each event once, when it arrives, in a
-  background worker, and store the result, so a cold rebuild of state reduces events
-  without verifying them again. Measure on a phone before choosing anything heavier.
-  The owner said on 2026-12-05 to proceed on best judgment, so work continues on this
-  default; it is not yet a recorded decision.
-
 ### Q-013: Must the private key stay out of the web layer, and survive an uninstall?
 - status: answered
 - answered: 2026-12-05
@@ -155,7 +139,9 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
   phrase and the bundle stay the ways to add a device.
 
 ### Q-022: How are Circles founded, joined and authorized, before TASK-015 is built?
-- status: open
+- status: answered
+- answered: 2026-12-09
+- resolution: ADR-020
 - asked: 2026-12-08
 - context: TASK-015 (TEST-019, TEST-020) needs protocol decisions that no ADR records:
   (1) how a device and the Keep learn each Circle's founding key, since the Keep and
@@ -170,4 +156,3 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
   work for Fable (FACT-008), then the owner's acceptance.
 - default: TASK-015 waits. No Circle code is written until an accepted ADR answers these.
   ADR-020 (proposed 2026-12-09) answers them once the owner accepts it.
-

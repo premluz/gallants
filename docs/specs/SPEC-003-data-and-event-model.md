@@ -6,7 +6,7 @@ owner: architect
 date: 2026-12-05
 summary: The signed event envelope, scopes and visibility, entity catalog, deterministic reducers, conflict rules and redaction.
 tags: [area/data-model, area/architecture, area/sync, phase/r0, phase/r1]
-related: [ADR-002, ADR-009, ADR-011, SPEC-002, SPEC-004, SPEC-005]
+related: [ADR-002, ADR-009, ADR-011, ADR-020, SPEC-002, SPEC-004, SPEC-005]
 ---
 
 # SPEC-003: Data and event model
@@ -20,7 +20,7 @@ removed later without breaking the signature (ADR-009).
 header {
   v            envelope version (1)
   type         e.g. "profile.set", "call.qualified", "summons.accepted"
-  scope        "persona:<id>" | "circle:<id>" | "order"
+  scope        "persona:<key>" | "circle:<founding key>" | "order"
   entity       id of the entity this event is about
   author       public key of the acting persona
   auth         id of the role-grant event that authorizes this action, if one is needed
@@ -63,6 +63,16 @@ These were needed to implement the envelope and are open to review at TASK-012.
   and not by entity, so two Seneschals adding one skill meet in one entry. The reducer
   does not look at the scope's name; the shared list is what the `order` scope reduces
   to. The vectors gained a Seneschal grant and two skill events.
+- Circles follow ADR-020 (TASK-039). A Circle's scope is `circle:` and its 64-hex
+  founding key, and its chain of grants ends there; `reduceCircle` applies a Circle's
+  events only once the `order` scope holds a `circle.recognized` for that key. New
+  types: `circle.recognized` (`circle`, `kind`), `charter.set` (`fields`),
+  `membership.joined` (`visor`, optional `invite`), `membership.admitted` and
+  `membership.removed` (`member`), `membership.left`, `vouch.given` (`member`). In a
+  Circle a `gallant` grant stands only with two earlier authorized vouches, unless the
+  founding key signed it; Warden, Marshal and Steward work only for a holder whose
+  latest join before the action declared `named` and who then held Gallant status. The
+  vectors gained a recognition, a Charter, a join and admission, and three vouches.
 
 ## Scopes and visibility
 

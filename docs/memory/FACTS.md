@@ -552,3 +552,11 @@ source only). Re-verify any fact older than 90 days before relying on it for a d
 - note: An exception for ADR-020 (Q-022) only; FACT-008 stands otherwise. The owner
   still accepts the ADR; drafting it is not acceptance.
 
+### FACT-046: The owner accepts ADR-020, Circles, 2026-12-09
+- status: current
+- source: Prez, "accept ADR-020, go ahead with TASK-015", in the agent session of
+  2026-12-09, after a summary of its seven main decisions
+- retrieved: 2026-12-09
+- confidence: high
+- note: Answers Q-022. TASK-015 is split into TASK-039 to TASK-042.
+

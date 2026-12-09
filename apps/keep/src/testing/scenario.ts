@@ -7,11 +7,15 @@ import {
   entityId,
   makeEvent,
   personaScope,
+  qualified,
   ROOT,
 } from "@gallants/protocol/testing";
 
 // Invented people from the protocol fixtures: Root founds the Order, Alda is a
 // Steward, Bran a Warden whose role is later revoked, Dara a member.
+/** Alda and Bran as named members with Gallant status, so their roles work (ADR-020). */
+export const roleHolders = qualified(ALDA, BRAN);
+
 export const steward = makeEvent({
   type: EVENT.roleGranted,
   by: ROOT,

@@ -14,22 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-033 (2026-12-06) TASK-029: recovery phrase encoding
-
-Tasks: TASK-029. Agent: Fable 5.2.
-
-Done: the owner approved `@scure/bip39` (Q-017, FACT-039); ADR-017 records the
-construction. `recoveryPhraseOf` and `rootSecretFromPhrase` in the protocol core turn the
-root secret into 24 BIP-39 English words and back.
-
-Verified: `pnpm run check` passes. `recovery.test.ts` in Node.js, Chromium and WebKit:
-the published BIP-39 vector for 32 zero bytes; a round-trip property over random
-secrets; the phrase restores both personas; spacing and case are ignored; an unknown
-word, a failed checksum and a 12-word phrase are refused.
-
-Not done: no screen shows or accepts a phrase yet, so "shown once" and "restores on a
-clean device" are open. The library's audit claims were read, not checked (FACT-039).
-
 ## PROG-034 (2026-12-06) TASK-033: the local store runs in the web app
 
 Tasks: TASK-033. Agent: Fable 5.2.
@@ -358,3 +342,25 @@ status is a grant that needs two vouches; sensitive roles need the named visor; 
 Keep serves each event by its visibility.
 
 Verified: `python3 tools/gmem.py closeout`. No product code changed.
+
+## PROG-048 (2026-12-09) TASK-039: Circles in the protocol
+
+Tasks: TASK-039, TASK-015. Agent: Opus 5.5.
+
+ADR-020 accepted (FACT-046); TASK-015 split into TASK-039 to TASK-042. In
+`packages/protocol`: a Circle scope is named by its 64-hex founding key, which ends its
+chain of grants; `circle.recognized` in the Order scope and `reduceCircle` gate a
+Circle's events; the Charter, the membership machine with offline-signed single-use
+invites, vouches, the two-vouch rule for `gallant` and the named-visor and Gallant
+status rule for Warden, Marshal and Steward. The test Circle is now `circle:` plus
+ROOT's key; fixtures, the Keep scenario and the bench declare named role holders with
+founding Gallant status. The Keep loads joins, vouches and the Charter with grants.
+
+Verified: `pnpm run check` (69 files, 261 tests) in Node.js, Chromium and WebKit. New
+tests: membership (open, request, admit, leave, remove, rejoin), invites (admit once,
+expiry, revoked Steward, tampering), the vouch rule, the visor and status rule, founding
+Stewards, recognition. TEST-003 now counts members, vouches and recognized Circles; the
+lowest of each over 12 runs was 39, 51 and 54 (minimum 21). Vectors regenerated.
+
+Not done: the Keep does not refuse events in an unrecognized Circle nor filter reads
+(TASK-040); no screens (TASK-041).

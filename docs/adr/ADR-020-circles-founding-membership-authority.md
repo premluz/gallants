@@ -1,21 +1,21 @@
 ---
 id: ADR-020
 type: adr
-status: proposed
+status: accepted
 owner: architect
 date: 2026-12-09
 summary: A Circle is named by a one-use founding key a Seneschal recognizes; joining, invites, vouches and the visor are Circle events; the Keep serves events by visibility.
 tags: [area/circles, area/roles, area/security, area/privacy, phase/r1]
-related: [ADR-002, ADR-003, ADR-009, ADR-011, SPEC-003, SPEC-004, SPEC-012, SPEC-013, REQ-026, REQ-034, REQ-035, REQ-038, REQ-111, REQ-112, REQ-119, REQ-120, REQ-122, REQ-123, TASK-015, Q-018, Q-022, FACT-045]
+related: [ADR-002, ADR-003, ADR-009, ADR-011, SPEC-003, SPEC-004, SPEC-012, SPEC-013, REQ-026, REQ-034, REQ-035, REQ-038, REQ-111, REQ-112, REQ-119, REQ-120, REQ-122, REQ-123, TASK-015, Q-018, Q-022, FACT-045, FACT-046]
 ---
 
 # ADR-020: Circles: founding, membership and authority
 
 ## Status
 
-Proposed on 2026-12-09 for TASK-015, answering Q-022. Drafted by Opus 5.5 at the
-owner's instruction instead of the architect (FACT-045). Not a decision until the owner
-accepts it. Adds to ADR-002 and ADR-003; supersedes nothing.
+Proposed on 2026-12-09 for TASK-015, answering Q-022, and accepted by the owner the
+same day (FACT-046). Drafted by Opus 5.5 at the owner's instruction instead of the
+architect (FACT-045). Adds to ADR-002 and ADR-003; supersedes nothing.
 
 ## Context
 

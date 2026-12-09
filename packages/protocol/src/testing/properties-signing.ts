@@ -4,7 +4,7 @@ import type { SignedEvent } from "../envelope.ts";
 import { withoutPayload } from "../redaction.ts";
 import { verifyEvent } from "../verify.ts";
 import { anyEvent } from "./arbitraries.ts";
-import { ALDA, entityId, makeEvent, ROOT } from "./fixtures.ts";
+import { ALDA, CIRCLE, entityId, makeEvent, ROOT } from "./fixtures.ts";
 
 /**
  * TEST-001 and TEST-002 as plain functions that throw on the first failure, so Vitest
@@ -41,7 +41,8 @@ function header(name: string, change: (event: SignedEvent) => unknown): Tamper {
 
 const TAMPERS: readonly Tamper[] = [
   header("type", (e) => `${e.header.type}_x`),
-  header("scope", () => "order"),
+  // Generated events may already be in the Order's scope; the change must be real.
+  header("scope", (e) => (e.header.scope === "order" ? CIRCLE : "order")),
   header("entity", (e) => flipFirst(e.header.entity)),
   header("author", (e) =>
     e.header.author === ALDA.publicKey ? ROOT.publicKey : ALDA.publicKey,
