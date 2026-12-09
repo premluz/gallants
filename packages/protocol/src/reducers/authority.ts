@@ -13,7 +13,7 @@ const SENSITIVE_ROLES: ReadonlySet<Role> = new Set([
   "marshal",
   "steward",
 ]);
-const VOUCHES_FOR_GALLANT = 2;
+export const VOUCHES_FOR_GALLANT = 2;
 
 export type Authority = {
   /** Whether the event's author held a role allowing the action when they made it. */

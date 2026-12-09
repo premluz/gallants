@@ -1,0 +1,133 @@
+import { Banner } from "@astryxdesign/core/Banner";
+import { Button } from "@astryxdesign/core/Button";
+import { Heading } from "@astryxdesign/core/Heading";
+import { HStack } from "@astryxdesign/core/HStack";
+import {
+  MetadataList,
+  MetadataListItem,
+} from "@astryxdesign/core/MetadataList";
+import { Spinner } from "@astryxdesign/core/Spinner";
+import { Text } from "@astryxdesign/core/Text";
+import { TextArea } from "@astryxdesign/core/TextArea";
+import { VStack } from "@astryxdesign/core/VStack";
+import { type Hex, joinModeOf } from "@gallants/protocol";
+import { useState } from "react";
+import { circleService } from "../account/service.ts";
+import { CIRCLE_COPY } from "../circles/circleCopy.ts";
+import { circleCode } from "../circles/circleEvents.ts";
+import { can } from "../circles/circlePermissions.ts";
+import { useCircleView } from "../circles/useCircles.ts";
+import type { CircleView } from "../store/circleMessages.ts";
+import { CircleMembers } from "./CircleMembers.tsx";
+
+const copy = CIRCLE_COPY.page;
+
+interface CirclePageProps {
+  scope: string;
+  me: Hex;
+  onBack: () => void;
+}
+
+/** The Circle page (REQ-115): Charter, members and role holders, and the Steward's work. */
+export function CirclePage({ scope, me, onBack }: CirclePageProps) {
+  const { state, act } = useCircleView(scope);
+  const back = <Button label={copy.back} variant="ghost" onClick={onBack} />;
+  if (state.status === "loading")
+    return <Spinner label={CIRCLE_COPY.loading} />;
+  if (state.status === "failed") {
+    return (
+      <VStack gap={4}>
+        {back}
+        <Banner
+          status="error"
+          title={CIRCLE_COPY.failedTitle}
+          description={state.message}
+        />
+      </VStack>
+    );
+  }
+  const { view } = state;
+  return (
+    <VStack gap={6}>
+      <HStack>{back}</HStack>
+      <Charter view={view} />
+      <CircleMembers view={view} me={me} act={act} />
+      {can(view, me, "manage_members") && <InviteCard scope={scope} />}
+      <VStack gap={2}>
+        <Heading level={3}>{copy.yourCode}</Heading>
+        <Text type="supporting">{copy.yourCodeText}</Text>
+        <TextArea label={copy.yourCode} value={me} isReadOnly />
+      </VStack>
+      <Text type="supporting" color="secondary">
+        {copy.offline}
+      </Text>
+    </VStack>
+  );
+}
+
+function Charter({ view }: { view: CircleView }) {
+  const { charter, kind, foundingKey } = view;
+  const kindText =
+    kind === null ? CIRCLE_COPY.unrecognized : CIRCLE_COPY.kinds[kind];
+  const pendingKind = charter.kind === "fellowship" ? "fellowship" : "chapter";
+  return (
+    <VStack gap={3}>
+      <Heading level={2}>{charter.name ?? ""}</Heading>
+      {kind === null && (
+        <Banner
+          status="info"
+          title={CIRCLE_COPY.unrecognized}
+          description={copy.recognitionText}
+        />
+      )}
+      {kind === null && (
+        <TextArea
+          label={copy.recognitionCode}
+          value={circleCode(pendingKind, foundingKey)}
+          isReadOnly
+        />
+      )}
+      {charter.description !== undefined && charter.description !== "" && (
+        <Text>{charter.description}</Text>
+      )}
+      <MetadataList>
+        <MetadataListItem label={CIRCLE_COPY.found.kind}>
+          {kindText}
+        </MetadataListItem>
+        <MetadataListItem label={copy.joinMode}>
+          {CIRCLE_COPY.found.joinModes[joinModeOf(charter)]}
+        </MetadataListItem>
+      </MetadataList>
+    </VStack>
+  );
+}
+
+function InviteCard({ scope }: { scope: string }) {
+  const [code, setCode] = useState<string | null>(null);
+  const [failed, setFailed] = useState<string | null>(null);
+  const create = () =>
+    circleService()
+      .invite(scope)
+      .then(setCode, (error: unknown) =>
+        setFailed(error instanceof Error ? error.message : String(error)),
+      );
+  return (
+    <VStack gap={2}>
+      <Heading level={3}>{copy.inviteCode}</Heading>
+      <Text type="supporting">{copy.inviteText}</Text>
+      {failed !== null && (
+        <Banner
+          status="error"
+          title={CIRCLE_COPY.failedTitle}
+          description={failed}
+        />
+      )}
+      {code !== null && (
+        <TextArea label={copy.inviteCode} value={code} isReadOnly />
+      )}
+      <HStack hAlign="end">
+        <Button label={copy.invite} onClick={() => void create()} />
+      </HStack>
+    </VStack>
+  );
+}

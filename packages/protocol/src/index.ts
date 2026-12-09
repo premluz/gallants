@@ -117,6 +117,7 @@ export {
 } from "./recovery.ts";
 export { honorRedactions, withoutPayload } from "./redaction.ts";
 export { reduceCircle, reduceEvents, type ScopeState } from "./reduce.ts";
+export { VOUCHES_FOR_GALLANT } from "./reducers/authority.ts";
 export { personaScopeOf } from "./reducers/profile.ts";
 export { ORDER_SCOPE, type SkillState } from "./reducers/skills.ts";
 export { EVENT, isKnownType } from "./schemas.ts";

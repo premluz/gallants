@@ -7,18 +7,25 @@ import { Theme } from "@astryxdesign/core/theme";
 import { VStack } from "@astryxdesign/core/VStack";
 import { type ReactNode, useState } from "react";
 import { AppearanceControls, type ColorMode } from "./AppearanceControls.tsx";
+import { CIRCLE_COPY } from "./circles/circleCopy.ts";
 import { COPY } from "./copy.ts";
 import { CallsScreen } from "./screens/CallsScreen.tsx";
 import { ChronicleScreen } from "./screens/ChronicleScreen.tsx";
+import { CirclesScreen } from "./screens/CirclesScreen.tsx";
 import { ProfileScreen } from "./screens/ProfileScreen.tsx";
 import { gallantsHighContrastTheme, gallantsTheme } from "./theme.ts";
 
-const SCREEN_IDS = ["chronicle", "profile", "calls"] as const;
+const SCREEN_IDS = ["chronicle", "profile", "circles", "calls"] as const;
 type ScreenId = (typeof SCREEN_IDS)[number];
 const SCREENS: Record<ScreenId, () => ReactNode> = {
   chronicle: ChronicleScreen,
   profile: ProfileScreen,
+  circles: CirclesScreen,
   calls: CallsScreen,
+};
+const SCREEN_LABELS: Record<ScreenId, string> = {
+  ...COPY.screens,
+  circles: CIRCLE_COPY.tab,
 };
 
 const READABLE_WIDTH = 720;
@@ -66,14 +73,14 @@ export function App() {
                 </HStack>
                 <TabList value={screen} onChange={handleScreen} role="tablist">
                   {SCREEN_IDS.map((id) => (
-                    <Tab key={id} value={id} label={COPY.screens[id]} />
+                    <Tab key={id} value={id} label={SCREEN_LABELS[id]} />
                   ))}
                 </TabList>
               </VStack>
             </LayoutHeader>
           }
           content={
-            <LayoutContent role="tabpanel" label={COPY.screens[screen]}>
+            <LayoutContent role="tabpanel" label={SCREEN_LABELS[screen]}>
               <Screen />
             </LayoutContent>
           }
