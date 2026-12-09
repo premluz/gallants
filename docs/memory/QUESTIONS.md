@@ -138,6 +138,19 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
 - default: ADR-019 stays proposed and the second device is not built. The recovery
   phrase and the bundle stay the ways to add a device.
 
+### Q-026: How does a member's profile reach the other members of their Circles?
+- status: open
+- asked: 2026-12-09
+- context: REQ-072 (roster search by craft, language and area) and REQ-115 (the roster)
+  need fellow members' `circle` profile fields, but profiles are written in the
+  persona's own scope (TASK-034) and the Keep serves a persona only the Order scope, its
+  own scope and its Circles (ADR-020 decision 9). So no member receives another's
+  profile; the Circle page shows key prefixes (PROG-050). Options include copying the
+  profile into each Circle's scope or serving a persona scope to co-members; each bears
+  on unlinkability (REQ-035, REQ-070, TEST-006) and on what a Keep learns. No profile
+  field holds a language yet. For the architect, then the owner.
+- default: TASK-014's roster search waits; no profile placement changes before a decision.
+
 ### Q-025: How do Reports work in the protocol, before TASK-016 is built?
 - status: open
 - asked: 2026-12-09

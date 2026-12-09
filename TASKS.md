@@ -204,7 +204,7 @@ automatically.
 - note: Slices done: TASK-035 (editing), TASK-036 (availability), TASK-037 (the named
   persona's profile; TEST-006 waits for Circles), TASK-038 (the craft list as events and
   the regulated mark). Still open: suggesting a craft and confirming a regulated one, the craft list as events (REQ-066, REQ-067), a map or place search
-  (REQ-068), trust marks (REQ-071), roster search (REQ-072, needs TASK-015).
+  (REQ-068), trust marks (REQ-071), roster search (REQ-072, waits on Q-026).
 - depends: TASK-013
 - implements: SPEC-007
 - acceptance:

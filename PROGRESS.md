@@ -14,35 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-037 (2026-12-07) TASK-034: the web app syncs with a Keep
-
-Tasks: TASK-034. Agent: Fable 5.2.
-
-Done: the store worker has a `sync` call (push, then pull, as one persona) that reports
-what was sent, pulled and is still waiting; the account service syncs the masked
-persona's scope; the Coat of arms screen shows whether the Keep was reached, with "Sync
-now". The Keep answers cross-origin requests. `LocalStore.retryNow` ends the outbox's
-wait when the member or the returning network asks. Fixed a bug found on the way:
-`HttpTransport` called `fetch` as a method, which browsers refuse, so it had never
-worked outside Node.js. Choices are recorded in SPEC-005.
-
-Verified: `pnpm run check` passes (51 files, 174 tests). Chromium and Firefox, against
-a real local Keep: a profile pushed by one store is pulled by a clean store with the
-same keys; with the Keep unreachable the failure is reported and one event waits, a
-plain sync leaves it waiting (backoff), a retry sends it. Node.js: the Keep answers a
-preflight with 204 and the allow headers and still returns 401 without a session; the
-account service says hello only as the masked persona. Evidence run on the production
-build in Chromium with a local Keep behind `/keep`: registered offline, the screen says
-the Keep was not reached; network back, "Up to date with your Keep"; a second, empty
-browser profile restored from the phrase offline shows "Finish your coat of arms", and
-after the network returns shows the original alias. `astryx doctor` passes.
-
-Not done: only the phrase path of TEST-005; the passphrase bundle is TASK-032. Safari,
-phones and the mobile shells were not run. The sync line is on one screen. The first
-version said "up to date" while an event was still postponed; the evidence run caught
-it, and the summary now counts waiting events. The quiet five-second look also pulls
-each time while online, which is more traffic than needed.
-
 ## PROG-038 (2026-12-07) TASK-035: editing the coat of arms
 
 Tasks: TASK-035, TASK-014 (started). Agent: Fable 5.2.
@@ -360,3 +331,15 @@ Screenshots refreshed, `circle-page.png` added.
 Not built: a Seneschal's own recognize screen (the evidence signs it with the test key);
 QR invites; member names (rows show 8 characters of the persona key, since profiles
 stay in persona scopes); the requester's follow-up (Q-023).
+
+## PROG-052 (2026-12-09) Keep tests on Colima after the Circle seeds
+
+Tasks: none (the rerun HANDOFF asked for after PROG-049). Agent: Opus 5.5.
+
+Verified: `pnpm --filter @gallants/keep run test:postgres` and `run test:container` on
+Colima both exit 0; TEST-007, TEST-008 (752 events; 22 and 56 rounds), TEST-009 and the
+bundle checks pass on each.
+
+Not done: roster search (REQ-072) was looked at as the next TASK-014 slice and found
+blocked: a member's profile never reaches other members, and no profile field holds a
+language. Raised as Q-026.

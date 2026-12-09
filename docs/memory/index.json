@@ -59,7 +59,7 @@
     "DOC-003"
    ],
    "summary": "The next concrete action for whoever picks up the work, and what the last session left unfinished.",
-   "sha256": "ddbf42094c0733c893a69b898e0f8eacd848694a498c7f7768c158e91567d555",
+   "sha256": "90090af20b106dc47a2e525cc2f56cda97ba2acbbbbe74bb508423c8c441ce82",
    "defines": [
     "DOC-005"
    ]
@@ -81,10 +81,9 @@
     "DOC-008"
    ],
    "summary": "Append-only log of what was done and what was verified. Newest last. Older entries are archived automatically.",
-   "sha256": "1a6654b8209075d3c8e616bce8cd05710815765e65e43587583bb0245af02aef",
+   "sha256": "fe27095435fa0f7390098ae2763ace6bba9cdcd40909e20293853ec8b654891b",
    "defines": [
     "DOC-004",
-    "PROG-037",
     "PROG-038",
     "PROG-039",
     "PROG-040",
@@ -98,7 +97,8 @@
     "PROG-048",
     "PROG-049",
     "PROG-050",
-    "PROG-051"
+    "PROG-051",
+    "PROG-052"
    ]
   },
   {
@@ -170,7 +170,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "260c80c28d504bb7db44716be3a1e72ab546e05a405718045aac7ac5136daae2",
+   "sha256": "107e7642e0723806191c23c021051d015822eed93228d00e03f76e9c2cf747e1",
    "defines": [
     "DOC-003",
     "TASK-001",
@@ -828,7 +828,7 @@
    ],
    "related": [],
    "summary": "Archived progress for 2026-12. Not loaded by default; search with --include-archive.",
-   "sha256": "37f1fb1e69d99e845eb823003d6ca7e9dde4ceedb5b5751766d0074fcb7f73b5",
+   "sha256": "4d60bef7db9d3f81ea760c06e7b07d7d5d705ff2ef58ff089f0637173897de24",
    "defines": [
     "PROG-001",
     "PROG-002",
@@ -865,7 +865,8 @@
     "PROG-033",
     "PROG-034",
     "PROG-035",
-    "PROG-036"
+    "PROG-036",
+    "PROG-037"
    ]
   },
   {
@@ -1121,7 +1122,7 @@
     "DOC-002"
    ],
    "summary": "Open questions for the owner, each with the default agents take until it is answered.",
-   "sha256": "573ae5c5ee510179f05c89cfa09c7e0263ee28754d51bd06999cf02550c6ff08",
+   "sha256": "9d98341a4a39a5eae3baf7d03463f61dc8018f1e742e46dab2761d783d0201aa",
    "defines": [
     "DOC-011",
     "Q-013",
@@ -1136,7 +1137,8 @@
     "Q-022",
     "Q-023",
     "Q-024",
-    "Q-025"
+    "Q-025",
+    "Q-026"
    ]
   },
   {
