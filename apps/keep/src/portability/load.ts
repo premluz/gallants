@@ -7,8 +7,7 @@ import {
   member as joined,
   ROOT,
   reportBy,
-  steward,
-  warden,
+  roles,
 } from "../testing/scenario.ts";
 import { fetchTrusting } from "./https-fetch.ts";
 import { counts, measured, sampleStats, summary } from "./load-metrics.ts";
@@ -125,8 +124,7 @@ async function main(): Promise<void> {
     const seed = [
       ...founding,
       ...members.map((m) => joined(m)),
-      steward,
-      warden,
+      ...roles,
       ...calls,
     ];
     for (let i = 0; i < seed.length; i += SEED_BATCH) {

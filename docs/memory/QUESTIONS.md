@@ -138,6 +138,16 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
 - default: ADR-019 stays proposed and the second device is not built. The recovery
   phrase and the bundle stay the ways to add a device.
 
+### Q-024: May a Visitor read the Order scope?
+- status: open
+- asked: 2026-12-09
+- context: SPEC-013 says Visitors may not read the Order Chronicle or public Quests, but
+  the Keep lists the Order scope to every persona in `hello` and serves it (TASK-040),
+  and `public` visibility is open to all. Either Visitor means someone with no persona
+  at all, or the Keep must withhold Order content from personas without a Circle role.
+  For the architect, then the owner; it bears on TASK-019.
+- default: unchanged; the matrix test leaves `read_order_content` as a todo (PROG-051).
+
 ### Q-023: How does a requester who is not a member follow their Report?
 - status: open
 - asked: 2026-12-09

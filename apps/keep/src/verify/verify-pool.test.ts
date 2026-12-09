@@ -4,7 +4,7 @@ import { afterEach, describe, expect, test } from "vitest";
 import { Keep } from "../keep.ts";
 import { sqliteStorage } from "../storage/sqlite-storage.ts";
 import { found } from "../testing/harness.ts";
-import { ROOT, report, steward, warden } from "../testing/scenario.ts";
+import { ROOT, report, roles } from "../testing/scenario.ts";
 import { VerifierPool } from "./verify-pool.ts";
 
 const pools: VerifierPool[] = [];
@@ -56,10 +56,9 @@ describe("TASK-025: verification on worker threads", () => {
     const valid = report("pool-keep", 1);
     const altered = structuredClone(report("pool-keep-2", 2));
     altered.header.lamport += 1;
-    const outcomes = await keep.push([steward, warden, valid, altered]);
+    const outcomes = await keep.push([...roles, valid, altered]);
     expect(outcomes.map((o) => o.status)).toEqual([
-      "accepted",
-      "accepted",
+      ...roles.map(() => "accepted"),
       "accepted",
       "rejected",
     ]);

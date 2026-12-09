@@ -76,6 +76,8 @@ test("the reference scenario reduces to the state the rules describe", () => {
     "unauthorized",
     // The member's entry in the Order's skill list.
     "unauthorized",
+    // The Warden grant by someone who may not grant (REQ-120).
+    "unauthorized",
     "unknown_type",
   ]);
   expect(state.circles).toEqual({ [ROOT.publicKey]: { kind: "chapter" } });

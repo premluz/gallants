@@ -14,38 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-036 (2026-12-06) TASK-029: restore from the recovery phrase on a clean device
-
-Tasks: TASK-029. Agent: Fable 5.2.
-
-Done: "I have a recovery phrase" on the Join screen opens a restore step: the 24 words
-are typed into a field with spelling checks, autocorrect and autofill off; a phrase that
-does not decode is refused with one message; a valid one seals the root secret and the
-device has its account. With no history on the device the screen says it returns when
-the device can reach its Keep, and offers the coat of arms form. The evidence script was
-split into three files.
-
-Verified: `pnpm run check` passes. Unit test: an account made from the phrase of
-another has the same named and masked keys and no profile. Evidence run on the
-production build in Chromium: the phrase read from a registration is typed, reversed,
-into a second browser profile with the network off and refused; typed correctly it gives
-"Finish your coat of arms", still there after a reload; axe finds no WCAG 2.2 AA
-violations on the refused and restored states. The phrase is not in the printed report.
-`astryx doctor` passes on source and build.
-
-Not done: history does not come back, because the web app does not sync (TEST-005 stays
-open). A wrong phrase that passes the checksum (1 in 256) restores an empty account and
-nothing tells the member; that needs the sync. Filling the form after a restore writes a
-second first-profile event with the same clock value as the original. Firefox, Safari
-and phones were not run.
-
-Test runs under load: one full run in this session failed with three 60 s timeouts in
-tests this work does not touch (Keep sync, reducer order, cell matching), 144 s in all,
-while the machine's load average was above 60 from headless browsers of another agent
-session. The next run passed in 40 s (51 files, 167 tests). The uncaptured error noted
-in PROG-035 came from a run that was slow in the same way; that it had the same cause
-is likely, not shown.
-
 ## PROG-037 (2026-12-07) TASK-034: the web app syncs with a Keep
 
 Tasks: TASK-034. Agent: Fable 5.2.
@@ -344,6 +312,27 @@ Circle and only typechecked.
 
 Cost to watch: each push into a Circle reduces the Order's grants, and each pull and
 `hello` reduces the Circle's role and membership log.
+
+## PROG-051 (2026-12-09) TASK-042: the permission matrix, generated from SPEC-013
+
+Tasks: TASK-042. Agent: Opus 5.5.
+
+`specMatrix()` (`apps/keep/src/testing/specMatrix.ts`) reads SPEC-013's Markdown table
+and fails on any unmapped row, column or cell. From it, `apps/keep/src/matrix.test.ts`
+gives one holder per role (all eight, the Seneschal as Keep administrator) and checks per
+cell that the Keep accepts or refuses the event (submit, vouch, qualify, dispatch, manage
+members, manage the Order) and serves or withholds the read, `hello` listing included;
+and that `PERMISSIONS` equals the spec. `apps/web/src/circles/circleMatrix.test.ts`
+checks the page's `can()` for all 120 cells. Fixed on the way: `role.granted` and
+`role.revoked` by someone who may not grant were not skipped by the reducer (REQ-120);
+Keep fixtures now grant qualified roles, and the vectors were regenerated.
+
+Verified: `pnpm run check` (77 files, 477 tests, 64 todo). Mutation check: flipping the
+Gallant vouch cell in `packages/protocol/src/permissions.ts` fails the Keep cell, the
+table test and the client cell; restored with no diff.
+
+Not done: the 8 actions without features are `test.todo` (TASK-042 note), so the task
+stays blocked. Visitors can pull the Order scope while SPEC-013 says no (Q-024).
 
 ## PROG-050 (2026-12-09) TASK-041: Circles on the web
 

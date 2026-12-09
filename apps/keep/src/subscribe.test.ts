@@ -9,8 +9,7 @@ import {
   CIRCLE,
   FOUNDING_IN_CIRCLE,
   report,
-  steward,
-  warden,
+  roles,
 } from "./testing/scenario.ts";
 
 /** A WASM sync on a loaded test machine can take over a second. */
@@ -47,15 +46,20 @@ function failOnError(error: Error): never {
 describe("subscribe (SPEC-005)", () => {
   test("a push by another device reaches a subscribed device without polling", async () => {
     const { keep, device, transport } = await httpFixture(DARA, null);
-    await keep.push([steward, warden, report("sub-seed", 1)]);
+    await keep.push([...roles, report("sub-seed", 1)]);
     await device.sync(transport, [CIRCLE]);
-    expect(device.countEvents(CIRCLE)).toBe(FOUNDING_IN_CIRCLE + 3);
+    expect(device.countEvents(CIRCLE)).toBe(
+      FOUNDING_IN_CIRCLE + roles.length + 1,
+    );
     live.push(
       await startLiveSync(device, transport, [CIRCLE], { failed: failOnError }),
     );
     await keep.push([report("sub-new-1", 2), report("sub-new-2", 3)]);
     await vi.waitFor(
-      () => expect(device.countEvents(CIRCLE)).toBe(FOUNDING_IN_CIRCLE + 5),
+      () =>
+        expect(device.countEvents(CIRCLE)).toBe(
+          FOUNDING_IN_CIRCLE + roles.length + 3,
+        ),
       {
         timeout: ANNOUNCE_WAIT_MS,
       },
@@ -64,7 +68,7 @@ describe("subscribe (SPEC-005)", () => {
 
   test("an invalid session and a forbidden scope are refused at the upgrade", async () => {
     const { keep, transport } = await httpFixture(EDDA, null);
-    await keep.push([steward, warden, report("sub-refuse", 1)]);
+    await keep.push([...roles, report("sub-refuse", 1)]);
     const base = transport.keep.replace(/^http/, "ws");
     expect(
       await upgradeStatus(`${base}/subscribe?token=forged&scope=${CIRCLE}`),
@@ -79,7 +83,7 @@ describe("subscribe (SPEC-005)", () => {
       seed: 21,
       cutRate: 0.2,
     });
-    await keep.push([steward, warden, report("sub-cut-seed", 1)]);
+    await keep.push([...roles, report("sub-cut-seed", 1)]);
     // Syncs broken by the proxy are expected here; the final pull proves recovery.
     let failedSyncs = 0;
     const refusedHandshakes: string[] = [];
@@ -108,7 +112,9 @@ describe("subscribe (SPEC-005)", () => {
       closes += 1;
     }
     await syncUntilSettled(device, transport, clock);
-    expect(device.countEvents(CIRCLE)).toBe(FOUNDING_IN_CIRCLE + lamport + 1);
+    expect(device.countEvents(CIRCLE)).toBe(
+      FOUNDING_IN_CIRCLE + roles.length + lamport - 1,
+    );
     if (proxy === null)
       throw new Error("this scenario needs the cutting proxy");
     expect(proxy.cuts.toClient).toBeGreaterThan(0);

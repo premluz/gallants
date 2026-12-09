@@ -14,14 +14,26 @@ export type GrantState = {
   removed: boolean;
 };
 
-/** Add and revoke set, keyed by the id of the granting event; a revocation always wins. */
+/**
+ * Add and revoke set, keyed by the id of the granting event; a revocation always wins.
+ * A grant or revocation whose author could not grant is reported, so the Keep refuses
+ * it (REQ-120). An unvouched Gallant grant is authorized and kept: vouches with lower
+ * clock values may still arrive.
+ */
 export function reduceGrants(
   ordered: readonly SignedEvent[],
   authority: Authority,
+  skip: (event: SignedEvent, reason: string) => void,
 ): { [grantId: string]: GrantState } {
   const grants: { [grantId: string]: GrantState } = {};
   for (const event of ordered) {
-    if (event.header.type !== EVENT.roleGranted) continue;
+    const { type } = event.header;
+    const isGrantingEvent =
+      type === EVENT.roleGranted || type === EVENT.roleRevoked;
+    if (isGrantingEvent && !authority.allows(event, GRANTING_ACTION)) {
+      skip(event, "unauthorized");
+    }
+    if (type !== EVENT.roleGranted) continue;
     const { payload } = event;
     grants[event.id] = {
       entity: event.header.entity,

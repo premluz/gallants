@@ -52,7 +52,7 @@ export function reduceEvents(
   const authority = buildAuthority(ordered, root);
   return {
     profiles: reduceProfiles(ordered, skip),
-    grants: reduceGrants(ordered, authority),
+    grants: reduceGrants(ordered, authority, skip),
     reports: runMachine(ordered, REPORT_MACHINE, authority, skip),
     summonses: runMachine(ordered, SUMMONS_MACHINE, authority, skip),
     skills: reduceSkills(ordered, authority, skip),

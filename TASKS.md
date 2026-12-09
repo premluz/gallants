@@ -427,10 +427,15 @@ automatically.
 - evidence: PROG-050
 
 ### TASK-042: The permission matrix holds everywhere
-- status: todo
+- status: blocked
 - phase: r1
-- owner: unassigned
+- owner: Opus 5.5
 - depends: TASK-041
 - implements: TEST-020, REQ-120, REQ-121, part of TASK-015
 - acceptance:
   - [ ] A generated test per matrix cell: the client hides the action, the Keep refuses the event and the read, a Keep administrator included
+- evidence: PROG-051
+- note: 7 of 15 actions are generated and pass on the Keep and the client, read from
+  SPEC-013's own table (120 cells, Seneschal included); the other 8 are `test.todo` until
+  their features exist: post, news (TASK-019), Order content (TASK-019, Q-024), Quests
+  (TASK-020), Summons by role (TASK-018), flags and audit log (TASK-021).

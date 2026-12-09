@@ -6,8 +6,7 @@ import {
   CIRCLE,
   FOUNDING_IN_CIRCLE,
   report,
-  steward,
-  warden,
+  roles,
 } from "./testing/scenario.ts";
 
 afterEach(closeAll);
@@ -18,7 +17,7 @@ const DOWN = "http://127.0.0.1:9";
 describe("TEST-011 in miniature: a device fails over between addresses (REQ-059)", () => {
   test("an unreachable address is skipped and the next one remembered", async () => {
     const { keep, device, transport } = await httpFixture(DARA, null);
-    await keep.push([steward, warden]);
+    await keep.push([...roles]);
     const keepList = new FailoverTransport("keep:order", [
       new HttpTransport(DOWN, DARA),
       transport,
@@ -27,7 +26,9 @@ describe("TEST-011 in miniature: a device fails over between addresses (REQ-059)
     const result = await device.sync(keepList, [CIRCLE]);
     expect(result.failed).toBeNull();
     expect(keepList.answering()).toBe(transport.keep);
-    expect(device.countEvents(CIRCLE)).toBe(FOUNDING_IN_CIRCLE + 3);
+    expect(device.countEvents(CIRCLE)).toBe(
+      FOUNDING_IN_CIRCLE + roles.length + 1,
+    );
   });
 
   test("a refusal is an answer, not a reason to try another address", async () => {

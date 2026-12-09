@@ -16,7 +16,7 @@ Rewritten, not appended to, whenever the next action changes. Keep under 60 line
 
 ## Last session
 
-2026-12-07, Fable 5.2: ADRs accepted (FACT-038); browser vault (PROG-032); phrase (PROG-033); web store (PROG-034); registration, restore, sync, profile editing, availability, named persona, craft list (PROG-035 to PROG-041); ADR-018, ADR-019 proposed (PROG-042); ADR-018 accepted and the recovery bundle built (PROG-043, PROG-044, Opus 5.5). 2026-12-08: `qr` approved, ADR-019 flaw raised as Q-021 (PROG-045); owed bundle deletes retried on sync (PROG-046). 2026-12-09: ADR-020 (Circles) accepted (FACT-046); TASK-039, Circles in the protocol, done (PROG-048); TASK-040, the Keep holds Circles, done (PROG-049); TASK-041, Circles on the web, done (PROG-050).
+2026-12-07, Fable 5.2: ADRs accepted (FACT-038); browser vault (PROG-032); phrase (PROG-033); web store (PROG-034); registration, restore, sync, profile editing, availability, named persona, craft list (PROG-035 to PROG-041); ADR-018, ADR-019 proposed (PROG-042); ADR-018 accepted and the recovery bundle built (PROG-043, PROG-044, Opus 5.5). 2026-12-08: `qr` approved, ADR-019 flaw raised as Q-021 (PROG-045); owed bundle deletes retried on sync (PROG-046). 2026-12-09: ADR-020 (Circles) accepted (FACT-046); TASK-039, Circles in the protocol, done (PROG-048); TASK-040, the Keep holds Circles, done (PROG-049); TASK-041, Circles on the web, done (PROG-050); TASK-042, the matrix, 7 of 15 actions, blocked on features (PROG-051).
 
 ## Next concrete action
 
@@ -35,7 +35,7 @@ Fresh clone: `git config core.hooksPath .githooks`, `pnpm install`; `pnpm run ch
 
 ## Can start without the owner
 
-TASK-042 (permission matrix). Owner calls in PROG-050 (member names, Seneschal screen, QR).
+TASK-016 onward; each turns its TASK-042 todo cells into tests (PROG-051). Owner calls in PROG-050.
 Rerun `test:container` and `test:postgres` on Colima (seeds changed, PROG-049).
 TASK-032's second device waits on Q-021; `qr` is approved.
 
@@ -56,5 +56,5 @@ TASK-032's second device waits on Q-021; `qr` is approved.
 
 ## Open questions touching the next tasks
 
-Open: Q-023 (non-member requesters), Q-021 (ADR-019's check number), Q-019 (when "available now" lapses; hours of the day parts), Q-016 (TEST-004 against page script), Q-018 (the Order key is a development constant),
+Open: Q-024 (Visitors and the Order scope), Q-023 (non-member requesters), Q-021 (ADR-019's check number), Q-019 (when "available now" lapses; hours of the day parts), Q-016 (TEST-004 against page script), Q-018 (the Order key is a development constant),
 Q-015 (how devices notice a restored Keep). Q-012: verify once on arrival. Q-008: the host.

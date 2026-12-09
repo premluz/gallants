@@ -7,8 +7,7 @@ import {
   FOUNDING_IN_CIRCLE,
   report,
   reviewByBran,
-  steward,
-  warden,
+  roles,
   wardenRevoked,
 } from "./testing/scenario.ts";
 
@@ -44,7 +43,7 @@ describe("the Keep over HTTP", () => {
   test("TEST-009 over HTTP: the rejection reason reaches the device", async () => {
     const { keep, clock, device, transport } = await fixture(null);
     const request = report("http-review", 3);
-    await keep.push([steward, warden, request]);
+    await keep.push([...roles, request]);
     await syncUntilSettled(device, transport, clock);
     await keep.push([wardenRevoked]);
     const review = reviewByBran(request, 5);

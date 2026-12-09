@@ -3,14 +3,7 @@ import { BRAN, DARA, EDDA } from "@gallants/protocol/testing";
 import { afterEach, describe, expect, test } from "vitest";
 import { SESSION } from "./sessions.ts";
 import { closeAll, httpFixture } from "./testing/http-fixture.ts";
-import {
-  CIRCLE,
-  member,
-  report,
-  reportBy,
-  steward,
-  warden,
-} from "./testing/scenario.ts";
+import { CIRCLE, member, report, reportBy, roles } from "./testing/scenario.ts";
 
 afterEach(closeAll);
 
@@ -55,8 +48,8 @@ describe("hello (SPEC-005)", () => {
 
   test("a Circle is listed only for its members (ADR-020, decision 9)", async () => {
     const { keep, transport } = await httpFixture(EDDA, null);
-    await keep.push([steward, warden, report("hello-scopes", 1)]);
-    // Bran holds a grant there but never joined; a role alone gives no reads.
+    await keep.push([...roles, report("hello-scopes", 1)]);
+    // Bran holds a grant there but only asked to join; a role alone gives no reads.
     expect(await keep.scopesFor(BRAN.publicKey)).not.toContain(CIRCLE);
     expect(await keep.scopesFor(DARA.publicKey)).toContain(CIRCLE);
     expect(await transport.scopes()).toEqual([

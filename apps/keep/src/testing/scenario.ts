@@ -99,6 +99,9 @@ export const wardenRevoked = makeEvent({
   auth: steward,
 });
 
+/** The Steward and Warden grants with their holders qualified, as a working Circle has. */
+export const roles: readonly SignedEvent[] = [...roleHolders, steward, warden];
+
 export function report(label: string, lamport: number): SignedEvent {
   return reportBy(DARA, label, lamport);
 }

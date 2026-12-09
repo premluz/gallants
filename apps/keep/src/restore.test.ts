@@ -11,8 +11,7 @@ import {
   FOUNDING_IN_CIRCLE,
   ROOT,
   report,
-  steward,
-  warden,
+  roles,
 } from "./testing/scenario.ts";
 
 const reader = DARA.publicKey;
@@ -41,7 +40,7 @@ describe("TEST-010 in miniature: devices refill a restored Keep (REQ-058)", () =
       cutRate: 0,
       reader,
     });
-    const backedUp = [steward, warden, report("restore-1", 1)];
+    const backedUp = [...roles, report("restore-1", 1)];
     for (const event of backedUp) device.record(event);
     await syncUntilSettled(device, toOriginal, clock);
     expect((await device.sync(toOriginal, [CIRCLE])).replayed).toBe(0);
@@ -53,7 +52,7 @@ describe("TEST-010 in miniature: devices refill a restored Keep (REQ-058)", () =
     for (const event of gap) device.record(event);
     await syncUntilSettled(device, toOriginal, clock);
     expect(await allIds(restored, CIRCLE, reader)).toHaveLength(
-      3 + FOUNDING_IN_CIRCLE,
+      roles.length + 1 + FOUNDING_IN_CIRCLE,
     );
 
     // The original is lost; the restored Keep answers at the same address.
@@ -65,11 +64,13 @@ describe("TEST-010 in miniature: devices refill a restored Keep (REQ-058)", () =
     const result = await device.sync(toRestored, [CIRCLE]);
     expect(result.failed).toBeNull();
     // The device re-pushes everything it holds, the founding it pulled included.
-    expect(result.replayed).toBe(5 + FOUNDING_IN_CIRCLE);
+    expect(result.replayed).toBe(roles.length + 3 + FOUNDING_IN_CIRCLE);
     expect((await allIds(restored, CIRCLE, reader)).sort()).toEqual(
       (await allIds(original, CIRCLE, reader)).sort(),
     );
-    expect(device.countEvents(CIRCLE)).toBe(5 + FOUNDING_IN_CIRCLE);
+    expect(device.countEvents(CIRCLE)).toBe(
+      roles.length + 3 + FOUNDING_IN_CIRCLE,
+    );
     expect(device.status().waiting).toBe(0);
     expect((await device.sync(toRestored, [CIRCLE])).replayed).toBe(0);
   });

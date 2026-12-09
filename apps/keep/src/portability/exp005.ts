@@ -5,14 +5,7 @@ import { FailoverTransport, HttpTransport, LocalStore } from "@gallants/store";
 import { openMemoryDriver } from "@gallants/store/wasm";
 import { docker } from "../docker.ts";
 import { syncUntilSettled } from "../testing/harness.ts";
-import {
-  CIRCLE,
-  founding,
-  ROOT,
-  report,
-  steward,
-  warden,
-} from "../testing/scenario.ts";
+import { CIRCLE, founding, ROOT, report, roles } from "../testing/scenario.ts";
 import { fetchTrusting } from "./https-fetch.ts";
 import { operatorKeys } from "./operator.ts";
 import { StackHost } from "./stack-host.ts";
@@ -99,8 +92,7 @@ async function disaster(hostA: StackHost, hostB: StackHost) {
   const devices = [await device([hostA, hostB]), await device([hostA, hostB])];
   // The Circle must be recognized and open before host A accepts anything in it.
   for (const event of founding) devices[0]?.store.record(event);
-  devices[0]?.store.record(steward);
-  devices[0]?.store.record(warden);
+  for (const event of roles) devices[0]?.store.record(event);
   await write(devices, "before", BEFORE_BACKUP);
   const backup = timed(() => hostA.backup());
   hostA.sendBackup(backup.value, hostB);
