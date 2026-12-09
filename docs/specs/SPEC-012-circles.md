@@ -78,6 +78,12 @@ TEST-029.
 - A role holder who is not a member gets no `hello` entry for the Circle, so a grant
   alone gives no reads, as decision 9 says. A Circle whose events the Keep refused as
   unrecognized stays pending on the device that wrote them.
+- On the device (TASK-041): the founder's named persona founds; the founding key also
+  grants Steward and Gallant to co-founders named by persona code, since a new Circle
+  needs two Gallants to vouch anyone in. The Charter carries `kind` too, so a pending
+  Circle can show it. A founder hands a Seneschal a recognition code,
+  `<kind>:<founding key>`. A device pushes to a Circle once it holds the recognition, and
+  pulls it once the Keep's `hello` lists it. Invites travel as base64url text codes.
 
 ## Offline
 

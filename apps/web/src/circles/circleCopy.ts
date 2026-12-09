@@ -8,6 +8,7 @@ export const CIRCLE_COPY = {
   needAccount:
     "Join the Order on the Coat of arms tab first. Your Circles live on the same device.",
   none: "You have not joined a Circle yet.",
+  unnamed: "A Circle this device has not synced yet",
   kinds: { chapter: "Chapter", fellowship: "Fellowship" },
   unrecognized: "Waiting for a Seneschal",
   status: { member: "Member", requested: "Asked to join", gone: "Left" },

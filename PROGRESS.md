@@ -14,34 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-035 (2026-12-06) TASK-030: registration on the web, offline
-
-Tasks: TASK-030, TASK-029 (phrase shown once). Agent: Fable 5.2.
-
-Done: the Coat of arms screen now holds the member's own account. With none on the
-device it shows "Join the Order": alias, first craft with a level, area; then the
-24-word recovery phrase, shown once and confirmed; then the root secret is sealed in the
-vault, the masked persona signs a first `profile.set` event, the store worker keeps it,
-and the screen shows the coat of arms read back from the store. The area is reduced to
-its cell on the device. The invented profile fixture is gone. Encoding choices are in
-SPEC-007; the Order's founding key is a development constant (Q-018). The service worker
-now precaches the SQLite WebAssembly file.
-
-Verified: `pnpm run check` passes (51 files, 166 tests), including unit tests for the
-field encoding and for the account service (both personas, a valid signed event by the
-masked persona in its own scope, no trace of the named key in it, a second account
-refused). `pnpm --filter @gallants/web run evidence` on the production build, Chromium,
-network off: an empty form shows its problems, the form is filled, 24 numbered words are
-shown, the coat of arms appears and is still there after a reload; axe finds no WCAG
-2.2 AA violations on the form (four appearances), the phrase step and the coat of arms.
-`astryx doctor` passes on source and build. One screenshot of the form was looked at.
-
-Not done: TEST-012 needs the mobile shells and a Circle roster. Firefox, Safari and a
-phone were not run. A second tab cannot open the store. No restore from the phrase. One
-of five full test runs reported an error that was not captured and did not recur in
-three further runs or in eight runs of the storage project; cause unknown. The refreshed
-`offline-start.webm` shows the phrase of a throwaway account that exists nowhere else.
-
 ## PROG-036 (2026-12-06) TASK-029: restore from the recovery phrase on a clean device
 
 Tasks: TASK-029. Agent: Fable 5.2.
@@ -372,3 +344,30 @@ Circle and only typechecked.
 
 Cost to watch: each push into a Circle reduces the Order's grants, and each pull and
 `hello` reduces the Circle's role and membership log.
+
+## PROG-050 (2026-12-09) TASK-041: Circles on the web
+
+Tasks: TASK-041, TASK-015. Agent: Opus 5.5.
+
+A Circles tab and a Circle page in `apps/web`: found a Chapter or Fellowship with a
+one-use key (co-founders by persona code), join with an invite or Circle code, and on
+the page the Charter, members, role holders, invite codes, admit, vouch, the Accolade,
+and Marshal grant and revoke, each offered only when the member's roles allow it. The
+store pushes to a Circle before it may read there and lists each persona's Circles and
+role holders (`packages/store`); the worker and `circleService` carry it. Design
+details in SPEC-012.
+
+Verified: `pnpm run check` (75 files, 283 tests), with new tests for the Circle service
+(the TEST-019 path on two devices; a masked Marshal never holds the role), the
+permission helper and the store's push-only Circle sync. `pnpm --filter @gallants/web
+run evidence` exits 0: in Chromium against a local Keep a founder founds, the dev
+Order's Seneschal key recognizes, the founder admits a co-founder, a second device joins
+offline by invite code, two vouches, the Accolade, Marshal granted and revoked; the
+Keep then holds the member as a Gallant with two vouches and no Marshal, and the
+member's device shows the role holders. No WCAG 2.2 AA violations on the Circles screens
+in four appearances or on the flow's states. `astryx doctor` passes on source and build.
+Screenshots refreshed, `circle-page.png` added.
+
+Not built: a Seneschal's own recognize screen (the evidence signs it with the test key);
+QR invites; member names (rows show 8 characters of the persona key, since profiles
+stay in persona scopes); the requester's follow-up (Q-023).

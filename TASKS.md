@@ -355,21 +355,6 @@ automatically.
   The second device: `qr` approved (FACT-044, PROG-045); waits on Q-021, a flaw in
   ADR-019's check number, then the owner's acceptance of ADR-019.
 
-### TASK-036: Availability on the coat of arms
-- status: done
-- phase: r1
-- owner: agent (Fable 5.2)
-- depends: TASK-035
-- implements: REQ-069, part of TASK-014
-- acceptance:
-  - [x] With the network off a member turns "available now" on, sets "away until" and changes the weekly pattern, and it is so after a reload (PROG-039)
-  - [x] Each switch is one action and one signed event with `role:marshal` visibility, continuing the same profile (PROG-039)
-  - [x] After a sync another device with the same keys shows the same availability (PROG-039)
-  - [x] The availability controls pass the WCAG 2.2 AA scan and `astryx doctor` (PROG-039)
-- evidence: PROG-039
-- note: Choices are in SPEC-007. Masked persona only. When "available now" lapses and
-  what hours the parts of a day mean are open (Q-019).
-
 ### TASK-037: The named persona's coat of arms
 - status: done
 - phase: r1
@@ -431,14 +416,15 @@ automatically.
 - evidence: PROG-049
 
 ### TASK-041: Circles on the web
-- status: in_progress
+- status: done
 - phase: r1
 - owner: Opus 5.5
 - depends: TASK-040
 - implements: REQ-111, REQ-112, REQ-115, REQ-124, the web path of TEST-019, part of TASK-015
 - acceptance:
-  - [ ] Found a Chapter, invite by code offline, vouch twice, confirm an Accolade, grant and revoke a Marshal, see role holders, end to end against a local Keep
-  - [ ] The screens pass the WCAG 2.2 AA scan and `astryx doctor`
+  - [x] Found a Chapter, invite by code offline, vouch twice, confirm an Accolade, grant and revoke a Marshal, see role holders, end to end against a local Keep
+  - [x] The screens pass the WCAG 2.2 AA scan and `astryx doctor`
+- evidence: PROG-050
 
 ### TASK-042: The permission matrix holds everywhere
 - status: todo

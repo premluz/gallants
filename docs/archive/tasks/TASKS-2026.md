@@ -108,3 +108,18 @@ Moved here by `tools/gmem.py archive`. IDs stay valid. Do not edit.
   - [x] The editor passes the WCAG 2.2 AA scan and `astryx doctor` (PROG-038)
 - evidence: PROG-038
 
+### TASK-036: Availability on the coat of arms
+- status: done
+- phase: r1
+- owner: agent (Fable 5.2)
+- depends: TASK-035
+- implements: REQ-069, part of TASK-014
+- acceptance:
+  - [x] With the network off a member turns "available now" on, sets "away until" and changes the weekly pattern, and it is so after a reload (PROG-039)
+  - [x] Each switch is one action and one signed event with `role:marshal` visibility, continuing the same profile (PROG-039)
+  - [x] After a sync another device with the same keys shows the same availability (PROG-039)
+  - [x] The availability controls pass the WCAG 2.2 AA scan and `astryx doctor` (PROG-039)
+- evidence: PROG-039
+- note: Choices are in SPEC-007. Masked persona only. When "available now" lapses and
+  what hours the parts of a day mean are open (Q-019).
+

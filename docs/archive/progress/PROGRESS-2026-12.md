@@ -672,3 +672,31 @@ Not done: no screen uses the store, so the worker is not in the production bundl
 and the WebAssembly file is not in the offline precache. Safari was not run (Playwright's
 WebKit has no origin private file system, PROG-014). The mobile shell needs its own driver.
 
+## PROG-035 (2026-12-06) TASK-030: registration on the web, offline
+
+Tasks: TASK-030, TASK-029 (phrase shown once). Agent: Fable 5.2.
+
+Done: the Coat of arms screen now holds the member's own account. With none on the
+device it shows "Join the Order": alias, first craft with a level, area; then the
+24-word recovery phrase, shown once and confirmed; then the root secret is sealed in the
+vault, the masked persona signs a first `profile.set` event, the store worker keeps it,
+and the screen shows the coat of arms read back from the store. The area is reduced to
+its cell on the device. The invented profile fixture is gone. Encoding choices are in
+SPEC-007; the Order's founding key is a development constant (Q-018). The service worker
+now precaches the SQLite WebAssembly file.
+
+Verified: `pnpm run check` passes (51 files, 166 tests), including unit tests for the
+field encoding and for the account service (both personas, a valid signed event by the
+masked persona in its own scope, no trace of the named key in it, a second account
+refused). `pnpm --filter @gallants/web run evidence` on the production build, Chromium,
+network off: an empty form shows its problems, the form is filled, 24 numbered words are
+shown, the coat of arms appears and is still there after a reload; axe finds no WCAG
+2.2 AA violations on the form (four appearances), the phrase step and the coat of arms.
+`astryx doctor` passes on source and build. One screenshot of the form was looked at.
+
+Not done: TEST-012 needs the mobile shells and a Circle roster. Firefox, Safari and a
+phone were not run. A second tab cannot open the store. No restore from the phrase. One
+of five full test runs reported an error that was not captured and did not recur in
+three further runs or in eight runs of the storage project; cause unknown. The refreshed
+`offline-start.webm` shows the phrase of a throwaway account that exists nowhere else.
+

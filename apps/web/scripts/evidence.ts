@@ -12,6 +12,7 @@ import {
   setAvailabilityOffline,
 } from "./availabilityFlows.ts";
 import { bundleRestoreEvidence, storeBundle } from "./bundleFlows.ts";
+import { circleEvidence, circleProblems } from "./circleFlows.ts";
 import {
   ALIAS,
   offerOffline,
@@ -26,19 +27,17 @@ import {
   isCraftOffered,
   pickSeededCraft,
 } from "./profileFlows.ts";
-import { OUT_DIR, scanAll, VIEWPORT, WCAG_TAGS } from "./screenScans.ts";
+import {
+  installabilityErrors,
+  OUT_DIR,
+  scanAll,
+  VIEWPORT,
+  WCAG_TAGS,
+} from "./screenScans.ts";
 
 const APP_ROOT = decodeURIComponent(new URL("..", import.meta.url).pathname);
 const PORT = 4173;
 const OFFLINE_VIDEO = "offline-start.webm";
-
-async function installabilityErrors(page: Page): Promise<string[]> {
-  const cdp = await page.context().newCDPSession(page);
-  const { installabilityErrors } = await cdp.send(
-    "Page.getInstallabilityErrors",
-  );
-  return installabilityErrors.map((e) => e.errorId);
-}
 
 // Loads once online so the service worker installs and takes control, then reloads with
 // the network cut. The context records video: the "recording of an offline start".
@@ -125,14 +124,10 @@ async function main() {
     const scans = await scanAll(browser, url);
     // The phrase stays out of the printed report.
     const { phrase, ...offline } = await offlineStart(browser, url);
-    const restore = await restoreEvidence(browser, url, phrase, {
-      viewport: VIEWPORT,
-      tags: WCAG_TAGS,
-    });
-    const bundleRestore = await bundleRestoreEvidence(browser, url, {
-      viewport: VIEWPORT,
-      tags: WCAG_TAGS,
-    });
+    const flow = { viewport: VIEWPORT, tags: WCAG_TAGS };
+    const restore = await restoreEvidence(browser, url, phrase, flow);
+    const bundleRestore = await bundleRestoreEvidence(browser, url, flow);
+    const circles = await circleEvidence(browser, url, keep.url, flow);
     const report = {
       url,
       viewport: VIEWPORT,
@@ -141,11 +136,13 @@ async function main() {
       offline,
       restore,
       bundleRestore,
+      circles,
     };
     console.log(JSON.stringify(report, null, 2));
     const failures = scans.filter((s) => s.violations.length > 0);
     if (
       failures.length > 0 ||
+      circleProblems(circles).length > 0 ||
       offline.installErrors.length > 0 ||
       !offline.startedOffline ||
       offline.offer.offersAfterReload !== 1 ||
@@ -184,7 +181,7 @@ async function main() {
       bundleRestore.violations.length > 0
     ) {
       throw new Error(
-        `EXP-001 evidence failed: ${failures.length} scans with violations, install errors [${offline.installErrors.join(", ")}], started offline: ${offline.startedOffline}, offer: ${JSON.stringify(offline.offer)}, registration: ${JSON.stringify(offline.registration)}, edit: ${JSON.stringify(offline.edit)}, availability: ${JSON.stringify(offline.availability)}, named: ${JSON.stringify(offline.named)}, sync: ${JSON.stringify(offline.sync)}, restore: ${JSON.stringify(restore)}, bundle: ${JSON.stringify(offline.bundle)}, bundle restore: ${JSON.stringify(bundleRestore)}, Keep log: ${JSON.stringify(keep.log)}`,
+        `EXP-001 evidence failed: ${failures.length} scans with violations, install errors [${offline.installErrors.join(", ")}], started offline: ${offline.startedOffline}, offer: ${JSON.stringify(offline.offer)}, registration: ${JSON.stringify(offline.registration)}, edit: ${JSON.stringify(offline.edit)}, availability: ${JSON.stringify(offline.availability)}, named: ${JSON.stringify(offline.named)}, sync: ${JSON.stringify(offline.sync)}, restore: ${JSON.stringify(restore)}, bundle: ${JSON.stringify(offline.bundle)}, bundle restore: ${JSON.stringify(bundleRestore)}, circles: ${circleProblems(circles).join(", ")}, Keep log: ${JSON.stringify(keep.log)}`,
       );
     }
   } finally {

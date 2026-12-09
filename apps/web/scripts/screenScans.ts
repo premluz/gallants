@@ -18,6 +18,7 @@ export const WCAG_TAGS = [
 const SCREENS = [
   { tab: "Chronicle", heading: "The Chronicle" },
   { tab: "Coat of arms", heading: "Join the Order" },
+  { tab: "Circles", heading: "Your Circles" },
   { tab: "Calls for Aid", heading: "Open Calls for Aid" },
 ] as const;
 type Screen = (typeof SCREENS)[number];
@@ -34,6 +35,15 @@ export interface ScanResult {
   screen: string;
   screenshot: string;
   violations: { id: string; impact: string | null; nodes: number }[];
+}
+
+/** Chrome's own reasons the page cannot be installed; none when it can. */
+export async function installabilityErrors(page: Page): Promise<string[]> {
+  const cdp = await page.context().newCDPSession(page);
+  const { installabilityErrors } = await cdp.send(
+    "Page.getInstallabilityErrors",
+  );
+  return installabilityErrors.map((e) => e.errorId);
 }
 
 function slug(text: string): string {

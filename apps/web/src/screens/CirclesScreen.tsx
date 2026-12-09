@@ -45,7 +45,14 @@ export function CirclesScreen() {
   const { state, sync, syncNow, run } = useCircles();
   const [open, setOpen] = useState<CircleEntry | null>(null);
   if (state.status === "loading") return <Spinner label={copy.loading} />;
-  if (state.status === "no_account") return <Text>{copy.needAccount}</Text>;
+  if (state.status === "no_account") {
+    return (
+      <VStack gap={4}>
+        <Heading level={2}>{copy.heading}</Heading>
+        <Text>{copy.needAccount}</Text>
+      </VStack>
+    );
+  }
   if (state.status === "failed") {
     return (
       <Banner
@@ -81,7 +88,7 @@ export function CirclesScreen() {
           {state.entries.map((entry) => (
             <ListItem
               key={entry.scope}
-              label={entry.name}
+              label={entry.name === "" ? copy.unnamed : entry.name}
               description={<Text type="supporting">{entryText(entry)}</Text>}
               onClick={() => setOpen(entry)}
             />
