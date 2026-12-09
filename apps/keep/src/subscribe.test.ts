@@ -5,7 +5,13 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { WebSocket } from "ws";
 import { syncUntilSettled } from "./testing/harness.ts";
 import { closeAll, httpFixture } from "./testing/http-fixture.ts";
-import { CIRCLE, report, steward, warden } from "./testing/scenario.ts";
+import {
+  CIRCLE,
+  FOUNDING_IN_CIRCLE,
+  report,
+  steward,
+  warden,
+} from "./testing/scenario.ts";
 
 /** A WASM sync on a loaded test machine can take over a second. */
 const ANNOUNCE_WAIT_MS = 10_000;
@@ -43,14 +49,17 @@ describe("subscribe (SPEC-005)", () => {
     const { keep, device, transport } = await httpFixture(DARA, null);
     await keep.push([steward, warden, report("sub-seed", 1)]);
     await device.sync(transport, [CIRCLE]);
-    expect(device.countEvents(CIRCLE)).toBe(3);
+    expect(device.countEvents(CIRCLE)).toBe(FOUNDING_IN_CIRCLE + 3);
     live.push(
       await startLiveSync(device, transport, [CIRCLE], { failed: failOnError }),
     );
     await keep.push([report("sub-new-1", 2), report("sub-new-2", 3)]);
-    await vi.waitFor(() => expect(device.countEvents(CIRCLE)).toBe(5), {
-      timeout: ANNOUNCE_WAIT_MS,
-    });
+    await vi.waitFor(
+      () => expect(device.countEvents(CIRCLE)).toBe(FOUNDING_IN_CIRCLE + 5),
+      {
+        timeout: ANNOUNCE_WAIT_MS,
+      },
+    );
   });
 
   test("an invalid session and a forbidden scope are refused at the upgrade", async () => {
@@ -99,7 +108,7 @@ describe("subscribe (SPEC-005)", () => {
       closes += 1;
     }
     await syncUntilSettled(device, transport, clock);
-    expect(device.countEvents(CIRCLE)).toBe(lamport + 1);
+    expect(device.countEvents(CIRCLE)).toBe(FOUNDING_IN_CIRCLE + lamport + 1);
     if (proxy === null)
       throw new Error("this scenario needs the cutting proxy");
     expect(proxy.cuts.toClient).toBeGreaterThan(0);

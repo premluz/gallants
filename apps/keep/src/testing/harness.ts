@@ -1,7 +1,7 @@
-import { parseEvent } from "@gallants/protocol";
+import { type Hex, parseEvent } from "@gallants/protocol";
 import { BACKOFF, type KeepTransport, type LocalStore } from "@gallants/store";
 import type { Keep } from "../keep.ts";
-import { SCOPES } from "./scenario.ts";
+import { founding, SCOPES } from "./scenario.ts";
 
 const MAX_ROUNDS = 500;
 
@@ -22,12 +22,28 @@ export async function syncUntilSettled(
   throw new Error(`still not settled after ${MAX_ROUNDS} rounds`);
 }
 
-/** Every event id the Keep holds in a scope, following the cursor to the end. */
-export async function allIds(keep: Keep, scope: string): Promise<string[]> {
+/** Pushes `founding`, which every test that writes to the test Circle needs first. */
+export async function found(keep: Keep): Promise<void> {
+  const refused = (await keep.push(founding)).filter(
+    (outcome) => outcome.status !== "accepted",
+  );
+  if (refused.length > 0) {
+    throw new Error(
+      `the Keep refused the founding: ${JSON.stringify(refused)}`,
+    );
+  }
+}
+
+/** Every event id `reader` gets from a scope, following the cursor to the end. */
+export async function allIds(
+  keep: Keep,
+  scope: string,
+  reader: Hex,
+): Promise<string[]> {
   const ids: string[] = [];
   let cursor: string | null = null;
   for (;;) {
-    const page = await keep.pull(scope, cursor);
+    const page = await keep.pull(scope, cursor, reader);
     for (const input of page.events) {
       const event = parseEvent(input);
       if (event === null) throw new Error("the Keep served a malformed event");

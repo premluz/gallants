@@ -3,6 +3,7 @@ import { openMemoryDriver } from "@gallants/store/wasm";
 import { afterEach, describe, expect, test } from "vitest";
 import { Keep } from "../keep.ts";
 import { sqliteStorage } from "../storage/sqlite-storage.ts";
+import { found } from "../testing/harness.ts";
 import { ROOT, report, steward, warden } from "../testing/scenario.ts";
 import { VerifierPool } from "./verify-pool.ts";
 
@@ -51,6 +52,7 @@ describe("TASK-025: verification on worker threads", () => {
       ROOT.publicKey,
       pool(2),
     );
+    await found(keep);
     const valid = report("pool-keep", 1);
     const altered = structuredClone(report("pool-keep-2", 2));
     altered.header.lamport += 1;

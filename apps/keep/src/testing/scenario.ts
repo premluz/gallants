@@ -1,4 +1,10 @@
-import { EVENT, type KeyPair, type SignedEvent } from "@gallants/protocol";
+import {
+  EVENT,
+  type KeyPair,
+  membershipEntity,
+  ORDER_SCOPE,
+  type SignedEvent,
+} from "@gallants/protocol";
 import {
   ALDA,
   BRAN,
@@ -13,6 +19,58 @@ import {
 
 // Invented people from the protocol fixtures: Root founds the Order, Alda is a
 // Steward, Bran a Warden whose role is later revoked, Dara a member.
+/** Alda as a Seneschal, who may recognize Circles. */
+const seneschal = makeEvent({
+  type: EVENT.roleGranted,
+  by: ROOT,
+  entity: entityId("grant-seneschal"),
+  lamport: 1,
+  scope: ORDER_SCOPE,
+  fields: { grantee: ALDA.publicKey, role: "seneschal" },
+});
+
+/** A named join to the test Circle; its door is open, so the joiner is a member. */
+export function member(person: KeyPair, lamport = 2): SignedEvent {
+  return makeEvent({
+    type: EVENT.membershipJoined,
+    by: person,
+    entity: membershipEntity(CIRCLE, person.publicKey),
+    lamport,
+    fields: { visor: "named" },
+  });
+}
+
+/**
+ * What a Keep must hold before it accepts anything in the test Circle: a Seneschal's
+ * recognition (ADR-020, decision 2), an open door, and Dara as a member, so a device
+ * of Dara's may read the Circle. The Order's events come first.
+ */
+export const founding: readonly SignedEvent[] = [
+  seneschal,
+  makeEvent({
+    type: EVENT.circleRecognized,
+    by: ALDA,
+    entity: entityId("recognition"),
+    lamport: 2,
+    scope: ORDER_SCOPE,
+    auth: seneschal,
+    fields: { circle: ROOT.publicKey, kind: "chapter" },
+  }),
+  makeEvent({
+    type: EVENT.charterSet,
+    by: ROOT,
+    entity: entityId("charter"),
+    lamport: 1,
+    fields: { fields: { join: "open" } },
+  }),
+  member(DARA),
+];
+
+/** How many of the founding events are in the Circle itself. */
+export const FOUNDING_IN_CIRCLE = founding.filter(
+  (event) => event.header.scope === CIRCLE,
+).length;
+
 /** Alda and Bran as named members with Gallant status, so their roles work (ADR-020). */
 export const roleHolders = qualified(ALDA, BRAN);
 

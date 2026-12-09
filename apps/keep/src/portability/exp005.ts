@@ -5,7 +5,14 @@ import { FailoverTransport, HttpTransport, LocalStore } from "@gallants/store";
 import { openMemoryDriver } from "@gallants/store/wasm";
 import { docker } from "../docker.ts";
 import { syncUntilSettled } from "../testing/harness.ts";
-import { CIRCLE, ROOT, report, steward, warden } from "../testing/scenario.ts";
+import {
+  CIRCLE,
+  founding,
+  ROOT,
+  report,
+  steward,
+  warden,
+} from "../testing/scenario.ts";
 import { fetchTrusting } from "./https-fetch.ts";
 import { operatorKeys } from "./operator.ts";
 import { StackHost } from "./stack-host.ts";
@@ -90,6 +97,8 @@ function hosts() {
 /** Devices write, A is backed up, more is written, then A is lost and B restored. */
 async function disaster(hostA: StackHost, hostB: StackHost) {
   const devices = [await device([hostA, hostB]), await device([hostA, hostB])];
+  // The Circle must be recognized and open before host A accepts anything in it.
+  for (const event of founding) devices[0]?.store.record(event);
   devices[0]?.store.record(steward);
   devices[0]?.store.record(warden);
   await write(devices, "before", BEFORE_BACKUP);

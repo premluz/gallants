@@ -4,32 +4,14 @@ import {
   type Hex,
   inlineVerifier,
   parseEvent,
-  reduceEvents,
-  type SignedEvent,
   type Verifier,
 } from "@gallants/protocol";
 import type { PullPage, PushOutcome } from "@gallants/store";
 import { BundleShelf } from "./bundles.ts";
+import { CircleRules } from "./circleRules.ts";
 import type { KeepStorage } from "./storage/keep-storage.ts";
 
 export const PAGE_SIZE = 500;
-
-/** Reducer skip reasons that mean the author had no right to the change (TEST-009). */
-const REFUSED = new Set(["unauthorized", "not_owner"]);
-
-/**
- * Events that decide who holds which role; every authorization check needs them. In a
- * Circle a role also needs its holder's visor and vouches, and a join the Charter's
- * join mode (ADR-020).
- */
-const AUTHORITY_TYPES = [
-  EVENT.roleGranted,
-  EVENT.roleRevoked,
-  EVENT.redacted,
-  EVENT.membershipJoined,
-  EVENT.vouchGiven,
-  EVENT.charterSet,
-];
 
 function idOf(input: unknown): string {
   if (typeof input === "object" && input !== null && "id" in input) {
@@ -38,7 +20,6 @@ function idOf(input: unknown): string {
   return "";
 }
 
-/**
 /** A scope gained events; `cursor` is its newest position (SPEC-005 `subscribe`). */
 export type Arrival = { scope: string; cursor: string };
 
@@ -48,7 +29,7 @@ export type Arrival = { scope: string; cursor: string };
  */
 export class Keep {
   private readonly storage: KeepStorage;
-  private readonly root: Hex;
+  private readonly rules: CircleRules;
   /** Read once: a restore replaces it while the Keep is stopped (restore.sh). */
   private readonly lineage: string;
   private readonly listeners = new Set<(arrival: Arrival) => void>();
@@ -66,7 +47,7 @@ export class Keep {
     verifier: Verifier,
   ) {
     this.storage = storage;
-    this.root = root;
+    this.rules = new CircleRules(storage, root);
     this.lineage = lineage;
     this.verifier = verifier;
     this.bundles = new BundleShelf(storage);
@@ -107,15 +88,28 @@ export class Keep {
   }
 
   /**
-   * The scopes a persona may read, for `hello`. Circle membership is not modelled yet,
-   * so a Circle counts when the persona was granted a role in it or wrote to it.
+   * The scopes a persona may read, for `hello`: a Circle only while the persona is a
+   * member of it (ADR-020, decision 9). A member has written to it, so the Circles the
+   * persona wrote to or holds a role in are the ones to check.
    */
   async scopesFor(persona: Hex): Promise<string[]> {
-    const circles = await this.storage.circlesOf(persona, EVENT.roleGranted);
+    const candidates = await this.storage.circlesOf(persona, EVENT.roleGranted);
+    const circles: string[] = [];
+    for (const scope of candidates) {
+      if (await this.rules.isMember(scope, persona)) circles.push(scope);
+    }
     return ["order", `persona:${persona}`, ...circles];
   }
 
-  async pull(scope: string, cursor: string | null): Promise<PullPage> {
+  /**
+   * A page as `reader` may see it. Events it may not see are left out, and the cursor
+   * still moves past them, so paging never stalls on what is hidden.
+   */
+  async pull(
+    scope: string,
+    cursor: string | null,
+    reader: Hex,
+  ): Promise<PullPage> {
     const after = cursor === null ? 0 : Number(cursor);
     if (!Number.isSafeInteger(after) || after < 0) {
       throw new Error(`cursor ${cursor} is not a position in this Keep`);
@@ -123,7 +117,11 @@ export class Keep {
     const rows = await this.storage.page(scope, after, PAGE_SIZE + 1);
     const page = rows.slice(0, PAGE_SIZE);
     return {
-      events: page.map((row) => JSON.parse(row.body)),
+      events: await this.rules.visible(
+        scope,
+        reader,
+        page.map((row) => row.body),
+      ),
       cursor: String(page.at(-1)?.seq ?? after),
       more: rows.length > PAGE_SIZE,
       lineage: this.lineage,
@@ -172,7 +170,7 @@ export class Keep {
     if (await this.storage.has(event.id)) {
       return { id: event.id, status: "duplicate" };
     }
-    const refusal = await this.refusal(event);
+    const refusal = await this.rules.refusal(event);
     if (refusal !== null)
       return { id: event.id, status: "rejected", reason: refusal };
     const seq = await this.storage.insert({
@@ -185,24 +183,5 @@ export class Keep {
     });
     arrivals.set(event.header.scope, String(seq));
     return { id: event.id, status: "accepted" };
-  }
-
-  /**
-   * Reduces only what can decide this event: its own entity and the scope's role
-   * and redaction events. Reducing the whole scope per event was quadratic.
-   */
-  private async refusal(event: SignedEvent): Promise<string | null> {
-    const { scope, entity } = event.header;
-    const relevant = (
-      await this.storage.relevant(scope, entity, AUTHORITY_TYPES)
-    ).map((body) => {
-      const stored = parseEvent(JSON.parse(body));
-      if (stored === null) throw new Error("a stored event is corrupt");
-      return stored;
-    });
-    const reason = reduceEvents([...relevant, event], this.root).skipped[
-      event.id
-    ];
-    return reason !== undefined && REFUSED.has(reason) ? reason : null;
   }
 }

@@ -355,19 +355,6 @@ automatically.
   The second device: `qr` approved (FACT-044, PROG-045); waits on Q-021, a flaw in
   ADR-019's check number, then the owner's acceptance of ADR-019.
 
-### TASK-035: Edit the coat of arms
-- status: done
-- phase: r1
-- owner: agent (Fable 5.2)
-- depends: TASK-030, TASK-034
-- implements: REQ-066 (levels, from a stand-in list), REQ-068 (cell only), part of TASK-014
-- acceptance:
-  - [x] With the network off a member adds a craft with a level, gives one up and changes the area, and it is so after a reload (PROG-038)
-  - [x] The edit is one signed event with only the changed fields, continuing the same profile (PROG-038)
-  - [x] After a sync another device with the same keys shows the edited coat of arms (PROG-038)
-  - [x] The editor passes the WCAG 2.2 AA scan and `astryx doctor` (PROG-038)
-- evidence: PROG-038
-
 ### TASK-036: Availability on the coat of arms
 - status: done
 - phase: r1
@@ -433,14 +420,15 @@ automatically.
   for its checks but does not yet refuse unrecognized Circles (TASK-040).
 
 ### TASK-040: The Keep holds Circles
-- status: todo
+- status: done
 - phase: r1
-- owner: unassigned
+- owner: Opus 5.5
 - depends: TASK-039
 - implements: ADR-020 decisions 2, 9, 10, REQ-120, REQ-123, part of TASK-015
 - acceptance:
-  - [ ] The Keep refuses events in an unrecognized Circle and events by a revoked role holder
-  - [ ] A reader gets only what its membership and roles admit, headers included; `hello` lists only its Circles
+  - [x] The Keep refuses events in an unrecognized Circle and events by a revoked role holder
+  - [x] A reader gets only what its membership and roles admit, headers included; `hello` lists only its Circles
+- evidence: PROG-049
 
 ### TASK-041: Circles on the web
 - status: todo

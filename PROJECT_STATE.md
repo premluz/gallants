@@ -68,7 +68,7 @@ devices refilling the gap; Hetzner chosen, about 9.50 EUR a month (FACT-034, FAC
 TASK-025: the Keep verifies on worker threads; the 2,000-member burst fell from 89 s to 22 s (FACT-036).
 TASK-026: devices verify on Web Workers, desktop 2.7x to 3x faster (PROG-030); TASK-027: "Answer the Call" is a placeholder (PROG-031).
 TASK-011 (location) started early: cell matching measured, no positions leak (PROG-017).
-TASK-015 (Circles): ADR-020 accepted (FACT-046); the protocol part is done (TASK-039, PROG-048); the Keep, screens and the matrix test follow (TASK-040 to TASK-042).
+TASK-015 (Circles): ADR-020 accepted (FACT-046); the protocol part (TASK-039, PROG-048) and the Keep (TASK-040, PROG-049) are done; screens and the matrix test follow (TASK-041, TASK-042).
 TASK-012 (gate) stays open for the evidence review, spec statuses and the r1 plan.
 TASK-013, TASK-014 (r1): on the web, registration, phrase restore, sync with a Keep, profile editing, availability, both personas, the Order's craft list and the recovery bundle work (PROG-032 to PROG-044). The second device waits on Q-021 (PROG-045).
 

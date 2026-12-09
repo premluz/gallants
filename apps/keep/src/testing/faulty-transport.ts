@@ -1,4 +1,4 @@
-import type { SignedEvent } from "@gallants/protocol";
+import type { Hex, SignedEvent } from "@gallants/protocol";
 import { seededRandom } from "@gallants/protocol/testing";
 import type { KeepTransport, PullPage, PushOutcome } from "@gallants/store";
 import type { Keep } from "../keep.ts";
@@ -22,11 +22,17 @@ export class FaultyTransport implements KeepTransport {
   private readonly server: Keep;
   private readonly random: () => number;
   private readonly cutRate: number;
+  /** The persona the device signs in as; the Keep serves what it may read. */
+  private readonly reader: Hex;
 
-  constructor(server: Keep, options: { seed: number; cutRate: number }) {
+  constructor(
+    server: Keep,
+    options: { seed: number; cutRate: number; reader: Hex },
+  ) {
     this.server = server;
     this.random = seededRandom(options.seed);
     this.cutRate = options.cutRate;
+    this.reader = options.reader;
   }
 
   async push(events: readonly SignedEvent[]): Promise<PushOutcome[]> {
@@ -35,7 +41,7 @@ export class FaultyTransport implements KeepTransport {
 
   async pull(scope: string, cursor: string | null): Promise<PullPage> {
     return this.call(async () =>
-      structuredClone(await this.server.pull(scope, cursor)),
+      structuredClone(await this.server.pull(scope, cursor, this.reader)),
     );
   }
 

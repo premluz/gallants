@@ -95,3 +95,16 @@ Moved here by `tools/gmem.py archive`. IDs stay valid. Do not edit.
 - note: Choices are in SPEC-005. Only the masked persona syncs. The sync line is on the
   Coat of arms screen only, not yet on every screen as REQ-053 asks.
 
+### TASK-035: Edit the coat of arms
+- status: done
+- phase: r1
+- owner: agent (Fable 5.2)
+- depends: TASK-030, TASK-034
+- implements: REQ-066 (levels, from a stand-in list), REQ-068 (cell only), part of TASK-014
+- acceptance:
+  - [x] With the network off a member adds a craft with a level, gives one up and changes the area, and it is so after a reload (PROG-038)
+  - [x] The edit is one signed event with only the changed fields, continuing the same profile (PROG-038)
+  - [x] After a sync another device with the same keys shows the edited coat of arms (PROG-038)
+  - [x] The editor passes the WCAG 2.2 AA scan and `astryx doctor` (PROG-038)
+- evidence: PROG-038
+

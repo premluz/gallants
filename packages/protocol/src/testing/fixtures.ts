@@ -46,6 +46,8 @@ export type EventSpec = {
   scope?: string;
   auth?: SignedEvent;
   fields?: JsonObject;
+  /** Defaults to `circle`. */
+  visibility?: string;
 };
 
 /** Builds a signed event with a salt derived from its content, so fixtures are stable. */
@@ -61,7 +63,7 @@ export function makeEvent(spec: EventSpec): SignedEvent {
       lamport: spec.lamport,
       parents: [],
       created_at: 0,
-      visibility: "circle",
+      visibility: spec.visibility ?? "circle",
       payload: { ...fields, salt: saltFor(label.join("|")) },
     },
     spec.by.secretKey,

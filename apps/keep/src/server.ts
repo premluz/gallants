@@ -77,7 +77,7 @@ async function pull(
       `scope ${scope} is not readable by this persona`,
     );
   }
-  return context.keep.pull(scope, cursor);
+  return context.keep.pull(scope, cursor, session.persona);
 }
 
 async function route(

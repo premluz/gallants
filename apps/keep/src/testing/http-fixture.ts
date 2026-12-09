@@ -9,6 +9,7 @@ import { openNodeDriver } from "../node-driver.ts";
 import { createKeepServer } from "../server.ts";
 import { sqliteStorage } from "../storage/sqlite-storage.ts";
 import { startCuttingProxy } from "./cutting-proxy.ts";
+import { found } from "./harness.ts";
 import { ROOT } from "./scenario.ts";
 
 const LOOPBACK = "127.0.0.1";
@@ -34,7 +35,7 @@ export function closeAll(): void {
 }
 
 /**
- * A Keep on a loopback port, optionally behind a cutting proxy, and one device that
+ * A Keep holding the founded test Circle on a loopback port, optionally behind a cutting proxy, and one device that
  * talks to it as `identity`. Device and Keep have separate test clocks.
  */
 export async function httpFixture(
@@ -45,6 +46,7 @@ export async function httpFixture(
     sqliteStorage(openNodeDriver(":memory:")),
     ROOT.publicKey,
   );
+  await found(keep);
   const log: string[] = [];
   const keepClock = { now: 0 };
   const server = createKeepServer(keep, {

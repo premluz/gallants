@@ -2,7 +2,13 @@ import { DARA, EDDA } from "@gallants/protocol/testing";
 import { FailoverTransport, HttpTransport } from "@gallants/store";
 import { afterEach, describe, expect, test } from "vitest";
 import { closeAll, httpFixture } from "./testing/http-fixture.ts";
-import { CIRCLE, report, steward, warden } from "./testing/scenario.ts";
+import {
+  CIRCLE,
+  FOUNDING_IN_CIRCLE,
+  report,
+  steward,
+  warden,
+} from "./testing/scenario.ts";
 
 afterEach(closeAll);
 
@@ -21,7 +27,7 @@ describe("TEST-011 in miniature: a device fails over between addresses (REQ-059)
     const result = await device.sync(keepList, [CIRCLE]);
     expect(result.failed).toBeNull();
     expect(keepList.answering()).toBe(transport.keep);
-    expect(device.countEvents(CIRCLE)).toBe(3);
+    expect(device.countEvents(CIRCLE)).toBe(FOUNDING_IN_CIRCLE + 3);
   });
 
   test("a refusal is an answer, not a reason to try another address", async () => {

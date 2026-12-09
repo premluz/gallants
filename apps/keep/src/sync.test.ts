@@ -1,12 +1,15 @@
+import { DARA } from "@gallants/protocol/testing";
 import { LocalStore } from "@gallants/store";
 import { openMemoryDriver } from "@gallants/store/wasm";
 import { describe, expect, test } from "vitest";
 import { Keep } from "./keep.ts";
 import { sqliteStorage } from "./storage/sqlite-storage.ts";
 import { FaultyTransport } from "./testing/faulty-transport.ts";
-import { allIds, syncUntilSettled } from "./testing/harness.ts";
+import { allIds, found, syncUntilSettled } from "./testing/harness.ts";
 import {
   CIRCLE,
+  FOUNDING_IN_CIRCLE,
+  founding,
   profile,
   ROOT,
   report,
@@ -23,7 +26,11 @@ async function fixture(options: { seed: number; cutRate: number }) {
     sqliteStorage(await openMemoryDriver()),
     ROOT.publicKey,
   );
-  const transport = new FaultyTransport(keep, options);
+  await found(keep);
+  const transport = new FaultyTransport(keep, {
+    ...options,
+    reader: DARA.publicKey,
+  });
   const driver = await openMemoryDriver();
   const clock = { now: 0 };
   const open = () => new LocalStore(driver, ROOT.publicKey, () => clock.now);
@@ -57,10 +64,11 @@ describe("TEST-007: work offline, sync later", () => {
     transport.online = true;
     await syncUntilSettled(restarted, transport, clock);
     expect(written.some((event) => restarted.isPending(event.id))).toBe(false);
-    expect((await allIds(keep, CIRCLE)).sort()).toEqual(
-      [written[1]?.id, written[2]?.id].sort(),
+    const inCircle = founding.filter((event) => event.header.scope === CIRCLE);
+    expect((await allIds(keep, CIRCLE, DARA.publicKey)).sort()).toEqual(
+      [written[1]?.id, written[2]?.id, ...inCircle.map((e) => e.id)].sort(),
     );
-    expect(restarted.countEvents(CIRCLE)).toBe(2);
+    expect(restarted.countEvents(CIRCLE)).toBe(2 + FOUNDING_IN_CIRCLE);
     expect(restarted.status().scopes.map((entry) => entry.scope)).toEqual(
       [...SCOPES].sort(),
     );
@@ -87,10 +95,11 @@ describe("TEST-008: interrupted sync resumes", () => {
       await syncUntilSettled(device, transport, clock);
       expect(transport.cuts.before).toBeGreaterThan(0);
       expect(transport.cuts.after).toBeGreaterThan(0);
-      const keepIds = await allIds(keep, CIRCLE);
+      const keepIds = await allIds(keep, CIRCLE, DARA.publicKey);
+      const expected = fromOthers.length + mine.length + FOUNDING_IN_CIRCLE;
       expect(new Set(keepIds).size).toBe(keepIds.length);
-      expect(keepIds.length).toBe(fromOthers.length + mine.length);
-      expect(device.countEvents(CIRCLE)).toBe(fromOthers.length + mine.length);
+      expect(keepIds.length).toBe(expected);
+      expect(device.countEvents(CIRCLE)).toBe(expected);
     },
   );
 });
@@ -122,7 +131,9 @@ describe("TEST-009: rejections are shown", () => {
     expect(device.readModel(CIRCLE).skipped[review.id]).toBeUndefined();
     device.discard(review.id);
     expect(device.status().rejected).toEqual([]);
-    // The seeded events and the revocation; the discarded review is gone.
-    expect(device.countEvents(CIRCLE)).toBe(roleHolders.length + 4);
+    // The founding, the seeded events and the revocation; the discarded review is gone.
+    expect(device.countEvents(CIRCLE)).toBe(
+      FOUNDING_IN_CIRCLE + roleHolders.length + 4,
+    );
   });
 });

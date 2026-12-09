@@ -71,6 +71,13 @@ TEST-029.
 - The membership entity is the first 128 bits of SHA-256 over the canonical form of
   context `gallants/v1/membership`, the scope and the persona key. A Charter with no
   `join` field admits by request.
+- Reads (TASK-040): an author always reads their own events. `circle` outside a Circle
+  means the scope's own readers. `participants` names the authors of the entity's
+  events and the persona keys in their payloads. An unknown visibility is closed to all
+  but the author. The rule is `canRead` in `packages/protocol`, used by the Keep.
+- A role holder who is not a member gets no `hello` entry for the Circle, so a grant
+  alone gives no reads, as decision 9 says. A Circle whose events the Keep refused as
+  unrecognized stays pending on the device that wrote them.
 
 ## Offline
 

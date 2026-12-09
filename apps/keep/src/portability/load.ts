@@ -3,6 +3,8 @@ import { type KeyPair, publicKeyOf } from "@gallants/protocol";
 import { HttpTransport } from "@gallants/store";
 import {
   CIRCLE,
+  founding,
+  member as joined,
   ROOT,
   reportBy,
   steward,
@@ -25,6 +27,7 @@ const POLLING_MEMBERS = 200;
 const BURST_CONCURRENCY = 50;
 const MARSHAL_EVERY_MS = 2_000;
 const MEMBER_EVERY_MS = 15_000;
+const SEED_BATCH = 100;
 const steadySeconds = Number(process.argv[2] ?? 60);
 
 function member(n: number): KeyPair {
@@ -118,7 +121,17 @@ async function main(): Promise<void> {
     const calls = Array.from({ length: OPEN_CALLS }, (_, n) =>
       reportBy(first, `open-call-${n}`, n + 1),
     );
-    await seeder.push([steward, warden, ...calls]);
+    // Members read the Circle only once they have joined it (ADR-020, decision 9).
+    const seed = [
+      ...founding,
+      ...members.map((m) => joined(m)),
+      steward,
+      warden,
+      ...calls,
+    ];
+    for (let i = 0; i < seed.length; i += SEED_BATCH) {
+      await seeder.push(seed.slice(i, i + SEED_BATCH));
+    }
     const samples: string[][] = [];
     let done = false;
     const sampling = sampleStats("colima", samples, () => done);

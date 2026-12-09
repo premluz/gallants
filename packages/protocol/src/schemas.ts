@@ -100,6 +100,14 @@ export function payloadMatchesSchema(
   );
 }
 
+/** The keys a verified payload names in its `key` fields, by the type's schema. */
+export function namedKeys(type: string, payload: JsonObject): string[] {
+  return Object.entries(SCHEMAS[type] ?? {})
+    .filter(([, kind]) => kind === "key")
+    .map(([field]) => payload[field])
+    .filter((value): value is string => typeof value === "string");
+}
+
 export function readText(payload: JsonObject, field: string): string {
   const value = payload[field];
   if (typeof value !== "string") {

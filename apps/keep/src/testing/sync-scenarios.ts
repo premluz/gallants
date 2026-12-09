@@ -10,6 +10,8 @@ import { startCuttingProxy } from "./cutting-proxy.ts";
 import { syncUntilSettled } from "./harness.ts";
 import {
   CIRCLE,
+  FOUNDING_IN_CIRCLE,
+  founding,
   profile,
   ROOT,
   report,
@@ -69,7 +71,9 @@ async function idsOnKeep(keep: KeepEndpoint, scope: string): Promise<string[]> {
   }
 }
 
+/** Each scenario's Keep is empty, so it first holds the recognized, open test Circle. */
 async function test007(keep: KeepEndpoint): Promise<object> {
+  await seed(keep, founding);
   const { clock, open, store } = await device();
   const written = [
     profile(1, "Dara"),
@@ -89,15 +93,20 @@ async function test007(keep: KeepEndpoint): Promise<object> {
   );
   await syncUntilSettled(restarted, new HttpTransport(keep.url, DARA), clock);
   const onKeep = await idsOnKeep(keep, CIRCLE);
-  assert.deepEqual(onKeep.sort(), [written[1]?.id, written[2]?.id].sort());
+  const inCircle = founding.filter((event) => event.header.scope === CIRCLE);
+  assert.deepEqual(
+    onKeep.sort(),
+    [written[1]?.id, written[2]?.id, ...inCircle.map((e) => e.id)].sort(),
+  );
   return { arrivedOnce: onKeep.length };
 }
 
 async function test008(keep: KeepEndpoint): Promise<object> {
-  await seed(
-    keep,
-    Array.from({ length: 600 }, (_, i) => report(`c-other-${i}`, i + 1)),
-  );
+  await seed(keep, [
+    ...founding,
+    ...Array.from({ length: 600 }, (_, i) => report(`c-other-${i}`, i + 1)),
+  ]);
+  const expected = 750 + FOUNDING_IN_CIRCLE;
   const proxy = startCuttingProxy(
     { host: LOOPBACK, port: keep.port() },
     { seed: 80, cutRate: 0.3 },
@@ -113,11 +122,11 @@ async function test008(keep: KeepEndpoint): Promise<object> {
       clock,
     );
     const onKeep = await idsOnKeep(keep, CIRCLE);
-    assert.equal(new Set(onKeep).size, 750, "no event lost on the Keep");
-    assert.equal(onKeep.length, 750, "no event duplicated on the Keep");
+    assert.equal(new Set(onKeep).size, expected, "no event lost on the Keep");
+    assert.equal(onKeep.length, expected, "no event duplicated on the Keep");
     assert.equal(
       store.countEvents(CIRCLE),
-      750,
+      expected,
       "the device holds everything once",
     );
     assert.ok(
@@ -132,7 +141,7 @@ async function test008(keep: KeepEndpoint): Promise<object> {
 
 async function test009(keep: KeepEndpoint): Promise<object> {
   const request = report("c-review", 3);
-  await seed(keep, [...roleHolders, steward, warden, request]);
+  await seed(keep, [...founding, ...roleHolders, steward, warden, request]);
   const { clock, store } = await device();
   const transport = new HttpTransport(keep.url, DARA);
   await syncUntilSettled(store, transport, clock);

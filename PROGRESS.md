@@ -14,23 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-034 (2026-12-06) TASK-033: the local store runs in the web app
-
-Tasks: TASK-033. Agent: Fable 5.2.
-
-Done: `apps/web/src/store/`: a dedicated worker opens the EXP-004 `LocalStore` on the
-origin private file system; a page-side client records signed events and reads a
-persona's profile. Both sides parse every message; requests are answered in order.
-
-Verified: `pnpm run check` passes. `storeClient.browser.test.ts` in Chromium and
-Firefox: two profile events recorded, the store closed and reopened, the merged profile
-read back; an unknown persona gives nothing; an event with a broken signature field is
-refused with a message and the next call still works.
-
-Not done: no screen uses the store, so the worker is not in the production bundle yet
-and the WebAssembly file is not in the offline precache. Safari was not run (Playwright's
-WebKit has no origin private file system, PROG-014). The mobile shell needs its own driver.
-
 ## PROG-035 (2026-12-06) TASK-030: registration on the web, offline
 
 Tasks: TASK-030, TASK-029 (phrase shown once). Agent: Fable 5.2.
@@ -364,3 +347,28 @@ lowest of each over 12 runs was 39, 51 and 54 (minimum 21). Vectors regenerated.
 
 Not done: the Keep does not refuse events in an unrecognized Circle nor filter reads
 (TASK-040); no screens (TASK-041).
+
+## PROG-049 (2026-12-09) TASK-040: the Keep holds Circles
+
+Tasks: TASK-040, TASK-015. Agent: Opus 5.5.
+
+The Keep refuses an event in a Circle no Seneschal recognized (`unrecognized`), and a
+revoked holder's next event as before (`unauthorized`). Pulls take the reader's persona
+and leave out, header and all, what it may not see; the cursor moves past it. `hello`
+lists a Circle only while the persona is a member. The read rule is `canRead`,
+`scopeReaders` and `participantsOf` in `packages/protocol` (REQ-120), with `holds` on the
+authority; the Keep's side is `apps/keep/src/circleRules.ts`. Keep fixtures now found
+the test Circle first (recognition, open Charter, Dara as a member), so counts include
+those two Circle events. Read details recorded in SPEC-012; Q-023 raised for requesters
+who are not members.
+
+Verified: `pnpm run check` (73 files, 277 tests) in Node.js, Chromium and WebKit. New
+tests: `packages/protocol/src/visibility.test.ts` (circle, role, participants, order,
+public, unknown role) and `apps/keep/src/circles.test.ts` (unrecognized refused, then
+accepted; revoked Warden refused; three readers see different events with the same
+cursor; leaving drops the Circle from `hello`). Not run: `test:container`,
+`test:postgres`, `exp005` and `load`, which need Colima; they were updated to found the
+Circle and only typechecked.
+
+Cost to watch: each push into a Circle reduces the Order's grants, and each pull and
+`hello` reduces the Circle's role and membership log.

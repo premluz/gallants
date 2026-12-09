@@ -3,7 +3,14 @@ import { BRAN, DARA, EDDA } from "@gallants/protocol/testing";
 import { afterEach, describe, expect, test } from "vitest";
 import { SESSION } from "./sessions.ts";
 import { closeAll, httpFixture } from "./testing/http-fixture.ts";
-import { CIRCLE, report, steward, warden } from "./testing/scenario.ts";
+import {
+  CIRCLE,
+  member,
+  report,
+  reportBy,
+  steward,
+  warden,
+} from "./testing/scenario.ts";
 
 afterEach(closeAll);
 
@@ -46,10 +53,11 @@ describe("hello (SPEC-005)", () => {
     expect((await postHello(transport.keep, proof)).status).toBe(200);
   });
 
-  test("scopes come from roles and authorship; other Circles are refused", async () => {
+  test("a Circle is listed only for its members (ADR-020, decision 9)", async () => {
     const { keep, transport } = await httpFixture(EDDA, null);
     await keep.push([steward, warden, report("hello-scopes", 1)]);
-    expect(await keep.scopesFor(BRAN.publicKey)).toContain(CIRCLE);
+    // Bran holds a grant there but never joined; a role alone gives no reads.
+    expect(await keep.scopesFor(BRAN.publicKey)).not.toContain(CIRCLE);
     expect(await keep.scopesFor(DARA.publicKey)).toContain(CIRCLE);
     expect(await transport.scopes()).toEqual([
       "order",
@@ -58,13 +66,17 @@ describe("hello (SPEC-005)", () => {
     await expect(transport.pull(CIRCLE, null)).rejects.toThrow(/403/);
   });
 
-  test("entitlement is checked per pull, so a first write opens the Circle", async () => {
-    // Regression: scopes used to be fixed at hello, so a new member who wrote to a
-    // Circle could never read it back in that session (found by test:container).
-    const { transport } = await httpFixture(DARA, null);
+  test("entitlement is checked per pull, so a join opens the Circle", async () => {
+    // Regression: scopes used to be fixed at hello, so a new member could never read
+    // the Circle in that session (found by test:container).
+    const { transport } = await httpFixture(EDDA, null);
     await expect(transport.pull(CIRCLE, null)).rejects.toThrow(/403/);
-    await transport.push([report("first-write", 1)]);
-    expect((await transport.pull(CIRCLE, null)).events).toHaveLength(1);
+    await transport.push([reportBy(EDDA, "first-write", 1)]);
+    // Anyone may report, but writing does not make a member.
+    await expect(transport.pull(CIRCLE, null)).rejects.toThrow(/403/);
+    await transport.push([member(EDDA, 3)]);
+    // The Charter, Dara's join, the Report and Edda's own join.
+    expect((await transport.pull(CIRCLE, null)).events).toHaveLength(4);
   });
 
   test("an expired session fails once, then the client says hello again", async () => {

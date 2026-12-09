@@ -655,3 +655,20 @@ word, a failed checksum and a 12-word phrase are refused.
 Not done: no screen shows or accepts a phrase yet, so "shown once" and "restores on a
 clean device" are open. The library's audit claims were read, not checked (FACT-039).
 
+## PROG-034 (2026-12-06) TASK-033: the local store runs in the web app
+
+Tasks: TASK-033. Agent: Fable 5.2.
+
+Done: `apps/web/src/store/`: a dedicated worker opens the EXP-004 `LocalStore` on the
+origin private file system; a page-side client records signed events and reads a
+persona's profile. Both sides parse every message; requests are answered in order.
+
+Verified: `pnpm run check` passes. `storeClient.browser.test.ts` in Chromium and
+Firefox: two profile events recorded, the store closed and reopened, the merged profile
+read back; an unknown persona gives nothing; an event with a broken signature field is
+refused with a message and the next call still works.
+
+Not done: no screen uses the store, so the worker is not in the production bundle yet
+and the WebAssembly file is not in the offline precache. Safari was not run (Playwright's
+WebKit has no origin private file system, PROG-014). The mobile shell needs its own driver.
+

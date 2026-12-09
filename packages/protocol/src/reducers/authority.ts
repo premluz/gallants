@@ -30,6 +30,8 @@ export type Authority = {
     lamport: number,
     action: Action,
   ): boolean;
+  /** Whether `persona` holds `role` in `scope` now, as reads need (ADR-020, decision 9). */
+  holds(scope: string, persona: Hex, role: Role): boolean;
 };
 
 function groupBy(
@@ -183,5 +185,13 @@ export function buildAuthority(
       if (grant === undefined || grant.header.scope !== scope) return false;
       return usable(grant, persona, lamport, action);
     },
+    holds: (scope, persona, role) =>
+      (grantsHeld.get(`${scope}|${persona}`) ?? []).some(
+        (grant) =>
+          roleOf(grant) === role &&
+          stands(grant) &&
+          !revokedBefore(grant, Number.POSITIVE_INFINITY) &&
+          isQualified(grant, persona, Number.POSITIVE_INFINITY),
+      ),
   };
 }

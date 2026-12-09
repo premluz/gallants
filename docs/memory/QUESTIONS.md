@@ -138,6 +138,18 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
 - default: ADR-019 stays proposed and the second device is not built. The recovery
   phrase and the bundle stay the ways to add a device.
 
+### Q-023: How does a requester who is not a member follow their Report?
+- status: open
+- asked: 2026-12-09
+- context: Anyone may report (FACT-020, Q-003), but ADR-020 decision 9 lets only members
+  pull a Circle. A person who reported to a Circle they did not join keeps their own
+  copy on the device, yet never receives the Warden's steps on it, such as a request for
+  more information (SPEC-008). Options: serve a non-member the entities they take part
+  in, report into the persona scope and copy to the Circle, or ask requesters to join.
+  This is product and protocol design, for the architect and then the owner.
+- default: only members pull a Circle (TASK-040). A requester sees their Report as
+  submitted until a later decision; TASK-041 does not build the requester's follow-up.
+
 ### Q-022: How are Circles founded, joined and authorized, before TASK-015 is built?
 - status: answered
 - answered: 2026-12-09

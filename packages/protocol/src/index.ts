@@ -123,3 +123,9 @@ export {
   type Verdict,
   verifyEvent,
 } from "./verify.ts";
+export {
+  canRead,
+  participantsOf,
+  type Readers,
+  scopeReaders,
+} from "./visibility.ts";

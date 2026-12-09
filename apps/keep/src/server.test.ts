@@ -4,6 +4,7 @@ import { allIds, syncUntilSettled } from "./testing/harness.ts";
 import { closeAll, httpFixture } from "./testing/http-fixture.ts";
 import {
   CIRCLE,
+  FOUNDING_IN_CIRCLE,
   report,
   reviewByBran,
   steward,
@@ -33,10 +34,11 @@ describe("the Keep over HTTP", () => {
     await syncUntilSettled(device, transport, clock);
     expect(proxy?.cuts.toKeep).toBeGreaterThan(0);
     expect(proxy?.cuts.toClient).toBeGreaterThan(0);
-    const keepIds = await allIds(keep, CIRCLE);
-    expect(new Set(keepIds).size).toBe(750);
-    expect(keepIds.length).toBe(750);
-    expect(device.countEvents(CIRCLE)).toBe(750);
+    const keepIds = await allIds(keep, CIRCLE, DARA.publicKey);
+    const expected = 750 + FOUNDING_IN_CIRCLE;
+    expect(new Set(keepIds).size).toBe(expected);
+    expect(keepIds.length).toBe(expected);
+    expect(device.countEvents(CIRCLE)).toBe(expected);
   });
 
   test("TEST-009 over HTTP: the rejection reason reaches the device", async () => {
