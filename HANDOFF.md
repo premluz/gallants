@@ -35,7 +35,7 @@ Fresh clone: `git config core.hooksPath .githooks`, `pnpm install`; `pnpm run ch
 
 ## Can start without the owner
 
-TASK-016 (in progress; REQ-081 open on Q-023), then TASK-017 to TASK-021, each with its matrix cells (FACT-047). Owner calls in PROG-050.
+Architect: an intake ADR for Q-025 (Report payload, Visitor signing, proof-of-work), then TASK-016 (REQ-081 open on Q-023) to TASK-021, each with its matrix cells (FACT-047). Owner calls in PROG-050.
 Rerun `test:container` and `test:postgres` on Colima (seeds changed, PROG-049).
 TASK-032's second device waits on Q-021; `qr` is approved.
 
@@ -56,5 +56,5 @@ TASK-032's second device waits on Q-021; `qr` is approved.
 
 ## Open questions touching the next tasks
 
-Open: Q-024 (Visitors and the Order scope), Q-023 (non-member requesters), Q-021 (ADR-019's check number), Q-019 (when "available now" lapses; hours of the day parts), Q-016 (TEST-004 against page script), Q-018 (the Order key is a development constant),
+Open: Q-025 (Reports need an ADR), Q-024 (Visitors and the Order scope), Q-023 (non-member requesters), Q-021 (ADR-019's check number), Q-019 (when "available now" lapses; hours of the day parts), Q-016 (TEST-004 against page script), Q-018 (the Order key is a development constant),
 Q-015 (how devices notice a restored Keep). Q-012: verify once on arrival. Q-008: the host.

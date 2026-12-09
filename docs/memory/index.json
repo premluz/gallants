@@ -59,7 +59,7 @@
     "DOC-003"
    ],
    "summary": "The next concrete action for whoever picks up the work, and what the last session left unfinished.",
-   "sha256": "00e48b9618a2ff386850e6816d449456dbe0b3f9a1c173acf6e52e6cf9b3e989",
+   "sha256": "ddbf42094c0733c893a69b898e0f8eacd848694a498c7f7768c158e91567d555",
    "defines": [
     "DOC-005"
    ]
@@ -122,7 +122,7 @@
     "SPEC-001"
    ],
    "summary": "Where Gallants is right now: phase, what exists, what is decided, what was accepted before the gate, risks and where to look next.",
-   "sha256": "0ad621a0cce31d70fd0467fa0a93b2cdcb682107661442dc7462fd6192c4c59e",
+   "sha256": "82444d60eace3d9e047bac0d156130123e411b78e456cb42ce76c0cd6fba6303",
    "defines": [
     "DOC-002"
    ]
@@ -1121,7 +1121,7 @@
     "DOC-002"
    ],
    "summary": "Open questions for the owner, each with the default agents take until it is answered.",
-   "sha256": "a567978f0687b6ac97be78c11dc2f0c32dee32588dcf73da46dfab008f22bf93",
+   "sha256": "573ae5c5ee510179f05c89cfa09c7e0263ee28754d51bd06999cf02550c6ff08",
    "defines": [
     "DOC-011",
     "Q-013",
@@ -1135,7 +1135,8 @@
     "Q-021",
     "Q-022",
     "Q-023",
-    "Q-024"
+    "Q-024",
+    "Q-025"
    ]
   },
   {
