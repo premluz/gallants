@@ -59,7 +59,7 @@
     "DOC-003"
    ],
    "summary": "The next concrete action for whoever picks up the work, and what the last session left unfinished.",
-   "sha256": "fb20cca59904d76b6307905c64ab90b8f9bb706cd7ad19ad0a2ef96ed10a9ce6",
+   "sha256": "d93cff634cc0fcecdba30298b11cb350d87586bc98031a5df0a301d593649367",
    "defines": [
     "DOC-005"
    ]
@@ -122,7 +122,7 @@
     "SPEC-001"
    ],
    "summary": "Where Gallants is right now: phase, what exists, what is decided, what was accepted before the gate, risks and where to look next.",
-   "sha256": "127279041497acf226c6470f444361767f6da572a31b52bea6cbcb61b2179b10",
+   "sha256": "410b4974ae63e1e410a635a8175c126d772436a9555da4a6840f177b199d0339",
    "defines": [
     "DOC-002"
    ]
@@ -170,7 +170,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "38b82ce5e431aa168782629288100c0723e38f60cfb87fa39aa02a958836cdf2",
+   "sha256": "8bf318b6b9388dcb451a944f96070eef3f724ed0702f5a2e052b62ac4c5e4973",
    "defines": [
     "DOC-003",
     "TASK-001",
@@ -205,7 +205,10 @@
     "TASK-039",
     "TASK-040",
     "TASK-041",
-    "TASK-042"
+    "TASK-042",
+    "TASK-043",
+    "TASK-044",
+    "TASK-045"
    ]
   },
   {
@@ -777,7 +780,7 @@
    "id": "ADR-021",
    "title": "ADR-021: Report intake",
    "type": "adr",
-   "status": "proposed",
+   "status": "accepted",
    "owner": "architect",
    "date": "2026-12-09",
    "updated": "",
@@ -814,10 +817,11 @@
     "TASK-024",
     "Q-023",
     "Q-024",
-    "Q-025"
+    "Q-025",
+    "FACT-048"
    ],
    "summary": "A Report is one event in the Chapter's scope; a Visitor signs with a report key carried in the status link; the Keep admits by hashcash stamp, rate limits and a Charter switch.",
-   "sha256": "36ee09b99509e10811757d1c7ce4afd5021cc8d263c0bdb73532eaf1ae974ba5",
+   "sha256": "a20f885b860edf91a8f31680fea1be0becf7efcbdb227bf3ba1e796d36c25d4a",
    "defines": [
     "ADR-021"
    ]
@@ -934,7 +938,7 @@
    ],
    "related": [],
    "summary": "Archived questions for 2026. Not loaded by default; search with --include-archive.",
-   "sha256": "7d9715409e1878118208fd61130312bb185f0a9f05aca968c1841bc3da1f3a19",
+   "sha256": "66ad0588a0419dfa45f3967fcad1f28c6c08f7f5ac5bd375c79ec723e7c8a999",
    "defines": [
     "Q-001",
     "Q-002",
@@ -947,7 +951,9 @@
     "Q-009",
     "Q-010",
     "Q-011",
-    "Q-012"
+    "Q-012",
+    "Q-013",
+    "Q-014"
    ]
   },
   {
@@ -1081,7 +1087,7 @@
     "ADR-005"
    ],
    "summary": "Verified findings with source, retrieval date and confidence. Only facts with provenance belong here.",
-   "sha256": "eebc4c04d04694a26796a6b2a5d05c9748c9a7b399a63da234c322c2c59d4c0d",
+   "sha256": "e98df8bdddc1282c1488d578b9158b66109cd9b7d58bfd53a442008d16be3c8b",
    "defines": [
     "DOC-010",
     "FACT-001",
@@ -1127,7 +1133,8 @@
     "FACT-044",
     "FACT-045",
     "FACT-046",
-    "FACT-047"
+    "FACT-047",
+    "FACT-048"
    ]
   },
   {
@@ -1173,11 +1180,9 @@
     "DOC-002"
    ],
    "summary": "Open questions for the owner, each with the default agents take until it is answered.",
-   "sha256": "6341b537cb34bbcc76fd4d574a5fedeae04775229f1a847b2017785629949fdd",
+   "sha256": "b53b9452a2ef350f37ccb4dd88d0a3b13b1f9cd3a7905a24f813b65b79e29297",
    "defines": [
     "DOC-011",
-    "Q-013",
-    "Q-014",
     "Q-015",
     "Q-016",
     "Q-017",
@@ -1398,7 +1403,7 @@
     "SPEC-005"
    ],
    "summary": "The signed event envelope, scopes and visibility, entity catalog, deterministic reducers, conflict rules and redaction.",
-   "sha256": "c38f6fa56ddd7d98397ef53781e2a94bba9421e6b8363d4665ab3c1ce861748b",
+   "sha256": "053c646ba96687085eee0135a35671acf42962e5e9369b8717a93bd6e257d0dd",
    "defines": [
     "REQ-020",
     "REQ-021",
@@ -1598,7 +1603,7 @@
     "DOC-007"
    ],
    "summary": "The front end for submitting someone who needs help, the Report log, and qualification of Reports into Calls for Aid by Wardens.",
-   "sha256": "4d9227da4f80da10525671144b59a81a1e439465ae06a8c27cc751d8c21accc0",
+   "sha256": "bfb9f8a5e8995216ab8aadda0ce13a4bf9e5a65393f995b8150cf3aa32ec3e8b",
    "defines": [
     "REQ-075",
     "REQ-076",

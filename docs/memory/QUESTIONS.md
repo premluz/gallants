@@ -15,33 +15,6 @@ An open question keeps its uncertainty visible. Each one states the default that
 proceeds on. To answer: record the answer in an ADR, fact or spec, then set
 `status: answered`, `answered: <date>` and `resolution: <ID>`.
 
-### Q-013: Must the private key stay out of the web layer, and survive an uninstall?
-- status: answered
-- answered: 2026-12-05
-- resolution: FACT-020
-- asked: 2026-12-05
-- context: EXP-002 expects a key that "is not readable from the web layer", but the
-  protocol core signs in JavaScript (ADR-016), so the web layer must read the key to
-  sign. Ed25519 is not offered by the iOS Secure Enclave. Measured in PROG-008: the iOS
-  Keychain kept the stored value after an uninstall, Android removed it with the app.
-  Decide at TASK-012 with SPEC-004 (privacy) and the recovery bundle.
-- default: For r0 the key is held by the secure storage plugin and read into the web
-  layer only to sign. Treat survival across an uninstall as unwanted: the app clears its
-  Keychain items on the first launch after an install. Revisit native signing if a
-  reviewed plugin offers Ed25519.
-
-### Q-014: How should a PostgreSQL with PostGIS be provided for EXP-004 and EXP-006?
-- status: answered
-- answered: 2026-12-05
-- resolution: FACT-027
-- asked: 2026-12-05
-- context: TASK-011 must compare local cell matching with PostGIS, and TASK-009 needs a
-  containerized Keep. The build machine has no container runtime and no PostgreSQL.
-  Options: install Docker Desktop or Colima (also needed for TASK-010), or install
-  PostgreSQL and PostGIS with Homebrew for the comparison only.
-- default: Until answered, local matching is compared with exact distances to the true
-  points of the seeded data (PROG-017); the PostGIS criterion stays unchecked.
-
 ### Q-015: How does a device notice that a Keep was restored and lacks its events?
 - status: open
 - asked: 2026-12-06
@@ -152,7 +125,9 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
 - default: TASK-014's roster search waits; no profile placement changes before a decision.
 
 ### Q-025: How do Reports work in the protocol, before TASK-016 is built?
-- status: open
+- status: answered
+- answered: 2026-12-09
+- resolution: ADR-021
 - asked: 2026-12-09
 - context: `report.submitted` carries only a summary, while SPEC-008's form needs who,
   what (craft), where (ADR-013 cells, routing in REQ-077), when, contact details and notes,
@@ -163,7 +138,6 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
   (follow-up) overlaps. Protocol and architecture work: an ADR for the architect, then
   the owner, as ADR-020 was for Circles.
 - default: TASK-016 waits; no Report schema changes before the ADR is accepted.
-- proposal: ADR-021 (proposed 2026-12-09), for the owner to accept or change.
 
 ### Q-024: May a Visitor read the Order scope?
 - status: open
@@ -176,7 +150,9 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
 - default: unchanged; the matrix test leaves `read_order_content` as a todo (PROG-051).
 
 ### Q-023: How does a requester who is not a member follow their Report?
-- status: open
+- status: answered
+- answered: 2026-12-09
+- resolution: ADR-021
 - asked: 2026-12-09
 - context: Anyone may report (FACT-020, Q-003), but ADR-020 decision 9 lets only members
   pull a Circle. A person who reported to a Circle they did not join keeps their own
@@ -186,7 +162,6 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
   This is product and protocol design, for the architect and then the owner.
 - default: only members pull a Circle (TASK-040). A requester sees their Report as
   submitted until a later decision; TASK-041 does not build the requester's follow-up.
-- proposal: ADR-021, decisions 5 to 7 (proposed 2026-12-09), for the owner.
 
 ### Q-022: How are Circles founded, joined and authorized, before TASK-015 is built?
 - status: answered

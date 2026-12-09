@@ -570,3 +570,11 @@ source only). Re-verify any fact older than 90 days before relying on it for a d
 - confidence: high
 - note: Breaks the loop TASK-015, TASK-042, TASK-016. TASK-016 may close with REQ-081
   open until Q-023 is answered.
+
+### FACT-048: The owner accepts ADR-021, Report intake, 2026-12-09
+- status: current
+- source: Prez, "accepted, push and go ahead", in the agent session of 2026-12-09, after
+  a summary of its six main decisions and three points to weigh
+- retrieved: 2026-12-09
+- confidence: high
+- note: Answers Q-025 and Q-023. TASK-016 is split into TASK-043 to TASK-045.

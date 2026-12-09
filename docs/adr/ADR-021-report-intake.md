@@ -1,12 +1,12 @@
 ---
 id: ADR-021
 type: adr
-status: proposed
+status: accepted
 owner: architect
 date: 2026-12-09
 summary: A Report is one event in the Chapter's scope; a Visitor signs with a report key carried in the status link; the Keep admits by hashcash stamp, rate limits and a Charter switch.
 tags: [area/intake, area/security, area/privacy, area/data-model, phase/r1]
-related: [ADR-002, ADR-011, ADR-013, ADR-016, ADR-020, SPEC-003, SPEC-008, SPEC-013, REQ-037, REQ-040, REQ-043, REQ-075, REQ-076, REQ-077, REQ-079, REQ-080, REQ-081, REQ-083, REQ-084, REQ-114, TASK-016, TASK-017, TASK-024, Q-023, Q-024, Q-025]
+related: [ADR-002, ADR-011, ADR-013, ADR-016, ADR-020, SPEC-003, SPEC-008, SPEC-013, REQ-037, REQ-040, REQ-043, REQ-075, REQ-076, REQ-077, REQ-079, REQ-080, REQ-081, REQ-083, REQ-084, REQ-114, TASK-016, TASK-017, TASK-024, Q-023, Q-024, Q-025, FACT-048]
 ---
 
 # ADR-021: Report intake
@@ -14,8 +14,8 @@ related: [ADR-002, ADR-011, ADR-013, ADR-016, ADR-020, SPEC-003, SPEC-008, SPEC-
 ## Status
 
 Proposed on 2026-12-09 by the architect (Fable 5.2) for TASK-016, answering Q-025 and
-Q-023. Not accepted: it binds nothing until the owner accepts it. Adds to ADR-020;
-supersedes nothing.
+Q-023, and accepted by the owner the same day (FACT-048). Adds to ADR-020; supersedes
+nothing.
 
 ## Context
 

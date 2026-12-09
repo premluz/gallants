@@ -83,6 +83,7 @@ These were needed to implement the envelope and are open to review at TASK-012.
 | `circle` | Members of the scope's Circle | Circle posts, Musters, member roster (coarse) |
 | `role:<role>` | Holders of that role in the scope's Circle | Reports and Calls (`role:warden`, `role:marshal`), flags |
 | `participants` | Personas named in the entity | A Summons, contact details released for a Call |
+| `a+b` | Readers of any audience joined by `+` (ADR-021, decision 6) | A Report's steps: `role:warden+participants` |
 
 In phases r1 and D0 the Keep enforces visibility and data is encrypted in transit and at
 rest. From phase r2, payloads with `role` and `participants` visibility are encrypted to

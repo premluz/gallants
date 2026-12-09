@@ -22,11 +22,15 @@ Report:  submitted -> in_review -> qualified  (creates a Call)
                                \-> merged (duplicate of another Report)
                                \-> referred (to an emergency or public service)
                                \-> rejected (reason recorded)
+         submitted, in_review, needs_info -> withdrawn (by the reporter, ADR-021)
 Call:    open -> dispatching -> assigned -> in_progress -> done -> closed
               \-> cancelled                          \-> failed -> open (re-dispatch)
 ```
 
-Every transition is a signed event by a Warden or Marshal and appears in the Report's log.
+Every transition is a signed event by a Warden or Marshal, or by the reporter where the
+lifecycle says so, and appears in the Report's log. The payload, the scope a Report
+lives in, a Visitor's report key and status link, and the Keep's admission gates are
+decided in ADR-021.
 
 ## Report form fields
 

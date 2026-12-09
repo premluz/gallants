@@ -16,7 +16,7 @@ Rewritten, not appended to, whenever the next action changes. Keep under 60 line
 
 ## Last session
 
-2026-12-07, Fable 5.2: ADRs accepted (FACT-038); browser vault (PROG-032); phrase (PROG-033); web store (PROG-034); registration, restore, sync, profile editing, availability, named persona, craft list (PROG-035 to PROG-041); ADR-018, ADR-019 proposed (PROG-042); ADR-018 accepted and the recovery bundle built (PROG-043, PROG-044, Opus 5.5). 2026-12-08: `qr` approved, ADR-019 flaw raised as Q-021 (PROG-045); owed bundle deletes retried on sync (PROG-046). 2026-12-09: ADR-020 (Circles) accepted (FACT-046); TASK-039, Circles in the protocol, done (PROG-048); TASK-040, the Keep holds Circles, done (PROG-049); TASK-041, Circles on the web, done (PROG-050); TASK-042, the matrix, 7 of 15 actions (PROG-051); the rest moved to their feature tasks (FACT-047); Keep tests rerun on Colima, roster search blocked (PROG-052, Q-026); ADR-021 (Report intake) proposed by Fable 5.2 (PROG-053).
+2026-12-07, Fable 5.2: ADRs accepted (FACT-038); browser vault (PROG-032); phrase (PROG-033); web store (PROG-034); registration, restore, sync, profile editing, availability, named persona, craft list (PROG-035 to PROG-041); ADR-018, ADR-019 proposed (PROG-042); ADR-018 accepted and the recovery bundle built (PROG-043, PROG-044, Opus 5.5). 2026-12-08: `qr` approved, ADR-019 flaw raised as Q-021 (PROG-045); owed bundle deletes retried on sync (PROG-046). 2026-12-09: ADR-020 (Circles) accepted (FACT-046); TASK-039, Circles in the protocol, done (PROG-048); TASK-040, the Keep holds Circles, done (PROG-049); TASK-041, Circles on the web, done (PROG-050); TASK-042, the matrix, 7 of 15 actions (PROG-051); the rest moved to their feature tasks (FACT-047); Keep tests rerun on Colima, roster search blocked (PROG-052, Q-026); ADR-021 (Report intake) proposed by Fable 5.2 (PROG-053) and accepted (FACT-048).
 
 ## Next concrete action
 
@@ -29,13 +29,13 @@ Rewritten, not appended to, whenever the next action changes. Keep under 60 line
    restart `phone:serve` (new: redirect, property and pooled steps, PROG-029, PROG-030); rerun Android
    and record the model; an iPhone; other browsers; Part B on a device (web view for
    TASK-008); eviction over days (TASK-009).
-4. Owner: check CI on `main` (PROG-011); accept or change ADR-021 (Report intake; Q-025, Q-023), which unblocks TASK-016.
+4. Owner: check CI on `main` (PROG-011).
 
 Fresh clone: `git config core.hooksPath .githooks`, `pnpm install`; `pnpm run check` before commits.
 
 ## Can start without the owner
 
-Nothing in TASK-016 until the owner accepts ADR-021; then TASK-016 as ADR-021 describes, then TASK-017 to TASK-021, each with its matrix cells (FACT-047). Owner calls in PROG-050.
+TASK-016 as ADR-021 (accepted, FACT-048): TASK-043 (protocol), TASK-044 (Keep), TASK-045 (web), in that order; then TASK-017 to TASK-021, each with its matrix cells (FACT-047). Owner calls in PROG-050.
 Architect: Q-026, how profiles reach fellow members; it blocks TASK-014's roster search.
 TASK-032's second device waits on Q-021; `qr` is approved.
 
@@ -56,5 +56,5 @@ TASK-032's second device waits on Q-021; `qr` is approved.
 
 ## Open questions touching the next tasks
 
-Open: Q-026 (profiles and rosters), Q-025 and Q-023 (ADR-021 proposes answers), Q-024 (Visitors and the Order scope), Q-021 (ADR-019's check number), Q-019 (when "available now" lapses; hours of the day parts), Q-016 (TEST-004 against page script), Q-018 (the Order key is a development constant),
+Open: Q-026 (profiles and rosters), Q-024 (Visitors and the Order scope), Q-021 (ADR-019's check number), Q-019 (when "available now" lapses; hours of the day parts), Q-016 (TEST-004 against page script), Q-018 (the Order key is a development constant),
 Q-015 (how devices notice a restored Keep). Q-012: verify once on arrival. Q-008: the host.

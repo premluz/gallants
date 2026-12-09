@@ -230,7 +230,8 @@ automatically.
 - owner: unassigned
 - depends: TASK-015
 - implements: SPEC-008, REQ-075, REQ-076, REQ-081, REQ-084
-- note: Waits for the owner to accept ADR-021 (proposed; answers Q-025 and Q-023).
+- note: ADR-021 accepted (FACT-048). Split to session size into TASK-043 to TASK-045;
+  this task closes when they have.
 - acceptance:
   - [ ] TEST-013 passes, including the scripted flood
 
@@ -429,3 +430,38 @@ automatically.
 - note: 7 of 15 actions, read from SPEC-013's own table (120 cells, Seneschal
   included). The other 8 are `test.todo` cells in `apps/keep/src/matrix.test.ts`, moved
   to the tasks that build them (FACT-047).
+
+### TASK-043: Reports in the protocol
+- status: todo
+- phase: r1
+- owner: unassigned
+- depends: TASK-039
+- implements: ADR-021 decisions 3, 6 and 8, part of TASK-016
+- acceptance:
+  - [ ] `report.submitted` carries the form as `fields`; a payload without the required fields is refused
+  - [ ] A visibility joining audiences with `+` verifies, and `canRead` admits a reader of any of them; an unknown audience admits no one
+  - [ ] `report.withdrawn` and unasked `report.info_added` follow ADR-021 decision 8, by the creator only
+  - [ ] Property tests show a Report's state is independent of event order with creator and Warden steps mixed; vectors regenerated
+
+### TASK-044: The Keep takes Reports in
+- status: todo
+- phase: r1
+- owner: unassigned
+- depends: TASK-043
+- implements: ADR-021 decisions 2, 7, 9 and 10, REQ-076, part of TASK-016
+- acceptance:
+  - [ ] `GET /intake/chapters` lists the Chapters covering a cell with `intake` and `emergency`, without a session
+  - [ ] A Report from a non-member is refused without a valid stamp, with a spent or expired salt, over a rate limit, or when the Charter says `members`
+  - [ ] A creator outside the Circle pulls only their own Report's readable events, headers included; `hello` lists the scope
+  - [ ] The stamp time on a phone is measured and recorded as a fact; a scripted flood is throttled
+
+### TASK-045: The Report form and the status link on the web
+- status: todo
+- phase: r1
+- owner: unassigned
+- depends: TASK-044
+- implements: ADR-021 decisions 1, 4, 5 and 11, REQ-075, REQ-079, REQ-081, REQ-084, REQ-040, part of TASK-016
+- acceptance:
+  - [ ] TEST-013 passes: a Visitor submits, sees the emergency notice and the sensitive-detail warning, and follows, adds to and withdraws the Report from the status link
+  - [ ] A member writes a Report offline and it arrives once on sync (TEST-007's Report step)
+  - [ ] No WCAG 2.2 AA violations on the form and the status page
