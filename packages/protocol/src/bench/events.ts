@@ -9,6 +9,7 @@ import {
   personaScope,
   qualified,
   ROOT,
+  reportFields,
 } from "../testing/fixtures.ts";
 
 const MEMBERS = 50;
@@ -33,7 +34,7 @@ function reportEvents(
       by,
       entity,
       lamport,
-      fields: { summary: `Invented request number ${index}` },
+      fields: reportFields(`Invented request number ${index}`),
     }),
     makeEvent({
       type: EVENT.reportReviewStarted,

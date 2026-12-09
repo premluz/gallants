@@ -35,7 +35,7 @@ Fresh clone: `git config core.hooksPath .githooks`, `pnpm install`; `pnpm run ch
 
 ## Can start without the owner
 
-TASK-016 as ADR-021 (accepted, FACT-048): TASK-043 (protocol), TASK-044 (Keep), TASK-045 (web), in that order; then TASK-017 to TASK-021, each with its matrix cells (FACT-047). Owner calls in PROG-050.
+TASK-016 as ADR-021 (accepted, FACT-048): TASK-043 (protocol) is done (PROG-054); next TASK-044 (Keep), then TASK-045 (web); then TASK-017 to TASK-021, each with its matrix cells (FACT-047). Owner calls in PROG-050.
 Architect: Q-026, how profiles reach fellow members; it blocks TASK-014's roster search.
 TASK-032's second device waits on Q-021; `qr` is approved.
 

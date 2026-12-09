@@ -9,6 +9,7 @@ import {
   makeEvent,
   personaScope,
   ROOT,
+  reportFields,
 } from "./testing/fixtures.ts";
 import { strippedEventsVerify } from "./testing/properties-signing.ts";
 import { verifyEvent } from "./verify.ts";
@@ -21,7 +22,7 @@ const report = makeEvent({
   by: DARA,
   entity: REPORT,
   lamport: 1,
-  fields: { summary: SECRET_TEXT },
+  fields: reportFields(SECRET_TEXT),
 });
 
 function redactionBy(author: typeof DARA) {

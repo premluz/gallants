@@ -15,6 +15,7 @@ import {
   personaScope,
   qualified,
   ROOT,
+  reportFields,
 } from "@gallants/protocol/testing";
 
 // Invented people from the protocol fixtures: Root founds the Order, Alda is a
@@ -117,7 +118,7 @@ export function reportBy(
     by,
     entity: entityId(label),
     lamport,
-    fields: { summary: `Invented request ${label}` },
+    fields: reportFields(`Invented request ${label}`),
   });
 }
 

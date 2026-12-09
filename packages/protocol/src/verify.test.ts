@@ -60,3 +60,21 @@ test("ADR-003: one root secret gives two distinct, reproducible personas", () =>
   expect(first.named.publicKey).not.toBe(first.masked.publicKey);
   expect(derivePersonaKeys("34".repeat(32)).named).not.toEqual(first.named);
 });
+
+test("a visibility may join audiences with +, and only whole audiences (ADR-021)", () => {
+  const withVisibility = (visibility: string) =>
+    verifyEvent(
+      makeEvent({
+        type: "report.withdrawn",
+        by: ALDA,
+        entity: entityId("v"),
+        lamport: 1,
+        visibility,
+      }),
+    ).status;
+  expect(withVisibility("role:warden+participants")).toBe("valid");
+  expect(withVisibility("circle+role:steward+participants")).toBe("valid");
+  for (const broken of ["role:warden+", "+circle", "circle+members", "a b"]) {
+    expect(withVisibility(broken)).toBe("rejected");
+  }
+});

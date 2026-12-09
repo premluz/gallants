@@ -101,3 +101,12 @@ Keep (REQ-051). Phase r1. Must. Verified by TEST-007.
 
 Members draft and queue Reports offline. Wardens review Reports already synced and their
 decisions sync later; concurrent decisions resolve by REQ-025.
+
+## Encoding choices made in TASK-043
+
+- A `report.submitted` verifies only when `fields` holds text for `subject`, `craft`,
+  `description`, `place`, `cell`, `when` and `contact`, none of them blank, with
+  `subject` and `when` inside their lists (ADR-021, decision 3) and `cell` a geohash.
+  Optional fields and fields a reader does not know are carried as text.
+- Unasked `report.info_added` is accepted in `submitted` and `in_review` and is not
+  reported as skipped; after a decision or a withdrawal it is superseded.

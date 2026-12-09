@@ -38,6 +38,21 @@ export function saltFor(label: string): string {
   return sha256Hex(`salt:${label}`).slice(0, SALT_HEX_LENGTH);
 }
 
+/** A complete Report payload about an invented person (ADR-021, decision 3). */
+export function reportFields(description: string): JsonObject {
+  return {
+    fields: {
+      subject: "other",
+      craft: "shopping",
+      description,
+      place: "4 Invented Lane, Mill End",
+      cell: "u3h4g",
+      when: "now",
+      contact: "An invented neighbour, by the green door",
+    },
+  };
+}
+
 export type EventSpec = {
   type: string;
   by: KeyPair;
@@ -49,6 +64,9 @@ export type EventSpec = {
   /** Defaults to `circle`. */
   visibility?: string;
 };
+
+/** A spec whose entity a test fills in once. */
+export type KeyedSpec = Omit<EventSpec, "entity">;
 
 /** Builds a signed event with a salt derived from its content, so fixtures are stable. */
 export function makeEvent(spec: EventSpec): SignedEvent {

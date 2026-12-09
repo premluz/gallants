@@ -3,6 +3,7 @@ import type { Machine } from "./machine.ts";
 
 const IN_REVIEW = ["in_review"];
 const SENT = ["sent"];
+const BEFORE_A_DECISION = ["submitted", "in_review", "needs_info"];
 
 /** The Report workflow of SPEC-008. */
 export const REPORT_MACHINE: Machine = {
@@ -23,6 +24,8 @@ export const REPORT_MACHINE: Machine = {
       from: ["needs_info"],
       to: "in_review",
       by: "creator",
+      // Unasked information is kept without moving the Report (ADR-021, decision 8).
+      stay: ["submitted", "in_review"],
     },
     [EVENT.reportQualified]: {
       from: IN_REVIEW,
@@ -43,6 +46,11 @@ export const REPORT_MACHINE: Machine = {
       from: IN_REVIEW,
       to: "rejected",
       by: "qualify_reports",
+    },
+    [EVENT.reportWithdrawn]: {
+      from: BEFORE_A_DECISION,
+      to: "withdrawn",
+      by: "creator",
     },
   },
 };

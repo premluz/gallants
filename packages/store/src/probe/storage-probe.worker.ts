@@ -5,6 +5,7 @@ import {
   entityId,
   makeEvent,
   ROOT,
+  reportFields,
 } from "@gallants/protocol/testing";
 import { LocalStore } from "../store.ts";
 import { openOpfsDriver, removeOpfsFile } from "../wasm-driver.ts";
@@ -53,7 +54,7 @@ function sign(count: number): SignedEvent[] {
       by: DARA,
       entity: entityId(`probe-${i}`),
       lamport: i + 1,
-      fields: { summary: `Invented probe request ${i}` },
+      fields: reportFields(`Invented probe request ${i}`),
     }),
   );
 }

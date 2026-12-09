@@ -15,8 +15,14 @@ import {
   makeEvent,
   qualified,
   ROOT,
+  reportFields,
 } from "./testing/fixtures.ts";
-import { canRead, participantsOf, scopeReaders } from "./visibility.ts";
+import {
+  canRead,
+  namesParticipants,
+  participantsOf,
+  scopeReaders,
+} from "./visibility.ts";
 
 const catoMarshal = grantRole(ROOT, CATO, "marshal", 3);
 const log = [
@@ -41,7 +47,7 @@ function post(visibility: string, by = DARA, scope = CIRCLE): SignedEvent {
     lamport: 5,
     scope,
     visibility,
-    fields: { summary: "Invented request" },
+    fields: reportFields("Invented request"),
   };
   return makeEvent(spec);
 }
@@ -81,6 +87,24 @@ describe("who reads an event (ADR-020, decision 9)", () => {
       ALDA.publicKey,
       BRAN.publicKey,
     ]);
+  });
+
+  test("joined audiences: a reader of any of them (ADR-021, decision 6)", () => {
+    const step = post("role:marshal+participants", EDDA);
+    expect(readersOf(step, new Set([BRAN.publicKey]))).toEqual([
+      ALDA.publicKey,
+      BRAN.publicKey,
+      EDDA.publicKey,
+    ]);
+    expect(readersOf(post("role:nobody+role:marshal"))).toEqual([
+      ALDA.publicKey,
+      DARA.publicKey,
+    ]);
+    expect(readersOf(post("role:nobody+role:nothing"))).toEqual([
+      DARA.publicKey,
+    ]);
+    expect(namesParticipants("role:warden+participants")).toBe(true);
+    expect(namesParticipants("role:warden")).toBe(false);
   });
 
   test("order and public reach everyone; an unknown role only the author", () => {

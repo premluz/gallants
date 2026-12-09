@@ -12,6 +12,7 @@ import {
   personaScope,
   qualified,
   ROOT,
+  reportFields,
 } from "../testing/fixtures.ts";
 import { circleEvents, seneschalGrant } from "./circleScenario.ts";
 
@@ -76,14 +77,17 @@ function reportEvents(warden: SignedEvent, forged: SignedEvent): SignedEvent[] {
     1,
     ERASED_REPORT,
     undefined,
-    {
-      summary: "Text that its author later erases",
-    },
+    reportFields("Text that its author later erases"),
   );
   return [
-    step(EVENT.reportSubmitted, DARA, 1, REPORT, undefined, {
-      summary: "An elderly neighbour needs shopping done",
-    }),
+    step(
+      EVENT.reportSubmitted,
+      DARA,
+      1,
+      REPORT,
+      undefined,
+      reportFields("An elderly neighbour needs shopping done"),
+    ),
     step(EVENT.reportReviewStarted, BRAN, 3, REPORT, warden),
     // Two decisions made at the same lamport: the lower event id wins.
     step(EVENT.reportQualified, BRAN, 4, REPORT, warden),
@@ -96,9 +100,14 @@ function reportEvents(warden: SignedEvent, forged: SignedEvent): SignedEvent[] {
       target: erased.id,
       reason: "submitted by mistake",
     }),
-    step(EVENT.reportSubmitted, DARA, 7, LATE_REPORT, undefined, {
-      summary: "A second request",
-    }),
+    step(
+      EVENT.reportSubmitted,
+      DARA,
+      7,
+      LATE_REPORT,
+      undefined,
+      reportFields("A second request"),
+    ),
     // Bran's role was revoked at lamport 6, so this is no longer authorized.
     step(EVENT.reportReviewStarted, BRAN, 8, LATE_REPORT, warden),
   ];

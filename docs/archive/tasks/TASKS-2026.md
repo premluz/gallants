@@ -140,3 +140,19 @@ Moved here by `tools/gmem.py archive`. IDs stay valid. Do not edit.
   device can show. TEST-006 itself (a second member watching data and traffic in a
   shared Circle) needs Circles (TASK-015) and is not run.
 
+### TASK-038: The craft list as events
+- status: done
+- phase: r1
+- owner: agent (Fable 5.2)
+- depends: TASK-037
+- implements: REQ-066 (the shared list), REQ-067 (the regulated mark), part of TASK-014
+- acceptance:
+  - [x] A craft set by a Seneschal in the Order's scope is reduced into the list; one set without that authority is not, in any arrival order (PROG-041)
+  - [x] A device that has never met a Keep still offers the list bundled with the build, offline (PROG-041)
+  - [x] After a sync a craft the Seneschal added can be picked, and a regulated craft shows as unconfirmed on the coat of arms (PROG-041)
+  - [x] The screens pass the WCAG 2.2 AA scan and `astryx doctor` (PROG-041)
+- evidence: PROG-041
+- note: Choices are in SPEC-003 and SPEC-007. Not built: suggesting a craft, a
+  Steward's confirmation of a regulated craft (needs TASK-015), any screen for a
+  Seneschal to edit the list.
+

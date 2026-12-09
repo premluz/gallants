@@ -364,22 +364,6 @@ automatically.
   The second device: `qr` approved (FACT-044, PROG-045); waits on Q-021, a flaw in
   ADR-019's check number, then the owner's acceptance of ADR-019.
 
-### TASK-038: The craft list as events
-- status: done
-- phase: r1
-- owner: agent (Fable 5.2)
-- depends: TASK-037
-- implements: REQ-066 (the shared list), REQ-067 (the regulated mark), part of TASK-014
-- acceptance:
-  - [x] A craft set by a Seneschal in the Order's scope is reduced into the list; one set without that authority is not, in any arrival order (PROG-041)
-  - [x] A device that has never met a Keep still offers the list bundled with the build, offline (PROG-041)
-  - [x] After a sync a craft the Seneschal added can be picked, and a regulated craft shows as unconfirmed on the coat of arms (PROG-041)
-  - [x] The screens pass the WCAG 2.2 AA scan and `astryx doctor` (PROG-041)
-- evidence: PROG-041
-- note: Choices are in SPEC-003 and SPEC-007. Not built: suggesting a craft, a
-  Steward's confirmation of a regulated craft (needs TASK-015), any screen for a
-  Seneschal to edit the list.
-
 ### TASK-039: Circles in the protocol
 - status: done
 - phase: r1
@@ -432,16 +416,17 @@ automatically.
   to the tasks that build them (FACT-047).
 
 ### TASK-043: Reports in the protocol
-- status: todo
+- status: done
 - phase: r1
-- owner: unassigned
+- owner: agent (Fable 5.2)
 - depends: TASK-039
 - implements: ADR-021 decisions 3, 6 and 8, part of TASK-016
 - acceptance:
-  - [ ] `report.submitted` carries the form as `fields`; a payload without the required fields is refused
-  - [ ] A visibility joining audiences with `+` verifies, and `canRead` admits a reader of any of them; an unknown audience admits no one
-  - [ ] `report.withdrawn` and unasked `report.info_added` follow ADR-021 decision 8, by the creator only
-  - [ ] Property tests show a Report's state is independent of event order with creator and Warden steps mixed; vectors regenerated
+  - [x] `report.submitted` carries the form as `fields`; a payload without the required fields is refused
+  - [x] A visibility joining audiences with `+` verifies, and `canRead` admits a reader of any of them; an unknown audience admits no one
+  - [x] `report.withdrawn` and unasked `report.info_added` follow ADR-021 decision 8, by the creator only
+  - [x] Property tests show a Report's state is independent of event order with creator and Warden steps mixed; vectors regenerated
+- evidence: PROG-054
 
 ### TASK-044: The Keep takes Reports in
 - status: todo

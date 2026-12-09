@@ -2,6 +2,7 @@ import { isRecord, type JsonObject } from "./canonical.ts";
 import { isCircleKind, isVisor } from "./circles/scope.ts";
 import { isHex128, isHex256 } from "./crypto.ts";
 import { isRole } from "./permissions.ts";
+import { isReportForm } from "./reports/form.ts";
 
 export const EVENT = {
   profileSet: "profile.set",
@@ -23,6 +24,7 @@ export const EVENT = {
   reportMerged: "report.merged",
   reportReferred: "report.referred",
   reportRejected: "report.rejected",
+  reportWithdrawn: "report.withdrawn",
   summonsSent: "summons.sent",
   summonsAccepted: "summons.accepted",
   summonsDeclined: "summons.declined",
@@ -37,6 +39,7 @@ type Kind =
   | "entity_id"
   | "role"
   | "text_map"
+  | "report_form"
   | "circle_kind"
   | "visor";
 type Schema = Readonly<Record<string, Kind>>;
@@ -49,6 +52,7 @@ const CHECKS: Readonly<Record<Kind, (value: unknown) => boolean>> = {
   role: isRole,
   circle_kind: isCircleKind,
   visor: isVisor,
+  report_form: isReportForm,
   text_map: (value) =>
     isRecord(value) &&
     Object.values(value).every((item) => typeof item === "string"),
@@ -69,7 +73,7 @@ const SCHEMAS: Readonly<Record<string, Schema>> = {
   [EVENT.membershipLeft]: {},
   [EVENT.membershipRemoved]: { member: "key" },
   [EVENT.vouchGiven]: { member: "key" },
-  [EVENT.reportSubmitted]: { summary: "text" },
+  [EVENT.reportSubmitted]: { fields: "report_form" },
   [EVENT.reportReviewStarted]: {},
   [EVENT.reportInfoRequested]: { question: "text" },
   [EVENT.reportInfoAdded]: { info: "text" },
@@ -77,6 +81,7 @@ const SCHEMAS: Readonly<Record<string, Schema>> = {
   [EVENT.reportMerged]: { into: "entity_id" },
   [EVENT.reportReferred]: { to: "text" },
   [EVENT.reportRejected]: { reason: "text" },
+  [EVENT.reportWithdrawn]: {},
   [EVENT.summonsSent]: { call: "entity_id", gallant: "key" },
   [EVENT.summonsAccepted]: {},
   [EVENT.summonsDeclined]: {},

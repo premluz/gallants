@@ -6,6 +6,7 @@ import {
   EDDA,
   entityId,
   makeEvent,
+  reportFields,
 } from "@gallants/protocol/testing";
 import { openMemoryDriver } from "@gallants/store/wasm";
 import { describe, expect, test } from "vitest";
@@ -77,7 +78,7 @@ describe("TASK-040: the Keep holds Circles (ADR-020)", () => {
       entity: entityId("elsewhere"),
       lamport: 1,
       scope: `circle:${ALDA.publicKey}`,
-      fields: { summary: "Invented request elsewhere" },
+      fields: reportFields("Invented request elsewhere"),
     });
     expect(await statuses(keep, [elsewhere])).toEqual(["unrecognized"]);
   });

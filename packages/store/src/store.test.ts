@@ -6,6 +6,7 @@ import {
   makeEvent,
   namedMember,
   ROOT,
+  reportFields,
 } from "@gallants/protocol/testing";
 import { expect, test } from "vitest";
 import { BACKOFF, backoffMs } from "./outbox.ts";
@@ -22,7 +23,7 @@ const request = makeEvent({
   by: DARA,
   entity: entityId("store-unit"),
   lamport: 1,
-  fields: { summary: "Invented request" },
+  fields: reportFields("Invented request"),
 });
 
 test("backoff doubles from the first delay and stops at the cap", () => {
@@ -146,7 +147,7 @@ test("the head of a scope gives the next clock value and the author's latest eve
     by: DARA,
     entity: entityId("store-unit"),
     lamport: 7,
-    fields: { summary: "Invented request, later" },
+    fields: reportFields("Invented request, later"),
   });
   store.record(later);
   expect(store.head(CIRCLE, EVENT.reportSubmitted, DARA.publicKey)).toEqual({

@@ -26,7 +26,9 @@ export type Verdict =
 const HEADER_FIELDS = 12;
 const EVENT_FIELDS = 4;
 const SCOPE = /^(order|persona:[0-9a-f]{64}|circle:[0-9a-f]{64})$/;
-const VISIBILITY = /^(public|order|circle|participants|role:[a-z_]+)$/;
+// One audience, or several joined by `+` (ADR-021, decision 6).
+const AUDIENCE = "(public|order|circle|participants|role:[a-z_]+)";
+const VISIBILITY = new RegExp(`^${AUDIENCE}(\\+${AUDIENCE})*$`);
 const TYPE = /^[a-z_]+(\.[a-z_]+)+$/;
 
 function isCount(value: unknown): value is number {

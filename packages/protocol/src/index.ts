@@ -120,6 +120,15 @@ export { reduceCircle, reduceEvents, type ScopeState } from "./reduce.ts";
 export { VOUCHES_FOR_GALLANT } from "./reducers/authority.ts";
 export { personaScopeOf } from "./reducers/profile.ts";
 export { ORDER_SCOPE, type SkillState } from "./reducers/skills.ts";
+export {
+  isReportForm,
+  REPORT_OPTIONAL,
+  REPORT_REQUIRED,
+  REPORT_SUBJECTS,
+  REPORT_TIMES,
+  type ReportField,
+  type ReportForm,
+} from "./reports/form.ts";
 export { EVENT, isKnownType } from "./schemas.ts";
 export {
   parseEvent,
@@ -129,6 +138,7 @@ export {
 } from "./verify.ts";
 export {
   canRead,
+  namesParticipants,
   participantsOf,
   type Readers,
   scopeReaders,

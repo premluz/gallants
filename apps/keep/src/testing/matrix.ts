@@ -20,6 +20,7 @@ import {
   entityId,
   makeEvent,
   ROOT,
+  reportFields,
 } from "@gallants/protocol/testing";
 
 const SETUP_LAMPORT = 3;
@@ -92,7 +93,7 @@ export function probe(visibility: string): SignedEvent {
     entity: entityId(`probe-${visibility}`),
     lamport: CELL_LAMPORT,
     visibility,
-    fields: { summary: "Invented probe" },
+    fields: reportFields("Invented probe"),
   });
 }
 
@@ -121,7 +122,7 @@ export const CELLS: Partial<Record<Action, Cell>> = {
       by: h.keys,
       entity: entityId(label(h, "report")),
       lamport: CELL_LAMPORT,
-      fields: { summary: "Invented request" },
+      fields: reportFields("Invented request"),
     }),
   ],
   vouch: (h) => [cited(h, EVENT.vouchGiven, { member: DARA.publicKey })],
@@ -131,7 +132,7 @@ export const CELLS: Partial<Record<Action, Cell>> = {
       by: DARA,
       entity: entityId(label(h, EVENT.reportReviewStarted)),
       lamport: CELL_LAMPORT,
-      fields: { summary: "Invented request" },
+      fields: reportFields("Invented request"),
     });
     return [report, cited(h, EVENT.reportReviewStarted, {})];
   },

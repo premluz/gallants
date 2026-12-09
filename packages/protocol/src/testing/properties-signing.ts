@@ -4,7 +4,14 @@ import type { SignedEvent } from "../envelope.ts";
 import { withoutPayload } from "../redaction.ts";
 import { verifyEvent } from "../verify.ts";
 import { anyEvent } from "./arbitraries.ts";
-import { ALDA, CIRCLE, entityId, makeEvent, ROOT } from "./fixtures.ts";
+import {
+  ALDA,
+  CIRCLE,
+  entityId,
+  makeEvent,
+  ROOT,
+  reportFields,
+} from "./fixtures.ts";
 
 /**
  * TEST-001 and TEST-002 as plain functions that throw on the first failure, so Vitest
@@ -114,7 +121,7 @@ export function malformedEventsRejected(): number {
     by: ALDA,
     entity: entityId("r"),
     lamport: 1,
-    fields: { summary: "A neighbour needs a lift" },
+    fields: reportFields("A neighbour needs a lift"),
   });
   const { sig: _sig, ...unsigned } = event;
   const { lamport: _lamport, ...shortHeader } = event.header;

@@ -5,7 +5,13 @@ import type { Authority } from "./authority.ts";
 /** Who may take a step: holders of a role action, the entity's creator, or the persona it names. */
 export type Actor = Action | "anyone" | "creator" | "subject";
 
-export type Step = { from: readonly string[]; to: string; by: Actor };
+export type Step = {
+  from: readonly string[];
+  to: string;
+  by: Actor;
+  /** States where the step is accepted and changes nothing. */
+  stay?: readonly string[];
+};
 
 /** `from: []` marks the step that creates the entity. */
 export type Machine = {
@@ -67,7 +73,7 @@ export function runMachine(
       });
     } else if (state !== undefined && step.from.includes(state.status)) {
       state.status = step.to;
-    } else {
+    } else if (state === undefined || !step.stay?.includes(state.status)) {
       skip(event, "superseded");
     }
   }

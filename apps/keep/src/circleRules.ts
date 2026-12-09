@@ -7,6 +7,7 @@ import {
   EVENT,
   foundingKeyOf,
   type Hex,
+  namesParticipants,
   ORDER_SCOPE,
   parseEvent,
   participantsOf,
@@ -112,7 +113,7 @@ export class CircleRules {
     const named = new Map<string, ReadonlySet<string>>();
     const participants = async (event: SignedEvent) => {
       const { entity, visibility } = event.header;
-      if (visibility !== "participants") return new Set<string>();
+      if (!namesParticipants(visibility)) return new Set<string>();
       const known = named.get(entity);
       if (known !== undefined) return known;
       // Redactions come along, so a withdrawn payload names no one.

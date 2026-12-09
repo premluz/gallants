@@ -76,7 +76,7 @@
   },
   "event": {
     "secret_key": "0505050505050505050505050505050505050505050505050505050505050505",
-    "canonical_header": "{\"auth\":null,\"author\":\"6e7a1cdd29b0b78fd13af4c5598feff4ef2a97166e3ca6f2e4fbfccd80505bf1\",\"created_at\":0,\"entity\":\"fdbf9ef586fc384827cd243aab7bcc30\",\"lamport\":1,\"parents\":[],\"payload_enc\":\"none\",\"payload_hash\":\"6b3579af165f5ca9d069cd1bce96ab1fdf957c9ca056a9fdc537e9de2372a003\",\"scope\":\"circle:8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"type\":\"report.submitted\",\"v\":1,\"visibility\":\"circle\"}",
+    "canonical_header": "{\"auth\":null,\"author\":\"6e7a1cdd29b0b78fd13af4c5598feff4ef2a97166e3ca6f2e4fbfccd80505bf1\",\"created_at\":0,\"entity\":\"fdbf9ef586fc384827cd243aab7bcc30\",\"lamport\":1,\"parents\":[],\"payload_enc\":\"none\",\"payload_hash\":\"f800c19125b950cad3071db1d2d1e9f874dc91514f7f02c5aae77f84415842c4\",\"scope\":\"circle:8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"type\":\"report.submitted\",\"v\":1,\"visibility\":\"circle\"}",
     "signed": {
       "header": {
         "v": 1,
@@ -89,14 +89,22 @@
         "parents": [],
         "created_at": 0,
         "visibility": "circle",
-        "payload_hash": "6b3579af165f5ca9d069cd1bce96ab1fdf957c9ca056a9fdc537e9de2372a003",
+        "payload_hash": "f800c19125b950cad3071db1d2d1e9f874dc91514f7f02c5aae77f84415842c4",
         "payload_enc": "none"
       },
-      "id": "b5c2569d055ebd4cc5a8639b1431733a4be5a3b49d270c7871ad7feac8dc7177",
-      "sig": "0271e77cab52f4572cb07169d1d2f649e02c928a28d249de701443bbcb831b5b0a4a2b69ae022e7d23233eb2604663a6ac7b0a4c6a202b590a15c95cc7b7c80e",
+      "id": "c538962817d57e0537db129e542cd1725e801f980f7bdbade5a9ec7edb1f7be4",
+      "sig": "e1ab7210ae54ffdcd3674236435db084d44a4239a47e459461ec7ad951515c9ef9108f845519448e67f54ff7b9dab7e48ea0394ad500e0318f22e9b94105770f",
       "payload": {
-        "summary": "A neighbour needs a lift to the clinic",
-        "salt": "382aa5f8d068741d13cfdbd4c122b327"
+        "fields": {
+          "subject": "other",
+          "craft": "shopping",
+          "description": "A neighbour needs a lift to the clinic",
+          "place": "4 Invented Lane, Mill End",
+          "cell": "u3h4g",
+          "when": "now",
+          "contact": "An invented neighbour, by the green door"
+        },
+        "salt": "23d26019d0288af18f8acb3ae8e31683"
       }
     },
     "redacted": {
@@ -111,11 +119,11 @@
         "parents": [],
         "created_at": 0,
         "visibility": "circle",
-        "payload_hash": "6b3579af165f5ca9d069cd1bce96ab1fdf957c9ca056a9fdc537e9de2372a003",
+        "payload_hash": "f800c19125b950cad3071db1d2d1e9f874dc91514f7f02c5aae77f84415842c4",
         "payload_enc": "none"
       },
-      "id": "b5c2569d055ebd4cc5a8639b1431733a4be5a3b49d270c7871ad7feac8dc7177",
-      "sig": "0271e77cab52f4572cb07169d1d2f649e02c928a28d249de701443bbcb831b5b0a4a2b69ae022e7d23233eb2604663a6ac7b0a4c6a202b590a15c95cc7b7c80e",
+      "id": "c538962817d57e0537db129e542cd1725e801f980f7bdbade5a9ec7edb1f7be4",
+      "sig": "e1ab7210ae54ffdcd3674236435db084d44a4239a47e459461ec7ad951515c9ef9108f845519448e67f54ff7b9dab7e48ea0394ad500e0318f22e9b94105770f",
       "payload": null
     },
     "rejected": [
@@ -132,14 +140,22 @@
             "parents": [],
             "created_at": 0,
             "visibility": "circle",
-            "payload_hash": "6b3579af165f5ca9d069cd1bce96ab1fdf957c9ca056a9fdc537e9de2372a003",
+            "payload_hash": "f800c19125b950cad3071db1d2d1e9f874dc91514f7f02c5aae77f84415842c4",
             "payload_enc": "none"
           },
-          "id": "b5c2569d055ebd4cc5a8639b1431733a4be5a3b49d270c7871ad7feac8dc7177",
-          "sig": "0271e77cab52f4572cb07169d1d2f649e02c928a28d249de701443bbcb831b5b0a4a2b69ae022e7d23233eb2604663a6ac7b0a4c6a202b590a15c95cc7b7c80e",
+          "id": "c538962817d57e0537db129e542cd1725e801f980f7bdbade5a9ec7edb1f7be4",
+          "sig": "e1ab7210ae54ffdcd3674236435db084d44a4239a47e459461ec7ad951515c9ef9108f845519448e67f54ff7b9dab7e48ea0394ad500e0318f22e9b94105770f",
           "payload": {
-            "summary": "A neighbour needs a lift to the clinic",
-            "salt": "382aa5f8d068741d13cfdbd4c122b327"
+            "fields": {
+              "subject": "other",
+              "craft": "shopping",
+              "description": "A neighbour needs a lift to the clinic",
+              "place": "4 Invented Lane, Mill End",
+              "cell": "u3h4g",
+              "when": "now",
+              "contact": "An invented neighbour, by the green door"
+            },
+            "salt": "23d26019d0288af18f8acb3ae8e31683"
           }
         },
         "verdict": {
@@ -160,14 +176,22 @@
             "parents": [],
             "created_at": 0,
             "visibility": "circle",
-            "payload_hash": "6b3579af165f5ca9d069cd1bce96ab1fdf957c9ca056a9fdc537e9de2372a003",
+            "payload_hash": "f800c19125b950cad3071db1d2d1e9f874dc91514f7f02c5aae77f84415842c4",
             "payload_enc": "none"
           },
-          "id": "b5c2569d055ebd4cc5a8639b1431733a4be5a3b49d270c7871ad7feac8dc7177",
-          "sig": "1271e77cab52f4572cb07169d1d2f649e02c928a28d249de701443bbcb831b5b0a4a2b69ae022e7d23233eb2604663a6ac7b0a4c6a202b590a15c95cc7b7c80e",
+          "id": "c538962817d57e0537db129e542cd1725e801f980f7bdbade5a9ec7edb1f7be4",
+          "sig": "01ab7210ae54ffdcd3674236435db084d44a4239a47e459461ec7ad951515c9ef9108f845519448e67f54ff7b9dab7e48ea0394ad500e0318f22e9b94105770f",
           "payload": {
-            "summary": "A neighbour needs a lift to the clinic",
-            "salt": "382aa5f8d068741d13cfdbd4c122b327"
+            "fields": {
+              "subject": "other",
+              "craft": "shopping",
+              "description": "A neighbour needs a lift to the clinic",
+              "place": "4 Invented Lane, Mill End",
+              "cell": "u3h4g",
+              "when": "now",
+              "contact": "An invented neighbour, by the green door"
+            },
+            "salt": "23d26019d0288af18f8acb3ae8e31683"
           }
         },
         "verdict": {
@@ -188,14 +212,23 @@
             "parents": [],
             "created_at": 0,
             "visibility": "circle",
-            "payload_hash": "6b3579af165f5ca9d069cd1bce96ab1fdf957c9ca056a9fdc537e9de2372a003",
+            "payload_hash": "f800c19125b950cad3071db1d2d1e9f874dc91514f7f02c5aae77f84415842c4",
             "payload_enc": "none"
           },
-          "id": "b5c2569d055ebd4cc5a8639b1431733a4be5a3b49d270c7871ad7feac8dc7177",
-          "sig": "0271e77cab52f4572cb07169d1d2f649e02c928a28d249de701443bbcb831b5b0a4a2b69ae022e7d23233eb2604663a6ac7b0a4c6a202b590a15c95cc7b7c80e",
+          "id": "c538962817d57e0537db129e542cd1725e801f980f7bdbade5a9ec7edb1f7be4",
+          "sig": "e1ab7210ae54ffdcd3674236435db084d44a4239a47e459461ec7ad951515c9ef9108f845519448e67f54ff7b9dab7e48ea0394ad500e0318f22e9b94105770f",
           "payload": {
-            "summary": "Something else",
-            "salt": "382aa5f8d068741d13cfdbd4c122b327"
+            "fields": {
+              "subject": "other",
+              "craft": "shopping",
+              "description": "A neighbour needs a lift to the clinic",
+              "place": "4 Invented Lane, Mill End",
+              "cell": "u3h4g",
+              "when": "now",
+              "contact": "An invented neighbour, by the green door"
+            },
+            "salt": "23d26019d0288af18f8acb3ae8e31683",
+            "note": "Something else"
           }
         },
         "verdict": {
@@ -216,13 +249,13 @@
             "parents": [],
             "created_at": 0,
             "visibility": "circle",
-            "payload_hash": "6b3579af165f5ca9d069cd1bce96ab1fdf957c9ca056a9fdc537e9de2372a003",
+            "payload_hash": "f800c19125b950cad3071db1d2d1e9f874dc91514f7f02c5aae77f84415842c4",
             "payload_enc": "none"
           },
-          "id": "b5c2569d055ebd4cc5a8639b1431733a4be5a3b49d270c7871ad7feac8dc7177",
-          "sig": "0271e77cab52f4572cb07169d1d2f649e02c928a28d249de701443bbcb831b5b0a4a2b69ae022e7d23233eb2604663a6ac7b0a4c6a202b590a15c95cc7b7c80e",
+          "id": "c538962817d57e0537db129e542cd1725e801f980f7bdbade5a9ec7edb1f7be4",
+          "sig": "e1ab7210ae54ffdcd3674236435db084d44a4239a47e459461ec7ad951515c9ef9108f845519448e67f54ff7b9dab7e48ea0394ad500e0318f22e9b94105770f",
           "payload": {
-            "salt": "382aa5f8d068741d13cfdbd4c122b327"
+            "salt": "23d26019d0288af18f8acb3ae8e31683"
           }
         },
         "verdict": {
@@ -495,14 +528,22 @@
           "parents": [],
           "created_at": 0,
           "visibility": "circle",
-          "payload_hash": "64a68ccd8c5cc182e7d254535617f9bd4289f22df2fa5a66255b2f9f04e723a5",
+          "payload_hash": "e68c08d1aa11de5db4a00b6c92656e6d0db39cd9006d7cd2a38e8c39fe45ebd8",
           "payload_enc": "none"
         },
-        "id": "b3b3100320dd6ff59a91f9ef82591e35634752f77273b9e48046ddc380b4e957",
-        "sig": "bc0f40c86f573d0d9cdf8abdb5b09f250d9d6ba5160b8b80e776493f1e9c35cbdfad64008dd3a42ce4245e855ede8362585b04d1024431aa0e0d4e21a67da40b",
+        "id": "5ae7021c219f38fac03f7d5c1ad2da9ad69d794229ddbea20fd63aef9e91bfeb",
+        "sig": "cf2e8f7d7adafe4f3884d25a3f1b7f2bd2e33bcda44face51473c4f4b86bdee28dbf7b98733f205ec67c742f01582cf75a604d6103d36b68c1c6f22709cafa08",
         "payload": {
-          "summary": "An elderly neighbour needs shopping done",
-          "salt": "2952914232afde0891b669b58a02aced"
+          "fields": {
+            "subject": "other",
+            "craft": "shopping",
+            "description": "An elderly neighbour needs shopping done",
+            "place": "4 Invented Lane, Mill End",
+            "cell": "u3h4g",
+            "when": "now",
+            "contact": "An invented neighbour, by the green door"
+          },
+          "salt": "a5ffc76f426073754a47fed5b3383794"
         }
       },
       {
@@ -602,14 +643,22 @@
           "parents": [],
           "created_at": 0,
           "visibility": "circle",
-          "payload_hash": "3cc049741361a546c0f87c8a05ef7414b5f88840b3bd43aeb58c4a28a21b080b",
+          "payload_hash": "4a8ff7b261e61b3179e27af5e143c7617f36510de8c5bda06612cf283cbc7c2a",
           "payload_enc": "none"
         },
-        "id": "ed95265370523e33dd2978406e39ad9d1f46a3e6476784f3e0cb8ae5d59b628d",
-        "sig": "8963500d09028c15f558d8e23799b12f5f9dd05fadda11ae00a272587fa5eef559a3a1c61bfabb1048fd4ff3e654e2d5df85a967a1158bf96b86c65c2cb65a00",
+        "id": "c7514414a38903289a5fa808b741c909d0baad09f281d22da86fd27c97782be2",
+        "sig": "89e44d50daa5a206e2e6ec328964ad7f471729ffebf9060eb635cefc52b2dcf971af9d067ceaaf213219b28dcecb29792e04c10b6fa91e4ed3a51caee9a97f09",
         "payload": {
-          "summary": "Text that its author later erases",
-          "salt": "f63ee6d29bd0d5cddf428c7736c2a4e2"
+          "fields": {
+            "subject": "other",
+            "craft": "shopping",
+            "description": "Text that its author later erases",
+            "place": "4 Invented Lane, Mill End",
+            "cell": "u3h4g",
+            "when": "now",
+            "contact": "An invented neighbour, by the green door"
+          },
+          "salt": "2c52ef3e27fdec03e3249bb08a232fe2"
         }
       },
       {
@@ -624,15 +673,15 @@
           "parents": [],
           "created_at": 0,
           "visibility": "circle",
-          "payload_hash": "05cfd53b0911ff39765a8da41c02bb8ac3c448ce4bf0d3b2f43fbe2f94d1a18a",
+          "payload_hash": "579cb9d45d367597d95a540a35338bb918eec552a6f9aecb7d00fa4352d3798d",
           "payload_enc": "none"
         },
-        "id": "75427d213c784245f348bebd2b012254d614342ad1257f55aa894822e2a46095",
-        "sig": "f6cd758429ec1f53e0c9d127e45584f6e66a5e25b470c2b605cc66989a2adb681fe5bbc61d2af31c72e9512ae9794d4e772c5dd675e9d5de3167792ac8b4ea08",
+        "id": "64ef6cd21bf434b6651c20380e009ec0a9984074a54ce8d92f308878c47840c2",
+        "sig": "0bf3f9e3bed508d6b52365f4bc87cf523b58aa94f8ecaaa856472684dcca732527cfa813217e2529fc696d801e44c45711dd226f0f9a96eae3a0b87532122600",
         "payload": {
-          "target": "ed95265370523e33dd2978406e39ad9d1f46a3e6476784f3e0cb8ae5d59b628d",
+          "target": "c7514414a38903289a5fa808b741c909d0baad09f281d22da86fd27c97782be2",
           "reason": "submitted by mistake",
-          "salt": "68dc208c718bf3a82df1abfa83b763e2"
+          "salt": "1ab3496255bd42b6bfda0388260f8c41"
         }
       },
       {
@@ -647,14 +696,22 @@
           "parents": [],
           "created_at": 0,
           "visibility": "circle",
-          "payload_hash": "5f9e63e69264c63c4ab06edec3f75a689dd10a2fe05015993a0397c4405e7294",
+          "payload_hash": "fe0dd632e0b09589ba54a693c6ca3c416b973d3b7c0679a95c03c37966a2ecb9",
           "payload_enc": "none"
         },
-        "id": "d89a3f79e7891c815123945274b02d72b95c20a8a0b49152d9dfaceb9a9cda33",
-        "sig": "b88d714726cbcd8c65e0da5a356503da0872c515662af2c409d8579ccc40bab1923670d1778888f3812441ff7ff92d45ca5a1aea56b212b31f229c002f0f9c06",
+        "id": "24b907f96ae402e30cc1ff3e19155a645ea7fa8b18d3f946c010f4b3ff07a2d6",
+        "sig": "a081bc3d8e2682b4ce9bd04734fd7509bbf76c2dcc6306bdc92c854fbe57408f6b494ac3fc97a79245758ffa8e8e5ce5e4371fe5477ead76170016db558de502",
         "payload": {
-          "summary": "A second request",
-          "salt": "9fcba23ff5dc001868990f5c7f46a0ab"
+          "fields": {
+            "subject": "other",
+            "craft": "shopping",
+            "description": "A second request",
+            "place": "4 Invented Lane, Mill End",
+            "cell": "u3h4g",
+            "when": "now",
+            "contact": "An invented neighbour, by the green door"
+          },
+          "salt": "60ab800caa76a90923c6b09e68483b29"
         }
       },
       {

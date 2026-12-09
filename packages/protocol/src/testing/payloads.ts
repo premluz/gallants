@@ -4,6 +4,7 @@ import { CIRCLE_KINDS, VISORS } from "../circles/scope.ts";
 import type { KeyPair } from "../crypto.ts";
 import { ROLES } from "../permissions.ts";
 import { EVENT } from "../schemas.ts";
+import { reportFields } from "./fixtures.ts";
 
 type Payloads = Readonly<Record<string, fc.Arbitrary<JsonObject>>>;
 
@@ -34,7 +35,9 @@ function payloads(
       role: fc.constantFrom(...WORKING_ROLES, ...WORKING_ROLES, ...ROLES),
     }),
     [EVENT.roleRevoked]: none,
-    [EVENT.reportSubmitted]: fc.record({ summary: text }),
+    [EVENT.reportSubmitted]: text.map((words) =>
+      reportFields(`Invented ${words}`),
+    ),
     [EVENT.reportReviewStarted]: none,
     [EVENT.reportInfoRequested]: fc.record({ question: text }),
     [EVENT.reportInfoAdded]: fc.record({ info: text }),
@@ -42,6 +45,7 @@ function payloads(
     [EVENT.reportMerged]: fc.record({ into: entity }),
     [EVENT.reportReferred]: fc.record({ to: text }),
     [EVENT.reportRejected]: fc.record({ reason: text }),
+    [EVENT.reportWithdrawn]: none,
     [EVENT.summonsSent]: fc.record({
       call: entity,
       gallant: person.map((key) => key.publicKey),

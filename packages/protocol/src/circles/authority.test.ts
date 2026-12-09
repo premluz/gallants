@@ -16,6 +16,7 @@ import {
   namedMember,
   qualified,
   ROOT,
+  reportFields,
 } from "../testing/fixtures.ts";
 
 const steward = grantRole(ROOT, ALDA, "steward", 1);
@@ -38,7 +39,7 @@ function review(by: typeof DARA, warden: SignedEvent, lamport: number) {
       by: author,
       entity,
       lamport: at,
-      fields: type === EVENT.reportSubmitted ? { summary: "" } : {},
+      fields: type === EVENT.reportSubmitted ? reportFields("Invented") : {},
       ...(auth === undefined ? {} : { auth }),
     });
   return [

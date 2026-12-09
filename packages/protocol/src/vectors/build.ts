@@ -6,7 +6,13 @@ import { derivePersonaKeys, sha256Hex } from "../crypto.ts";
 import { withoutPayload } from "../redaction.ts";
 import { reduceEvents } from "../reduce.ts";
 import { EVENT } from "../schemas.ts";
-import { DARA, entityId, makeEvent, ROOT } from "../testing/fixtures.ts";
+import {
+  DARA,
+  entityId,
+  makeEvent,
+  ROOT,
+  reportFields,
+} from "../testing/fixtures.ts";
 import { verifyEvent } from "../verify.ts";
 import { scenarioEvents } from "./scenario.ts";
 
@@ -70,7 +76,7 @@ function eventVectors(): Json {
     by: DARA,
     entity: entityId("vector-report"),
     lamport: 1,
-    fields: { summary: "A neighbour needs a lift to the clinic" },
+    fields: reportFields("A neighbour needs a lift to the clinic"),
   });
   const tampered = [
     { ...event, header: { ...event.header, lamport: 2 } },
@@ -78,7 +84,7 @@ function eventVectors(): Json {
       ...event,
       sig: `${event.sig.startsWith("0") ? "1" : "0"}${event.sig.slice(1)}`,
     },
-    { ...event, payload: { ...event.payload, summary: "Something else" } },
+    { ...event, payload: { ...event.payload, note: "Something else" } },
     { ...event, payload: { salt: event.payload?.salt ?? null } },
   ];
   return {

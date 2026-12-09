@@ -5,7 +5,16 @@ import type { KeyPair } from "../crypto.ts";
 import { createEvent, type SignedEvent } from "../envelope.ts";
 import { EVENT } from "../schemas.ts";
 import { entityForStep, scopeForStep, startingFacts } from "./circleSteps.ts";
-import { ALDA, BRAN, CATO, DARA, entityId, PEOPLE, ROOT } from "./fixtures.ts";
+import {
+  ALDA,
+  BRAN,
+  CATO,
+  DARA,
+  entityId,
+  PEOPLE,
+  ROOT,
+  reportFields,
+} from "./fixtures.ts";
 import { payloadFor, payloadTypes } from "./payloads.ts";
 
 const SALT_BYTES = 16;
@@ -35,6 +44,8 @@ const COMMON_TYPES = [
   EVENT.reportQualified,
   EVENT.reportQualified,
   EVENT.reportRejected,
+  EVENT.reportInfoAdded,
+  EVENT.reportWithdrawn,
   EVENT.roleRevoked,
   EVENT.summonsSent,
   EVENT.summonsAccepted,
@@ -163,8 +174,9 @@ const founding = fc.tuple(
   grantOf("steward", ROOT, ALDA),
   grantOf("warden", ALDA, BRAN),
   grantOf("marshal", ALDA, CATO),
-  forced(EVENT.reportSubmitted, DARA, { summary: "" }),
+  forced(EVENT.reportSubmitted, DARA, reportFields("Invented")),
   forced(EVENT.reportReviewStarted, BRAN, {}),
+  forced(EVENT.reportWithdrawn, DARA, {}),
   forced(EVENT.summonsSent, CATO, {
     call: entityId("call"),
     gallant: ALDA.publicKey,
