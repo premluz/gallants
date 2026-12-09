@@ -14,32 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-038 (2026-12-07) TASK-035: editing the coat of arms
-
-Tasks: TASK-035, TASK-014 (started). Agent: Fable 5.2.
-
-Done: "Edit coat of arms" opens an editor for the alias, the area and the crafts: a
-level per craft, a remove button, and a searchable "Add a craft" grouped as in SPEC-007.
-Saving writes one `profile.set` event with only the changed fields, at the next clock
-value of the scope, and syncs. The store gained `head` (the next clock value and the
-author's latest event of a type) and the worker a call for it; the store's queries moved
-to their own file. The craft list is now twelve crafts in six groups, still a stand-in.
-Encoding rules are in SPEC-007.
-
-Verified: `pnpm run check` passes (51 files, 178 tests): the field diff (only changes,
-an empty level for a craft given up, nothing for no change, no crafts refused); the
-account service (the edit is valid, clock value 2, same entity, parent named, and a
-repeat writes nothing); the store's `head`. Evidence run on the production build in
-Chromium, network off: First aid added as Expert, Carpentry removed, the area changed
-to Fenwick Cross, all still so after a reload; axe finds no WCAG 2.2 AA violations in
-the editor; with the network back the device is up to date, and a second browser
-profile restored from the phrase shows the alias and "First aid: Expert" after its sync.
-`astryx doctor` passes on source and build.
-
-Not done: no person has looked at the editor. Firefox, Safari and phones were not run
-for the screens. An area outside the short place list cannot be chosen. Two devices
-editing the same craft offline are merged by clock value and event id, untested here.
-
 ## PROG-039 (2026-12-07) TASK-036: availability on the coat of arms
 
 Tasks: TASK-036, TASK-014. Agent: Fable 5.2.
@@ -343,3 +317,21 @@ bundle checks pass on each.
 Not done: roster search (REQ-072) was looked at as the next TASK-014 slice and found
 blocked: a member's profile never reaches other members, and no profile field holds a
 language. Raised as Q-026.
+
+## PROG-053 (2026-12-09) ADR-021 proposed: Report intake
+
+Tasks: TASK-016 (not started). Agent: Fable 5.2.
+
+Wrote ADR-021 as a proposal answering Q-025 and Q-023: a Report is one event in the
+Chapter's scope holding the form's fields; a Visitor signs with a one-use report key
+carried in the status link; state-changing steps are readable by Wardens and the
+creator; the Keep gates admission with a hashcash stamp, rate limits and a Charter
+switch.
+
+Verified: `python3 tools/gmem.py closeout` reports 0 errors. Read against the code it
+changes: `REPORT_MACHINE`, `canRead`, the visibility pattern in `verify.ts`, the Keep's
+`scopesFor`, `pull` and sessions. Nothing was built or measured.
+
+Not done: the stamp's difficulty and the rate limits have no measured values; overlap
+between Chapters (REQ-114) and moving a Report between scopes are left to TASK-017;
+Q-024 and Q-026 are untouched. The owner has not accepted the ADR.

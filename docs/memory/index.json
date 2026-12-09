@@ -59,7 +59,7 @@
     "DOC-003"
    ],
    "summary": "The next concrete action for whoever picks up the work, and what the last session left unfinished.",
-   "sha256": "90090af20b106dc47a2e525cc2f56cda97ba2acbbbbe74bb508423c8c441ce82",
+   "sha256": "fb20cca59904d76b6307905c64ab90b8f9bb706cd7ad19ad0a2ef96ed10a9ce6",
    "defines": [
     "DOC-005"
    ]
@@ -81,10 +81,9 @@
     "DOC-008"
    ],
    "summary": "Append-only log of what was done and what was verified. Newest last. Older entries are archived automatically.",
-   "sha256": "fe27095435fa0f7390098ae2763ace6bba9cdcd40909e20293853ec8b654891b",
+   "sha256": "feacaff84e7a032361119674cb9f1593c05046e2e8f9e359c5bc33b280a96b62",
    "defines": [
     "DOC-004",
-    "PROG-038",
     "PROG-039",
     "PROG-040",
     "PROG-041",
@@ -98,7 +97,8 @@
     "PROG-049",
     "PROG-050",
     "PROG-051",
-    "PROG-052"
+    "PROG-052",
+    "PROG-053"
    ]
   },
   {
@@ -122,7 +122,7 @@
     "SPEC-001"
    ],
    "summary": "Where Gallants is right now: phase, what exists, what is decided, what was accepted before the gate, risks and where to look next.",
-   "sha256": "82444d60eace3d9e047bac0d156130123e411b78e456cb42ce76c0cd6fba6303",
+   "sha256": "127279041497acf226c6470f444361767f6da572a31b52bea6cbcb61b2179b10",
    "defines": [
     "DOC-002"
    ]
@@ -170,7 +170,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "107e7642e0723806191c23c021051d015822eed93228d00e03f76e9c2cf747e1",
+   "sha256": "38b82ce5e431aa168782629288100c0723e38f60cfb87fa39aa02a958836cdf2",
    "defines": [
     "DOC-003",
     "TASK-001",
@@ -773,6 +773,56 @@
    ]
   },
   {
+   "path": "docs/adr/ADR-021-report-intake.md",
+   "id": "ADR-021",
+   "title": "ADR-021: Report intake",
+   "type": "adr",
+   "status": "proposed",
+   "owner": "architect",
+   "date": "2026-12-09",
+   "updated": "",
+   "tags": [
+    "area/intake",
+    "area/security",
+    "area/privacy",
+    "area/data-model",
+    "phase/r1"
+   ],
+   "related": [
+    "ADR-002",
+    "ADR-011",
+    "ADR-013",
+    "ADR-016",
+    "ADR-020",
+    "SPEC-003",
+    "SPEC-008",
+    "SPEC-013",
+    "REQ-037",
+    "REQ-040",
+    "REQ-043",
+    "REQ-075",
+    "REQ-076",
+    "REQ-077",
+    "REQ-079",
+    "REQ-080",
+    "REQ-081",
+    "REQ-083",
+    "REQ-084",
+    "REQ-114",
+    "TASK-016",
+    "TASK-017",
+    "TASK-024",
+    "Q-023",
+    "Q-024",
+    "Q-025"
+   ],
+   "summary": "A Report is one event in the Chapter's scope; a Visitor signs with a report key carried in the status link; the Keep admits by hashcash stamp, rate limits and a Charter switch.",
+   "sha256": "36ee09b99509e10811757d1c7ce4afd5021cc8d263c0bdb73532eaf1ae974ba5",
+   "defines": [
+    "ADR-021"
+   ]
+  },
+  {
    "path": "docs/archive/README.md",
    "id": "DOC-014",
    "title": "Archive",
@@ -828,7 +878,7 @@
    ],
    "related": [],
    "summary": "Archived progress for 2026-12. Not loaded by default; search with --include-archive.",
-   "sha256": "4d60bef7db9d3f81ea760c06e7b07d7d5d705ff2ef58ff089f0637173897de24",
+   "sha256": "a3b15ff8b7a04b5e39a33f9c74e96efbcf5b9a150897f4fb35088850476754fc",
    "defines": [
     "PROG-001",
     "PROG-002",
@@ -866,7 +916,8 @@
     "PROG-034",
     "PROG-035",
     "PROG-036",
-    "PROG-037"
+    "PROG-037",
+    "PROG-038"
    ]
   },
   {
@@ -1122,7 +1173,7 @@
     "DOC-002"
    ],
    "summary": "Open questions for the owner, each with the default agents take until it is answered.",
-   "sha256": "9d98341a4a39a5eae3baf7d03463f61dc8018f1e742e46dab2761d783d0201aa",
+   "sha256": "6341b537cb34bbcc76fd4d574a5fedeae04775229f1a847b2017785629949fdd",
    "defines": [
     "DOC-011",
     "Q-013",

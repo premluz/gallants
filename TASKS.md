@@ -230,6 +230,7 @@ automatically.
 - owner: unassigned
 - depends: TASK-015
 - implements: SPEC-008, REQ-075, REQ-076, REQ-081, REQ-084
+- note: Waits for the owner to accept ADR-021 (proposed; answers Q-025 and Q-023).
 - acceptance:
   - [ ] TEST-013 passes, including the scripted flood
 

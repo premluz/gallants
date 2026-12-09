@@ -163,6 +163,7 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
   (follow-up) overlaps. Protocol and architecture work: an ADR for the architect, then
   the owner, as ADR-020 was for Circles.
 - default: TASK-016 waits; no Report schema changes before the ADR is accepted.
+- proposal: ADR-021 (proposed 2026-12-09), for the owner to accept or change.
 
 ### Q-024: May a Visitor read the Order scope?
 - status: open
@@ -185,6 +186,7 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
   This is product and protocol design, for the architect and then the owner.
 - default: only members pull a Circle (TASK-040). A requester sees their Report as
   submitted until a later decision; TASK-041 does not build the requester's follow-up.
+- proposal: ADR-021, decisions 5 to 7 (proposed 2026-12-09), for the owner.
 
 ### Q-022: How are Circles founded, joined and authorized, before TASK-015 is built?
 - status: answered
