@@ -14,18 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-052 (2026-12-09) Keep tests on Colima after the Circle seeds
-
-Tasks: none (the rerun HANDOFF asked for after PROG-049). Agent: Opus 5.5.
-
-Verified: `pnpm --filter @gallants/keep run test:postgres` and `run test:container` on
-Colima both exit 0; TEST-007, TEST-008 (752 events; 22 and 56 rounds), TEST-009 and the
-bundle checks pass on each.
-
-Not done: roster search (REQ-072) was looked at as the next TASK-014 slice and found
-blocked: a member's profile never reaches other members, and no profile field holds a
-language. Raised as Q-026.
-
 ## PROG-053 (2026-12-09) ADR-021 proposed: Report intake
 
 Tasks: TASK-016 (not started). Agent: Fable 5.2.
@@ -350,3 +338,29 @@ qualification in protocol order, and the Keep refuses a `call.opened` whose
 qualification does not stand. It amends ADR-022, decisions 2 and 3.
 
 Verified: `python3 tools/gmem.py closeout` reports 0 errors. Nothing was built.
+
+## PROG-067 (2026-12-10) TASK-051: the Keep enforces dispatch
+
+Tasks: TASK-051. Agent: Fable 5.2.
+
+`apps/keep`: to decide on an event the Keep now reads the entities it names, to three
+steps (`CircleRules.related`, `ruleTables.ts`), so a Summons is judged with its Call
+and that Call's Report, a Deed with its Summons. New refusals on `/push`:
+`unqualified` (ADR-024, decision 4), `not_a_member`, `not_card_entity`,
+`not_summonable`, `closed`, and `no_call` and `no_summons` for what the Keep does not
+hold. ADR-024's protocol rule and the web's wider visibility went in with a056800.
+
+Verified: `pnpm run check` exits 0 (121 files, 743 tests passed, 56 todo).
+`apps/keep/src/dispatch.test.ts`: cards, and who a Summons may name for a plain and a
+sensitive Call. `matrix.test.ts`: the cells of `dispatch_calls` and, by who a Summons
+names, of `be_summoned` (8 of 15 actions now). `qualification.test.ts`: a Call before
+its qualification is refused and taken on a second push after it; a second Call for
+the Report is refused. The new `DISPATCH` scenario (a Summons to its Deed, forged
+confirmations and Deeds, a closed Call, what a Gallant, a Squire and a Marshal are
+served) passes over HTTP on SQLite in the test run, and with the six older scenarios
+in `test:postgres` and `test:container` on Colima. The Marshal's device holding the
+one Call after two rival qualifications is `reducers/dispatch.test.ts` in the protocol.
+
+Not done: the Keep reads no other Summons of a Call, so a confirmation past the
+Call's places is stored and left to the reducers. A Summons that sorts before a
+closure stands even when it arrives after it.

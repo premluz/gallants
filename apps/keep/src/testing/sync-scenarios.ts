@@ -7,6 +7,7 @@ import { HttpTransport, LocalStore } from "@gallants/store";
 import { openMemoryDriver } from "@gallants/store/wasm";
 import { bundleScenario } from "./bundle-scenario.ts";
 import { startCuttingProxy } from "./cutting-proxy.ts";
+import { dispatchScenario } from "./dispatch-scenario.ts";
 import { syncUntilSettled } from "./harness.ts";
 import { intakeScenario } from "./intake-http.ts";
 import {
@@ -171,4 +172,5 @@ export const SCENARIOS = {
   BUNDLE: bundleScenario,
   INTAKE: intakeScenario,
   TRANSFER: transferScenario,
+  DISPATCH: dispatchScenario,
 };

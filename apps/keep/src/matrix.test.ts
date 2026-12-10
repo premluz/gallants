@@ -10,16 +10,24 @@ import { Keep } from "./keep.ts";
 import { sqliteStorage } from "./storage/sqlite-storage.ts";
 import { found } from "./testing/harness.ts";
 import {
-  CELLS,
   HOLDERS,
   matrixSetup,
   NOT_BUILT,
+  CELLS as PLAIN_CELLS,
   probe,
   READS,
 } from "./testing/matrix.ts";
+import {
+  DISPATCH_CELLS,
+  dispatchSetup,
+  summonsTo,
+} from "./testing/matrixDispatch.ts";
 import { CIRCLE, ROOT } from "./testing/scenario.ts";
 import { specAllowance, specMatrix } from "./testing/specMatrix.ts";
 
+const CELLS = { ...PLAIN_CELLS, ...DISPATCH_CELLS };
+// Decided by who a Summons names and by the Call's sensitivity, in its own tests.
+const NAMED: Action = "be_summoned";
 const SPEC = specMatrix();
 const ACTIONS = [...SPEC.keys()];
 let keep: Keep;
@@ -36,6 +44,7 @@ async function openMatrixKeep(): Promise<Keep> {
   await found(opened);
   const events = [
     ...matrixSetup(),
+    ...dispatchSetup(),
     ...Object.values(READS).map((visibility) => probe(visibility)),
   ];
   const outcomes = await opened.push(events);
@@ -53,6 +62,7 @@ test("every action of the table is tested, or named as not built yet", () => {
     (action) =>
       CELLS[action] !== undefined ||
       READS[action] !== undefined ||
+      action === NAMED ||
       NOT_BUILT[action] !== undefined,
   );
   expect(covered).toEqual(ACTIONS);
@@ -98,6 +108,30 @@ describe("the Keep refuses the event (TEST-020)", () => {
       expect(decided?.status).toBe(expected);
       if (decided?.status === "rejected") {
         expect(decided.reason).toBe("unauthorized");
+      }
+    },
+  );
+});
+
+describe("the Keep refuses a Summons by who it names (TEST-020)", () => {
+  const rows = [false, true].flatMap((isSensitive) =>
+    HOLDERS.map((holder) => ({
+      holder,
+      isSensitive,
+      call: isSensitive ? "sensitive" : "plain",
+    })),
+  );
+  test.each(rows)(
+    "$holder.role summoned to a $call Call",
+    async ({ holder, isSensitive }) => {
+      const allowance = specAllowance(SPEC, NAMED, holder.role);
+      const isAllowed =
+        allowance === "yes" ||
+        (allowance === "non_sensitive_only" && !isSensitive);
+      const [decided] = await keep.push([summonsTo(holder, isSensitive)]);
+      expect(decided?.status).toBe(isAllowed ? "accepted" : "rejected");
+      if (decided?.status === "rejected") {
+        expect(decided.reason).toBe("not_summonable");
       }
     },
   );

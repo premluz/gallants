@@ -21,13 +21,15 @@ import {
   makeEvent,
   ROOT,
   reportFields,
-  summonsFields,
 } from "@gallants/protocol/testing";
 
 const SETUP_LAMPORT = 3;
 const CELL_LAMPORT = 10;
 const NOT_MEMBERS: readonly Role[] = ["visitor", "seneschal"];
 const QUALIFIED: readonly Role[] = ["warden", "marshal", "steward"];
+// A Herald is a Gallant with one more role: the table's "yes" for a Herald summoned
+// to a sensitive Call is that Gallant's (ADR-023, decision 8).
+const GALLANTS: readonly Role[] = [...QUALIFIED, "herald"];
 
 export type Holder = {
   role: Role;
@@ -77,14 +79,14 @@ export function matrixSetup(): SignedEvent[] {
         }),
       );
     }
-    if (QUALIFIED.includes(role)) {
+    if (GALLANTS.includes(role)) {
       events.push(grant(keys.publicKey, "gallant", CIRCLE));
     }
     return events;
   });
 }
 
-const label = (h: Holder, what: string) => `matrix-${what}-${h.role}`;
+export const label = (h: Holder, what: string) => `matrix-${what}-${h.role}`;
 
 /** A probe only some may read, written by Dara, a member who holds no role. */
 export function probe(visibility: string): SignedEvent {
@@ -98,9 +100,9 @@ export function probe(visibility: string): SignedEvent {
   });
 }
 
-type Cell = (h: Holder) => SignedEvent[];
+export type Cell = (h: Holder) => SignedEvent[];
 
-function cited(h: Holder, type: string, fields: object, scope = CIRCLE) {
+export function cited(h: Holder, type: string, fields: object, scope = CIRCLE) {
   return makeEvent({
     type,
     by: h.keys,
@@ -137,13 +139,6 @@ export const CELLS: Partial<Record<Action, Cell>> = {
     });
     return [report, cited(h, EVENT.reportReviewStarted, {})];
   },
-  dispatch_calls: (h) => [
-    cited(
-      h,
-      EVENT.summonsSent,
-      summonsFields(entityId(label(h, "call")), DARA.publicKey),
-    ),
-  ],
   manage_members: (h) => [
     cited(h, EVENT.roleGranted, { grantee: DARA.publicKey, role: "herald" }),
   ],
@@ -174,7 +169,6 @@ export const NOT_BUILT: Partial<Record<Action, string>> = {
   publish_circle_news: "Circle news, pins and urgency",
   join_quests: "Quests and Musters",
   propose_quest: "Quests",
-  be_summoned: "matching by role (Summonses name any persona today)",
   handle_flags: "flags and sanctions",
   view_audit_log: "the audit log",
 };

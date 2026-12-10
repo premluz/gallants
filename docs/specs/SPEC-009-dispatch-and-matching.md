@@ -131,6 +131,22 @@ itself, with a Marshal able to override and every automatic action marked as suc
 - A Call's state has `status` (`open`, `closed`), `outcome` and `taken`, the places
   held by Summonses that are confirmed or done.
 
+## Encoding choices made in TASK-051
+
+- To decide on an event the Keep reads its entity and, to three steps, the entities
+  named by the payload fields `call`, `report` and `summons`, with the scope's role and
+  membership events. It reads no other Summons of the Call, so a confirmation past the
+  Call's places is taken in and left to the reducers, which keep the first.
+- Refused on `/push`: `not_a_member` and `not_card_entity` for a card; `not_summonable`,
+  `closed` and `unauthorized` for a Summons and its steps; `no_call` for a Summons whose
+  Call the Keep does not hold or that does not stand; `no_summons` for a Deed whose
+  Summons the Keep does not hold or that its Gallant has not marked done.
+- "Closed" is by protocol order: a Summons that sorts before the closure stands.
+- SPEC-013's row "Be summoned to a Call" is tested by who a Summons names, once for a
+  plain and once for a sensitive Call. For a sensitive Call the persona needs Gallant
+  status and the named visor whatever other role they hold (ADR-023, decision 8), so
+  the test's Herald is a Gallant too.
+
 ## Encoding choices made in TASK-050
 
 - A card's `languages` is a list of language tags separated by spaces; `radius` is 5,

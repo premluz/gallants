@@ -100,7 +100,7 @@ const withdrawnBy = (by: KeyPair) =>
     visibility: STEP_VISIBILITY,
   });
 
-const reasonOf = (outcome: PushOutcome | undefined) =>
+export const reasonOf = (outcome: PushOutcome | undefined) =>
   outcome !== undefined && "reason" in outcome
     ? outcome.reason
     : outcome?.status;

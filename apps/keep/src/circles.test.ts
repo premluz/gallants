@@ -13,6 +13,7 @@ import { openMemoryDriver } from "@gallants/store/wasm";
 import { describe, expect, test } from "vitest";
 import { Keep } from "./keep.ts";
 import { sqliteStorage } from "./storage/sqlite-storage.ts";
+import { callBy } from "./testing/calls.ts";
 import { found } from "./testing/harness.ts";
 import {
   CIRCLE,
@@ -50,6 +51,8 @@ async function idsFor(keep: Keep, reader: typeof DARA) {
   };
 }
 
+const CALL = entityId("call-shared");
+
 function shared(label: string, visibility: string, fields = {}) {
   return makeEvent({
     type: EVENT.summonsSent,
@@ -59,7 +62,7 @@ function shared(label: string, visibility: string, fields = {}) {
     auth: marshal,
     visibility,
     fields: {
-      ...summonsFields(entityId(`call-${label}`), DARA.publicKey),
+      ...summonsFields(CALL, DARA.publicKey),
       ...fields,
     },
   });
@@ -103,6 +106,7 @@ describe("TASK-040: the Keep holds Circles (ADR-020)", () => {
       warden,
       marshal,
       member(EDDA, 3),
+      ...callBy({ keys: BRAN, grant: warden }, CALL),
     ]);
     const forWardens = shared("for-wardens", "role:warden");
     const forDara = shared("for-dara", "participants");

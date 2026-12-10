@@ -194,3 +194,16 @@ Moved here by `tools/gmem.py archive`. IDs stay valid. Do not edit.
   - [x] The screens pass the WCAG 2.2 AA scan and `astryx doctor`
 - evidence: PROG-050
 
+### TASK-042: The permission matrix holds everywhere
+- status: done
+- phase: r1
+- owner: Opus 5.5
+- depends: TASK-041
+- implements: TEST-020, REQ-120, REQ-121, part of TASK-015
+- acceptance:
+  - [x] A generated test per matrix cell of the actions built so far: the client hides the action, the Keep refuses the event and the read, a Keep administrator included
+- evidence: PROG-051
+- note: 7 of 15 actions, read from SPEC-013's own table (120 cells, Seneschal
+  included). The other 8 are `test.todo` cells in `apps/keep/src/matrix.test.ts`, moved
+  to the tasks that build them (FACT-047).
+

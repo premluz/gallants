@@ -1,0 +1,116 @@
+// What the Keep reads to decide on an event: which stored events bear on a rule, and
+// which of the protocol's skip reasons mean the event is refused (TEST-009).
+import { EVENT, type SignedEvent } from "@gallants/protocol";
+
+/**
+ * Events that decide who holds which role; every authorization check needs them. In a
+ * Circle a role also needs its holder's visor and vouches, and a join the Charter's
+ * join mode (ADR-020).
+ */
+export const AUTHORITY_TYPES = [
+  EVENT.roleGranted,
+  EVENT.roleRevoked,
+  EVENT.redacted,
+  EVENT.membershipJoined,
+  EVENT.vouchGiven,
+  EVENT.charterSet,
+];
+
+/** Who is a member also turns on admissions, departures and removals. */
+export const READER_TYPES = [
+  ...AUTHORITY_TYPES,
+  EVENT.membershipAdmitted,
+  EVENT.membershipLeft,
+  EVENT.membershipRemoved,
+];
+
+export const RECOGNITION_TYPES = [
+  EVENT.roleGranted,
+  EVENT.roleRevoked,
+  EVENT.redacted,
+  EVENT.circleRecognized,
+];
+
+/** Reducer skip reasons that mean the author had no right to the change (TEST-009). */
+export const REFUSED = new Set([
+  "unauthorized",
+  "not_owner",
+  "not_a_circle",
+  // A card (ADR-023, decision 1).
+  "not_a_member",
+  "not_card_entity",
+  // Dispatch (ADR-023, decisions 8 to 14). The Keep holds the Call and the Summons,
+  // so what a device takes on trust is checked here.
+  "no_call",
+  "closed",
+  "not_summonable",
+  "no_summons",
+  // A Call no standing qualification names (ADR-024, decision 4).
+  "unqualified",
+]);
+
+/** The payload field naming whose Report a copy is (ADR-022, decision 7). */
+export const REPORTER = "reporter";
+
+/** Steps a Report's creator may repeat, and how many the Keep takes (ADR-021). */
+export const CREATOR_STEPS: ReadonlySet<string> = new Set([
+  EVENT.reportInfoAdded,
+  EVENT.reportWithdrawn,
+]);
+export const FOLLOW_UP_CAP = 20;
+
+/** Payload fields that name another entity of the scope a rule must read. */
+const REFERENCES = ["call", "report", "summons"] as const;
+/** A Deed names a Summons, which names a Call, which names a Report. */
+export const REFERENCE_HOPS = 3;
+
+/** The entities these events name and `seen` does not hold yet. */
+export function referencesOf(
+  events: readonly SignedEvent[],
+  seen: ReadonlySet<string>,
+): string[] {
+  const found = new Set<string>();
+  for (const event of events) {
+    for (const field of REFERENCES) {
+      const entity = event.payload?.[field];
+      if (typeof entity === "string" && !seen.has(entity)) found.add(entity);
+    }
+  }
+  return [...found];
+}
+
+/** Never matches an entity id, for loads that want only `types`. */
+export const NO_ENTITY = "";
+
+type Need = { field: string; type: string; reason: string };
+/**
+ * What an event must name among the Keep's own events. A device not served the Call
+ * or the Summons takes these on trust (ADR-023, decisions 8 and 13); the Keep holds
+ * every entity of a scope, so here a missing one is a refusal.
+ */
+const NEEDS: Readonly<Record<string, Need>> = {
+  [EVENT.summonsSent]: {
+    field: "call",
+    type: EVENT.callOpened,
+    reason: "no_call",
+  },
+  [EVENT.deedRecorded]: {
+    field: "summons",
+    type: EVENT.summonsSent,
+    reason: "no_summons",
+  },
+};
+
+/** Why `event` cannot stand on what the Keep holds, or null. */
+export function missingOf(
+  event: SignedEvent,
+  held: readonly SignedEvent[],
+): string | null {
+  const need = NEEDS[event.header.type];
+  if (need === undefined || event.payload === null) return null;
+  const named = event.payload[need.field];
+  const isHeld = held.some(
+    (e) => e.header.type === need.type && e.header.entity === named,
+  );
+  return isHeld ? null : need.reason;
+}

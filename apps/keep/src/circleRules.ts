@@ -16,52 +16,20 @@ import {
   scopeReaders,
 } from "@gallants/protocol";
 import { isTransferOf, originOf } from "./intake/transfers.ts";
+import {
+  AUTHORITY_TYPES,
+  CREATOR_STEPS,
+  FOLLOW_UP_CAP,
+  missingOf,
+  NO_ENTITY,
+  READER_TYPES,
+  RECOGNITION_TYPES,
+  REFERENCE_HOPS,
+  REFUSED,
+  REPORTER,
+  referencesOf,
+} from "./ruleTables.ts";
 import type { KeepStorage } from "./storage/keep-storage.ts";
-
-/**
- * Events that decide who holds which role; every authorization check needs them. In a
- * Circle a role also needs its holder's visor and vouches, and a join the Charter's
- * join mode (ADR-020).
- */
-const AUTHORITY_TYPES = [
-  EVENT.roleGranted,
-  EVENT.roleRevoked,
-  EVENT.redacted,
-  EVENT.membershipJoined,
-  EVENT.vouchGiven,
-  EVENT.charterSet,
-];
-
-/** Who is a member also turns on admissions, departures and removals. */
-const READER_TYPES = [
-  ...AUTHORITY_TYPES,
-  EVENT.membershipAdmitted,
-  EVENT.membershipLeft,
-  EVENT.membershipRemoved,
-];
-
-const RECOGNITION_TYPES = [
-  EVENT.roleGranted,
-  EVENT.roleRevoked,
-  EVENT.redacted,
-  EVENT.circleRecognized,
-];
-
-/** Reducer skip reasons that mean the author had no right to the change (TEST-009). */
-const REFUSED = new Set(["unauthorized", "not_owner", "not_a_circle"]);
-
-/** The payload field naming whose Report a copy is (ADR-022, decision 7). */
-const REPORTER = "reporter";
-
-/** Steps a Report's creator may repeat, and how many the Keep takes (ADR-021). */
-const CREATOR_STEPS: ReadonlySet<string> = new Set([
-  EVENT.reportInfoAdded,
-  EVENT.reportWithdrawn,
-]);
-export const FOLLOW_UP_CAP = 20;
-
-/** Never matches an entity id, for loads that want only `types`. */
-const NO_ENTITY = "";
 
 function parseStored(body: string): SignedEvent {
   const event = parseEvent(JSON.parse(body));
@@ -95,14 +63,15 @@ export class CircleRules {
   }
 
   /**
-   * Reduces only what can decide this event: its own entity and the scope's role and
-   * membership events. Reducing the whole scope per event was quadratic.
+   * Reduces only what can decide this event: its own entity, the entities it leads
+   * to, and the scope's role and membership events. Reducing the whole scope per
+   * event was quadratic.
    */
   async refusal(
     event: SignedEvent,
     stamped: ReadonlySet<string>,
   ): Promise<string | null> {
-    const { scope, entity, author, type } = event.header;
+    const { scope, author, type } = event.header;
     if (!(await this.isRecognized(scope))) return "unrecognized";
     if (type === EVENT.reportSubmitted && !stamped.has(event.id)) {
       // A member answers for a Report; anyone else pays for it (ADR-021, decision 9).
@@ -111,7 +80,7 @@ export class CircleRules {
         !(await this.isTransfer(event));
       if (pays) return "stamp_required";
     }
-    const relevant = await this.load(scope, entity, AUTHORITY_TYPES);
+    const relevant = await this.related(event);
     if (CREATOR_STEPS.has(type)) {
       const followUps = relevant.filter(
         (e) => e.header.author === author && CREATOR_STEPS.has(e.header.type),
@@ -121,7 +90,27 @@ export class CircleRules {
     const reason = reduceEvents([...relevant, event], this.root).skipped[
       event.id
     ];
-    return reason !== undefined && REFUSED.has(reason) ? reason : null;
+    if (reason !== undefined && REFUSED.has(reason)) return reason;
+    return missingOf(event, relevant);
+  }
+
+  /** The event's entity, then each entity those events name (ADR-023, ADR-024). */
+  private async related(event: SignedEvent): Promise<SignedEvent[]> {
+    const { scope, entity } = event.header;
+    const log = await this.load(scope, entity, READER_TYPES);
+    const seen = new Set([entity]);
+    let frontier: readonly SignedEvent[] = [...log, event];
+    for (let hop = 0; hop < REFERENCE_HOPS; hop += 1) {
+      const next: SignedEvent[] = [];
+      for (const named of referencesOf(frontier, seen)) {
+        seen.add(named);
+        next.push(...(await this.load(scope, named, [])));
+      }
+      if (next.length === 0) break;
+      log.push(...next);
+      frontier = next;
+    }
+    return log;
   }
 
   /**

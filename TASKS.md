@@ -368,19 +368,6 @@ automatically.
   The second device: `qr` approved (FACT-044, PROG-045); waits on Q-021, a flaw in
   ADR-019's check number, then the owner's acceptance of ADR-019.
 
-### TASK-042: The permission matrix holds everywhere
-- status: done
-- phase: r1
-- owner: Opus 5.5
-- depends: TASK-041
-- implements: TEST-020, REQ-120, REQ-121, part of TASK-015
-- acceptance:
-  - [x] A generated test per matrix cell of the actions built so far: the client hides the action, the Keep refuses the event and the read, a Keep administrator included
-- evidence: PROG-051
-- note: 7 of 15 actions, read from SPEC-013's own table (120 cells, Seneschal
-  included). The other 8 are `test.todo` cells in `apps/keep/src/matrix.test.ts`, moved
-  to the tasks that build them (FACT-047).
-
 ### TASK-043: Reports in the protocol
 - status: done
 - phase: r1
@@ -500,17 +487,19 @@ automatically.
 - evidence: PROG-065
 
 ### TASK-051: The Keep enforces dispatch
-- status: in_progress
+- status: done
 - phase: r1
 - owner: agent (Fable 5.2)
 - depends: TASK-049
 - implements: ADR-023 decisions 1, 3, 8 to 14, ADR-024, part of TASK-018
 - acceptance:
-  - [ ] ADR-024: a Marshal's device holds the one Call the Wardens hold, after one qualification and after two rival ones; the Keep refuses a `call.opened` whose qualification does not stand
-  - [ ] The Keep refuses a card from a non-member, a Summons naming a persona who may not be summoned, a confirmation or Deed from a non-Marshal, and a Summons to a closed Call
-  - [ ] TEST-020 cells for `be_summoned` and `dispatch_calls` pass in `apps/keep/src/matrix.test.ts` (FACT-047)
-  - [ ] A Gallant is served their own Summons and no Call; a member who is no Marshal is served no availability
-  - [ ] The scenarios pass on SQLite and PostgreSQL
+  - [x] ADR-024: a Marshal's device holds the one Call the Wardens hold, after one qualification and after two rival ones; the Keep refuses a `call.opened` whose qualification does not stand
+  - [x] The Keep refuses a card from a non-member, a Summons naming a persona who may not be summoned, a confirmation or Deed from a non-Marshal, and a Summons to a closed Call
+  - [x] TEST-020 cells for `be_summoned` and `dispatch_calls` pass in `apps/keep/src/matrix.test.ts` (FACT-047)
+  - [x] A Gallant is served their own Summons and no Call; a member who is no Marshal is served no availability
+  - [x] The scenarios pass on SQLite and PostgreSQL
+- evidence: PROG-067
+- note: the matrix test now covers 8 of 15 actions; 7 wait as `test.todo` cells.
 
 ### TASK-052: A change of standing restarts the scope's pull
 - status: todo

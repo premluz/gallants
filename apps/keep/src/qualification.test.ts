@@ -69,7 +69,11 @@ const STEPS: Record<string, Step> = {
   [EVENT.reportQualified]: (h, report, call) => [
     by(h, EVENT.reportQualified, report, { call }),
   ],
-  [EVENT.callOpened]: (h, report, call) => [opened(h, report, call)],
+  // A Call is taken only behind its qualification (ADR-024, decision 4).
+  [EVENT.callOpened]: (h, report, call) => [
+    by(h, EVENT.reportQualified, report, { call }),
+    opened(h, report, call),
+  ],
   [EVENT.reportTransferred]: (h, report, call) => [
     by(h, EVENT.reportTransferred, report, { to: h.keys.publicKey, as: call }),
   ],
@@ -108,6 +112,26 @@ describe("a Warden's step is taken from a Warden only (TEST-020, qualify_reports
       expect(decided.reason).toBe("unauthorized");
     }
   });
+});
+
+test("the Keep takes no Call whose qualification does not stand (ADR-024)", async () => {
+  if (WARDEN === undefined) throw new Error("the matrix has no Warden");
+  const setup = inReview("unqualified");
+  const report = setup[0]?.header.entity ?? "";
+  const named = entityId("call-named");
+  const steps = [
+    ...setup,
+    opened(WARDEN, report, named),
+    by(WARDEN, EVENT.reportQualified, report, { call: named }),
+    opened(WARDEN, report, entityId("call-not-named")),
+    opened(WARDEN, report, named),
+  ];
+  const outcomes = await keep.push(steps, new Set(steps.map((e) => e.id)));
+  const told = outcomes
+    .slice(setup.length)
+    .map((o) => (o.status === "rejected" ? o.reason : o.status));
+  // A refused Call is not kept, so it is taken once its qualification has arrived.
+  expect(told).toEqual(["unqualified", "accepted", "unqualified", "accepted"]);
 });
 
 test("the Keep takes no Call in the Order's scope (ADR-022, decision 9)", async () => {

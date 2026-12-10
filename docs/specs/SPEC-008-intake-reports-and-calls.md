@@ -138,8 +138,10 @@ decisions sync later; concurrent decisions resolve by REQ-025.
   Keep holds in a recognized scope, that Report stands `transferred` to the copy's
   scope under the copy's entity id, and the transfer's author signed the copy. Any
   other Report naming an origin gets `stamp_required` there, as any outsider's does.
-- A `call.opened` in the `order` scope is refused with `not_a_circle`. One whose
-  qualification the Keep has not checked is taken in; devices decide whether it stands.
+- A `call.opened` in the `order` scope is refused with `not_a_circle`. Since TASK-051
+  one that no standing qualification names is refused with `unqualified` (ADR-024,
+  decision 4); a refused Call is not kept, so it is taken when pushed again after its
+  qualification.
 - The reporter lookup reads the payload field `reporter` of `report.submitted` events.
 
 ## Encoding choices made in TASK-048

@@ -1079,3 +1079,15 @@ Not built: a Seneschal's own recognize screen (the evidence signs it with the te
 QR invites; member names (rows show 8 characters of the persona key, since profiles
 stay in persona scopes); the requester's follow-up (Q-023).
 
+## PROG-052 (2026-12-09) Keep tests on Colima after the Circle seeds
+
+Tasks: none (the rerun HANDOFF asked for after PROG-049). Agent: Opus 5.5.
+
+Verified: `pnpm --filter @gallants/keep run test:postgres` and `run test:container` on
+Colima both exit 0; TEST-007, TEST-008 (752 events; 22 and 56 rounds), TEST-009 and the
+bundle checks pass on each.
+
+Not done: roster search (REQ-072) was looked at as the next TASK-014 slice and found
+blocked: a member's profile never reaches other members, and no profile field holds a
+language. Raised as Q-026.
+

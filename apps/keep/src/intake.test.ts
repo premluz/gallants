@@ -3,9 +3,9 @@
 import { EVENT, parseEvent } from "@gallants/protocol";
 import { BRAN, CATO, DARA, EDDA, makeEvent } from "@gallants/protocol/testing";
 import { describe, expect, test } from "vitest";
-import { FOLLOW_UP_CAP } from "./circleRules.ts";
 import { CHALLENGE } from "./intake/challenges.ts";
 import { DEFAULT_ALLOWANCES } from "./intake/limits.ts";
+import { FOLLOW_UP_CAP } from "./ruleTables.ts";
 import {
   ADDRESS,
   charterSet,
