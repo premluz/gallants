@@ -1,10 +1,21 @@
 // How the registration answers are written into a `profile.set` event (SPEC-007). The
 // payload is a map of text fields merged last-write-wins per field, so each craft is its
 // own field: changing one level later never overwrites another craft.
-import type { PersonaKind } from "@gallants/protocol";
+import {
+  AREA_FIELD,
+  CRAFT_FIELD_PREFIX,
+  type CraftLevel,
+  isCraftLevel,
+  type PersonaKind,
+} from "@gallants/protocol";
 
-export const CRAFT_LEVELS = ["learning", "capable", "expert"] as const;
-export type CraftLevel = (typeof CRAFT_LEVELS)[number];
+export {
+  AREA_FIELD,
+  CRAFT_FIELD_PREFIX,
+  CRAFT_LEVELS,
+  type CraftLevel,
+  isCraftLevel,
+} from "@gallants/protocol";
 
 export const ALIAS_FIELD = "alias";
 export const NAME_FIELD = "name";
@@ -14,8 +25,6 @@ const DISPLAY_NAME_FIELD: Readonly<Record<PersonaKind, string>> = {
   masked: ALIAS_FIELD,
   named: NAME_FIELD,
 };
-export const AREA_FIELD = "area";
-export const CRAFT_FIELD_PREFIX = "craft:";
 export const ALIAS_MAX_LENGTH = 40;
 
 export interface RegistrationInput {
@@ -31,10 +40,6 @@ export interface ProfileSummary {
   alias: string;
   cell: string | null;
   crafts: readonly { craft: string; level: CraftLevel }[];
-}
-
-export function isCraftLevel(value: string): value is CraftLevel {
-  return (CRAFT_LEVELS as readonly string[]).includes(value);
 }
 
 export type AliasProblem = "empty" | "too_long";

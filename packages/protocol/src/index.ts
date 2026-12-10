@@ -82,6 +82,7 @@ export {
   SUMMARY_REQUIRED,
   summaryOf,
 } from "./dispatch/forms.ts";
+export * from "./dispatch/match.ts";
 export { type RosterEntry, rosterOf } from "./dispatch/roster.ts";
 export {
   createEvent,
@@ -127,6 +128,8 @@ export {
   type Role,
   roleAllows,
 } from "./permissions.ts";
+export * from "./profile/availability.ts";
+export * from "./profile/fields.ts";
 export {
   RECOVERY_PHRASE_WORDS,
   recoveryPhraseOf,

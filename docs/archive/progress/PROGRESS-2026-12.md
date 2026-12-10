@@ -1031,3 +1031,24 @@ Circle and only typechecked.
 Cost to watch: each push into a Circle reduces the Order's grants, and each pull and
 `hello` reduces the Circle's role and membership log.
 
+## PROG-051 (2026-12-09) TASK-042: the permission matrix, generated from SPEC-013
+
+Tasks: TASK-042. Agent: Opus 5.5.
+
+`specMatrix()` (`apps/keep/src/testing/specMatrix.ts`) reads SPEC-013's Markdown table
+and fails on any unmapped row, column or cell. From it, `apps/keep/src/matrix.test.ts`
+gives one holder per role (all eight, the Seneschal as Keep administrator) and checks per
+cell that the Keep accepts or refuses the event (submit, vouch, qualify, dispatch, manage
+members, manage the Order) and serves or withholds the read, `hello` listing included;
+and that `PERMISSIONS` equals the spec. `apps/web/src/circles/circleMatrix.test.ts`
+checks the page's `can()` for all 120 cells. Fixed on the way: `role.granted` and
+`role.revoked` by someone who may not grant were not skipped by the reducer (REQ-120);
+Keep fixtures now grant qualified roles, and the vectors were regenerated.
+
+Verified: `pnpm run check` (77 files, 477 tests, 64 todo). Mutation check: flipping the
+Gallant vouch cell in `packages/protocol/src/permissions.ts` fails the Keep cell, the
+table test and the client cell; restored with no diff.
+
+Not done: the 8 actions without features are `test.todo` (TASK-042 note), so the task
+stays blocked. Visitors can pull the Order scope while SPEC-013 says no (Q-024).
+

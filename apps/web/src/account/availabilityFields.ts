@@ -1,94 +1,37 @@
-// How availability is written into `profile.set` events (SPEC-007, REQ-069). Each
-// weekday is its own field, so two devices changing different days merge cleanly, and
-// each switch is one field, so flipping it is one small event.
-export const WEEK_DAYS = [
-  "mon",
-  "tue",
-  "wed",
-  "thu",
-  "fri",
-  "sat",
-  "sun",
-] as const;
-export type WeekDay = (typeof WEEK_DAYS)[number];
+// How availability is written into `profile.set` events (SPEC-007, REQ-069); how it is
+// read is the protocol's, so a Marshal's matching reads it the same way.
+import {
+  type Availability,
+  AWAY_FIELD,
+  dayField,
+  isCalendarDate,
+  NOW_FIELD,
+  PART_SEPARATOR,
+  patternOf,
+  UNSET,
+  WEEK_DAYS,
+  type WeeklyPattern,
+} from "@gallants/protocol";
 
-export const DAY_PARTS = ["morning", "afternoon", "evening"] as const;
-export type DayPart = (typeof DAY_PARTS)[number];
+export {
+  type Availability,
+  DAY_PARTS,
+  type DayPart,
+  EMPTY_WEEK,
+  isCalendarDate,
+  orderedParts,
+  summarizeAvailability,
+  WEEK_DAYS,
+  type WeekDay,
+  type WeeklyPattern,
+} from "@gallants/protocol";
 
-export type WeeklyPattern = { readonly [day in WeekDay]: readonly DayPart[] };
-
-export interface Availability {
-  /** The instant "available now" was switched on (ISO 8601); null while it is off. */
-  nowSince: string | null;
-  /** The first day back, YYYY-MM-DD in the member's own calendar; null when not set. */
-  awayUntil: string | null;
-  week: WeeklyPattern;
-}
+const DATE_PART_WIDTH = 2;
 
 export type AvailabilityChange =
   | { kind: "now"; isOn: boolean }
   | { kind: "away"; until: string | null }
   | { kind: "week"; week: WeeklyPattern };
-
-const PREFIX = "availability:";
-const NOW_FIELD = `${PREFIX}now`;
-const AWAY_FIELD = `${PREFIX}away_until`;
-const PART_SEPARATOR = ",";
-// Fields are never deleted (SPEC-007): a switch turned off is written empty.
-const UNSET = "";
-const CALENDAR_DATE = /^\d{4}-\d{2}-\d{2}$/;
-const DATE_PART_WIDTH = 2;
-
-export function isCalendarDate(value: string): boolean {
-  return CALENDAR_DATE.test(value);
-}
-
-function dayField(day: WeekDay): string {
-  return PREFIX + day;
-}
-
-function isDayPart(value: string): value is DayPart {
-  return (DAY_PARTS as readonly string[]).includes(value);
-}
-
-/** In the list's own order whatever order they were picked in, so equal sets compare equal. */
-export function orderedParts(parts: readonly string[]): DayPart[] {
-  return DAY_PARTS.filter((part) => parts.includes(part));
-}
-
-function patternOf(
-  partsOf: (day: WeekDay) => readonly string[],
-): WeeklyPattern {
-  const [mon, tue, wed, thu, fri, sat, sun] = WEEK_DAYS.map((day) =>
-    orderedParts(partsOf(day)),
-  );
-  return {
-    mon: mon ?? [],
-    tue: tue ?? [],
-    wed: wed ?? [],
-    thu: thu ?? [],
-    fri: fri ?? [],
-    sat: sat ?? [],
-    sun: sun ?? [],
-  };
-}
-
-export const EMPTY_WEEK: WeeklyPattern = patternOf(() => []);
-
-/** Values this version does not understand read as unset, never as an error. */
-export function summarizeAvailability(fields: {
-  readonly [name: string]: string;
-}): Availability {
-  const now = fields[NOW_FIELD] ?? UNSET;
-  const away = fields[AWAY_FIELD] ?? UNSET;
-  return {
-    nowSince: Number.isNaN(Date.parse(now)) ? null : now,
-    awayUntil: isCalendarDate(away) ? away : null,
-    week: patternOf((day) =>
-      (fields[dayField(day)] ?? UNSET).split(PART_SEPARATOR).filter(isDayPart),
-    ),
-  };
-}
 
 function switchFields(
   current: Availability,

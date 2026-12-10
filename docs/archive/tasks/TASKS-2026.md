@@ -183,3 +183,14 @@ Moved here by `tools/gmem.py archive`. IDs stay valid. Do not edit.
   - [x] A reader gets only what its membership and roles admit, headers included; `hello` lists only its Circles
 - evidence: PROG-049
 
+### TASK-041: Circles on the web
+- status: done
+- phase: r1
+- owner: Opus 5.5
+- depends: TASK-040
+- implements: REQ-111, REQ-112, REQ-115, REQ-124, the web path of TEST-019, part of TASK-015
+- acceptance:
+  - [x] Found a Chapter, invite by code offline, vouch twice, confirm an Accolade, grant and revoke a Marshal, see role holders, end to end against a local Keep
+  - [x] The screens pass the WCAG 2.2 AA scan and `astryx doctor`
+- evidence: PROG-050
+

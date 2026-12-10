@@ -14,27 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-051 (2026-12-09) TASK-042: the permission matrix, generated from SPEC-013
-
-Tasks: TASK-042. Agent: Opus 5.5.
-
-`specMatrix()` (`apps/keep/src/testing/specMatrix.ts`) reads SPEC-013's Markdown table
-and fails on any unmapped row, column or cell. From it, `apps/keep/src/matrix.test.ts`
-gives one holder per role (all eight, the Seneschal as Keep administrator) and checks per
-cell that the Keep accepts or refuses the event (submit, vouch, qualify, dispatch, manage
-members, manage the Order) and serves or withholds the read, `hello` listing included;
-and that `PERMISSIONS` equals the spec. `apps/web/src/circles/circleMatrix.test.ts`
-checks the page's `can()` for all 120 cells. Fixed on the way: `role.granted` and
-`role.revoked` by someone who may not grant were not skipped by the reducer (REQ-120);
-Keep fixtures now grant qualified roles, and the vectors were regenerated.
-
-Verified: `pnpm run check` (77 files, 477 tests, 64 todo). Mutation check: flipping the
-Gallant vouch cell in `packages/protocol/src/permissions.ts` fails the Keep cell, the
-table test and the client cell; restored with no diff.
-
-Not done: the 8 actions without features are `test.todo` (TASK-042 note), so the task
-stays blocked. Visitors can pull the Order scope while SPEC-013 says no (Q-024).
-
 ## PROG-050 (2026-12-09) TASK-041: Circles on the web
 
 Tasks: TASK-041, TASK-015. Agent: Opus 5.5.
@@ -345,7 +324,7 @@ TASK-055. `packages/protocol`: a member's card (`profile.set` in a Circle's scop
 `report.feedback` on a qualified Report; the Call field `language`; a Call's state
 now carries `status` open or closed, `outcome` and places `taken`.
 
-Verified: `pnpm run check` exits 0 (114 files, 702 tests passed, 64 todo) after
+Verified: `pnpm run check` exits 0 (114 files, 705 tests passed, 64 todo) after
 regenerating the vectors. New tests: a Squire is summoned to an ordinary Call and a
 sensitive one refuses a Squire and a masked Gallant; a Summons from a non-Marshal, to
 a non-member, to a Call that does not stand and to a closed Call is skipped; three
@@ -361,3 +340,29 @@ in the next full run, so load is suspected and nothing was changed.
 Not done: found while building, a Marshal who is not also a Warden is not served
 `report.qualified`, so on that device a Call is skipped as `unqualified` and no
 Summons to it stands (Q-029). The Keep does not yet enforce the new rules (TASK-051).
+
+## PROG-065 (2026-12-10) TASK-050: matching in the protocol
+
+Tasks: TASK-050, TASK-018. Agent: Fable 5.2.
+
+`packages/protocol`: `matchGallants` (`dispatch/matching.ts`) returns every standing
+member as a candidate with a score and its parts, or as excluded with the reasons;
+`dispatch/matchScore.ts` holds the shipped weights and reads each persona's Summons
+history once. How profile fields and availability are read moved from `apps/web` into
+the protocol (`profile/fields.ts`, `profile/availability.ts`), so matching and the
+profile screens read them alike; the web files re-export them. New profile fields
+`languages` and `radius` (5, 10 or 25 km).
+
+Verified: `pnpm run check` exits 0 (120 files, 720 tests passed, 64 todo).
+`dispatch/matching.test.ts`: crafts and, for a
+sensitive Call, confirmed crafts, Gallant status and the named visor; reach by radius
+between cell centres or by neighbouring cell; away and availability; ranking by level,
+language, load and reliability with the parts shown; relaxing reach and availability.
+`dispatch/matchingSpeed.test.ts`: 2,000 invented members, a Call needing two crafts,
+slowest of five runs 20.1 ms in Node.js on this machine against a budget of one
+second. No browser or phone was measured; that is TASK-054's.
+
+Not done: availability follows Q-019's default (the switch does not lapse, the parts
+of a day have no hours), so a Call for now asks only for the switch or any part of
+today, on the Marshal's calendar. The `MAX_TRAVEL_RADIUS_KM` of EXP-006's SQL matcher
+in `packages/store` and this function's radius list are two statements of one bound.

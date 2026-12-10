@@ -131,6 +131,25 @@ itself, with a Marshal able to override and every automatic action marked as suc
 - A Call's state has `status` (`open`, `closed`), `outcome` and `taken`, the places
   held by Summonses that are confirmed or done.
 
+## Encoding choices made in TASK-050
+
+- A card's `languages` is a list of language tags separated by spaces; `radius` is 5,
+  10 or 25, in kilometres. A Call's `crafts` are all required.
+- Reach: with a radius, the distance between the centres of the Call's cell and the
+  member's cell is at most the radius; without one, the member's own cell or one that
+  touches it. The member's own cell is always in reach.
+- Availability, by Q-019's default: a member away until a later date is excluded. For a
+  Call whose `when` is `now`, a member who gave a weekly pattern but has neither
+  "available now" on nor any part of today is excluded as unavailable; a member who
+  gave no availability is kept. Today is the Marshal's calendar day.
+- Exclusion reasons: `missing_craft`, `unconfirmed_craft`, `not_a_gallant`, `masked`,
+  `away`, `unavailable`, `no_area`, `out_of_reach`, `already_summoned`. A Marshal may
+  relax `out_of_reach` and `unavailable`.
+- Points: distance 30, 20 or 10 by band; the mean craft level at 4, 8 or 12; a shared
+  language 10; available now 10 or today 5; minus 5 for each Summons accepted in the
+  last 14 days, to minus 20; up to 10 for the share of past Summons answered and
+  completed. Ties are listed by persona key.
+
 ## Offline
 
 A Marshal's device holds the Circle's open Calls and coarse roster (REQ-050), so matching

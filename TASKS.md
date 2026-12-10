@@ -368,17 +368,6 @@ automatically.
   The second device: `qr` approved (FACT-044, PROG-045); waits on Q-021, a flaw in
   ADR-019's check number, then the owner's acceptance of ADR-019.
 
-### TASK-041: Circles on the web
-- status: done
-- phase: r1
-- owner: Opus 5.5
-- depends: TASK-040
-- implements: REQ-111, REQ-112, REQ-115, REQ-124, the web path of TEST-019, part of TASK-015
-- acceptance:
-  - [x] Found a Chapter, invite by code offline, vouch twice, confirm an Accolade, grant and revoke a Marshal, see role holders, end to end against a local Keep
-  - [x] The screens pass the WCAG 2.2 AA scan and `astryx doctor`
-- evidence: PROG-050
-
 ### TASK-042: The permission matrix holds everywhere
 - status: done
 - phase: r1
@@ -499,15 +488,16 @@ automatically.
 - evidence: PROG-064
 
 ### TASK-050: Matching in the protocol
-- status: todo
+- status: done
 - phase: r1
 - owner: agent (Fable 5.2)
 - depends: TASK-049
 - implements: ADR-023 decisions 5 to 7, REQ-085, REQ-086, part of TASK-018
 - acceptance:
-  - [ ] One pure function returns every member as a candidate with a score and its parts, or as excluded with the reason
-  - [ ] The hard filters and the ranking signals of decisions 6 and 7 each have a test; unconfirmed regulated crafts and masked personas are excluded from a sensitive Call
-  - [ ] 2,000 invented members are matched in under one second, measured in Node.js and recorded
+  - [x] One pure function returns every member as a candidate with a score and its parts, or as excluded with the reason
+  - [x] The hard filters and the ranking signals of decisions 6 and 7 each have a test; unconfirmed regulated crafts and masked personas are excluded from a sensitive Call
+  - [x] 2,000 invented members are matched in under one second, measured in Node.js and recorded
+- evidence: PROG-065
 
 ### TASK-051: The Keep enforces dispatch
 - status: todo
