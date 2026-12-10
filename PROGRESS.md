@@ -14,39 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-041 (2026-12-07) TASK-038: the craft list as events
-
-Tasks: TASK-038, TASK-014. Agent: Fable 5.2.
-
-Done: the protocol has a `skill.set` event and a reducer for the Order's skill list:
-entries count only from an author allowed to manage the Order, and merge per field under
-the skill's key. The vectors were regenerated with a Seneschal grant and two skill
-events. The web app reads the list from the store's `order` scope, laid over a copy
-bundled with the build, and reloads it after each sync; the masked persona's session
-reads that scope. A regulated craft shows as "unconfirmed" on the coat of arms; Nursing
-was added to the bundled copy as one. The local test Keep can start with seed events.
-The evidence run's refusal check now reads the field's invalid state instead of counting
-the message text (the flaky count of PROG-039, which failed one more run here).
-
-Verified: `pnpm run check` passes (57 files, 205 tests): Seneschal entries merge and a
-later write wins; an entry by a Marshal, one citing no grant, one made before its
-author's grant and one with a malformed key change nothing; reversed arrival gives the
-same state, and TEST-003's any-order property now requires skill entries to be reached;
-the published vectors match; the list model (bundled copy, overrides, retired, a craft
-under an unnamed group). Evidence run on the production build in Chromium against a
-Keep seeded with a Seneschal's regulated craft "Wound care": offline and never synced
-the editor does not offer it and registration works from the bundled list; after the
-sync it can be picked and shows as "Wound care: Capable, unconfirmed". No WCAG 2.2 AA
-violations on the scanned screens. `astryx doctor` passes on source and build.
-
-Not done: nobody can edit the list in the app (the seed is made by a script with the
-published test keys); suggesting a craft; a Steward's confirmation; leaving unconfirmed
-crafts out of matching. The Keep serves the `order` scope to any session and does not
-yet check visibility. Why the refusal text was sometimes on the page twice was assumed
-(a screen reader announcement), not confirmed. No person has looked at the screens;
-Firefox, Safari and phones were not run. A device in a Circle with a different Order
-key would trust no entry: the founding key is still the build's constant (Q-018).
-
 ## PROG-042 (2026-12-07) TASK-032: proposals for the recovery bundle and a second device
 
 Tasks: TASK-032. Agent: Fable 5.2.
@@ -325,3 +292,23 @@ HTTP fixture now uses 8 bits.
 
 Not done: no phone measured, so TASK-044 stays open. Allowances have no setting yet.
 Limits and salts are per process. Nothing calls these routes from a device (TASK-045).
+
+## PROG-056 (2026-12-10) TASK-045 (1/3): a Visitor's Report, client side
+
+Tasks: TASK-045, TASK-016. Agent: Fable 5.2.
+
+`packages/protocol`: `reports/reportKey.ts` (draw a report key; the status code) and
+`reports/served.ts` (`reportAsServed`). `packages/store`: `intake.ts` (`fetchCoverage`,
+`fetchStampChallenge`) and `HttpTransport.submitReport`. `apps/web/src/reports/`: the
+Report events, the status link, the stamp worker and `visitorReports.ts` (submit, follow
+by code, add information, withdraw). `startLocalKeep` takes intake settings.
+
+Verified: `pnpm run check` exits 0 (92 files, 568 tests passed, 64 todo). New:
+`visitorReports.test.ts` runs against a real Keep on loopback: the Chapter lookup, a
+stamped Report, following it by code through a Warden's review and question, the
+answer, the withdrawal; a second reporter sees only their own Report; a refused stamp
+gives its reason and no code. `served.test.ts` covers the reader and the code.
+
+Not done: no screen exists, so nothing here is reachable by a person; the stamp worker
+itself has not run in a browser (the test works the stamp inline); the member's form
+and its offline queue; TEST-013 as a browser run; WCAG scans.

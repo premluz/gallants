@@ -127,3 +127,13 @@ decisions sync later; concurrent decisions resolve by REQ-025.
   also returns the Keep's own emergency number (KEEP_EMERGENCY_NUMBER).
 - A Report's creator is listed the Circle in `hello` and may pull it; the Keep serves
   them what `canRead` admits and nothing else.
+
+## Encoding choices made in TASK-045
+
+- The status code is the report key's 32-byte secret as 64 hex characters. The public
+  form lives at the fragment `#/report` and the status page at `#/report/<code>`, so
+  the code never reaches a server.
+- A reader outside the Circle cannot check a Warden's grant, so `reportAsServed` takes
+  the steps the Keep served, after verifying each signature, and applies the Report
+  machine to them. Members inside the Circle reduce with every grant checked.
+- To find a Report by its code the device pulls each scope `hello` lists except its own.

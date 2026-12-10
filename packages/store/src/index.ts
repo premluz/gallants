@@ -5,6 +5,13 @@ export {
   REQUEST_TIMEOUT_MS,
 } from "./http-transport.ts";
 export {
+  type ChapterListing,
+  type Coverage,
+  fetchCoverage,
+  fetchStampChallenge,
+  type StampChallenge,
+} from "./intake.ts";
+export {
   type LiveSync,
   type LiveSyncHandlers,
   startLiveSync,

@@ -38,7 +38,7 @@ function mayAct(
   event: SignedEvent,
   by: Actor,
   state: EntityState | undefined,
-  authority: Authority,
+  authority: Pick<Authority, "allows">,
 ): boolean {
   if (by === "anyone") return true;
   if (by === "creator") return state?.creator === event.header.author;
@@ -54,7 +54,7 @@ function mayAct(
 export function runMachine(
   ordered: readonly SignedEvent[],
   machine: Machine,
-  authority: Authority,
+  authority: Pick<Authority, "allows">,
   skip: (event: SignedEvent, reason: SkipReason) => void,
 ): { [entity: string]: EntityState } {
   const entities = new Map<string, EntityState>();

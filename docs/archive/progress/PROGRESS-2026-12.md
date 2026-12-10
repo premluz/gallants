@@ -847,3 +847,36 @@ has looked at the screens. Firefox, Safari and phones were not run. The property
 holds the display name is still called `alias` in the web app's types for both
 personas. How others learn that a persona is the named one is undecided.
 
+## PROG-041 (2026-12-07) TASK-038: the craft list as events
+
+Tasks: TASK-038, TASK-014. Agent: Fable 5.2.
+
+Done: the protocol has a `skill.set` event and a reducer for the Order's skill list:
+entries count only from an author allowed to manage the Order, and merge per field under
+the skill's key. The vectors were regenerated with a Seneschal grant and two skill
+events. The web app reads the list from the store's `order` scope, laid over a copy
+bundled with the build, and reloads it after each sync; the masked persona's session
+reads that scope. A regulated craft shows as "unconfirmed" on the coat of arms; Nursing
+was added to the bundled copy as one. The local test Keep can start with seed events.
+The evidence run's refusal check now reads the field's invalid state instead of counting
+the message text (the flaky count of PROG-039, which failed one more run here).
+
+Verified: `pnpm run check` passes (57 files, 205 tests): Seneschal entries merge and a
+later write wins; an entry by a Marshal, one citing no grant, one made before its
+author's grant and one with a malformed key change nothing; reversed arrival gives the
+same state, and TEST-003's any-order property now requires skill entries to be reached;
+the published vectors match; the list model (bundled copy, overrides, retired, a craft
+under an unnamed group). Evidence run on the production build in Chromium against a
+Keep seeded with a Seneschal's regulated craft "Wound care": offline and never synced
+the editor does not offer it and registration works from the bundled list; after the
+sync it can be picked and shows as "Wound care: Capable, unconfirmed". No WCAG 2.2 AA
+violations on the scanned screens. `astryx doctor` passes on source and build.
+
+Not done: nobody can edit the list in the app (the seed is made by a script with the
+published test keys); suggesting a craft; a Steward's confirmation; leaving unconfirmed
+crafts out of matching. The Keep serves the `order` scope to any session and does not
+yet check visibility. Why the refusal text was sometimes on the page twice was assumed
+(a screen reader announcement), not confirmed. No person has looked at the screens;
+Firefox, Safari and phones were not run. A device in a Circle with a different Order
+key would trust no entry: the founding key is still the build's constant (Q-018).
+

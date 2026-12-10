@@ -1,5 +1,6 @@
 import { once } from "node:events";
 import type { Hex, SignedEvent } from "@gallants/protocol";
+import { DEFAULT_INTAKE, type IntakeConfig } from "../intake/intake.ts";
 import { Keep } from "../keep.ts";
 import { openNodeDriver } from "../node-driver.ts";
 import { createKeepServer } from "../server.ts";
@@ -21,6 +22,7 @@ export interface LocalKeep {
 export async function startLocalKeep(
   root: Hex,
   seed: readonly SignedEvent[] = [],
+  intake: IntakeConfig = DEFAULT_INTAKE,
 ): Promise<LocalKeep> {
   const keep = await Keep.open(sqliteStorage(openNodeDriver(":memory:")), root);
   // What the Keep already holds when the first client arrives, such as the Order's
@@ -37,6 +39,7 @@ export async function startLocalKeep(
   const server = createKeepServer(keep, {
     log: (line) => log.push(line),
     now: Date.now,
+    intake,
   });
   server.listen(0, LOOPBACK);
   await once(server, "listening");
@@ -53,3 +56,5 @@ export async function startLocalKeep(
     },
   };
 }
+
+export { DEFAULT_INTAKE, type IntakeConfig };

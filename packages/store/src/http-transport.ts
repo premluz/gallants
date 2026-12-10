@@ -1,4 +1,9 @@
-import { type KeyPair, type SignedEvent, signHello } from "@gallants/protocol";
+import {
+  type KeyPair,
+  type SignedEvent,
+  type Stamp,
+  signHello,
+} from "@gallants/protocol";
 import {
   type HelloSession,
   type KeepTransport,
@@ -78,6 +83,18 @@ export class HttpTransport implements KeepTransport {
       body: JSON.stringify(events),
     });
     return parsePushOutcomes(body);
+  }
+
+  /** A Report from outside the Circle, with its worked stamp (ADR-021, decision 9). */
+  async submitReport(event: SignedEvent, stamp: Stamp): Promise<PushOutcome> {
+    const body = await this.request("/intake/report", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ event, stamp }),
+    });
+    const [outcome] = parsePushOutcomes([body]);
+    if (outcome === undefined) throw new Error("the Keep gave no outcome");
+    return outcome;
   }
 
   async pull(scope: string, cursor: string | null): Promise<PullPage> {

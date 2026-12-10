@@ -135,6 +135,16 @@ export {
   type ReportField,
   type ReportForm,
 } from "./reports/form.ts";
+export {
+  drawReportKey,
+  reportCodeOf,
+  reportKeyFromCode,
+} from "./reports/reportKey.ts";
+export {
+  type ReportStep,
+  reportAsServed,
+  type ServedReport,
+} from "./reports/served.ts";
 export { EVENT, isKnownType } from "./schemas.ts";
 export {
   parseEvent,
