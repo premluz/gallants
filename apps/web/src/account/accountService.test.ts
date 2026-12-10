@@ -38,6 +38,8 @@ test("registering gives both personas and a signed first profile on the masked o
         alias: "Wren of Larkmere",
         cell: "gcwf1",
         crafts: [{ craft: "carpentry", level: "capable" }],
+        languages: [],
+        radius: null,
       },
       availability: nothingSet,
     },
@@ -85,12 +87,19 @@ test("an edit continues the same profile: next clock value, same entity, parent 
     alias: "Wren of Larkmere",
     cell: "gcwf4",
     crafts: [{ craft: "first-aid", level: "expert" }],
+    languages: ["pl", "en"],
+    radius: 10,
   } as const;
   const account = await accounts.changeProfile("masked", wanted);
   expect(account.masked.profile).toEqual(wanted);
 
-  const [first, edit] = events;
-  expect(events).toHaveLength(2);
+  // The radius is for Marshals, so it is an event of its own (ADR-023, decision 1).
+  const [first, edit, radius] = events;
+  expect(events).toHaveLength(3);
+  expect(radius?.header.visibility).toBe("role:marshal");
+  expect(radius?.payload?.fields).toEqual({ radius: "10" });
+  expect(radius?.header.parents).toEqual([edit?.id]);
+  expect(edit?.header.visibility).toBe("circle");
   expect(verifyEvent(edit).status).toBe("valid");
   expect(edit?.header.lamport).toBe(2);
   expect(edit?.header.entity).toBe(first?.header.entity);
@@ -99,10 +108,11 @@ test("an edit continues the same profile: next clock value, same entity, parent 
     area: "gcwf4",
     "craft:carpentry": "",
     "craft:first-aid": "expert",
+    languages: "pl en",
   });
 
   await accounts.changeProfile("masked", wanted);
-  expect(events).toHaveLength(2);
+  expect(events).toHaveLength(3);
 });
 
 test("a second account on the same device is refused", async () => {

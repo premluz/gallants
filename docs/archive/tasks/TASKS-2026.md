@@ -220,3 +220,18 @@ Moved here by `tools/gmem.py archive`. IDs stay valid. Do not edit.
   - [x] Property tests show a Report's state is independent of event order with creator and Warden steps mixed; vectors regenerated
 - evidence: PROG-054
 
+### TASK-046: Qualification and Calls in the protocol
+- status: done
+- phase: r1
+- owner: agent (Fable 5.2)
+- depends: TASK-043
+- implements: ADR-022 decisions 1 to 7 and 9, part of TASK-017
+- acceptance:
+  - [x] `report.assessed` is accepted from a Warden in review, leaves the state, and the assessed Report is the form with assessments laid over it in protocol order
+  - [x] `call.opened` stands only when the Report's accepted qualification names it and the same Warden signed both; never in the `order` scope
+  - [x] `report.merged` is accepted only into another Report that still stands
+  - [x] `report.transferred` ends the original; a key named as `reporter` may add information and withdraw, and is a participant
+  - [x] The duplicate function flags by contact, by cell and craft, and by shared words, inside 72 hours only
+  - [x] Property tests show Report and Call state independent of event order; a reporter is never shown an assessment or a Call; vectors regenerated
+- evidence: PROG-060
+

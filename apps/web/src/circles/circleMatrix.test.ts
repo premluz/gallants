@@ -18,6 +18,8 @@ const viewHeldBy = (role: (typeof ROLES)[number]): CircleView => ({
   members: [],
   reports: [],
   calls: [],
+  roster: [],
+  confirmations: [],
   grants: [
     {
       id: "1".padStart(64, "0"),

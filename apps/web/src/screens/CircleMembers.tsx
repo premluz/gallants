@@ -51,7 +51,7 @@ export function CircleMembers({ view, me, act }: MembersProps) {
   return (
     <VStack gap={4}>
       <Heading level={3}>{copy.members}</Heading>
-      <List hasDividers>
+      <List hasDividers aria-label={copy.members}>
         {view.members.map((member) => (
           <ListItem
             key={member.persona}
@@ -78,7 +78,7 @@ export function CircleMembers({ view, me, act }: MembersProps) {
       {holders.length === 0 ? (
         <Text type="supporting">{copy.noHolders}</Text>
       ) : (
-        <List hasDividers>
+        <List hasDividers aria-label={copy.holders}>
           {holders.map((grant) => (
             <ListItem
               key={grant.id}

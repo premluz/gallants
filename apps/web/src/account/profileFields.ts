@@ -6,7 +6,11 @@ import {
   CRAFT_FIELD_PREFIX,
   type CraftLevel,
   isCraftLevel,
+  LANGUAGES_FIELD,
+  listOf,
   type PersonaKind,
+  RADIUS_FIELD,
+  radiusOf,
 } from "@gallants/protocol";
 
 export {
@@ -40,6 +44,10 @@ export interface ProfileSummary {
   alias: string;
   cell: string | null;
   crafts: readonly { craft: string; level: CraftLevel }[];
+  /** Language tags, such as `pl` (ADR-023, decision 2). */
+  languages: readonly string[];
+  /** How far the member travels, in kilometres; null when not said. */
+  radius: number | null;
 }
 
 export type AliasProblem = "empty" | "too_long";
@@ -84,7 +92,13 @@ export function summarize(
       ? [{ craft: name.slice(CRAFT_FIELD_PREFIX.length), level }]
       : [],
   );
-  return { alias, cell: fields[AREA_FIELD] ?? null, crafts };
+  return {
+    alias,
+    cell: fields[AREA_FIELD] ?? null,
+    crafts,
+    languages: listOf(fields[LANGUAGES_FIELD]),
+    radius: radiusOf(fields),
+  };
 }
 
 /** The coat of arms as the member wants it after an edit. */
@@ -92,6 +106,8 @@ export interface ProfileChange {
   alias: string;
   cell: string;
   crafts: readonly { craft: string; level: CraftLevel }[];
+  languages: readonly string[];
+  radius: number | null;
 }
 
 function fieldsOf(
@@ -105,6 +121,10 @@ function fieldsOf(
   for (const { craft, level } of profile.crafts) {
     fields[CRAFT_FIELD_PREFIX + craft] = level;
   }
+  if (profile.languages.length > 0) {
+    fields[LANGUAGES_FIELD] = profile.languages.join(LIST_SEPARATOR);
+  }
+  if (profile.radius !== null) fields[RADIUS_FIELD] = String(profile.radius);
   return fields;
 }
 
@@ -116,9 +136,10 @@ function check(wanted: ProfileChange): void {
   }
 }
 
-// Fields merge last-write-wins and are never deleted, so a craft given up is written
-// as an empty level, which `summarize` leaves out.
+// Fields merge last-write-wins and are never deleted, so a craft, the languages or the
+// radius given up are written empty, which `summarize` leaves out.
 const NO_LEVEL = "";
+const LIST_SEPARATOR = " ";
 
 /** Only the fields that differ, so an edit never rewrites what it did not touch. */
 export function changedFields(

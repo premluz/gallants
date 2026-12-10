@@ -77,6 +77,16 @@ function CoatOfArms({ kind, profile, onEdit }: CoatOfArmsProps) {
               {areaLabel(profile.cell)}
             </MetadataListItem>
           )}
+          {profile.languages.length > 0 && (
+            <MetadataListItem label={COPY.reach.spoken}>
+              {profile.languages.join(", ")}
+            </MetadataListItem>
+          )}
+          {profile.radius !== null && (
+            <MetadataListItem label={COPY.reach.travels}>
+              {COPY.reach.km(profile.radius)}
+            </MetadataListItem>
+          )}
           <MetadataListItem label={copy.visor}>
             {VISOR_TEXT[kind]}
           </MetadataListItem>

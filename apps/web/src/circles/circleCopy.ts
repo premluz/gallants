@@ -75,6 +75,29 @@ export const CIRCLE_COPY = {
     offline:
       "Changes here are kept on this device at once and reach the Circle when it syncs.",
   },
+  roster: {
+    heading: "Roster",
+    intro:
+      "Members with what their cards say. The filters work offline, on what this device holds.",
+    craft: "Craft",
+    language: "Language",
+    area: "Area",
+    noMatch: "No member matches these filters.",
+    noCard: "No card yet",
+    gallant: "Gallant",
+    squire: "Squire",
+    deeds: "Deeds",
+    speaks: "Speaks",
+    confirmed: "confirmed",
+    confirm: (craft: string) => `Confirm ${craft}`,
+    withdraw: (craft: string) => `Withdraw ${craft}`,
+  },
+  leave: {
+    open: "Leave this Circle",
+    title: "Leave this Circle?",
+    text: "Your card here is emptied and your membership ends. It works offline: the Circle hears of it at the next sync. To return you join again.",
+    action: "Leave",
+  },
   roles: {
     visitor: "Visitor",
     squire: "Squire",

@@ -20,7 +20,9 @@ import { useCircleView } from "../circles/useCircles.ts";
 import type { CircleView } from "../store/circleMessages.ts";
 import { CircleMembers } from "./CircleMembers.tsx";
 import { type ChapterMode, ChapterWork } from "./CircleReports.tsx";
+import { CircleRoster } from "./CircleRoster.tsx";
 import { IntakeConsole } from "./IntakeConsole.tsx";
+import { LeaveCircle } from "./LeaveCircle.tsx";
 import { MemberReportForm } from "./MemberReportForm.tsx";
 
 const copy = CIRCLE_COPY.page;
@@ -63,12 +65,20 @@ export function CirclePage({ scope, me, onBack }: CirclePageProps) {
       <HStack>{back}</HStack>
       <Charter view={view} />
       <ChapterWork view={view} me={me} onOpen={setMode} />
+      <CircleRoster view={view} me={me} act={act} />
       <Members view={view} scope={scope} me={me} act={act} />
+      {isIn(view, me) && (
+        <LeaveCircle scope={scope} act={act} onLeft={onBack} />
+      )}
     </VStack>
   );
 }
 
 type Act = (work: () => Promise<unknown>) => Promise<void>;
+
+/** Whether this persona asked to join or stands as a member, so can still leave. */
+const isIn = (view: CircleView, me: Hex) =>
+  view.members.some((m) => m.persona === me && m.status !== "gone");
 
 interface ReportingProps {
   view: CircleView;

@@ -11,6 +11,7 @@ import {
 } from "@gallants/protocol";
 import { ROOT } from "@gallants/protocol/testing";
 import { createCircleService } from "../../circles/circleService.ts";
+import { createRosterService } from "../../circles/rosterService.ts";
 import { createIntakeService } from "../../intake/intakeService.ts";
 import type { RootSecretVault } from "../../platform/rootSecretVault.ts";
 import { createMemberReports } from "../../reports/memberReports.ts";
@@ -66,6 +67,7 @@ export type SyncCall = {
   persona: Hex;
   scopes: string[];
   circles: string[];
+  left: string[];
   isRetry: boolean;
 };
 
@@ -104,12 +106,13 @@ function memoryStore() {
     circles: async (persona) =>
       circleSummaries(sourceOf(events), persona, joinedBy(events, persona)),
     circle: async (scope) => circleView(sourceOf(events), scope),
-    sync: async ({ keep, identity, scopes, circles, isRetry }) => {
+    sync: async ({ keep, identity, scopes, circles, left, isRetry }) => {
       syncs.push({
         keep,
         persona: identity.publicKey,
         scopes,
         circles,
+        left,
         isRetry,
       });
       return { pushed: 0, pulled: 0, waiting: 0, failed: null };
@@ -131,6 +134,7 @@ export function service() {
     },
     now: () => NOW,
     keepUrl: KEEP_URL,
+    writeCards: () => roster.syncCards(),
   });
   const circles = createCircleService({
     vault,
@@ -138,6 +142,7 @@ export function service() {
     now: () => NOW,
   });
   const shared = { vault, store: async () => store.client, now: () => NOW };
+  const roster = createRosterService(shared);
   const reports = createMemberReports(shared);
   const intake = createIntakeService(shared);
   return {
@@ -145,6 +150,7 @@ export function service() {
     circles,
     reports,
     intake,
+    roster,
     events: store.events,
     syncs: store.syncs,
     opens: () => opens,

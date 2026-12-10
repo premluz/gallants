@@ -4,6 +4,7 @@ import {
   type Hex,
   type PersonaKind,
   personaScopeOf,
+  splitByAudience,
 } from "@gallants/protocol";
 import type { RootSecretVault } from "../platform/rootSecretVault.ts";
 import type { SyncSummary } from "../store/messages.ts";
@@ -74,6 +75,8 @@ export interface AccountDeps {
   openStore: () => Promise<StoreClient>;
   now: () => number;
   keepUrl: string;
+  /** Brings each Circle's card in line with the profile; how many events it wrote. */
+  writeCards: () => Promise<number>;
 }
 
 const { coatOfArms, availability } = PROFILE_VISIBILITY;
@@ -157,8 +160,17 @@ export function createAccountService(deps: AccountDeps): AccountService {
       }),
     async changeProfile(kind, wanted) {
       const { account, profile } = await current(kind);
-      const fields = changedFields(kind, profile, wanted);
-      return writeIfAny(kind, account, { fields, visibility: coatOfArms });
+      // The radius is for Marshals, so it travels apart from the coat of arms.
+      let latest = account;
+      for (const part of splitByAudience(
+        changedFields(kind, profile, wanted),
+      )) {
+        latest = await write(kind, {
+          fields: part.fields,
+          visibility: part.audience,
+        });
+      }
+      return latest;
     },
     async changeAvailability(kind, change) {
       const { account } = await current(kind);
@@ -172,11 +184,15 @@ export function createAccountService(deps: AccountDeps): AccountService {
     crafts: async () => craftListOf(await (await opened()).skills()),
     async sync(isRetry) {
       const rootSecret = await deps.vault.open();
-      const summary = await syncPersonas(
-        await opened(),
-        derivePersonaKeys(rootSecret),
-        { keep: deps.keepUrl, isRetry },
-      );
+      const exchange = async () =>
+        syncPersonas(await opened(), derivePersonaKeys(rootSecret), {
+          keep: deps.keepUrl,
+          isRetry,
+        });
+      await deps.writeCards();
+      const first = await exchange();
+      // What arrived may let a card be written, such as an admission: send it now.
+      const summary = (await deps.writeCards()) > 0 ? await exchange() : first;
       return { summary, account: await accountOf(rootSecret) };
     },
   };

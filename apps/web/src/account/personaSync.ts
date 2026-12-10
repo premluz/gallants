@@ -33,11 +33,16 @@ function combined(summaries: readonly SyncSummary[]): SyncSummary {
 async function recognizedCircles(
   store: StoreClient,
   persona: KeyPair,
-): Promise<string[]> {
-  const circles = await store.circles(persona.publicKey);
-  return circles
-    .filter((circle) => circle.kind !== null)
-    .map((circle) => circle.scope);
+): Promise<{ circles: string[]; left: string[] }> {
+  const recognized = (await store.circles(persona.publicKey)).filter(
+    (circle) => circle.kind !== null,
+  );
+  return {
+    circles: recognized.map((circle) => circle.scope),
+    left: recognized
+      .filter((circle) => circle.status === "gone")
+      .map((circle) => circle.scope),
+  };
 }
 
 /**
@@ -59,7 +64,7 @@ export async function syncPersonas(
         ...options,
         identity,
         scopes: [personaScopeOf(identity.publicKey), ...ALSO_READS[kind]],
-        circles: await recognizedCircles(store, identity),
+        ...(await recognizedCircles(store, identity)),
       }),
     );
   }

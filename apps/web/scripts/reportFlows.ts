@@ -14,6 +14,7 @@ import {
   stepsOnKeep,
   wardenAsks,
 } from "./reportHarness.ts";
+import { rosterEvidence } from "./rosterFlows.ts";
 import { OUT_DIR, scanReportPages } from "./screenScans.ts";
 
 const DESCRIPTION = "A weekly shop for an invented neighbour";
@@ -152,6 +153,7 @@ export async function reportEvidence(
   const member = await memberReportEvidence(browser, at, options);
   const wardenAt = { url, keep, invite: wardenInvite, warden };
   const intake = await intakeEvidence(browser, wardenAt, options);
+  const roster = await rosterEvidence(browser, at, options);
   const outcomes = await flood(keep, FLOOD);
   return {
     notices: sent.notices,
@@ -163,6 +165,7 @@ export async function reportEvidence(
     ...followed,
     member,
     intake,
+    roster,
     flood: {
       sent: FLOOD,
       accepted: outcomes.filter((outcome) => outcome === "accepted").length,

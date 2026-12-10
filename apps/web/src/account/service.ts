@@ -8,6 +8,10 @@ import {
   createCircleService,
 } from "../circles/circleService.ts";
 import {
+  createRosterService,
+  type RosterService,
+} from "../circles/rosterService.ts";
+import {
   createIntakeService,
   type IntakeService,
 } from "../intake/intakeService.ts";
@@ -27,6 +31,7 @@ import { type AccountService, createAccountService } from "./accountService.ts";
 
 let service: AccountService | null = null;
 let circles: CircleService | null = null;
+let roster: RosterService | null = null;
 let reports: MemberReports | null = null;
 let intake: IntakeService | null = null;
 let store: Promise<StoreClient> | null = null;
@@ -57,6 +62,7 @@ export function accountService(): AccountService {
     openStore: sharedStore,
     now: Date.now,
     keepUrl: keepUrl(),
+    writeCards: () => rosterService().syncCards(),
   });
   return service;
 }
@@ -68,6 +74,15 @@ export function circleService(): CircleService {
     now: Date.now,
   });
   return circles;
+}
+
+export function rosterService(): RosterService {
+  roster ??= createRosterService({
+    vault: webVault(),
+    store: sharedStore,
+    now: Date.now,
+  });
+  return roster;
 }
 
 export function memberReports(): MemberReports {

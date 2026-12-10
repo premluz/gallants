@@ -52,7 +52,9 @@ async function sync(
   const transport = new HttpTransport(call.keep, call.identity);
   if (call.isRetry) store().retryNow();
   const pushTo = [...call.scopes, ...call.circles];
-  const listed = await readableOf(transport, call.circles);
+  // The hello below predates the push, so it still lists a Circle this push leaves.
+  const stayed = call.circles.filter((scope) => !call.left.includes(scope));
+  const listed = await readableOf(transport, stayed);
   const report = await store().sync(transport, pushTo, [
     ...call.scopes,
     ...listed.readable,

@@ -1,6 +1,8 @@
 // How availability is read from profile and card fields (SPEC-007, REQ-069). Each
 // weekday is its own field, so two devices changing different days merge cleanly, and
 // each switch is one field, so flipping it is one small event.
+import { AVAILABILITY_FIELD_PREFIX } from "./fields.ts";
+
 export const WEEK_DAYS = [
   "mon",
   "tue",
@@ -25,7 +27,7 @@ export interface Availability {
   week: WeeklyPattern;
 }
 
-const PREFIX = "availability:";
+const PREFIX = AVAILABILITY_FIELD_PREFIX;
 export const NOW_FIELD = `${PREFIX}now`;
 export const AWAY_FIELD = `${PREFIX}away_until`;
 export const PART_SEPARATOR = ",";

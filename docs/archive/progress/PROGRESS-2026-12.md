@@ -1109,3 +1109,24 @@ Not done: the stamp's difficulty and the rate limits have no measured values; ov
 between Chapters (REQ-114) and moving a Report between scopes are left to TASK-017;
 Q-024 and Q-026 are untouched. The owner has not accepted the ADR.
 
+## PROG-054 (2026-12-09) TASK-043: Reports in the protocol
+
+Tasks: TASK-043, TASK-016. Agent: Fable 5.2.
+
+`packages/protocol`: `report.submitted` carries the form as `fields`, checked by
+`isReportForm` (`reports/form.ts`); `report.withdrawn` and unasked `report.info_added`
+(a step may now leave the state where it is); a visibility may join audiences with `+`
+in `verifyEvent` and `canRead`, with `namesParticipants` for callers. The Keep's
+`circleRules.ts` uses it. Every fixture that builds a Report now uses `reportFields`
+(protocol, store, Keep). Vectors regenerated.
+
+Verified: `pnpm run check` exits 0 (83 files, 525 tests passed, 64 todo), with new
+tests in `reports/form.test.ts`, `reducers/workflows.test.ts`, `visibility.test.ts` and
+`verify.test.ts`. TEST-003's order property now generates creator steps and counts
+withdrawn Reports: 49 to 73 per run over eight runs, against a floor of 20.
+
+Not done: the Keep does not yet serve a creator outside the Circle, check stamps or
+limits (TASK-044); no screen writes a Report (TASK-045). A first attempt at the
+coverage counter failed once in WebKit by chance; a forced withdrawal in the starting
+set fixed it.
+

@@ -180,3 +180,21 @@ test("a masked member may be granted Marshal but never holds it (REQ-122)", asyn
   ).rejects.toThrow(/other persona/);
   expect(circleScopeOf(foundingKey)).toBe(scope);
 });
+
+test("a sync after leaving still sends to the Circle and no longer reads it", async () => {
+  const alda = await device();
+  const scope = await alda.circles.found({
+    kind: "chapter",
+    name: "Chapter of Larkmere",
+    description: "Invented Chapter",
+    join: "request",
+    coFounders: [],
+  });
+  alda.events.push(...recognition(scope));
+  await alda.accounts.sync(false);
+  expect(alda.syncs.at(-1)).toMatchObject({ circles: [scope], left: [] });
+  await alda.roster.leave(scope);
+  await alda.accounts.sync(false);
+  // The Keep refuses a pull from one who left, and its hello predates the push.
+  expect(alda.syncs.at(-1)).toMatchObject({ circles: [scope], left: [scope] });
+});

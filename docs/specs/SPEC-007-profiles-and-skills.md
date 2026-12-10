@@ -162,6 +162,28 @@ Added in TASK-038 (the craft list, REQ-066 and REQ-067):
   Steward saw a credential needs Circles (TASK-015); leaving unconfirmed crafts out of
   matching belongs to TASK-018. Suggesting a new craft is not built.
 
+## Encoding choices made in TASK-053
+
+- The device writes a Circle's card as the difference between the persona's profile
+  and the card it holds, a field the profile lost as empty, in at most two events (one
+  per audience). It does so before every sync and again when the sync brought
+  something that lets a card be written, such as an admission. Only a standing member's
+  card is written.
+- A persona that joined a Circle without a coat of arms of its own, such as the named
+  persona before the visor is raised, has no card; the roster shows its key's start.
+- Languages are typed as tags separated by spaces and stored in lower case, each once.
+  The travel radius is one of 5, 10 or 25 km, or not said. In the profile the radius is
+  written apart from the coat of arms, readable by Marshals only.
+- Choosing per Circle which crafts and languages go on the card (ADR-023, decision 1)
+  is not built: every card carries the whole profile.
+- Leaving writes the card's fields empty, then `membership.left`.
+- The roster lists standing members by the card's `name`, else `alias`. Its filters
+  offer only the crafts, languages and areas some card on it says, and narrow together.
+- A Steward is offered `craft.confirmed` for a craft on a card that the device's craft
+  list marks regulated and no confirmation covers. A redaction is its author's, so
+  only the Steward who confirmed can withdraw. The reduced state keeps each standing
+  confirmation by event id (`confirmationEvents`) for that.
+
 ## Offline
 
 All profile edits work offline and sync later. Roster search runs on the local store.

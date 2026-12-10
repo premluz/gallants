@@ -88,6 +88,8 @@ test("the named persona gets its own coat of arms, and neither persona's events 
     alias: "Ines Marlowe",
     cell: "gcwf4",
     crafts: [{ craft: "first-aid", level: "expert" }],
+    languages: [],
+    radius: null,
   });
   // REQ-070: the masked coat of arms is as it was.
   expect(raised.masked.profile?.alias).toBe("Wren of Larkmere");
@@ -100,6 +102,8 @@ test("the named persona gets its own coat of arms, and neither persona's events 
     alias: "Wren of Larkmere",
     cell: "gcwf1",
     crafts: [{ craft: "carpentry", level: "expert" }],
+    languages: [],
+    radius: null,
   });
   expect(edited.named.profile).toEqual(raised.named.profile);
   expect(edited.named.availability.nowSince).not.toBeNull();
@@ -144,6 +148,7 @@ test("each persona says its own hello for its own scope; no request names both",
       // The Order's scope (the craft list) is public to members and read once.
       scopes: [personaScopeOf(masked.publicKey), "order"],
       circles: [],
+      left: [],
       isRetry: true,
     },
     {
@@ -151,6 +156,7 @@ test("each persona says its own hello for its own scope; no request names both",
       persona: named.publicKey,
       scopes: [personaScopeOf(named.publicKey)],
       circles: [],
+      left: [],
       isRetry: true,
     },
   ]);

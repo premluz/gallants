@@ -27,6 +27,12 @@ import {
   PLACE_OPTIONS,
   placeOfCell,
 } from "./profileInputs.tsx";
+import {
+  languagesOf,
+  type Reach,
+  ReachFields,
+  radiusOfChoice,
+} from "./ReachFields.tsx";
 
 const copy = COPY.editor;
 
@@ -35,7 +41,7 @@ interface CraftDraft {
   level: string | null;
 }
 
-interface Draft {
+interface Draft extends Reach {
   alias: string;
   placeId: string | null;
   crafts: readonly CraftDraft[];
@@ -52,7 +58,11 @@ function changeOf(draft: Draft, current: ProfileSummary): ProfileChange | null {
     cell !== null &&
     crafts.length > 0 &&
     crafts.length === draft.crafts.length;
-  return isComplete ? { alias: draft.alias, cell, crafts } : null;
+  const languages = languagesOf(draft.languages);
+  const radius = radiusOfChoice(draft.radius);
+  return isComplete
+    ? { alias: draft.alias, cell, crafts, languages, radius }
+    : null;
 }
 
 interface CraftRowsProps {
@@ -116,6 +126,8 @@ export function CoatOfArmsEditor(props: CoatOfArmsEditorProps) {
     alias: profile.alias,
     placeId: placeOfCell(profile.cell),
     crafts: profile.crafts,
+    languages: profile.languages.join(" "),
+    radius: profile.radius === null ? null : String(profile.radius),
   });
   const [showProblems, setShowProblems] = useState(false);
   const set = (change: Partial<Draft>) =>
@@ -151,6 +163,11 @@ export function CoatOfArmsEditor(props: CoatOfArmsEditorProps) {
           crafts={draft.crafts}
           showProblems={showProblems}
           onChange={(crafts) => set({ crafts })}
+        />
+        <ReachFields
+          languages={draft.languages}
+          radius={draft.radius}
+          onChange={set}
         />
       </FormLayout>
       <HStack gap={2} hAlign="end">

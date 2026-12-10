@@ -32,6 +32,8 @@ const view: CircleView = {
   members: [],
   reports: [],
   calls: [],
+  roster: [],
+  confirmations: [],
   grants: [
     grant(1, ALDA.publicKey, "steward"),
     grant(2, ALDA.publicKey, "gallant"),

@@ -17,6 +17,7 @@ import {
 } from "./reducers/calls.ts";
 import {
   type CardState,
+  type Confirmations,
   reduceCards,
   reduceConfirmations,
 } from "./reducers/cards.ts";
@@ -48,7 +49,8 @@ export type ScopeState = {
   /** Members' cards in a Circle, by persona (ADR-023, decision 1). */
   cards: { [persona: string]: CardState };
   /** Regulated crafts a Steward confirmed, by member (REQ-067). */
-  confirmations: { [member: string]: string[] };
+  confirmations: Confirmations["confirmations"];
+  confirmationEvents: Confirmations["confirmationEvents"];
   /** The shared skill list where this scope is the Order's, by skill key. */
   skills: { [key: string]: SkillState };
   /** Circles a Seneschal recognized, where this scope is the Order's (ADR-020). */
@@ -137,7 +139,7 @@ export function reduceEvents(
     summonses: dispatch.summonses,
     deeds: dispatch.deeds,
     cards: reduceCards(ordered, circle.memberships, skip),
-    confirmations: reduceConfirmations(ordered, authority, skip),
+    ...reduceConfirmations(ordered, authority, skip),
     skills: reduceSkills(ordered, authority, skip),
     circles: reduceRecognitions(ordered, authority, skip),
     ...circle,

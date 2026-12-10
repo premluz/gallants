@@ -59,24 +59,36 @@ export function reduceCards(
   return Object.fromEntries(cards);
 }
 
-/** The crafts a Steward confirmed for each member; a redacted confirmation is gone. */
+export type Confirmation = { member: string; craft: string; by: string };
+
+export type Confirmations = {
+  /** The crafts a Steward confirmed for each member, sorted. */
+  confirmations: { [member: string]: string[] };
+  /** Each standing confirmation by its event id, which its author redacts to end it. */
+  confirmationEvents: { [id: string]: Confirmation };
+};
+
+/** A redacted confirmation is gone (ADR-023, decision 3). */
 export function reduceConfirmations(
   ordered: readonly SignedEvent[],
   authority: Pick<Authority, "allows">,
   skip: (event: SignedEvent, reason: "unauthorized") => void,
-): { [member: string]: string[] } {
+): Confirmations {
   const confirmed = new Map<string, Set<string>>();
+  const events: { [id: string]: Confirmation } = {};
   for (const event of ordered) {
     if (event.header.type !== EVENT.craftConfirmed) continue;
     if (!authority.allows(event, "manage_members")) {
       skip(event, "unauthorized");
     } else if (event.payload !== null) {
       const member = readText(event.payload, "member");
-      const crafts = confirmed.get(member) ?? new Set<string>();
-      confirmed.set(member, crafts.add(readText(event.payload, "craft")));
+      const craft = readText(event.payload, "craft");
+      confirmed.set(member, (confirmed.get(member) ?? new Set()).add(craft));
+      events[event.id] = { member, craft, by: event.header.author };
     }
   }
-  return Object.fromEntries(
+  const confirmations = Object.fromEntries(
     [...confirmed].map(([member, crafts]) => [member, [...crafts].sort()]),
   );
+  return { confirmations, confirmationEvents: events };
 }

@@ -20,7 +20,14 @@ import {
   type ReportView,
 } from "./reportMessages.ts";
 
-export type { CallView, ReportView };
+import {
+  type ConfirmationView,
+  parseConfirmation,
+  parseRosterEntry,
+  type RosterView,
+} from "./rosterMessages.ts";
+
+export type { CallView, ConfirmationView, ReportView, RosterView };
 
 export type CircleSummary = {
   scope: string;
@@ -57,6 +64,9 @@ export type CircleView = {
   grants: GrantView[];
   reports: ReportView[];
   calls: CallView[];
+  /** Standing members with their cards, sorted by persona key. */
+  roster: RosterView[];
+  confirmations: ConfirmationView[];
 };
 
 const STATUSES: readonly MembershipStatus[] = ["requested", "member", "gone"];
@@ -124,6 +134,8 @@ function parseGrant(value: unknown): GrantView {
 export function parseCircle(value: unknown): CircleView {
   if (!isRecord(value)) fail("Circle");
   const { scope, foundingKey, members, grants, reports, calls } = value;
+  const { roster, confirmations } = value;
+  if (!Array.isArray(roster) || !Array.isArray(confirmations)) fail("roster");
   if (typeof scope !== "string" || !isHex256(foundingKey)) fail("Circle");
   if (!Array.isArray(members) || !Array.isArray(grants)) fail("Circle");
   if (!Array.isArray(reports) || !Array.isArray(calls)) fail("Circle");
@@ -136,5 +148,7 @@ export function parseCircle(value: unknown): CircleView {
     grants: grants.map(parseGrant),
     reports: reports.map(parseReport),
     calls: calls.map(parseCall),
+    roster: roster.map(parseRosterEntry),
+    confirmations: confirmations.map(parseConfirmation),
   };
 }

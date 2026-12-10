@@ -203,8 +203,9 @@ automatically.
 - owner: agent (Fable 5.2); started before TASK-013 closed, as its web part is done and the rest waits for the mobile shell
 - note: Slices done: TASK-035 (editing), TASK-036 (availability), TASK-037 (the named
   persona's profile; TEST-006 waits for Circles), TASK-038 (the craft list as events and
-  the regulated mark). Still open: suggesting a craft and confirming a regulated one, the craft list as events (REQ-066, REQ-067), a map or place search
-  (REQ-068), trust marks (REQ-071), roster search (REQ-072; Q-026 answered by ADR-023, built in TASK-053).
+  the regulated mark). Still open: suggesting a craft (REQ-066), a map or place search (REQ-068). Confirming a
+  regulated craft (REQ-067), trust marks (REQ-071) and roster search (REQ-072) are
+  TASK-053's.
 - depends: TASK-013
 - implements: SPEC-007
 - acceptance:
@@ -400,21 +401,6 @@ automatically.
   yet: a member adding to or withdrawing a Report from the app, and a member's Report
   to another Chapter or to the Order (a stamp worked at sync, ADR-021 decision 11).
 
-### TASK-046: Qualification and Calls in the protocol
-- status: done
-- phase: r1
-- owner: agent (Fable 5.2)
-- depends: TASK-043
-- implements: ADR-022 decisions 1 to 7 and 9, part of TASK-017
-- acceptance:
-  - [x] `report.assessed` is accepted from a Warden in review, leaves the state, and the assessed Report is the form with assessments laid over it in protocol order
-  - [x] `call.opened` stands only when the Report's accepted qualification names it and the same Warden signed both; never in the `order` scope
-  - [x] `report.merged` is accepted only into another Report that still stands
-  - [x] `report.transferred` ends the original; a key named as `reporter` may add information and withdraw, and is a participant
-  - [x] The duplicate function flags by contact, by cell and craft, and by shared words, inside 72 hours only
-  - [x] Property tests show Report and Call state independent of event order; a reporter is never shown an assessment or a Call; vectors regenerated
-- evidence: PROG-060
-
 ### TASK-047: The Keep takes transfers and serves reporters
 - status: in_progress
 - phase: r1
@@ -503,16 +489,20 @@ automatically.
   removal, so it deletes nothing (Q-030).
 
 ### TASK-053: Cards and the roster on the web
-- status: todo
+- status: done
 - phase: r1
 - owner: agent (Fable 5.2)
 - depends: TASK-049, TASK-051
 - implements: ADR-023 decisions 1 to 4, REQ-072, REQ-115, part of TASK-018 and TASK-014
 - acceptance:
-  - [ ] Joining a Circle and editing the profile write the card; leaving empties it; the profile has languages and a travel radius
-  - [ ] The Circle page lists members by name or alias with crafts and trust marks, filtered by craft, language and area, offline
-  - [ ] A Steward confirms a regulated craft and withdraws the confirmation
-  - [ ] No WCAG 2.2 AA violations on the roster in the four appearances
+  - [x] Joining a Circle and editing the profile write the card; leaving empties it; the profile has languages and a travel radius
+  - [x] The Circle page lists members by name or alias with crafts and trust marks, filtered by craft, language and area, offline
+  - [x] A Steward confirms a regulated craft and withdraws the confirmation
+  - [x] No WCAG 2.2 AA violations on the roster in the four appearances
+- evidence: PROG-069
+- note: the card is the whole profile in every Circle; choosing per Circle what a card
+  shows is not built and no task holds it. The radius and availability go to Marshals
+  only, so the evidence run's Warden does not read them; unit tests cover that split.
 
 ### TASK-054: The dispatch console, Summons and Deeds on the web
 - status: todo

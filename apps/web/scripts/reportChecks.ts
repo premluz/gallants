@@ -2,6 +2,7 @@
 // list is empty when the run passed.
 import { intakeProblems } from "./intakeChecks.ts";
 import { MISSING_ANSWERS, type reportEvidence } from "./reportFlows.ts";
+import { rosterProblems } from "./rosterFlows.ts";
 
 /** The form and the status page, in four appearances. */
 const SCANNED_PAGES = 8;
@@ -78,5 +79,6 @@ export function reportProblems(report: ReportEvidence): string[] {
   return [
     ...checks.filter(([holds]) => !holds).map(([, problem]) => problem),
     ...intakeProblems(report.intake),
+    ...rosterProblems(report.roster),
   ];
 }

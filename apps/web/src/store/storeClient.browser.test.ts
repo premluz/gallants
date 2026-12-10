@@ -82,6 +82,7 @@ function newcomer() {
     identity,
     scopes: [scope],
     circles: [],
+    left: [],
     isRetry,
   });
   return { identity, scope, event, sync };

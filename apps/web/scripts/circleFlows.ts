@@ -36,8 +36,10 @@ export async function device(browser: Browser, url: string, options: Options) {
 
 const short = (key: string) => `${key.slice(0, SHOWN)}…`;
 /** A member's row: role holders are listed too, but only members count vouches. */
+// The roster lists members too, so a member's row is looked for in its own list.
 const row = (page: Page, key: string) =>
   page
+    .getByRole("list", { name: "Members", exact: true })
     .getByRole("listitem")
     .filter({ hasText: short(key) })
     .filter({ hasText: "vouches" });
@@ -174,9 +176,11 @@ export async function circleEvidence(
   const held = reduceEvents(log, ORDER_ROOT_KEY);
   const onMembersDevice = await syncUntil(
     bran.page,
-    bran.page.getByRole("listitem").filter({ hasText: "Gallant" }).filter({
-      hasText: "(you)",
-    }),
+    bran.page
+      .getByRole("list", { name: "Role holders", exact: true })
+      .getByRole("listitem")
+      .filter({ hasText: "Gallant" })
+      .filter({ hasText: "(you)" }),
   );
   await alda.context.close();
   await bran.context.close();

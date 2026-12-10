@@ -86,6 +86,7 @@ export function createCircleWriter(deps: CircleDeps) {
     personas,
     actor,
     authority,
+    record,
     async act(scope: string, action: Action, what: What, payload: JsonObject) {
       const { by, grant } = await authority(scope, action);
       await record(by, scope, { ...what, auth: grant.id }, payload);

@@ -44,21 +44,25 @@ export async function joinedKeys(keep: string): Promise<Hex[]> {
     .map((event) => event.header.author);
 }
 
-/** The founding key makes a member a Gallant and a Warden of the Chapter. */
-export async function makeWarden(keep: string, member: Hex): Promise<void> {
+/** The founding key gives a member Gallant status and a role in the Chapter. */
+export async function grantWithStatus(
+  keep: string,
+  member: Hex,
+  role: "warden" | "steward",
+): Promise<void> {
   const top = topOf(await wardenReads(keep));
-  const grant = (role: string, lamport: number) =>
+  const grant = (granted: string, lamport: number) =>
     signed(
       EDDA,
       {
         scope: SCOPE,
-        entity: entityId(`intake-grant-${role}`),
+        entity: entityId(`grant-${granted}-${member}`),
         visibility: CIRCLE,
       },
       { type: EVENT.roleGranted, lamport, auth: null },
-      { grantee: member, role },
+      { grantee: member, role: granted },
     );
-  await push(keep, EDDA, [grant("gallant", top + 1), grant("warden", top + 2)]);
+  await push(keep, EDDA, [grant("gallant", top + 1), grant(role, top + 2)]);
 }
 
 /** A Visitor's Report sent by script; returns its status code. */

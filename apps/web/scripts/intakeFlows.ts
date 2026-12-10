@@ -10,8 +10,8 @@ import {
   copySteps,
   deliver,
   eventsAbout,
+  grantWithStatus,
   joinedKeys,
-  makeWarden,
   passOn,
   reportOnKeep,
   visitorReports,
@@ -55,7 +55,7 @@ async function becomeWarden(page: Page, at: At): Promise<Hex> {
   if (me === undefined || joined.length > 1) {
     throw new Error(`expected one new member, the Keep holds ${joined.length}`);
   }
-  await makeWarden(at.keep, me);
+  await grantWithStatus(at.keep, me, "warden");
   return me;
 }
 

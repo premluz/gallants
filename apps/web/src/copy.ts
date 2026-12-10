@@ -50,6 +50,17 @@ export const COPY = {
     save: "Save changes",
     cancel: "Cancel",
   },
+  reach: {
+    languages: "Languages you speak",
+    languagesHint:
+      "Language codes separated by spaces, such as pl en. Your Circle sees them.",
+    radius: "How far you travel to help",
+    radiusHint:
+      "Only the Marshals of your Circle see this. Without it you are matched close to your area.",
+    km: (km: number) => `Up to ${km} km`,
+    spoken: "Languages",
+    travels: "Travels",
+  },
   availability: {
     heading: "Availability",
     seenBy:

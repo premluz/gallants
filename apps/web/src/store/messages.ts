@@ -28,6 +28,8 @@ type Call =
       scopes: string[];
       /** Pushed to; pulled only where the Keep's hello lists them (ADR-020). */
       circles: string[];
+      /** Those of `circles` the persona left: the Keep refuses a pull once it knows. */
+      left: string[];
       /** Send postponed events now: the member asked, or the network came back. */
       isRetry: boolean;
     }
@@ -75,8 +77,9 @@ function parseSync(input: Record<string, unknown>): Call | null {
   if (typeof isRetry !== "boolean") return null;
   const scopes = textsOf(input.scopes);
   const circles = textsOf(input.circles);
-  if (scopes === null || circles === null) return null;
-  return { kind: "sync", keep, identity, scopes, circles, isRetry };
+  const left = textsOf(input.left);
+  if (scopes === null || circles === null || left === null) return null;
+  return { kind: "sync", keep, identity, scopes, circles, left, isRetry };
 }
 
 function parseCall(input: Record<string, unknown>): Call {

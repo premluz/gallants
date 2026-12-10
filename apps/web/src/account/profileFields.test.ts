@@ -25,6 +25,8 @@ test("registration answers become one text field each and read back", () => {
     alias: "Wren of Larkmere",
     cell: "gcwf1",
     crafts: [{ craft: "carpentry", level: "capable" }],
+    languages: [],
+    radius: null,
   });
 });
 
@@ -65,6 +67,8 @@ const CURRENT = {
     { craft: "carpentry", level: "capable" },
     { craft: "driving", level: "learning" },
   ],
+  languages: [],
+  radius: null,
 } as const;
 
 test("an edit writes only what changed, and a craft given up becomes an empty level", () => {
@@ -75,6 +79,8 @@ test("an edit writes only what changed, and a craft given up becomes an empty le
       { craft: "carpentry", level: "expert" },
       { craft: "first-aid", level: "capable" },
     ],
+    languages: [],
+    radius: null,
   });
   expect(fields).toEqual({
     area: "gcwf4",
@@ -119,6 +125,24 @@ test("the named persona's name travels as its own field and reads back only ther
       alias: "Ines R. Marlowe",
       cell: "gcwf1",
       crafts: [{ craft: "carpentry", level: "capable" }],
+      languages: [],
+      radius: null,
     }),
   ).toEqual({ name: "Ines R. Marlowe" });
+});
+
+test("languages and the travel radius are written, changed and given up (ADR-023)", () => {
+  const spoken = { ...CURRENT, languages: ["pl", "en"], radius: 10 };
+  expect(
+    changedFields("masked", CURRENT, { ...spoken, cell: "gcwf1" }),
+  ).toEqual({ languages: "pl en", radius: "10" });
+  const fields = { alias: "Wren", languages: "pl  en", radius: "25" };
+  expect(summarize("masked", fields)).toMatchObject({
+    languages: ["pl", "en"],
+    radius: 25,
+  });
+  expect(changedFields("masked", spoken, CURRENT)).toEqual({
+    languages: "",
+    radius: "",
+  });
 });

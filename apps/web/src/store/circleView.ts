@@ -5,6 +5,7 @@ import {
   type Hex,
   isRole,
   type Readers,
+  rosterOf,
   type ScopeState,
 } from "@gallants/protocol";
 import type {
@@ -105,5 +106,9 @@ export function circleView(source: CircleSource, scope: string): CircleView {
     grants: grantsOf(state, source.readers(scope)),
     reports: reportsOf(state),
     calls: callsOf(state),
+    roster: rosterOf(state).map(({ since: _since, ...entry }) => entry),
+    confirmations: Object.entries(state.confirmationEvents).map(
+      ([id, confirmation]) => ({ id, ...confirmation }),
+    ),
   };
 }
