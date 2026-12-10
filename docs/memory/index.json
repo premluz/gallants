@@ -59,7 +59,7 @@
     "DOC-003"
    ],
    "summary": "The next concrete action for whoever picks up the work, and what the last session left unfinished.",
-   "sha256": "2774ef8c089cbdc917889ab775d88a1c7351caab0a1fb91c71b5fece1c432957",
+   "sha256": "59120813e3619bf2bcd11de91d6e9222bddba2b72c4351a4f8d5fc1c7e9a6054",
    "defines": [
     "DOC-005"
    ]
@@ -81,10 +81,9 @@
     "DOC-008"
    ],
    "summary": "Append-only log of what was done and what was verified. Newest last. Older entries are archived automatically.",
-   "sha256": "81db0cc994dce860a1eb4573725f6c1d270d6e946dd6d21c0964aeb93ffa7b48",
+   "sha256": "369e1d78fde8b2d8d905cb099f378356402e382225f1a15343a2507186c3d795",
    "defines": [
     "DOC-004",
-    "PROG-050",
     "PROG-052",
     "PROG-053",
     "PROG-054",
@@ -98,7 +97,8 @@
     "PROG-062",
     "PROG-063",
     "PROG-064",
-    "PROG-065"
+    "PROG-065",
+    "PROG-066"
    ]
   },
   {
@@ -122,7 +122,7 @@
     "SPEC-001"
    ],
    "summary": "Where Gallants is right now: phase, what exists, what is decided, what was accepted before the gate, risks and where to look next.",
-   "sha256": "d2819419ea1ae2100032474a03ded8a3c63c639766e96ba7214e3f5e398c2892",
+   "sha256": "955523d26ec69d70e02c0cbaced89a15150590dc105fb727470a56006c76f21d",
    "defines": [
     "DOC-002"
    ]
@@ -960,6 +960,44 @@
    ]
   },
   {
+   "path": "docs/adr/ADR-024-a-marshal-reads-the-qualification.md",
+   "id": "ADR-024",
+   "title": "ADR-024: A Marshal reads the qualification",
+   "type": "adr",
+   "status": "proposed",
+   "owner": "architect",
+   "date": "2026-12-10",
+   "updated": "",
+   "tags": [
+    "area/dispatch",
+    "area/intake",
+    "area/privacy",
+    "area/data-model",
+    "phase/r1"
+   ],
+   "related": [
+    "ADR-011",
+    "ADR-020",
+    "ADR-022",
+    "ADR-023",
+    "SPEC-003",
+    "SPEC-008",
+    "SPEC-009",
+    "REQ-025",
+    "REQ-080",
+    "TASK-046",
+    "TASK-047",
+    "TASK-051",
+    "TASK-054",
+    "Q-029"
+   ],
+   "summary": "Marshals read report.qualified; a reader without the Report takes its first authorized qualification in protocol order; the Keep refuses a Call whose qualification does not stand.",
+   "sha256": "e21ead95053cf3170e42da1c5c9ff4ce81eb338ef740ca1ec7142d4e705f9547",
+   "defines": [
+    "ADR-024"
+   ]
+  },
+  {
    "path": "docs/archive/README.md",
    "id": "DOC-014",
    "title": "Archive",
@@ -1015,7 +1053,7 @@
    ],
    "related": [],
    "summary": "Archived progress for 2026-12. Not loaded by default; search with --include-archive.",
-   "sha256": "8ea82e6de8729d6c41487e3272bad8fdf91eac8468c8de010c77e31dfa5750cd",
+   "sha256": "90bfa9e25767f099db55fdaf096642d06176457e75161f76e434d496dba306d1",
    "defines": [
     "PROG-001",
     "PROG-002",
@@ -1066,6 +1104,7 @@
     "PROG-047",
     "PROG-048",
     "PROG-049",
+    "PROG-050",
     "PROG-051"
    ]
   },
@@ -1334,7 +1373,7 @@
     "DOC-002"
    ],
    "summary": "Open questions for the owner, each with the default agents take until it is answered.",
-   "sha256": "84d8bdff19565b913e13faf6375f8f7a6962fbe96c155d634ffda766a1ba9b89",
+   "sha256": "1d85cb889f032cee47e387a24d2349a862cc6f8448323a3edea5a15ac1a589a5",
    "defines": [
     "DOC-011",
     "Q-015",

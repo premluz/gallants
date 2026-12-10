@@ -111,6 +111,7 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
   protocol order, with the Keep refusing a `call.opened` whose qualification does
   not stand on arrival; or have a reader without the Report trust the Calls it is
   served. Either changes ADR-022, so it needs an ADR and the owner.
+- proposed: ADR-024 (proposed 2026-12-10, not accepted).
 - default: none taken. The protocol is unchanged; TASK-054's console cannot be
   demonstrated for a Marshal who is no Warden until this is decided.
 

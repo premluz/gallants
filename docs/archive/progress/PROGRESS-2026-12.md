@@ -1052,3 +1052,30 @@ table test and the client cell; restored with no diff.
 Not done: the 8 actions without features are `test.todo` (TASK-042 note), so the task
 stays blocked. Visitors can pull the Order scope while SPEC-013 says no (Q-024).
 
+## PROG-050 (2026-12-09) TASK-041: Circles on the web
+
+Tasks: TASK-041, TASK-015. Agent: Opus 5.5.
+
+A Circles tab and a Circle page in `apps/web`: found a Chapter or Fellowship with a
+one-use key (co-founders by persona code), join with an invite or Circle code, and on
+the page the Charter, members, role holders, invite codes, admit, vouch, the Accolade,
+and Marshal grant and revoke, each offered only when the member's roles allow it. The
+store pushes to a Circle before it may read there and lists each persona's Circles and
+role holders (`packages/store`); the worker and `circleService` carry it. Design
+details in SPEC-012.
+
+Verified: `pnpm run check` (75 files, 283 tests), with new tests for the Circle service
+(the TEST-019 path on two devices; a masked Marshal never holds the role), the
+permission helper and the store's push-only Circle sync. `pnpm --filter @gallants/web
+run evidence` exits 0: in Chromium against a local Keep a founder founds, the dev
+Order's Seneschal key recognizes, the founder admits a co-founder, a second device joins
+offline by invite code, two vouches, the Accolade, Marshal granted and revoked; the
+Keep then holds the member as a Gallant with two vouches and no Marshal, and the
+member's device shows the role holders. No WCAG 2.2 AA violations on the Circles screens
+in four appearances or on the flow's states. `astryx doctor` passes on source and build.
+Screenshots refreshed, `circle-page.png` added.
+
+Not built: a Seneschal's own recognize screen (the evidence signs it with the test key);
+QR invites; member names (rows show 8 characters of the persona key, since profiles
+stay in persona scopes); the requester's follow-up (Q-023).
+
