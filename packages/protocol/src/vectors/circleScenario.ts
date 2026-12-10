@@ -7,6 +7,7 @@ import { ORDER_SCOPE } from "../reducers/skills.ts";
 import { EVENT } from "../schemas.ts";
 import {
   ALDA,
+  admitted,
   BRAN,
   CATO,
   CIRCLE,
@@ -14,6 +15,7 @@ import {
   EDDA,
   entityId,
   makeEvent,
+  namedMember,
   ROOT,
 } from "../testing/fixtures.ts";
 
@@ -76,6 +78,9 @@ export function circleEvents(roles: {
 }): SignedEvent[] {
   const { seneschal, steward, warden, marshal } = roles;
   return [
+    // Dara stands as a member, so the Marshal may summon her (ADR-023, decision 8).
+    namedMember(DARA),
+    admitted(DARA),
     makeEvent({
       type: EVENT.circleRecognized,
       by: ALDA,

@@ -13,6 +13,7 @@ import {
   qualified,
   ROOT,
   reportFields,
+  summonsFields,
 } from "../testing/fixtures.ts";
 import { circleEvents, seneschalGrant } from "./circleScenario.ts";
 
@@ -20,6 +21,7 @@ const REPORT = entityId("report-1");
 const ERASED_REPORT = entityId("report-2");
 const LATE_REPORT = entityId("report-3");
 const SUMMONS = entityId("summons-1");
+const SENT = summonsFields(entityId("call-1"), DARA.publicKey);
 
 function grant(
   by: typeof ROOT,
@@ -141,10 +143,7 @@ function otherEvents(marshal: SignedEvent): SignedEvent[] {
       fields: { fields },
     });
   return [
-    summons(EVENT.summonsSent, CATO, 3, marshal, {
-      call: entityId("call-1"),
-      gallant: DARA.publicKey,
-    }),
+    summons(EVENT.summonsSent, CATO, 3, marshal, SENT),
     summons(EVENT.summonsAccepted, DARA, 4),
     summons(EVENT.summonsDeclined, DARA, 4),
     summons(EVENT.summonsAccepted, EDDA, 4),

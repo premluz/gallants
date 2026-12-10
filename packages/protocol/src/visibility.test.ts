@@ -16,6 +16,7 @@ import {
   qualified,
   ROOT,
   reportFields,
+  summonsFields,
 } from "./testing/fixtures.ts";
 import {
   canRead,
@@ -81,7 +82,7 @@ describe("who reads an event (ADR-020, decision 9)", () => {
       entity: entityId("summons"),
       lamport: 5,
       visibility: "participants",
-      fields: { call: entityId("call"), gallant: BRAN.publicKey },
+      fields: summonsFields(entityId("call"), BRAN.publicKey),
     });
     expect(readersOf(summons, participantsOf([summons]))).toEqual([
       ALDA.publicKey,

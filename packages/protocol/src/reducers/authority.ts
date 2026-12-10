@@ -2,8 +2,10 @@ import { indexDeclarations } from "../circles/declarations.ts";
 import { foundingKeyOf, rootOfScope } from "../circles/scope.ts";
 import type { Hex } from "../crypto.ts";
 import type { SignedEvent } from "../envelope.ts";
-import { type Action, isRole, type Role, roleAllows } from "../permissions.ts";
+import type { Action, Role } from "../permissions.ts";
+import { roleAllows } from "../permissions.ts";
 import { EVENT } from "../schemas.ts";
+import { granteeOf, groupBy, roleOf } from "./grantFields.ts";
 
 export const GRANTING_ACTION: Action = "manage_members";
 
@@ -31,33 +33,13 @@ export type Authority = {
     action: Action,
   ): boolean;
   /** Whether `persona` holds `role` in `scope` now, as reads need (ADR-020, decision 9). */
-  holds(scope: string, persona: Hex, role: Role): boolean;
+  holds(
+    scope: string,
+    persona: Hex,
+    role: Role,
+  ): boolean /** Gallant status and the named visor just below `lamport` (REQ-039). */;
+  isNamedGallantAt(scope: string, persona: Hex, lamport: number): boolean;
 };
-
-function groupBy(
-  events: readonly SignedEvent[],
-  keyOf: (event: SignedEvent) => string | null,
-): Map<string, SignedEvent[]> {
-  const groups = new Map<string, SignedEvent[]>();
-  for (const event of events) {
-    const key = keyOf(event);
-    if (key === null) continue;
-    const group = groups.get(key) ?? [];
-    group.push(event);
-    groups.set(key, group);
-  }
-  return groups;
-}
-
-function roleOf(grant: SignedEvent): Role | null {
-  const role = grant.payload?.role;
-  return isRole(role) ? role : null;
-}
-
-function granteeOf(grant: SignedEvent): string | null {
-  const grantee = grant.payload?.grantee;
-  return typeof grantee === "string" ? grantee : null;
-}
 
 const isCircle = (scope: string) => foundingKeyOf(scope) !== null;
 
@@ -185,6 +167,9 @@ export function buildAuthority(
       if (grant === undefined || grant.header.scope !== scope) return false;
       return usable(grant, persona, lamport, action);
     },
+    isNamedGallantAt: (scope, persona, lamport) =>
+      declarations.isNamedBefore(scope, persona, lamport) &&
+      isGallantBefore(scope, persona, lamport),
     holds: (scope, persona, role) =>
       (grantsHeld.get(`${scope}|${persona}`) ?? []).some(
         (grant) =>

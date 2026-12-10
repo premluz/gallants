@@ -1,4 +1,5 @@
 import { isRecord } from "../canonical.ts";
+import { foundingKeyOf } from "../circles/scope.ts";
 import type { SignedEvent } from "../envelope.ts";
 import { EVENT } from "../schemas.ts";
 
@@ -36,6 +37,8 @@ export function reduceProfiles(
   for (const event of ordered) {
     if (event.header.type !== EVENT.profileSet) continue;
     const { author, scope } = event.header;
+    // In a Circle the same event is a member's card (ADR-023, decision 1).
+    if (foundingKeyOf(scope) !== null) continue;
     if (scope !== personaScopeOf(author)) {
       skip(event, "not_owner");
       continue;

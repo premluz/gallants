@@ -1,11 +1,13 @@
 import type { JsonObject } from "../canonical.ts";
-import { membershipEntity } from "../circles/scope.ts";
+import { foundingKeyOf, membershipEntity } from "../circles/scope.ts";
 import type { KeyPair } from "../crypto.ts";
 import type { SignedEvent } from "../envelope.ts";
+import { cardEntity } from "../reducers/cards.ts";
 import { ORDER_SCOPE } from "../reducers/skills.ts";
 import { EVENT } from "../schemas.ts";
 import {
   ALDA,
+  admitted,
   BRAN,
   CATO,
   CIRCLE,
@@ -27,7 +29,12 @@ export function entityForStep(
   scope: string,
   isStray: boolean,
 ): string {
-  if (!step.type.startsWith("membership.") || isStray) return step.entity;
+  if (isStray) return step.entity;
+  // In a Circle a profile event is the member's card, on its own entity (ADR-023).
+  if (step.type === EVENT.profileSet && foundingKeyOf(scope) !== null) {
+    return cardEntity(scope, by.publicKey);
+  }
+  if (!step.type.startsWith("membership.")) return step.entity;
   const { member } = step.payload;
   const subject = typeof member === "string" ? member : by.publicKey;
   return membershipEntity(scope, subject);
@@ -52,6 +59,8 @@ export function scopeForStep(
 export function startingFacts(): SignedEvent[] {
   return [
     ...qualified(ALDA, BRAN, CATO),
+    // Standing members, so they can be summoned and their cards count (ADR-023).
+    ...[ALDA, BRAN, CATO].map((person) => admitted(person)),
     makeEvent({
       type: EVENT.roleGranted,
       by: ROOT,

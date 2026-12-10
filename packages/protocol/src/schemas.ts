@@ -1,6 +1,13 @@
 import { isRecord, type JsonObject } from "./canonical.ts";
 import { isCircleKind, isVisor } from "./circles/scope.ts";
 import { isHex128, isHex256 } from "./crypto.ts";
+import {
+  isAnswer,
+  isBrief,
+  isCallOutcome,
+  isSummary,
+  isTime,
+} from "./dispatch/forms.ts";
 import { isRole } from "./permissions.ts";
 import { isReportForm } from "./reports/form.ts";
 import { isAssessment, isCallForm } from "./reports/qualification.ts";
@@ -28,11 +35,18 @@ export const EVENT = {
   reportWithdrawn: "report.withdrawn",
   reportAssessed: "report.assessed",
   reportTransferred: "report.transferred",
+  reportFeedback: "report.feedback",
   callOpened: "call.opened",
+  callClosed: "call.closed",
+  craftConfirmed: "craft.confirmed",
   summonsSent: "summons.sent",
   summonsAccepted: "summons.accepted",
   summonsDeclined: "summons.declined",
   summonsWithdrawn: "summons.withdrawn",
+  summonsConfirmed: "summons.confirmed",
+  summonsNote: "summons.note",
+  summonsDone: "summons.done",
+  deedRecorded: "deed.recorded",
   redacted: "event.redacted",
 } as const;
 
@@ -46,6 +60,11 @@ type Kind =
   | "report_form"
   | "assessment"
   | "call_form"
+  | "summary"
+  | "brief"
+  | "outcome"
+  | "answer"
+  | "time"
   | "circle_kind"
   | "visor";
 type Schema = Readonly<Record<string, Kind>>;
@@ -61,6 +80,11 @@ const CHECKS: Readonly<Record<Kind, (value: unknown) => boolean>> = {
   report_form: isReportForm,
   assessment: isAssessment,
   call_form: isCallForm,
+  summary: isSummary,
+  brief: isBrief,
+  outcome: isCallOutcome,
+  answer: isAnswer,
+  time: isTime,
   text_map: (value) =>
     isRecord(value) &&
     Object.values(value).every((item) => typeof item === "string"),
@@ -94,10 +118,23 @@ const SCHEMAS: Readonly<Record<string, Schema>> = {
   [EVENT.reportAssessed]: { fields: "assessment" },
   [EVENT.reportTransferred]: { to: "key", as: "entity_id" },
   [EVENT.callOpened]: { report: "entity_id", fields: "call_form" },
-  [EVENT.summonsSent]: { call: "entity_id", gallant: "key" },
+  [EVENT.callClosed]: { outcome: "outcome" },
+  [EVENT.reportFeedback]: { helped: "answer" },
+  [EVENT.craftConfirmed]: { member: "key", craft: "text" },
+  // The summary is all a candidate reads before accepting (ADR-023, decision 8).
+  [EVENT.summonsSent]: {
+    call: "entity_id",
+    gallant: "key",
+    summary: "summary",
+    reply_by: "time",
+  },
   [EVENT.summonsAccepted]: {},
   [EVENT.summonsDeclined]: {},
   [EVENT.summonsWithdrawn]: {},
+  [EVENT.summonsConfirmed]: { fields: "brief" },
+  [EVENT.summonsNote]: { text: "text" },
+  [EVENT.summonsDone]: {},
+  [EVENT.deedRecorded]: { summons: "entity_id", gallant: "key" },
   [EVENT.redacted]: { target: "event_id", reason: "text" },
 };
 
@@ -106,6 +143,10 @@ const OPTIONAL: Readonly<Record<string, Schema>> = {
   // A Report passed on from another scope names where it came from and whose it is
   // (ADR-022, decision 7).
   [EVENT.reportSubmitted]: { origin: "text", reporter: "key" },
+  [EVENT.reportFeedback]: { note: "text" },
+  // The contact a Gallant chooses to release on accepting (REQ-037).
+  [EVENT.summonsAccepted]: { contact: "text" },
+  [EVENT.summonsDone]: { note: "text" },
 };
 
 export function isKnownType(type: string): boolean {

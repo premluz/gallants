@@ -1006,3 +1006,28 @@ lowest of each over 12 runs was 39, 51 and 54 (minimum 21). Vectors regenerated.
 Not done: the Keep does not refuse events in an unrecognized Circle nor filter reads
 (TASK-040); no screens (TASK-041).
 
+## PROG-049 (2026-12-09) TASK-040: the Keep holds Circles
+
+Tasks: TASK-040, TASK-015. Agent: Opus 5.5.
+
+The Keep refuses an event in a Circle no Seneschal recognized (`unrecognized`), and a
+revoked holder's next event as before (`unauthorized`). Pulls take the reader's persona
+and leave out, header and all, what it may not see; the cursor moves past it. `hello`
+lists a Circle only while the persona is a member. The read rule is `canRead`,
+`scopeReaders` and `participantsOf` in `packages/protocol` (REQ-120), with `holds` on the
+authority; the Keep's side is `apps/keep/src/circleRules.ts`. Keep fixtures now found
+the test Circle first (recognition, open Charter, Dara as a member), so counts include
+those two Circle events. Read details recorded in SPEC-012; Q-023 raised for requesters
+who are not members.
+
+Verified: `pnpm run check` (73 files, 277 tests) in Node.js, Chromium and WebKit. New
+tests: `packages/protocol/src/visibility.test.ts` (circle, role, participants, order,
+public, unknown role) and `apps/keep/src/circles.test.ts` (unrecognized refused, then
+accepted; revoked Warden refused; three readers see different events with the same
+cursor; leaving drops the Circle from `hello`). Not run: `test:container`,
+`test:postgres`, `exp005` and `load`, which need Colima; they were updated to found the
+Circle and only typechecked.
+
+Cost to watch: each push into a Circle reduces the Order's grants, and each pull and
+`hello` reduces the Circle's role and membership log.
+

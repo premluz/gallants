@@ -14,31 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-049 (2026-12-09) TASK-040: the Keep holds Circles
-
-Tasks: TASK-040, TASK-015. Agent: Opus 5.5.
-
-The Keep refuses an event in a Circle no Seneschal recognized (`unrecognized`), and a
-revoked holder's next event as before (`unauthorized`). Pulls take the reader's persona
-and leave out, header and all, what it may not see; the cursor moves past it. `hello`
-lists a Circle only while the persona is a member. The read rule is `canRead`,
-`scopeReaders` and `participantsOf` in `packages/protocol` (REQ-120), with `holds` on the
-authority; the Keep's side is `apps/keep/src/circleRules.ts`. Keep fixtures now found
-the test Circle first (recognition, open Charter, Dara as a member), so counts include
-those two Circle events. Read details recorded in SPEC-012; Q-023 raised for requesters
-who are not members.
-
-Verified: `pnpm run check` (73 files, 277 tests) in Node.js, Chromium and WebKit. New
-tests: `packages/protocol/src/visibility.test.ts` (circle, role, participants, order,
-public, unknown role) and `apps/keep/src/circles.test.ts` (unrecognized refused, then
-accepted; revoked Warden refused; three readers see different events with the same
-cursor; leaving drops the Circle from `hello`). Not run: `test:container`,
-`test:postgres`, `exp005` and `load`, which need Colima; they were updated to found the
-Circle and only typechecked.
-
-Cost to watch: each push into a Circle reduces the Order's grants, and each pull and
-`hello` reduces the Circle's role and membership log.
-
 ## PROG-051 (2026-12-09) TASK-042: the permission matrix, generated from SPEC-013
 
 Tasks: TASK-042. Agent: Opus 5.5.
@@ -356,3 +331,33 @@ REQ-093, REQ-116 and REQ-147 for r1.
 
 Verified: `python3 tools/gmem.py closeout` reports 0 errors. Nothing was built; no
 requirement or spec was edited, since the ADR is not accepted.
+
+## PROG-064 (2026-12-10) TASK-049: roster cards, Summons and Deeds in the protocol
+
+Tasks: TASK-049, TASK-018. Agent: Fable 5.2.
+
+ADR-023 accepted by the owner (FACT-051) and pushed; TASK-018 split into TASK-049 to
+TASK-055. `packages/protocol`: a member's card (`profile.set` in a Circle's scope, on
+`cardEntity`), `craft.confirmed`, `rosterOf`; a dispatch reducer in one pass
+(`reducers/dispatch.ts`, `summonses.ts`) for `summons.sent` with `summary` and
+`reply_by`, `.accepted` with a released contact, `.declined`, `.withdrawn`,
+`.confirmed` with the brief, `.note`, `.done`, `deed.recorded` and `call.closed`;
+`report.feedback` on a qualified Report; the Call field `language`; a Call's state
+now carries `status` open or closed, `outcome` and places `taken`.
+
+Verified: `pnpm run check` exits 0 (114 files, 702 tests passed, 64 todo) after
+regenerating the vectors. New tests: a Squire is summoned to an ordinary Call and a
+sensitive one refuses a Squire and a masked Gallant; a Summons from a non-Marshal, to
+a non-member, to a Call that does not stand and to a closed Call is skipped; three
+accept a Call needing one and the second confirmation is superseded, then a decline
+frees the place; contact, notes both ways, the Deed only after `summons.done` and
+only once; feedback only once qualified; cards, the roster and who reads what; a
+Gallant's device without the Call and a member's with only the Deed still reduce.
+TEST-003's order property passed with its floors for places taken, Deeds, closed
+Calls and cards. One run of the full check failed two unrelated tests (the stamp test
+in `apps/keep/src/intake.test.ts` and EXP-006's 19 s geo test); both passed alone and
+in the next full run, so load is suspected and nothing was changed.
+
+Not done: found while building, a Marshal who is not also a Warden is not served
+`report.qualified`, so on that device a Call is skipped as `unqualified` and no
+Summons to it stands (Q-029). The Keep does not yet enforce the new rules (TASK-051).

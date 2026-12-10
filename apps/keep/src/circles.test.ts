@@ -7,6 +7,7 @@ import {
   entityId,
   makeEvent,
   reportFields,
+  summonsFields,
 } from "@gallants/protocol/testing";
 import { openMemoryDriver } from "@gallants/store/wasm";
 import { describe, expect, test } from "vitest";
@@ -58,8 +59,7 @@ function shared(label: string, visibility: string, fields = {}) {
     auth: marshal,
     visibility,
     fields: {
-      call: entityId(`call-${label}`),
-      gallant: DARA.publicKey,
+      ...summonsFields(entityId(`call-${label}`), DARA.publicKey),
       ...fields,
     },
   });

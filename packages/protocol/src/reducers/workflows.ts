@@ -3,7 +3,7 @@ import { EVENT } from "../schemas.ts";
 import type { Entities, Machine } from "./machine.ts";
 
 const IN_REVIEW = ["in_review"];
-const SENT = ["sent"];
+const QUALIFIED = ["qualified"];
 const BEFORE_A_DECISION = ["submitted", "in_review", "needs_info"];
 
 /** States a Report can no longer be merged into (ADR-022, decision 5). */
@@ -76,25 +76,16 @@ export const REPORT_MACHINE: Machine = {
       to: "rejected",
       by: "qualify_reports",
     },
+    // Whether help arrived, through the private link (ADR-023, decision 13).
+    [EVENT.reportFeedback]: {
+      from: QUALIFIED,
+      to: "qualified",
+      by: "creator_or_subject",
+    },
     [EVENT.reportWithdrawn]: {
       from: BEFORE_A_DECISION,
       to: "withdrawn",
       by: "creator_or_subject",
-    },
-  },
-};
-
-/** A Summons as far as SPEC-009 defines it; expiry needs a Keep clock and comes in r1. */
-export const SUMMONS_MACHINE: Machine = {
-  subjectField: "gallant",
-  steps: {
-    [EVENT.summonsSent]: { from: [], to: "sent", by: "dispatch_calls" },
-    [EVENT.summonsAccepted]: { from: SENT, to: "accepted", by: "subject" },
-    [EVENT.summonsDeclined]: { from: SENT, to: "declined", by: "subject" },
-    [EVENT.summonsWithdrawn]: {
-      from: SENT,
-      to: "withdrawn",
-      by: "dispatch_calls",
     },
   },
 };

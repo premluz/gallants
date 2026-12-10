@@ -68,6 +68,33 @@ export function callFields(description: string): JsonObject {
   };
 }
 
+/** A Summons payload for an invented Call: the redacted summary and a reply time. */
+export function summonsFields(call: string, gallant: string): JsonObject {
+  return {
+    call,
+    gallant,
+    summary: {
+      crafts: "shopping",
+      cell: "u3h4g",
+      when: "now",
+      urgency: "normal",
+      sensitive: "no",
+    },
+    reply_by: 0,
+  };
+}
+
+/** What a confirmation hands the Gallant (ADR-023, decision 10). */
+export function briefFields(): JsonObject {
+  return {
+    fields: {
+      description: "Invented",
+      place: "4 Invented Lane, Mill End",
+      contact: "An invented neighbour, by the green door",
+    },
+  };
+}
+
 export type EventSpec = {
   type: string;
   by: KeyPair;
@@ -122,6 +149,17 @@ export function foundingGallant(person: KeyPair, lamport = 0): SignedEvent {
     entity: entityId(`gallant-${person.publicKey}`),
     lamport,
     fields: { grantee: person.publicKey, role: "gallant" },
+  });
+}
+
+/** The founding key admits a persona who joined, so they stand as a member. */
+export function admitted(person: KeyPair, lamport = 1): SignedEvent {
+  return makeEvent({
+    type: EVENT.membershipAdmitted,
+    by: ROOT,
+    entity: membershipEntity(CIRCLE, person.publicKey),
+    lamport,
+    fields: { member: person.publicKey },
   });
 }
 

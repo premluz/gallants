@@ -33,10 +33,12 @@ export type ReportRecord = {
   into: string | null;
   /** The Chapter and the entity this Report was passed on to. */
   moved: { to: string; as: string } | null;
+  /** Whether help arrived, as the reporter last said (`yes` or `no`). */
+  helped: string | null;
   steps: ReportStep[];
 };
 
-const STEP_TEXT_FIELDS = ["question", "info", "reason", "to"] as const;
+const STEP_TEXT_FIELDS = ["question", "info", "reason", "to", "note"] as const;
 
 function text(value: unknown): string | null {
   return typeof value === "string" ? value : null;
@@ -82,6 +84,7 @@ function emptyRecord(): ReportRecord {
     call: null,
     into: null,
     moved: null,
+    helped: null,
     steps: [],
   };
 }
@@ -98,6 +101,8 @@ function apply(record: ReportRecord, event: SignedEvent): void {
     Object.assign(record.fields, textsOf(payload.fields));
   } else if (type === EVENT.reportQualified) {
     record.call = text(payload.call);
+  } else if (type === EVENT.reportFeedback) {
+    record.helped = text(payload.helped);
   } else if (type === EVENT.reportMerged) {
     record.into = text(payload.into);
   } else if (type === EVENT.reportTransferred) {

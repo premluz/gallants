@@ -33,6 +33,10 @@ export function orderDoesNotMatter(): Record<string, number> {
     assessedReports: 0,
     calls: 0,
     summonses: 0,
+    placesTaken: 0,
+    deeds: 0,
+    closedCalls: 0,
+    cards: 0,
     removed: 0,
     skills: 0,
     members: 0,
@@ -61,6 +65,11 @@ export function orderDoesNotMatter(): Record<string, number> {
       ).length;
       seen.calls += Object.keys(state.calls).length;
       seen.summonses += Object.keys(state.summonses).length;
+      const calls = Object.values(state.calls);
+      seen.placesTaken += calls.filter((call) => call.taken > 0).length;
+      seen.deeds += Object.keys(state.deeds).length;
+      seen.closedCalls += calls.filter((c) => c.status === "closed").length;
+      seen.cards += Object.keys(state.cards).length;
       seen.removed += reports.filter((r) => r.removed).length;
       seen.skills += Object.keys(state.skills).length;
       seen.members += Object.values(state.memberships).filter(

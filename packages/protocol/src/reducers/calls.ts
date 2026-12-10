@@ -1,5 +1,5 @@
-// A Call for Aid as far as `open` (ADR-022, decisions 2 to 4). The states after it
-// are TASK-018's.
+// A Call for Aid as it is opened (ADR-022, decisions 2 to 4). Closing it is dispatch's
+// (ADR-023, decision 14) and is laid over this state in `reduce.ts`.
 
 import { foundingKeyOf } from "../circles/scope.ts";
 import type { SignedEvent } from "../envelope.ts";
@@ -7,7 +7,11 @@ import { EVENT } from "../schemas.ts";
 import type { Authority } from "./authority.ts";
 
 export type CallState = {
-  status: "open";
+  status: "open" | "closed";
+  /** How a Marshal closed it; null while open. */
+  outcome: string | null;
+  /** Places taken: Summonses confirmed or done. */
+  taken: number;
   creator: string;
   /** The Report whose qualification opened this Call. */
   report: string;
@@ -42,7 +46,8 @@ function qualifications(
   return byCall;
 }
 
-function textsOf(value: unknown): { [field: string]: string } {
+/** The text entries of a payload map; anything else in it is ignored. */
+export function textsOf(value: unknown): { [field: string]: string } {
   const fields: { [field: string]: string } = {};
   if (typeof value !== "object" || value === null) return fields;
   for (const [field, text] of Object.entries(value)) {
@@ -93,6 +98,8 @@ export function reduceCalls(
     } else {
       calls.set(entity, {
         status: "open",
+        outcome: null,
+        taken: 0,
         creator: author,
         report: named.report,
         fields: textsOf(event.payload?.fields),

@@ -5,7 +5,12 @@ import type { KeyPair } from "../crypto.ts";
 import { ROLES } from "../permissions.ts";
 import { isAssessment } from "../reports/qualification.ts";
 import { EVENT } from "../schemas.ts";
-import { callFields, reportFields } from "./fixtures.ts";
+import {
+  briefFields,
+  callFields,
+  reportFields,
+  summonsFields,
+} from "./fixtures.ts";
 
 // Uniform choices almost never line up into an authorized chain, so the generators
 // lean towards the types that build one.
@@ -27,7 +32,14 @@ export const COMMON_TYPES = [
   EVENT.callOpened,
   EVENT.roleRevoked,
   EVENT.summonsSent,
+  EVENT.summonsSent,
   EVENT.summonsAccepted,
+  EVENT.summonsAccepted,
+  EVENT.summonsConfirmed,
+  EVENT.summonsConfirmed,
+  EVENT.summonsDone,
+  EVENT.deedRecorded,
+  EVENT.profileSet,
   EVENT.skillSet,
   EVENT.membershipJoined,
   EVENT.membershipJoined,
@@ -93,13 +105,27 @@ function payloads(
     [EVENT.reportReferred]: fc.record({ to: text }),
     [EVENT.reportRejected]: fc.record({ reason: text }),
     [EVENT.reportWithdrawn]: none,
-    [EVENT.summonsSent]: fc.record({
-      call: entity,
-      gallant: person.map((key) => key.publicKey),
+    [EVENT.callClosed]: fc.record({
+      outcome: fc.constantFrom("done", "unmet"),
     }),
+    [EVENT.reportFeedback]: fc.record({ helped: fc.constantFrom("yes", "no") }),
+    [EVENT.craftConfirmed]: fc.record({
+      member: person.map((key) => key.publicKey),
+      craft: fc.constantFrom("nursing", "carpentry"),
+    }),
+    [EVENT.summonsSent]: fc
+      .tuple(entity, person)
+      .map(([call, gallant]) => summonsFields(call, gallant.publicKey)),
     [EVENT.summonsAccepted]: none,
     [EVENT.summonsDeclined]: none,
     [EVENT.summonsWithdrawn]: none,
+    [EVENT.summonsConfirmed]: fc.constant(briefFields()),
+    [EVENT.summonsNote]: fc.record({ text }),
+    [EVENT.summonsDone]: none,
+    [EVENT.deedRecorded]: fc.record({
+      summons: entity,
+      gallant: person.map((key) => key.publicKey),
+    }),
     [EVENT.circleRecognized]: fc.record({
       circle: person.map((key) => key.publicKey),
       kind: fc.constantFrom(...CIRCLE_KINDS),

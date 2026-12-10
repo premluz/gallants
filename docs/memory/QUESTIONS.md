@@ -97,6 +97,23 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
 - default: no change; the evidence run joins by invite. Open Circles joined by code
   need a Steward's admission when the join sorts first.
 
+### Q-029: How does a Call stand on the device of a Marshal who is no Warden?
+- status: open
+- asked: 2026-12-10
+- context: A Call stands only while the Report's accepted qualification names it
+  (ADR-022, decision 3), and `report.qualified` is read by Wardens and the Report's
+  participants (decision 2). A Marshal who is not also a Warden is served the
+  `call.opened` and no qualification, so their device skips the Call as `unqualified`
+  and, under ADR-023, every Summons to it as `no_call`. The existing test "a Marshal
+  no Report step" shows the reads; no test reduced a Call on such a device. Options:
+  let Marshals read `report.qualified` (it carries only the Call's id) and have a
+  reader who holds no Report take the first authorized qualification of a Report in
+  protocol order, with the Keep refusing a `call.opened` whose qualification does
+  not stand on arrival; or have a reader without the Report trust the Calls it is
+  served. Either changes ADR-022, so it needs an ADR and the owner.
+- default: none taken. The protocol is unchanged; TASK-054's console cannot be
+  demonstrated for a Marshal who is no Warden until this is decided.
+
 ### Q-028: How do Reports written before a Warden's grant reach that Warden?
 - status: answered
 - answered: 2026-12-10

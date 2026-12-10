@@ -9,13 +9,24 @@ import type { Hex } from "./crypto.ts";
 import type { SignedEvent } from "./envelope.ts";
 import { orderedUnique } from "./order.ts";
 import { honorRedactions } from "./redaction.ts";
-import { buildAuthority } from "./reducers/authority.ts";
+import { type Authority, buildAuthority } from "./reducers/authority.ts";
 import { type CallState, reduceCalls } from "./reducers/calls.ts";
+import {
+  type CardState,
+  reduceCards,
+  reduceConfirmations,
+} from "./reducers/cards.ts";
+import {
+  type DeedState,
+  type DispatchState,
+  reduceDispatch,
+} from "./reducers/dispatch.ts";
 import { type GrantState, reduceGrants } from "./reducers/grants.ts";
 import { type EntityState, runMachine } from "./reducers/machine.ts";
 import { type ProfileState, reduceProfiles } from "./reducers/profile.ts";
 import { reduceSkills, type SkillState } from "./reducers/skills.ts";
-import { REPORT_MACHINE, SUMMONS_MACHINE } from "./reducers/workflows.ts";
+import type { SummonsState } from "./reducers/summonsState.ts";
+import { REPORT_MACHINE } from "./reducers/workflows.ts";
 import { type ReportRecord, reportRecords } from "./reports/record.ts";
 import { EVENT, isKnownType } from "./schemas.ts";
 
@@ -27,7 +38,13 @@ export type ScopeState = {
   reportRecords: { [entity: string]: ReportRecord };
   /** Calls for Aid that an accepted qualification opened (ADR-022). */
   calls: { [entity: string]: CallState };
-  summonses: { [entity: string]: EntityState };
+  summonses: { [entity: string]: SummonsState };
+  /** Deeds a Marshal recorded, by the Deed's entity (ADR-023, decision 13). */
+  deeds: { [entity: string]: DeedState };
+  /** Members' cards in a Circle, by persona (ADR-023, decision 1). */
+  cards: { [persona: string]: CardState };
+  /** Regulated crafts a Steward confirmed, by member (REQ-067). */
+  confirmations: { [member: string]: string[] };
   /** The shared skill list where this scope is the Order's, by skill key. */
   skills: { [key: string]: SkillState };
   /** Circles a Seneschal recognized, where this scope is the Order's (ADR-020). */
@@ -35,6 +52,45 @@ export type ScopeState = {
   /** Events that were kept but changed nothing, with the reason, by event id. */
   skipped: { [eventId: string]: string };
 } & CircleState;
+
+/** Each Call with its closure and the places taken laid over it. */
+function withClosures(
+  opened: { readonly [entity: string]: CallState },
+  dispatch: Pick<DispatchState, "closed" | "taken">,
+): { [entity: string]: CallState } {
+  const calls: { [entity: string]: CallState } = {};
+  for (const [entity, call] of Object.entries(opened)) {
+    const closure = dispatch.closed[entity];
+    calls[entity] = {
+      ...call,
+      status: closure === undefined ? "open" : "closed",
+      outcome: closure?.outcome ?? null,
+      taken: dispatch.taken[entity] ?? 0,
+    };
+  }
+  return calls;
+}
+
+type Skip = (event: SignedEvent, reason: string) => void;
+
+/** Protocol order with redactions honored; an unknown type is kept and skipped. */
+function knownInOrder(events: readonly SignedEvent[], skip: Skip) {
+  return honorRedactions(orderedUnique(events)).filter((event) => {
+    if (isKnownType(event.header.type)) return true;
+    skip(event, "unknown_type");
+    return false;
+  });
+}
+
+function dispatchOf(
+  ordered: readonly SignedEvent[],
+  calls: { readonly [entity: string]: CallState },
+  { memberships }: CircleState,
+  authority: Authority,
+  skip: Skip,
+): DispatchState {
+  return reduceDispatch(ordered, { calls, memberships, authority }, skip);
+}
 
 /**
  * Derives state from a set of events that `verifyEvent` accepted or classed as
@@ -50,11 +106,7 @@ export function reduceEvents(
   const skip = (event: SignedEvent, reason: string): void => {
     skipped[event.id] = reason;
   };
-  const ordered = honorRedactions(orderedUnique(events)).filter((event) => {
-    if (isKnownType(event.header.type)) return true;
-    skip(event, "unknown_type");
-    return false;
-  });
+  const ordered = knownInOrder(events, skip);
   const authority = buildAuthority(ordered, root);
   const reports = runMachine(ordered, REPORT_MACHINE, authority, skip);
   const applied = ordered.filter(
@@ -65,16 +117,22 @@ export function reduceEvents(
   const qualified = applied.filter(
     (event) => event.header.type === EVENT.reportQualified,
   );
+  const circle = reduceCircleLog(ordered, authority, skip);
+  const opened = reduceCalls(ordered, authority, qualified, skip);
+  const dispatch = dispatchOf(ordered, opened, circle, authority, skip);
   return {
     profiles: reduceProfiles(ordered, skip),
     grants: reduceGrants(ordered, authority, skip),
     reports,
     reportRecords: reportRecords(applied),
-    calls: reduceCalls(ordered, authority, qualified, skip),
-    summonses: runMachine(ordered, SUMMONS_MACHINE, authority, skip),
+    calls: withClosures(opened, dispatch),
+    summonses: dispatch.summonses,
+    deeds: dispatch.deeds,
+    cards: reduceCards(ordered, circle.memberships, skip),
+    confirmations: reduceConfirmations(ordered, authority, skip),
     skills: reduceSkills(ordered, authority, skip),
     circles: reduceRecognitions(ordered, authority, skip),
-    ...reduceCircleLog(ordered, authority, skip),
+    ...circle,
     skipped,
   };
 }

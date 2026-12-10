@@ -107,6 +107,30 @@ for Call categories that the owner and the Circle have approved as low-risk, sen
 itself, with a Marshal able to override and every automatic action marked as such
 (PRIN-006, ADR-014). Phase r3. Should. Verified by a test to be defined in r3 planning.
 
+## Encoding choices made in TASK-049
+
+- A card is `profile.set` in a Circle's scope on `cardEntity(scope, key)`; a field
+  written empty is unset. It counts while the author's membership stands as the log
+  ends, so a member who left or was removed has no card.
+- `summons.sent` carries `call`, `gallant`, `summary` (exactly `crafts`, `cell`, `when`,
+  `urgency`, `sensitive` and optionally `when_detail`) and `reply_by`, a time in
+  milliseconds. Whether the persona is a member is read as the log ends; Gallant status
+  and the named visor for a sensitive Call are read just below the Summons' clock.
+- `summons.confirmed` carries `fields`: `description`, `place`, `contact` and optionally
+  `point`, `contact_time`, `notes`. A confirmation past the Call's count is skipped as
+  `superseded` and its Summons stays `accepted`; a later confirmation may still take a
+  place that was freed.
+- Skip reasons of dispatch: `unauthorized`, `not_a_circle`, `no_call`, `closed`,
+  `not_summonable`, `no_summons`, `superseded`.
+- A reader who was served less takes what it holds: a Summons whose Call the reader
+  holds no opening event for is not checked against it (the sensitive mark is then
+  read from the summary), and a Deed whose Summons the reader holds no sending event
+  for is counted. The Keep holds both and refuses on arrival (TASK-051).
+- `report.feedback` carries `helped` (`yes` or `no`) and optionally `note`, is accepted
+  while the Report is qualified and leaves its state; the latest answer is kept.
+- A Call's state has `status` (`open`, `closed`), `outcome` and `taken`, the places
+  held by Summonses that are confirmed or done.
+
 ## Offline
 
 A Marshal's device holds the Circle's open Calls and coarse roster (REQ-050), so matching

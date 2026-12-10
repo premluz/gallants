@@ -24,6 +24,8 @@ export const CALL_REQUIRED = [
 
 /** Fields a Call may leave out. A Marshal needs no others of the Report (REQ-040). */
 export const CALL_OPTIONAL = [
+  // A language the person in need speaks, for matching (ADR-023, decision 7).
+  "language",
   "point",
   "when_detail",
   "contact_time",

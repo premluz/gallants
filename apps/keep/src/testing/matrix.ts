@@ -21,6 +21,7 @@ import {
   makeEvent,
   ROOT,
   reportFields,
+  summonsFields,
 } from "@gallants/protocol/testing";
 
 const SETUP_LAMPORT = 3;
@@ -137,10 +138,11 @@ export const CELLS: Partial<Record<Action, Cell>> = {
     return [report, cited(h, EVENT.reportReviewStarted, {})];
   },
   dispatch_calls: (h) => [
-    cited(h, EVENT.summonsSent, {
-      call: entityId(label(h, "call")),
-      gallant: DARA.publicKey,
-    }),
+    cited(
+      h,
+      EVENT.summonsSent,
+      summonsFields(entityId(label(h, "call")), DARA.publicKey),
+    ),
   ],
   manage_members: (h) => [
     cited(h, EVENT.roleGranted, { grantee: DARA.publicKey, role: "herald" }),

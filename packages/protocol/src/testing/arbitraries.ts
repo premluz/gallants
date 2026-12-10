@@ -15,6 +15,7 @@ import {
 import {
   ALDA,
   BRAN,
+  briefFields,
   CATO,
   callFields,
   DARA,
@@ -22,6 +23,7 @@ import {
   PEOPLE,
   ROOT,
   reportFields,
+  summonsFields,
 } from "./fixtures.ts";
 import { COMMON_TYPES, payloadFor, payloadTypes } from "./payloads.ts";
 
@@ -123,6 +125,8 @@ function forced(type: string, by: KeyPair, payload: JsonObject) {
 }
 
 const [CALL_REPORT, CALL] = [ENTITIES[0] ?? "", ENTITIES[1] ?? ""];
+const SUMMONS = ENTITIES[2] ?? "";
+const DEED = entityId("deed");
 /** Pins a step's clock and entity, so a qualification and its Call can meet. */
 const at =
   (lamport: number, entity = CALL_REPORT) =>
@@ -151,10 +155,22 @@ const founding = fc.tuple(
     report: CALL_REPORT,
     fields: callFields("Invented"),
   }).map(at(7, CALL)),
-  forced(EVENT.summonsSent, CATO, {
-    call: entityId("call"),
+  // One Summons to that Call walked to a recorded Deed, and the Call closed.
+  forced(EVENT.summonsSent, CATO, summonsFields(CALL, ALDA.publicKey)).map(
+    at(9, SUMMONS),
+  ),
+  forced(EVENT.summonsAccepted, ALDA, {}).map(at(10, SUMMONS)),
+  forced(EVENT.summonsConfirmed, CATO, briefFields()).map(at(11, SUMMONS)),
+  forced(EVENT.summonsDone, ALDA, {}).map(at(12, SUMMONS)),
+  forced(EVENT.deedRecorded, CATO, {
+    summons: SUMMONS,
     gallant: ALDA.publicKey,
-  }),
+  }).map(at(13, DEED)),
+  forced(EVENT.callClosed, CATO, { outcome: "done" }).map(at(14, CALL)),
+  forced(EVENT.profileSet, BRAN, { fields: { alias: "Bran" } }).map((step) => ({
+    ...step,
+    ownScope: false,
+  })),
   grantOf("seneschal", ROOT, DARA),
   forced(EVENT.skillSet, DARA, { skill: "carpentry", fields: { label: "" } }),
   forced(EVENT.charterSet, ROOT, { fields: { join: "open" } }),
