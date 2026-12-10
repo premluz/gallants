@@ -7,7 +7,7 @@ import {
 } from "@gallants/protocol";
 import { CIRCLE, ROOT } from "@gallants/protocol/testing";
 import { expect, test } from "vitest";
-import { service } from "../account/testing/fakes.ts";
+import { NOW, service } from "../account/testing/fakes.ts";
 import { circleCode } from "../circles/circleEvents.ts";
 import { REPORT_STEP_VISIBILITY } from "./reportEvents.ts";
 import { CELL, SEED } from "./testing/chapterSeed.ts";
@@ -53,9 +53,15 @@ test("a member's Report is signed by the persona that joined and kept on the dev
   expect(event.header.author).not.toBe(masked.key);
   expect(event.header.visibility).toBe(REPORT_STEP_VISIBILITY);
   expect(event.payload?.fields).toEqual(FORM);
-  expect((await device.circles.view(CIRCLE)).reports).toEqual([
-    { entity, status: "submitted", creator: named.key },
-  ]);
+  const [shown, ...others] = (await device.circles.view(CIRCLE)).reports;
+  expect(others).toEqual([]);
+  expect(shown).toMatchObject({
+    entity,
+    status: "submitted",
+    creator: named.key,
+    fields: FORM,
+    written: NOW,
+  });
   // Written with no Keep in reach: nothing asked for a sync.
   expect(device.syncs).toEqual([]);
 });

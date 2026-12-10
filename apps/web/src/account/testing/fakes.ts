@@ -11,6 +11,7 @@ import {
 } from "@gallants/protocol";
 import { ROOT } from "@gallants/protocol/testing";
 import { createCircleService } from "../../circles/circleService.ts";
+import { createIntakeService } from "../../intake/intakeService.ts";
 import type { RootSecretVault } from "../../platform/rootSecretVault.ts";
 import { createMemberReports } from "../../reports/memberReports.ts";
 import {
@@ -136,15 +137,14 @@ export function service() {
     store: async () => store.client,
     now: () => NOW,
   });
-  const reports = createMemberReports({
-    vault,
-    store: async () => store.client,
-    now: () => NOW,
-  });
+  const shared = { vault, store: async () => store.client, now: () => NOW };
+  const reports = createMemberReports(shared);
+  const intake = createIntakeService(shared);
   return {
     accounts,
     circles,
     reports,
+    intake,
     events: store.events,
     syncs: store.syncs,
     opens: () => opens,

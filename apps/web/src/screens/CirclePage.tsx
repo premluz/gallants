@@ -19,7 +19,8 @@ import { can } from "../circles/circlePermissions.ts";
 import { useCircleView } from "../circles/useCircles.ts";
 import type { CircleView } from "../store/circleMessages.ts";
 import { CircleMembers } from "./CircleMembers.tsx";
-import { CircleReports, mayReportTo } from "./CircleReports.tsx";
+import { type ChapterMode, ChapterWork } from "./CircleReports.tsx";
+import { IntakeConsole } from "./IntakeConsole.tsx";
 import { MemberReportForm } from "./MemberReportForm.tsx";
 
 const copy = CIRCLE_COPY.page;
@@ -33,7 +34,7 @@ interface CirclePageProps {
 /** The Circle page (REQ-115): Charter, members and role holders, and the Steward's work. */
 export function CirclePage({ scope, me, onBack }: CirclePageProps) {
   const { state, act } = useCircleView(scope);
-  const [isReporting, setReporting] = useState(false);
+  const [mode, setMode] = useState<ChapterMode>("page");
   const back = <Button label={copy.back} variant="ghost" onClick={onBack} />;
   if (state.status === "loading")
     return <Spinner label={CIRCLE_COPY.loading} />;
@@ -50,21 +51,18 @@ export function CirclePage({ scope, me, onBack }: CirclePageProps) {
     );
   }
   const { view } = state;
-  if (isReporting) {
-    const done = () => setReporting(false);
-    return <Reporting view={view} scope={scope} act={act} onDone={done} />;
+  const toPage = () => setMode("page");
+  if (mode === "report") {
+    return <Reporting view={view} scope={scope} act={act} onDone={toPage} />;
+  }
+  if (mode === "intake") {
+    return <IntakeConsole view={view} me={me} act={act} onBack={toPage} />;
   }
   return (
     <VStack gap={6}>
       <HStack>{back}</HStack>
       <Charter view={view} />
-      {mayReportTo(view, me) && (
-        <CircleReports
-          view={view}
-          me={me}
-          onReport={() => setReporting(true)}
-        />
-      )}
+      <ChapterWork view={view} me={me} onOpen={setMode} />
       <Members view={view} scope={scope} me={me} act={act} />
     </VStack>
   );

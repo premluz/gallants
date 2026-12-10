@@ -24,7 +24,13 @@ export interface CircleDeps {
 
 export const PERSONA_KINDS: readonly PersonaKind[] = ["named", "masked"];
 
-type What = { type: string; auth: Hex | null; entity?: Hex };
+type What = {
+  type: string;
+  auth: Hex | null;
+  entity?: Hex;
+  /** Defaults to the Circle's members. */
+  visibility?: string;
+};
 
 export function createCircleWriter(deps: CircleDeps) {
   const personas = async () => derivePersonaKeys(await deps.vault.open());

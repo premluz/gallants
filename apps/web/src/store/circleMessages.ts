@@ -13,6 +13,14 @@ import {
   type Visor,
 } from "@gallants/protocol";
 import { isRecord } from "./messages.ts";
+import {
+  type CallView,
+  parseCall,
+  parseReport,
+  type ReportView,
+} from "./reportMessages.ts";
+
+export type { CallView, ReportView };
 
 export type CircleSummary = {
   scope: string;
@@ -40,9 +48,6 @@ export type GrantView = {
   isHeld: boolean;
 };
 
-/** A Report as this device may read it: every one for a Warden, a member's own. */
-export type ReportView = { entity: Hex; status: string; creator: Hex };
-
 export type CircleView = {
   scope: string;
   foundingKey: Hex;
@@ -51,6 +56,7 @@ export type CircleView = {
   members: MemberView[];
   grants: GrantView[];
   reports: ReportView[];
+  calls: CallView[];
 };
 
 const STATUSES: readonly MembershipStatus[] = ["requested", "member", "gone"];
@@ -115,20 +121,12 @@ function parseGrant(value: unknown): GrantView {
   return { id, entity, grantee, role, isHeld };
 }
 
-function parseReport(value: unknown): ReportView {
-  if (!isRecord(value)) fail("Report");
-  const { entity, status, creator } = value;
-  if (!isHex128(entity) || !isHex256(creator)) fail("Report");
-  if (typeof status !== "string") fail("Report");
-  return { entity, status, creator };
-}
-
 export function parseCircle(value: unknown): CircleView {
   if (!isRecord(value)) fail("Circle");
-  const { scope, foundingKey, members, grants, reports } = value;
+  const { scope, foundingKey, members, grants, reports, calls } = value;
   if (typeof scope !== "string" || !isHex256(foundingKey)) fail("Circle");
   if (!Array.isArray(members) || !Array.isArray(grants)) fail("Circle");
-  if (!Array.isArray(reports)) fail("Circle");
+  if (!Array.isArray(reports) || !Array.isArray(calls)) fail("Circle");
   return {
     scope,
     foundingKey,
@@ -137,5 +135,6 @@ export function parseCircle(value: unknown): CircleView {
     members: members.map(parseMember),
     grants: grants.map(parseGrant),
     reports: reports.map(parseReport),
+    calls: calls.map(parseCall),
   };
 }

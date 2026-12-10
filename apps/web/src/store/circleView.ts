@@ -8,6 +8,7 @@ import {
   type ScopeState,
 } from "@gallants/protocol";
 import type {
+  CallView,
   CircleSummary,
   CircleView,
   GrantView,
@@ -65,9 +66,24 @@ function grantsOf(state: ScopeState, readers: Readers): GrantView[] {
 }
 
 function reportsOf(state: ScopeState): ReportView[] {
-  return Object.entries(state.reports)
-    .filter(([, report]) => !report.removed)
-    .map(([entity, { status, creator }]) => ({ entity, status, creator }));
+  return Object.entries(state.reports).flatMap(([entity, report]) => {
+    const record = state.reportRecords[entity];
+    if (report.removed || record === undefined) return [];
+    const { status, creator } = report;
+    return [{ entity, status, creator, ...record }];
+  });
+}
+
+function callsOf(state: ScopeState): CallView[] {
+  return Object.entries(state.calls)
+    .filter(([, call]) => !call.removed)
+    .map(([entity, { report, creator, opened, fields }]) => ({
+      entity,
+      report,
+      creator,
+      opened,
+      fields,
+    }));
 }
 
 export function circleView(source: CircleSource, scope: string): CircleView {
@@ -88,5 +104,6 @@ export function circleView(source: CircleSource, scope: string): CircleView {
     members,
     grants: grantsOf(state, source.readers(scope)),
     reports: reportsOf(state),
+    calls: callsOf(state),
   };
 }

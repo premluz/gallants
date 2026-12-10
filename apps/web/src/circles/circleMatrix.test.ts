@@ -17,6 +17,7 @@ const viewHeldBy = (role: (typeof ROLES)[number]): CircleView => ({
   charter: { name: "Chapter of Larkmere" },
   members: [],
   reports: [],
+  calls: [],
   grants: [
     {
       id: "1".padStart(64, "0"),

@@ -7,6 +7,10 @@ import {
   type CircleService,
   createCircleService,
 } from "../circles/circleService.ts";
+import {
+  createIntakeService,
+  type IntakeService,
+} from "../intake/intakeService.ts";
 import { keepUrl, ORDER_ROOT_KEY, STORE_FILENAME } from "../order.ts";
 import {
   createSealedRecord,
@@ -24,6 +28,7 @@ import { type AccountService, createAccountService } from "./accountService.ts";
 let service: AccountService | null = null;
 let circles: CircleService | null = null;
 let reports: MemberReports | null = null;
+let intake: IntakeService | null = null;
 let store: Promise<StoreClient> | null = null;
 let bundles: RecoveryBundles | null = null;
 let vault: RootSecretVault | null = null;
@@ -72,6 +77,15 @@ export function memberReports(): MemberReports {
     now: Date.now,
   });
   return reports;
+}
+
+export function intakeService(): IntakeService {
+  intake ??= createIntakeService({
+    vault: webVault(),
+    store: sharedStore,
+    now: Date.now,
+  });
+  return intake;
 }
 
 export function recoveryBundles(): RecoveryBundles {

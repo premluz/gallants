@@ -17,7 +17,7 @@ import {
   type SignedEvent,
 } from "@gallants/protocol";
 
-/** Everything in a Circle is for its members (SPEC-003). */
+/** What happens in a Circle is for its members (SPEC-003) unless the event says who. */
 const VISIBILITY = "circle";
 const CIRCLE_CODE = /^(chapter|fellowship):([0-9a-f]{64})$/;
 
@@ -26,7 +26,7 @@ export type Seed = { now: number; lamport: number; entity: Hex; salt: Hex };
 export function circleEvent(
   by: KeyPair,
   scope: string,
-  what: { type: string; auth: Hex | null },
+  what: { type: string; auth: Hex | null; visibility?: string },
   payload: JsonObject,
   seed: Seed,
 ): SignedEvent {
@@ -39,7 +39,7 @@ export function circleEvent(
       lamport: seed.lamport,
       parents: [],
       created_at: seed.now,
-      visibility: VISIBILITY,
+      visibility: what.visibility ?? VISIBILITY,
       payload: { ...payload, salt: seed.salt },
     },
     by.secretKey,
