@@ -59,7 +59,7 @@
     "DOC-003"
    ],
    "summary": "The next concrete action for whoever picks up the work, and what the last session left unfinished.",
-   "sha256": "de50de3b7305fed9cdb557f68e7815ab574a75bf723cf9d8fb5ddc44c9afa4ef",
+   "sha256": "3d4aad586918617f51af732b32684ec286df16154650bf8b95b309ed5f7eaf5a",
    "defines": [
     "DOC-005"
    ]
@@ -81,10 +81,9 @@
     "DOC-008"
    ],
    "summary": "Append-only log of what was done and what was verified. Newest last. Older entries are archived automatically.",
-   "sha256": "119b65107311c62d1391a5544da3c272c8994513ee3eb7a1229381a1bcb62634",
+   "sha256": "219fef850cf9c17de7043d665bfb99b08cc02abd08621d27103c7a4dc1ca793c",
    "defines": [
     "DOC-004",
-    "PROG-048",
     "PROG-049",
     "PROG-050",
     "PROG-051",
@@ -98,7 +97,8 @@
     "PROG-059",
     "PROG-060",
     "PROG-061",
-    "PROG-062"
+    "PROG-062",
+    "PROG-063"
    ]
   },
   {
@@ -122,7 +122,7 @@
     "SPEC-001"
    ],
    "summary": "Where Gallants is right now: phase, what exists, what is decided, what was accepted before the gate, risks and where to look next.",
-   "sha256": "d8b8f999bc62449969c8200c8f83af95d470dfb9afb6c2e560c3fb16379f8604",
+   "sha256": "a70223c401e51aaefe97102ea4d3a5d681320bfe5d6fc83130f7d4fd8e47ab9e",
    "defines": [
     "DOC-002"
    ]
@@ -878,6 +878,74 @@
    ]
   },
   {
+   "path": "docs/adr/ADR-023-roster-cards-dispatch-and-deeds.md",
+   "id": "ADR-023",
+   "title": "ADR-023: Roster cards, dispatch and Deeds",
+   "type": "adr",
+   "status": "proposed",
+   "owner": "architect",
+   "date": "2026-12-10",
+   "updated": "",
+   "tags": [
+    "area/dispatch",
+    "area/profiles",
+    "area/search",
+    "area/privacy",
+    "area/sync",
+    "area/data-model",
+    "phase/r1"
+   ],
+   "related": [
+    "ADR-011",
+    "ADR-013",
+    "ADR-014",
+    "ADR-020",
+    "ADR-021",
+    "ADR-022",
+    "SPEC-003",
+    "SPEC-005",
+    "SPEC-007",
+    "SPEC-008",
+    "SPEC-009",
+    "SPEC-012",
+    "SPEC-013",
+    "REQ-025",
+    "REQ-035",
+    "REQ-037",
+    "REQ-039",
+    "REQ-043",
+    "REQ-050",
+    "REQ-067",
+    "REQ-070",
+    "REQ-071",
+    "REQ-072",
+    "REQ-080",
+    "REQ-083",
+    "REQ-085",
+    "REQ-086",
+    "REQ-087",
+    "REQ-088",
+    "REQ-089",
+    "REQ-090",
+    "REQ-091",
+    "REQ-092",
+    "REQ-093",
+    "REQ-115",
+    "REQ-116",
+    "REQ-117",
+    "REQ-147",
+    "TASK-014",
+    "TASK-018",
+    "Q-026",
+    "Q-028"
+   ],
+   "summary": "A member's card is copied into each Circle; a Summons carries a redacted summary, a Marshal's confirmation carries the address; a Deed is a Circle event; a role change restarts the scope's pull.",
+   "sha256": "4199f50335d834168ebfb1ba95cf6679d1b5e2f39eecffe639b518743407a1bc",
+   "defines": [
+    "ADR-023"
+   ]
+  },
+  {
    "path": "docs/archive/README.md",
    "id": "DOC-014",
    "title": "Archive",
@@ -933,7 +1001,7 @@
    ],
    "related": [],
    "summary": "Archived progress for 2026-12. Not loaded by default; search with --include-archive.",
-   "sha256": "3e663ba4ccff3fc2eb538a90ccae06b09a2b59a33e2d0ac0739ec47603c2f106",
+   "sha256": "f9d0accc18d22a50ec7ba027e1b9fdeabc11ef269b6c457186b9995d859a2ad4",
    "defines": [
     "PROG-001",
     "PROG-002",
@@ -981,7 +1049,8 @@
     "PROG-044",
     "PROG-045",
     "PROG-046",
-    "PROG-047"
+    "PROG-047",
+    "PROG-048"
    ]
   },
   {
@@ -1245,7 +1314,7 @@
     "DOC-002"
    ],
    "summary": "Open questions for the owner, each with the default agents take until it is answered.",
-   "sha256": "9e2ea6833b2ae50ee6748d60721e2754a375bdfb58a9b828dfd2cbbf5706d3f7",
+   "sha256": "50a1e0acd3ba9e8f8083426501b448583dec2b0c544e95a2e8a2ef611cac7231",
    "defines": [
     "DOC-011",
     "Q-015",

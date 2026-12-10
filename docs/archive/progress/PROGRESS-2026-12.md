@@ -984,3 +984,25 @@ Keep serves each event by its visibility.
 
 Verified: `python3 tools/gmem.py closeout`. No product code changed.
 
+## PROG-048 (2026-12-09) TASK-039: Circles in the protocol
+
+Tasks: TASK-039, TASK-015. Agent: Opus 5.5.
+
+ADR-020 accepted (FACT-046); TASK-015 split into TASK-039 to TASK-042. In
+`packages/protocol`: a Circle scope is named by its 64-hex founding key, which ends its
+chain of grants; `circle.recognized` in the Order scope and `reduceCircle` gate a
+Circle's events; the Charter, the membership machine with offline-signed single-use
+invites, vouches, the two-vouch rule for `gallant` and the named-visor and Gallant
+status rule for Warden, Marshal and Steward. The test Circle is now `circle:` plus
+ROOT's key; fixtures, the Keep scenario and the bench declare named role holders with
+founding Gallant status. The Keep loads joins, vouches and the Charter with grants.
+
+Verified: `pnpm run check` (69 files, 261 tests) in Node.js, Chromium and WebKit. New
+tests: membership (open, request, admit, leave, remove, rejoin), invites (admit once,
+expiry, revoked Steward, tampering), the vouch rule, the visor and status rule, founding
+Stewards, recognition. TEST-003 now counts members, vouches and recognized Circles; the
+lowest of each over 12 runs was 39, 51 and 54 (minimum 21). Vectors regenerated.
+
+Not done: the Keep does not refuse events in an unrecognized Circle nor filter reads
+(TASK-040); no screens (TASK-041).
+

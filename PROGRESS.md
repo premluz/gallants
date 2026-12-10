@@ -14,28 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-048 (2026-12-09) TASK-039: Circles in the protocol
-
-Tasks: TASK-039, TASK-015. Agent: Opus 5.5.
-
-ADR-020 accepted (FACT-046); TASK-015 split into TASK-039 to TASK-042. In
-`packages/protocol`: a Circle scope is named by its 64-hex founding key, which ends its
-chain of grants; `circle.recognized` in the Order scope and `reduceCircle` gate a
-Circle's events; the Charter, the membership machine with offline-signed single-use
-invites, vouches, the two-vouch rule for `gallant` and the named-visor and Gallant
-status rule for Warden, Marshal and Steward. The test Circle is now `circle:` plus
-ROOT's key; fixtures, the Keep scenario and the bench declare named role holders with
-founding Gallant status. The Keep loads joins, vouches and the Charter with grants.
-
-Verified: `pnpm run check` (69 files, 261 tests) in Node.js, Chromium and WebKit. New
-tests: membership (open, request, admit, leave, remove, rejoin), invites (admit once,
-expiry, revoked Steward, tampering), the vouch rule, the visor and status rule, founding
-Stewards, recognition. TEST-003 now counts members, vouches and recognized Circles; the
-lowest of each over 12 runs was 39, 51 and 54 (minimum 21). Vectors regenerated.
-
-Not done: the Keep does not refuse events in an unrecognized Circle nor filter reads
-(TASK-040); no screens (TASK-041).
-
 ## PROG-049 (2026-12-09) TASK-040: the Keep holds Circles
 
 Tasks: TASK-040, TASK-015. Agent: Opus 5.5.
@@ -362,3 +340,19 @@ doctor --built .` and `--built dist`: no failures.
 Not done: the console has no "pass on" step (a script played the transfer) and no
 Order queue. The console showed 3 waiting Reports where the Chapter held 4: one
 written before the member was made a Warden never reached the device (Q-028).
+
+## PROG-063 (2026-12-10) ADR-023 proposed: roster cards, dispatch and Deeds
+
+Tasks: TASK-018, TASK-014. Agent: Fable 5.2.
+
+The six commits of ADR-022's work were pushed to `main` at the owner's word. ADR-023
+written and left `proposed`: a member's card copied into each Circle's scope (a
+proposed answer to Q-026), `craft.confirmed`, matching as one pure function, a Summons
+with a redacted summary, the address in a Marshal's `summons.confirmed`, notes per
+Summons, `summons.done`, `report.feedback` and `deed.recorded`, `call.closed`, a
+Fellowship assisting by `assist.agreed`, and a restart of a scope's pull when the
+device's own standing changes (a proposed answer to Q-028). It narrows REQ-085,
+REQ-093, REQ-116 and REQ-147 for r1.
+
+Verified: `python3 tools/gmem.py closeout` reports 0 errors. Nothing was built; no
+requirement or spec was edited, since the ADR is not accepted.

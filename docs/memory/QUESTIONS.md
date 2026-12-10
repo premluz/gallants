@@ -138,6 +138,7 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
   earlier events. Options include the device starting the scope over when its own
   roles change, or the Keep serving a reader what became readable. It touches the sync
   protocol, so it is for the architect, then the owner.
+- proposed: ADR-023, decision 16 (proposed 2026-12-10, not accepted).
 - default: no change; a new Warden sees Reports written after the grant. Earlier
   Reports stay with the Wardens who already held the role.
 
@@ -152,6 +153,7 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
   profile into each Circle's scope or serving a persona scope to co-members; each bears
   on unlinkability (REQ-035, REQ-070, TEST-006) and on what a Keep learns. No profile
   field holds a language yet. For the architect, then the owner.
+- proposed: ADR-023, decision 1 (proposed 2026-12-10, not accepted).
 - default: TASK-014's roster search waits; no profile placement changes before a decision.
 
 ### Q-025: How do Reports work in the protocol, before TASK-016 is built?
