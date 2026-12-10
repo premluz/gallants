@@ -578,3 +578,15 @@ source only). Re-verify any fact older than 90 days before relying on it for a d
 - retrieved: 2026-12-09
 - confidence: high
 - note: Answers Q-025 and Q-023. TASK-016 is split into TASK-043 to TASK-045.
+
+### FACT-049: Stamp hash rates on desktop runtimes, 2026-12-10
+- status: current
+- source: `packages/protocol/src/intake/stamp.test.ts` ("reports how fast this runtime
+  works a stamp"), run with `pnpm exec vitest run packages/protocol/src/intake/stamp.test.ts
+  --silent=false --reporter=verbose` on an Apple M3 Max (Mac15,8), three runs
+- retrieved: 2026-12-10
+- confidence: medium (one machine, short runs, engines as Playwright 1.65.2 ships them)
+- note: SHA-256 stamps per second: Node.js 520,000 to 540,000; WebKit 320,000 to
+  510,000; Chromium 165,000 to 185,000. A stamp of 16 bits needs about 65,000 hashes on
+  average, so about 0.4 s in Chromium here; 18 bits about 1.5 s. No phone was measured.
+  The Keep's default is 16 bits (`DEFAULT_INTAKE`), set with KEEP_INTAKE_BITS.

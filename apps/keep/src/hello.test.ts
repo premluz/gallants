@@ -64,12 +64,14 @@ describe("hello (SPEC-005)", () => {
     // the Circle in that session (found by test:container).
     const { transport } = await httpFixture(EDDA, null);
     await expect(transport.pull(CIRCLE, null)).rejects.toThrow(/403/);
-    await transport.push([reportBy(EDDA, "first-write", 1)]);
-    // Anyone may report, but writing does not make a member.
+    // Anyone may report, but one who is not a member needs a stamp (ADR-021).
+    expect(await transport.push([reportBy(EDDA, "first-write", 1)])).toEqual([
+      expect.objectContaining({ reason: "stamp_required" }),
+    ]);
     await expect(transport.pull(CIRCLE, null)).rejects.toThrow(/403/);
     await transport.push([member(EDDA, 3)]);
-    // The Charter, Dara's join, the Report and Edda's own join.
-    expect((await transport.pull(CIRCLE, null)).events).toHaveLength(4);
+    // The Charter, Dara's join and Edda's own join.
+    expect((await transport.pull(CIRCLE, null)).events).toHaveLength(3);
   });
 
   test("an expired session fails once, then the client says hello again", async () => {

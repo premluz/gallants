@@ -23,19 +23,29 @@ import { specAllowance, specMatrix } from "./testing/specMatrix.ts";
 const SPEC = specMatrix();
 const ACTIONS = [...SPEC.keys()];
 let keep: Keep;
+// Reads are asked of a Keep no cell has written to: a holder who submitted a Report
+// may pull the Circle for that Report alone (ADR-021, decision 7; intake.test.ts),
+// which is not the reading of Circle content this table speaks of.
+let readKeep: Keep;
 
-beforeAll(async () => {
-  keep = await Keep.open(
+async function openMatrixKeep(): Promise<Keep> {
+  const opened = await Keep.open(
     sqliteStorage(await openMemoryDriver()),
     ROOT.publicKey,
   );
-  await found(keep);
+  await found(opened);
   const events = [
     ...matrixSetup(),
     ...Object.values(READS).map((visibility) => probe(visibility)),
   ];
-  const outcomes = await keep.push(events);
+  const outcomes = await opened.push(events);
   expect(outcomes.filter((o) => o.status !== "accepted")).toEqual([]);
+  return opened;
+}
+
+beforeAll(async () => {
+  keep = await openMatrixKeep();
+  readKeep = await openMatrixKeep();
 });
 
 test("every action of the table is tested, or named as not built yet", () => {
@@ -73,7 +83,13 @@ describe("the Keep refuses the event (TEST-020)", () => {
     async ({ action, holder }) => {
       const cell = CELLS[action];
       if (cell === undefined) throw new Error(`no cell for ${action}`);
-      const outcomes = await keep.push(cell(holder));
+      // The table decides who may act; the admission gates for Reports from people
+      // outside the Circle are tested in intake.test.ts, so every event is let past.
+      const events = cell(holder);
+      const outcomes = await keep.push(
+        events,
+        new Set(events.map((event) => event.id)),
+      );
       const decided = outcomes.at(-1);
       const expected =
         specAllowance(SPEC, action, holder.role) === "yes"
@@ -96,8 +112,8 @@ describe("the Keep refuses the read, headers included (TEST-020)", () => {
       const reader = holder.keys.publicKey;
       // "member" cells hold for these holders: every Circle role here joined.
       const isAdmitted = specAllowance(SPEC, action, holder.role) !== "no";
-      const listed = (await keep.scopesFor(reader)).includes(CIRCLE);
-      const page = await keep.pull(CIRCLE, null, reader);
+      const listed = (await readKeep.scopesFor(reader)).includes(CIRCLE);
+      const page = await readKeep.pull(CIRCLE, null, reader);
       const ids = page.events.map((input) => parseEvent(input)?.id);
       const isServed = ids.includes(probe(visibility).id);
       if (action === "read_circle_content") expect(listed).toBe(isAdmitted);

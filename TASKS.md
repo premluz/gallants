@@ -429,16 +429,19 @@ automatically.
 - evidence: PROG-054
 
 ### TASK-044: The Keep takes Reports in
-- status: todo
+- status: in_progress
 - phase: r1
-- owner: unassigned
+- owner: agent (Fable 5.2)
 - depends: TASK-043
 - implements: ADR-021 decisions 2, 7, 9 and 10, REQ-076, part of TASK-016
 - acceptance:
-  - [ ] `GET /intake/chapters` lists the Chapters covering a cell with `intake` and `emergency`, without a session
-  - [ ] A Report from a non-member is refused without a valid stamp, with a spent or expired salt, over a rate limit, or when the Charter says `members`
-  - [ ] A creator outside the Circle pulls only their own Report's readable events, headers included; `hello` lists the scope
+  - [x] `GET /intake/chapters` lists the Chapters covering a cell with `intake` and `emergency`, without a session
+  - [x] A Report from a non-member is refused without a valid stamp, with a spent or expired salt, over a rate limit, or when the Charter says `members`
+  - [x] A creator outside the Circle pulls only their own Report's readable events, headers included; `hello` lists the scope
   - [ ] The stamp time on a phone is measured and recorded as a fact; a scripted flood is throttled
+- evidence: PROG-055
+- note: Open: the stamp time on a phone. Desktop rates are FACT-049 and the flood is
+  throttled (PROG-055); a phone needs the owner (DOC-016). TASK-045 may start meanwhile.
 
 ### TASK-045: The Report form and the status link on the web
 - status: todo

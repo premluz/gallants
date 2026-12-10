@@ -89,3 +89,26 @@ export function stringField(body: unknown, field: string): string {
   }
   return value;
 }
+
+const FORWARDED_SEPARATOR = ",";
+
+/**
+ * Caddy sets X-Forwarded-For and ignores the value a client sends (its reverse_proxy
+ * documentation, read 2026-12-07); the last entry is the address the proxy saw.
+ */
+export function addressOf(
+  request: IncomingMessage,
+  trustProxy: boolean,
+): string {
+  const forwarded = request.headers["x-forwarded-for"];
+  const address = trustProxy
+    ? (typeof forwarded === "string" ? forwarded : "")
+        .split(FORWARDED_SEPARATOR)
+        .at(-1)
+        ?.trim()
+    : request.socket.remoteAddress;
+  if (address === undefined || address === "") {
+    throw new HttpError(STATUS.badRequest, "the client address is unknown");
+  }
+  return address;
+}

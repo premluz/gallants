@@ -49,6 +49,13 @@ const RECOGNITION_TYPES = [
 /** Reducer skip reasons that mean the author had no right to the change (TEST-009). */
 const REFUSED = new Set(["unauthorized", "not_owner"]);
 
+/** Steps a Report's creator may repeat, and how many the Keep takes (ADR-021). */
+const CREATOR_STEPS: ReadonlySet<string> = new Set([
+  EVENT.reportInfoAdded,
+  EVENT.reportWithdrawn,
+]);
+export const FOLLOW_UP_CAP = 20;
+
 /** Never matches an entity id, for loads that want only `types`. */
 const NO_ENTITY = "";
 
@@ -87,10 +94,23 @@ export class CircleRules {
    * Reduces only what can decide this event: its own entity and the scope's role and
    * membership events. Reducing the whole scope per event was quadratic.
    */
-  async refusal(event: SignedEvent): Promise<string | null> {
-    const { scope, entity } = event.header;
+  async refusal(
+    event: SignedEvent,
+    stamped: ReadonlySet<string>,
+  ): Promise<string | null> {
+    const { scope, entity, author, type } = event.header;
     if (!(await this.isRecognized(scope))) return "unrecognized";
+    if (type === EVENT.reportSubmitted && !stamped.has(event.id)) {
+      // A member answers for a Report; anyone else pays for it (ADR-021, decision 9).
+      if (!(await this.isMember(scope, author))) return "stamp_required";
+    }
     const relevant = await this.load(scope, entity, AUTHORITY_TYPES);
+    if (CREATOR_STEPS.has(type)) {
+      const followUps = relevant.filter(
+        (e) => e.header.author === author && CREATOR_STEPS.has(e.header.type),
+      );
+      if (followUps.length >= FOLLOW_UP_CAP) return "too_many_follow_ups";
+    }
     const reason = reduceEvents([...relevant, event], this.root).skipped[
       event.id
     ];
@@ -100,6 +120,17 @@ export class CircleRules {
   async isMember(scope: string, persona: Hex): Promise<boolean> {
     const log = await this.load(scope, NO_ENTITY, READER_TYPES);
     return scopeReaders(log, scope, this.root).isMember(persona);
+  }
+
+  /**
+   * Whether the persona may pull the scope at all: a member, or the creator of a
+   * Report there, who is then served only what `visible` admits (ADR-021, decision 7).
+   */
+  async pulls(scope: string, persona: Hex): Promise<boolean> {
+    return (
+      (await this.isMember(scope, persona)) ||
+      (await this.storage.wrote(scope, persona, EVENT.reportSubmitted))
+    );
   }
 
   /** The bodies `persona` may read, in order; the rest are left out, headers too. */

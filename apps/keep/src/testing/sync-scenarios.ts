@@ -8,6 +8,7 @@ import { openMemoryDriver } from "@gallants/store/wasm";
 import { bundleScenario } from "./bundle-scenario.ts";
 import { startCuttingProxy } from "./cutting-proxy.ts";
 import { syncUntilSettled } from "./harness.ts";
+import { intakeScenario } from "./intake-http.ts";
 import {
   CIRCLE,
   FOUNDING_IN_CIRCLE,
@@ -167,4 +168,5 @@ export const SCENARIOS = {
   "TEST-008": test008,
   "TEST-009": test009,
   BUNDLE: bundleScenario,
+  INTAKE: intakeScenario,
 };

@@ -110,3 +110,20 @@ decisions sync later; concurrent decisions resolve by REQ-025.
   Optional fields and fields a reader does not know are carried as text.
 - Unasked `report.info_added` is accepted in `submitted` and `in_review` and is not
   reported as skipped; after a decision or a withdrawal it is superseded.
+
+## Encoding choices made in TASK-044
+
+- A Report from someone outside the Circle goes to `POST /intake/report` with a session,
+  as `{ event, stamp: { salt, counter } }`, and gets one push outcome back. On `/push`
+  such a Report is refused with `stamp_required`. Other reasons: `members_only`,
+  `rate_limited`, `stamp_unknown` (no such salt, spent or expired), `stamp_invalid`,
+  `not_a_report`, `too_many_follow_ups`.
+- The stamp digest is SHA-256 over the text `gallants/v1/intake|<salt>|<event id>|<counter>`,
+  counter in decimal. A salt is spent by the first stamp naming it, valid or not.
+- Only an accepted Report counts against the limits. Starting allowances: 5 an hour and
+  20 a day per address, 3 an hour and 6 a day per contact detail, compared without
+  case, spaces or punctuation. Salts and counters live in memory: a restart clears them.
+- A Charter area covers a cell when one is a prefix of the other. `GET /intake/chapters`
+  also returns the Keep's own emergency number (KEEP_EMERGENCY_NUMBER).
+- A Report's creator is listed the Circle in `hello` and may pull it; the Keep serves
+  them what `canRead` admits and nothing else.

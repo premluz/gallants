@@ -4,12 +4,14 @@ import type { Server } from "node:net";
 import type { KeyPair } from "@gallants/protocol";
 import { HttpTransport, LocalStore } from "@gallants/store";
 import { openMemoryDriver } from "@gallants/store/wasm";
+import { DEFAULT_INTAKE } from "../intake/intake.ts";
 import { Keep } from "../keep.ts";
 import { openNodeDriver } from "../node-driver.ts";
 import { createKeepServer } from "../server.ts";
 import { sqliteStorage } from "../storage/sqlite-storage.ts";
 import { startCuttingProxy } from "./cutting-proxy.ts";
 import { found } from "./harness.ts";
+import { TEST_BITS } from "./intake-scenario.ts";
 import { ROOT } from "./scenario.ts";
 
 const LOOPBACK = "127.0.0.1";
@@ -52,6 +54,9 @@ export async function httpFixture(
   const server = createKeepServer(keep, {
     log: (line) => log.push(line),
     now: () => keepClock.now,
+    // Real work is random in length and can outlast a test's time limit under load;
+    // the scenario scripts (test:postgres, test:container) work the real difficulty.
+    intake: { ...DEFAULT_INTAKE, bits: TEST_BITS },
   });
   const keepPort = await listen(server);
   const proxy =

@@ -815,3 +815,35 @@ availability. Of the two evidence runs that reached the restore screen, one coun
 its refusal message twice, which fails the run's "exactly one" check; the next run
 counted one with that screen unchanged, so the check is flaky and was not investigated.
 
+## PROG-040 (2026-12-07) TASK-037: the named persona's coat of arms
+
+Tasks: TASK-037, TASK-014. Agent: Fable 5.2.
+
+Done: the Coat of arms screen has a "Visor down / Visor up" choice. Visor up asks for a
+real name, a craft and an area and writes the named persona's first profile; after that
+each persona has its own coat of arms, editor and availability. The account service
+takes the persona for every change, and a sync is one exchange per persona, each with
+its own hello and scope. The store's outbox used to send every waiting event in
+whichever session was syncing, which would have carried one persona's events in the
+other's session; it now sends only the events of the scopes being synced. The profile
+screen was split in two files. Encoding rules are in SPEC-007, sync rules in SPEC-005.
+
+Verified: `pnpm run check` passes (53 files, 189 tests): the named profile's fields
+(`name`, not `alias`); four events from two personas, each valid, in its own scope with
+its own clock, entity and chain, and neither set containing the other's key; a change
+to one profile leaves the other as it was; two hellos, neither naming both keys; the
+store sends nothing for a scope it was not asked to sync and leaves it waiting.
+Evidence run on the production build in Chromium, network off: the visor raised as an
+invented person, and after a reload the named coat of arms shows the name once, the
+masked one never shows it, the named one never shows the alias, and "available now",
+on for the masked persona, is off for the named. No WCAG 2.2 AA violations on the form
+or the view. After the sync a second browser profile restored from the phrase shows
+both coats of arms. `astryx doctor` passes on source and build.
+
+Not done: TEST-006 as written needs a second member in a shared Circle and was not
+run; what the Keep received per session was checked in unit tests, not observed at the
+Keep. The Keep can still tie the personas by address and timing (stage D0). No person
+has looked at the screens. Firefox, Safari and phones were not run. The property that
+holds the display name is still called `alias` in the web app's types for both
+personas. How others learn that a persona is the named one is undecided.
+

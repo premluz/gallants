@@ -1,4 +1,9 @@
 import { availableParallelism } from "node:os";
+import {
+  DEFAULT_INTAKE,
+  type IntakeConfig,
+  MAX_STAMP_BITS,
+} from "./intake/intake.ts";
 import { Keep } from "./keep.ts";
 import { openNodeDriver } from "./node-driver.ts";
 import { createKeepServer } from "./server.ts";
@@ -35,6 +40,23 @@ function verifyThreads(): number {
   return threads;
 }
 
+/** KEEP_INTAKE_BITS and KEEP_EMERGENCY_NUMBER, each optional (ADR-021). */
+function intake(): IntakeConfig {
+  const set = process.env.KEEP_INTAKE_BITS;
+  const bits =
+    set === undefined || set === "" ? DEFAULT_INTAKE.bits : Number(set);
+  if (!Number.isInteger(bits) || bits < 0 || bits > MAX_STAMP_BITS) {
+    throw new Error(
+      `KEEP_INTAKE_BITS must be a whole number up to ${MAX_STAMP_BITS}`,
+    );
+  }
+  return {
+    ...DEFAULT_INTAKE,
+    bits,
+    emergency: process.env.KEEP_EMERGENCY_NUMBER ?? DEFAULT_INTAKE.emergency,
+  };
+}
+
 const verifier = new VerifierPool(verifyThreads(), (error) => {
   // The container's restart policy brings the Keep back with fresh threads.
   console.error(`a verifier thread failed: ${error.message}`);
@@ -46,5 +68,6 @@ const server = createKeepServer(keep, {
   now: Date.now,
   // Set by the Compose stack, where Caddy is the only way in.
   trustProxy: process.env.KEEP_TRUST_PROXY === "1",
+  intake: intake(),
 });
 server.listen(port, () => console.error(`Keep listening on port ${port}`));

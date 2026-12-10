@@ -4,7 +4,7 @@ type: handoff
 status: active
 owner: architect
 date: 2026-12-05
-updated: 2026-12-09
+updated: 2026-12-10
 summary: The next concrete action for whoever picks up the work, and what the last session left unfinished.
 tags: [area/process, phase/r0]
 related: [DOC-002, DOC-003]
@@ -28,14 +28,14 @@ Rewritten, not appended to, whenever the next action changes. Keep under 60 line
 3. Phone testing outstanding (DOC-016; one Android done, FACT-037, verify 7.1 s vs 5 s):
    restart `phone:serve` (new: redirect, property and pooled steps, PROG-029, PROG-030); rerun Android
    and record the model; an iPhone; other browsers; Part B on a device (web view for
-   TASK-008); eviction over days (TASK-009).
+   TASK-008); eviction over days (TASK-009); the stamp time for TASK-044 (FACT-049).
 4. Owner: check CI on `main` (PROG-011).
 
 Fresh clone: `git config core.hooksPath .githooks`, `pnpm install`; `pnpm run check` before commits.
 
 ## Can start without the owner
 
-TASK-016 as ADR-021 (accepted, FACT-048): TASK-043 (protocol) is done (PROG-054); next TASK-044 (Keep), then TASK-045 (web); then TASK-017 to TASK-021, each with its matrix cells (FACT-047). Owner calls in PROG-050.
+TASK-016 as ADR-021 (accepted, FACT-048): TASK-043 (protocol) done (PROG-054); TASK-044 (Keep) built, open only for a phone's stamp time (PROG-055, FACT-049); next TASK-045 (web); then TASK-017 to TASK-021, each with its matrix cells (FACT-047). Owner calls in PROG-050.
 Architect: Q-026, how profiles reach fellow members; it blocks TASK-014's roster search.
 TASK-032's second device waits on Q-021; `qr` is approved.
 

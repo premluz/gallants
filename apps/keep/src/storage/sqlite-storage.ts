@@ -101,6 +101,11 @@ export function sqliteStorage(db: SqlDriver): KeepStorage {
           [persona, grantType, persona],
         )
         .map((row) => text(row, "scope")),
+    wrote: async (scope, author, type) =>
+      db.all(
+        "select 1 from keep_events where scope = ? and author = ? and type = ? limit 1",
+        [scope, author, type],
+      ).length > 0,
     close: async () => db.close(),
   };
 }

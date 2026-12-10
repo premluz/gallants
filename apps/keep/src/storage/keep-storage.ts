@@ -40,5 +40,7 @@ export interface KeepStorage {
   removeBundle(locator: string): Promise<void>;
   /** Circles the persona wrote to or was granted a role in (`grantType` events). */
   circlesOf(persona: string, grantType: string): Promise<string[]>;
+  /** Whether the persona signed an event of this type in the scope. */
+  wrote(scope: string, author: string, type: string): Promise<boolean>;
   close(): Promise<void>;
 }

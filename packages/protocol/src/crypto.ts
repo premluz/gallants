@@ -37,6 +37,10 @@ export function sha256Hex(text: string): Hex {
   return bytesToHex(sha256(utf8ToBytes(text)));
 }
 
+export function sha256Bytes(text: string): Uint8Array {
+  return sha256(utf8ToBytes(text));
+}
+
 export function publicKeyOf(secretKey: Hex): Hex {
   return bytesToHex(ed25519.getPublicKey(hexToBytes(secretKey)));
 }

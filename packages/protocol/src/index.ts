@@ -99,6 +99,12 @@ export {
   type Point,
 } from "./geo/geohash.ts";
 export { HELLO_CONTEXT, signHello, verifyHello } from "./hello.ts";
+export {
+  INTAKE_CONTEXT,
+  type Stamp,
+  stampIsValid,
+  workStamp,
+} from "./intake/stamp.ts";
 export { compareEvents } from "./order.ts";
 export {
   type Action,

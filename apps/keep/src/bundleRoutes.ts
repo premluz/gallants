@@ -1,7 +1,7 @@
 import type { IncomingMessage } from "node:http";
 import { isHex256 } from "@gallants/protocol";
 import type { BundleShelf } from "./bundles.ts";
-import { HttpError, readJson, STATUS } from "./http-util.ts";
+import { addressOf, HttpError, readJson, STATUS } from "./http-util.ts";
 
 /**
  * Lookups one address may make per window (ADR-018, decision 5). A member restoring
@@ -51,26 +51,6 @@ export const BUNDLE_ROUTES: ReadonlySet<string> = new Set([
   "POST /bundle",
   "POST /bundle/delete",
 ]);
-
-const FORWARDED_SEPARATOR = ",";
-
-/**
- * Caddy sets X-Forwarded-For and ignores the value a client sends (its reverse_proxy
- * documentation, read 2026-12-07); the last entry is the address the proxy saw.
- */
-function addressOf(request: IncomingMessage, trustProxy: boolean): string {
-  const forwarded = request.headers["x-forwarded-for"];
-  const address = trustProxy
-    ? (typeof forwarded === "string" ? forwarded : "")
-        .split(FORWARDED_SEPARATOR)
-        .at(-1)
-        ?.trim()
-    : request.socket.remoteAddress;
-  if (address === undefined || address === "") {
-    throw new HttpError(STATUS.badRequest, "the client address is unknown");
-  }
-  return address;
-}
 
 /** One of the BUNDLE_ROUTES. */
 export async function bundleRoute(

@@ -95,6 +95,11 @@ export function postgresStorage(url: string): KeepStorage {
                 and body::jsonb -> 'payload' ->> 'grantee' = ${persona}))
           order by scope`
       ).map((row) => text(row, "scope")),
+    wrote: async (scope, author, type) =>
+      (
+        await sql`select 1 from keep_events
+          where scope = ${scope} and author = ${author} and type = ${type} limit 1`
+      ).length > 0,
     close: () => sql.end(),
   };
 }

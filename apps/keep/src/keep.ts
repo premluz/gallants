@@ -9,9 +9,11 @@ import {
 import type { PullPage, PushOutcome } from "@gallants/store";
 import { BundleShelf } from "./bundles.ts";
 import { CircleRules } from "./circleRules.ts";
+import { Chapters } from "./intake/chapters.ts";
 import type { KeepStorage } from "./storage/keep-storage.ts";
 
 export const PAGE_SIZE = 500;
+const NO_STAMPS: ReadonlySet<string> = new Set();
 
 function idOf(input: unknown): string {
   if (typeof input === "object" && input !== null && "id" in input) {
@@ -29,7 +31,8 @@ export type Arrival = { scope: string; cursor: string };
  */
 export class Keep {
   private readonly storage: KeepStorage;
-  private readonly rules: CircleRules;
+  readonly rules: CircleRules;
+  readonly chapters: Chapters;
   /** Read once: a restore replaces it while the Keep is stopped (restore.sh). */
   private readonly lineage: string;
   private readonly listeners = new Set<(arrival: Arrival) => void>();
@@ -48,6 +51,7 @@ export class Keep {
   ) {
     this.storage = storage;
     this.rules = new CircleRules(storage, root);
+    this.chapters = new Chapters(storage, root);
     this.lineage = lineage;
     this.verifier = verifier;
     this.bundles = new BundleShelf(storage);
@@ -74,13 +78,17 @@ export class Keep {
     return () => this.listeners.delete(listener);
   }
 
-  push(inputs: readonly unknown[]): Promise<PushOutcome[]> {
+  /** `stamped` holds ids of Reports the intake gates admitted (ADR-021, decision 9). */
+  push(
+    inputs: readonly unknown[],
+    stamped: ReadonlySet<string> = NO_STAMPS,
+  ): Promise<PushOutcome[]> {
     // Verification needs no stored state, so it starts at once, alongside other pushes.
     const verdicts = this.verifier.check(inputs);
     // Marked handled here; a failure still reaches the caller when `run` awaits it.
     verdicts.catch(() => undefined);
     const run = this.queue.then(async () =>
-      this.pushAll(inputs, await verdicts),
+      this.pushAll(inputs, await verdicts, stamped),
     );
     // The caller gets the failure through `run`; the queue only needs to move on.
     this.queue = run.catch(() => undefined);
@@ -88,15 +96,16 @@ export class Keep {
   }
 
   /**
-   * The scopes a persona may read, for `hello`: a Circle only while the persona is a
-   * member of it (ADR-020, decision 9). A member has written to it, so the Circles the
-   * persona wrote to or holds a role in are the ones to check.
+   * The scopes a persona may pull, for `hello`: a Circle while the persona is a member
+   * of it (ADR-020, decision 9) or created a Report there (ADR-021, decision 7). Either
+   * has written to it, so the Circles the persona wrote to or holds a role in are the
+   * ones to check.
    */
   async scopesFor(persona: Hex): Promise<string[]> {
     const candidates = await this.storage.circlesOf(persona, EVENT.roleGranted);
     const circles: string[] = [];
     for (const scope of candidates) {
-      if (await this.rules.isMember(scope, persona)) circles.push(scope);
+      if (await this.rules.pulls(scope, persona)) circles.push(scope);
     }
     return ["order", `persona:${persona}`, ...circles];
   }
@@ -131,6 +140,7 @@ export class Keep {
   private async pushAll(
     inputs: readonly unknown[],
     verdicts: readonly Checked[],
+    stamped: ReadonlySet<string>,
   ): Promise<PushOutcome[]> {
     if (verdicts.length !== inputs.length) {
       throw new Error(
@@ -142,7 +152,7 @@ export class Keep {
     for (const [n, input] of inputs.entries()) {
       const checked = verdicts[n];
       if (checked === undefined) throw new Error(`no verdict for event ${n}`);
-      outcomes.push(await this.pushOne(input, checked, arrivals));
+      outcomes.push(await this.pushOne(input, checked, arrivals, stamped));
     }
     for (const [scope, cursor] of arrivals) {
       for (const listener of this.listeners) listener({ scope, cursor });
@@ -154,6 +164,7 @@ export class Keep {
     input: unknown,
     checked: Checked,
     arrivals: Map<string, string>,
+    stamped: ReadonlySet<string>,
   ): Promise<PushOutcome> {
     if (checked.kind === "rejected") {
       return { id: idOf(input), status: "rejected", reason: checked.reason };
@@ -170,7 +181,7 @@ export class Keep {
     if (await this.storage.has(event.id)) {
       return { id: event.id, status: "duplicate" };
     }
-    const refusal = await this.rules.refusal(event);
+    const refusal = await this.rules.refusal(event, stamped);
     if (refusal !== null)
       return { id: event.id, status: "rejected", reason: refusal };
     const seq = await this.storage.insert({

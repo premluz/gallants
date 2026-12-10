@@ -13,6 +13,12 @@ import {
   sendPreflight,
   stringField,
 } from "./http-util.ts";
+import { DEFAULT_INTAKE, Intake, type IntakeConfig } from "./intake/intake.ts";
+import {
+  INTAKE_ROUTES,
+  type IntakeContext,
+  intakeRoute,
+} from "./intakeRoutes.ts";
 import type { Keep } from "./keep.ts";
 import { type Session, Sessions } from "./sessions.ts";
 import { attachSubscriptions } from "./subscribe.ts";
@@ -20,7 +26,8 @@ import { attachSubscriptions } from "./subscribe.ts";
 const CURSOR = /^\d+$/;
 const BEARER = /^Bearer ([0-9a-f]+)$/;
 
-type Context = { keep: Keep; sessions: Sessions } & BundleContext;
+type Context = { keep: Keep; sessions: Sessions } & BundleContext &
+  IntakeContext;
 
 function sessionOf(context: Context, request: IncomingMessage): Session {
   const match = BEARER.exec(request.headers.authorization ?? "");
@@ -92,6 +99,10 @@ async function route(
   if (where === "GET /pull") return pull(context, request, url);
   if (BUNDLE_ROUTES.has(where))
     return bundleRoute(context, request, where, url);
+  if (INTAKE_ROUTES.has(where)) {
+    if (request.method === "POST") sessionOf(context, request);
+    return intakeRoute(context, request, where, url);
+  }
   if (where === "POST /push") {
     sessionOf(context, request);
     const body = await readJson(request);
@@ -107,6 +118,8 @@ export interface KeepServerOptions {
   now: () => number;
   /** True only behind a proxy that sets X-Forwarded-For (the Compose stack). */
   trustProxy?: boolean;
+  /** Admission gates for Reports from non-members; defaults to DEFAULT_INTAKE. */
+  intake?: IntakeConfig;
 }
 
 /**
@@ -123,6 +136,7 @@ export function createKeepServer(
     bundles: keep.bundles,
     lookups: new LookupLimit(options.now),
     trustProxy: options.trustProxy ?? false,
+    intake: new Intake(keep, options.now, options.intake ?? DEFAULT_INTAKE),
   };
   const server = createServer((request, response) => {
     if (request.method === "OPTIONS") {
