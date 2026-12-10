@@ -14,11 +14,6 @@ export const DEFAULT_ALLOWANCES = {
 
 export type LimitKind = keyof typeof DEFAULT_ALLOWANCES;
 
-/** The same phone number or address however it was typed. */
-export function normalizeContact(contact: string): string {
-  return contact.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
-}
-
 /**
  * Counts Reports per network address and per contact detail without keeping either:
  * a counter is filed under an HMAC keyed with a value redrawn every day, and redrawing

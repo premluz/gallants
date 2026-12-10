@@ -42,5 +42,14 @@ export interface KeepStorage {
   circlesOf(persona: string, grantType: string): Promise<string[]>;
   /** Whether the persona signed an event of this type in the scope. */
   wrote(scope: string, author: string, type: string): Promise<boolean>;
+  /** Circles where an event of this type names the key in the payload field. */
+  circlesNaming(key: string, type: string, field: string): Promise<string[]>;
+  /** Whether an event of this type in the scope names the key in the payload field. */
+  names(
+    scope: string,
+    key: string,
+    type: string,
+    field: string,
+  ): Promise<boolean>;
   close(): Promise<void>;
 }

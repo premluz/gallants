@@ -366,17 +366,6 @@ automatically.
   The second device: `qr` approved (FACT-044, PROG-045); waits on Q-021, a flaw in
   ADR-019's check number, then the owner's acceptance of ADR-019.
 
-### TASK-040: The Keep holds Circles
-- status: done
-- phase: r1
-- owner: Opus 5.5
-- depends: TASK-039
-- implements: ADR-020 decisions 2, 9, 10, REQ-120, REQ-123, part of TASK-015
-- acceptance:
-  - [x] The Keep refuses events in an unrecognized Circle and events by a revoked role holder
-  - [x] A reader gets only what its membership and roles admit, headers included; `hello` lists only its Circles
-- evidence: PROG-049
-
 ### TASK-041: Circles on the web
 - status: done
 - phase: r1
@@ -468,13 +457,16 @@ automatically.
 - depends: TASK-046, TASK-044
 - implements: ADR-022 decisions 7 and 8, part of TASK-017
 - acceptance:
-  - [ ] A transferred Report's copy is admitted without a stamp when the original stands transferred to that scope by the same author; any other copy naming an origin pays as a Report from a non-member
-  - [ ] `hello` lists a scope to a key named as a reporter there, and that key is served the copy's `participants` steps and nothing else
-  - [ ] Matrix cells for `qualify_reports` pass in `apps/keep/src/matrix.test.ts` (FACT-047)
-  - [ ] The scenarios pass on SQLite and PostgreSQL
+  - [x] A transferred Report's copy is admitted without a stamp when the original stands transferred to that scope by the same author; any other copy naming an origin pays as a Report from a non-member
+  - [x] `hello` lists a scope to a key named as a reporter there, and that key is served the copy's `participants` steps and nothing else
+  - [x] Matrix cells for `qualify_reports` pass in `apps/keep/src/matrix.test.ts` (FACT-047); the new steps' cells are in `qualification.test.ts`
+  - [x] The scenarios pass on SQLite and PostgreSQL
+- evidence: PROG-061
+- note: Every criterion is met; open only until TASK-044, which it depends on, closes
+  with a phone's stamp time.
 
 ### TASK-048: The intake console on the web
-- status: todo
+- status: in_progress
 - phase: r1
 - owner: agent (Fable 5.2)
 - depends: TASK-046, TASK-047, TASK-045

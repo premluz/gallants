@@ -97,14 +97,16 @@ export class Keep {
 
   /**
    * The scopes a persona may pull, for `hello`: a Circle while the persona is a member
-   * of it (ADR-020, decision 9) or created a Report there (ADR-021, decision 7). Either
-   * has written to it, so the Circles the persona wrote to or holds a role in are the
-   * ones to check.
+   * of it (ADR-020, decision 9), created a Report there (ADR-021, decision 7) or is
+   * named as the reporter of one passed on to it (ADR-022, decision 7).
    */
   async scopesFor(persona: Hex): Promise<string[]> {
-    const candidates = await this.storage.circlesOf(persona, EVENT.roleGranted);
+    const candidates = new Set([
+      ...(await this.storage.circlesOf(persona, EVENT.roleGranted)),
+      ...(await this.rules.reportedFor(persona)),
+    ]);
     const circles: string[] = [];
-    for (const scope of candidates) {
+    for (const scope of [...candidates].sort()) {
       if (await this.rules.pulls(scope, persona)) circles.push(scope);
     }
     return ["order", `persona:${persona}`, ...circles];

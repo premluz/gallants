@@ -957,3 +957,18 @@ be forged by trying keys. Raised as Q-021 for the architect; ADR-019 stays propo
 
 Verified: `python3 tools/gmem.py closeout`. No product code changed.
 
+## PROG-046 (2026-12-08) TASK-032: a delete still owed is retried after every sync
+
+Tasks: TASK-032. Agent: Opus 5.5.
+
+A replaced bundle that the Keep was out of reach to delete is now deleted after every
+sync, as well as with the next store. The recovery bundles gained `retryRetired`, which
+writes nothing when no delete is owed; the profile screen calls it after each exchange
+with the Keep. The card's warning now says so. SPEC-004 under REQ-032 updated.
+
+Verified: `pnpm run check` (63 files, 237 tests), with a new service test against a
+local Keep: no write when nothing is owed, a delete cut by the network stays owed, the
+retry sends it once the Keep is reachable, and the old passphrase then finds nothing.
+Not run, at the owner's word ("without test"): the browser evidence run. The call from
+the profile screen after a sync has no test of its own.
+

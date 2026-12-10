@@ -106,6 +106,23 @@ export function sqliteStorage(db: SqlDriver): KeepStorage {
         "select 1 from keep_events where scope = ? and author = ? and type = ? limit 1",
         [scope, author, type],
       ).length > 0,
+    circlesNaming: async (key, type, field) =>
+      db
+        .all(
+          `select distinct scope from keep_events
+           where scope like 'circle:%' and type = ?
+             and json_extract(body, '$.payload.' || ?) = ?
+           order by scope`,
+          [type, field, key],
+        )
+        .map((row) => text(row, "scope")),
+    names: async (scope, key, type, field) =>
+      db.all(
+        `select 1 from keep_events
+         where scope = ? and type = ? and json_extract(body, '$.payload.' || ?) = ?
+         limit 1`,
+        [scope, type, field, key],
+      ).length > 0,
     close: async () => db.close(),
   };
 }

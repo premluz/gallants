@@ -1,4 +1,9 @@
-import { EVENT, parseEvent, type Stamp } from "@gallants/protocol";
+import {
+  EVENT,
+  normalizeContact,
+  parseEvent,
+  type Stamp,
+} from "@gallants/protocol";
 import type { PushOutcome } from "@gallants/store";
 import type { Keep } from "../keep.ts";
 import { type Challenge, Challenges } from "./challenges.ts";
@@ -8,7 +13,6 @@ import {
   DEFAULT_ALLOWANCES,
   IntakeLimits,
   type LimitKind,
-  normalizeContact,
 } from "./limits.ts";
 
 export type IntakeConfig = {

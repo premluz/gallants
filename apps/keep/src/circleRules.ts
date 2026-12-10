@@ -15,6 +15,7 @@ import {
   type SignedEvent,
   scopeReaders,
 } from "@gallants/protocol";
+import { isTransferOf, originOf } from "./intake/transfers.ts";
 import type { KeepStorage } from "./storage/keep-storage.ts";
 
 /**
@@ -47,7 +48,10 @@ const RECOGNITION_TYPES = [
 ];
 
 /** Reducer skip reasons that mean the author had no right to the change (TEST-009). */
-const REFUSED = new Set(["unauthorized", "not_owner"]);
+const REFUSED = new Set(["unauthorized", "not_owner", "not_a_circle"]);
+
+/** The payload field naming whose Report a copy is (ADR-022, decision 7). */
+const REPORTER = "reporter";
 
 /** Steps a Report's creator may repeat, and how many the Keep takes (ADR-021). */
 const CREATOR_STEPS: ReadonlySet<string> = new Set([
@@ -102,7 +106,10 @@ export class CircleRules {
     if (!(await this.isRecognized(scope))) return "unrecognized";
     if (type === EVENT.reportSubmitted && !stamped.has(event.id)) {
       // A member answers for a Report; anyone else pays for it (ADR-021, decision 9).
-      if (!(await this.isMember(scope, author))) return "stamp_required";
+      const pays =
+        !(await this.isMember(scope, author)) &&
+        !(await this.isTransfer(event));
+      if (pays) return "stamp_required";
     }
     const relevant = await this.load(scope, entity, AUTHORITY_TYPES);
     if (CREATOR_STEPS.has(type)) {
@@ -117,19 +124,40 @@ export class CircleRules {
     return reason !== undefined && REFUSED.has(reason) ? reason : null;
   }
 
+  /**
+   * Whether this Report is the copy of one this Keep holds, which stands transferred
+   * to this scope under this entity id by the copy's own author (ADR-022, decision 8).
+   */
+  private async isTransfer(copy: SignedEvent): Promise<boolean> {
+    const origin = originOf(copy);
+    if (origin === null || !(await this.isRecognized(origin.scope))) {
+      return false;
+    }
+    const log = await this.load(origin.scope, origin.entity, AUTHORITY_TYPES);
+    return isTransferOf(log, this.root, origin.entity, copy);
+  }
+
+  /** Circles holding a Report passed on that names this key as its reporter. */
+  reportedFor(persona: Hex): Promise<string[]> {
+    return this.storage.circlesNaming(persona, EVENT.reportSubmitted, REPORTER);
+  }
+
   async isMember(scope: string, persona: Hex): Promise<boolean> {
     const log = await this.load(scope, NO_ENTITY, READER_TYPES);
     return scopeReaders(log, scope, this.root).isMember(persona);
   }
 
   /**
-   * Whether the persona may pull the scope at all: a member, or the creator of a
-   * Report there, who is then served only what `visible` admits (ADR-021, decision 7).
+   * Whether the persona may pull the scope at all: a member, or the creator or named
+   * reporter of a Report there, who is then served only what `visible` admits
+   * (ADR-021, decision 7; ADR-022, decision 7).
    */
   async pulls(scope: string, persona: Hex): Promise<boolean> {
+    const report = EVENT.reportSubmitted;
     return (
       (await this.isMember(scope, persona)) ||
-      (await this.storage.wrote(scope, persona, EVENT.reportSubmitted))
+      (await this.storage.wrote(scope, persona, report)) ||
+      (await this.storage.names(scope, persona, report, REPORTER))
     );
   }
 

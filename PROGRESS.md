@@ -14,21 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-046 (2026-12-08) TASK-032: a delete still owed is retried after every sync
-
-Tasks: TASK-032. Agent: Opus 5.5.
-
-A replaced bundle that the Keep was out of reach to delete is now deleted after every
-sync, as well as with the next store. The recovery bundles gained `retryRetired`, which
-writes nothing when no delete is owed; the profile screen calls it after each exchange
-with the Keep. The card's warning now says so. SPEC-004 under REQ-032 updated.
-
-Verified: `pnpm run check` (63 files, 237 tests), with a new service test against a
-local Keep: no write when nothing is owed, a delete cut by the network stays owed, the
-retry sends it once the Keep is reachable, and the old passphrase then finds nothing.
-Not run, at the owner's word ("without test"): the browser evidence run. The call from
-the profile screen after a sync has no test of its own.
-
 ## PROG-047 (2026-12-09) TASK-015: ADR-020 proposed for Circles
 
 Tasks: TASK-015. Agent: Opus 5.5, drafting at the owner's instruction (FACT-045).
@@ -336,3 +321,27 @@ standing Calls and passes its floor of 20 each. Vectors regenerated.
 
 Not done: the duplicate thresholds are unmeasured. The Keep does not yet refuse a Call
 in the `order` scope or admit transfers (TASK-047).
+
+## PROG-061 (2026-12-10) TASK-047: the Keep takes transfers and serves reporters
+
+Tasks: TASK-047, TASK-017. Agent: Fable 5.2.
+
+`apps/keep`: a Report copied from another scope is admitted without a stamp once the
+original stands transferred to that scope by the same author (`intake/transfers.ts`);
+`hello` and pulls admit a key named as a Report's reporter (two storage queries, SQLite
+and PostgreSQL); a Call in the `order` scope is refused. The Keep now uses the
+protocol's `normalizeContact`.
+
+Verified: `pnpm run check` exits 0 (104 files, 669 tests passed, 64 todo).
+`qualification.test.ts`: 32 cells, each of `report.assessed`, `report.qualified`,
+`call.opened` and `report.transferred` by each of the eight roles, accepted from the
+Warden and refused as `unauthorized` from the rest; a Call in the Order's scope refused
+as `not_a_circle`; the transfer scenario. That scenario (`testing/transfer-scenario.ts`)
+also passed in `test:postgres` and `test:container` on Colima with the five older ones:
+the copy gets `stamp_required` before the transfer, from another author and under
+another entity id, and is accepted after; the reporter is then listed the second
+Chapter, served the copy and their own withdrawal and nothing else, and a stranger's
+withdrawal is `unauthorized`.
+
+Not done: the transfer check loads the origin's role and membership events on each
+copy; it was not measured on a large scope.

@@ -100,6 +100,19 @@ export function postgresStorage(url: string): KeepStorage {
         await sql`select 1 from keep_events
           where scope = ${scope} and author = ${author} and type = ${type} limit 1`
       ).length > 0,
+    circlesNaming: async (key, type, field) =>
+      (
+        await sql`select distinct scope from keep_events
+          where scope like 'circle:%' and type = ${type}
+            and body::jsonb -> 'payload' ->> ${field} = ${key}
+          order by scope`
+      ).map((row) => text(row, "scope")),
+    names: async (scope, key, type, field) =>
+      (
+        await sql`select 1 from keep_events
+          where scope = ${scope} and type = ${type}
+            and body::jsonb -> 'payload' ->> ${field} = ${key} limit 1`
+      ).length > 0,
     close: () => sql.end(),
   };
 }

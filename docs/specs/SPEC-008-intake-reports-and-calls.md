@@ -130,6 +130,16 @@ decisions sync later; concurrent decisions resolve by REQ-025.
 - Duplicate descriptions are compared by distinct words, split on anything that is not a
   letter or digit: at least half the words of the shorter one, which must have three.
 
+## Encoding choices made in TASK-047
+
+- A copy is admitted on `/push` without a stamp when its `origin` names a Report this
+  Keep holds in a recognized scope, that Report stands `transferred` to the copy's
+  scope under the copy's entity id, and the transfer's author signed the copy. Any
+  other Report naming an origin gets `stamp_required` there, as any outsider's does.
+- A `call.opened` in the `order` scope is refused with `not_a_circle`. One whose
+  qualification the Keep has not checked is taken in; devices decide whether it stands.
+- The reporter lookup reads the payload field `reporter` of `report.submitted` events.
+
 ## Encoding choices made in TASK-044
 
 - A Report from someone outside the Circle goes to `POST /intake/report` with a session,

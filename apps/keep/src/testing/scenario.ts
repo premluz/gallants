@@ -21,7 +21,7 @@ import {
 // Invented people from the protocol fixtures: Root founds the Order, Alda is a
 // Steward, Bran a Warden whose role is later revoked, Dara a member.
 /** Alda as a Seneschal, who may recognize Circles. */
-const seneschal = makeEvent({
+export const seneschal = makeEvent({
   type: EVENT.roleGranted,
   by: ROOT,
   entity: entityId("grant-seneschal"),

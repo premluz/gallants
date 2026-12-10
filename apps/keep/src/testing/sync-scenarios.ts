@@ -22,6 +22,7 @@ import {
   warden,
   wardenRevoked,
 } from "./scenario.ts";
+import { transferScenario } from "./transfer-scenario.ts";
 
 /**
  * TEST-007 to TEST-009 over HTTP against any running Keep: one in a container
@@ -169,4 +170,5 @@ export const SCENARIOS = {
   "TEST-009": test009,
   BUNDLE: bundleScenario,
   INTAKE: intakeScenario,
+  TRANSFER: transferScenario,
 };

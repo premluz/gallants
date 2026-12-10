@@ -172,3 +172,14 @@ Moved here by `tools/gmem.py archive`. IDs stay valid. Do not edit.
   invite carries the Steward's lamport). The Keep loads joins, vouches and the Charter
   for its checks but does not yet refuse unrecognized Circles (TASK-040).
 
+### TASK-040: The Keep holds Circles
+- status: done
+- phase: r1
+- owner: Opus 5.5
+- depends: TASK-039
+- implements: ADR-020 decisions 2, 9, 10, REQ-120, REQ-123, part of TASK-015
+- acceptance:
+  - [x] The Keep refuses events in an unrecognized Circle and events by a revoked role holder
+  - [x] A reader gets only what its membership and roles admit, headers included; `hello` lists only its Circles
+- evidence: PROG-049
+
