@@ -27,6 +27,7 @@ import {
   isCraftOffered,
   pickSeededCraft,
 } from "./profileFlows.ts";
+import { reportEvidence, reportProblems } from "./reportFlows.ts";
 import {
   installabilityErrors,
   OUT_DIR,
@@ -128,6 +129,7 @@ async function main() {
     const restore = await restoreEvidence(browser, url, phrase, flow);
     const bundleRestore = await bundleRestoreEvidence(browser, url, flow);
     const circles = await circleEvidence(browser, url, keep.url, flow);
+    const reports = await reportEvidence(browser, url, keep.url, flow);
     const report = {
       url,
       viewport: VIEWPORT,
@@ -137,12 +139,14 @@ async function main() {
       restore,
       bundleRestore,
       circles,
+      reports,
     };
     console.log(JSON.stringify(report, null, 2));
     const failures = scans.filter((s) => s.violations.length > 0);
     if (
       failures.length > 0 ||
       circleProblems(circles).length > 0 ||
+      reportProblems(reports).length > 0 ||
       offline.installErrors.length > 0 ||
       !offline.startedOffline ||
       offline.offer.offersAfterReload !== 1 ||
@@ -181,7 +185,7 @@ async function main() {
       bundleRestore.violations.length > 0
     ) {
       throw new Error(
-        `EXP-001 evidence failed: ${failures.length} scans with violations, install errors [${offline.installErrors.join(", ")}], started offline: ${offline.startedOffline}, offer: ${JSON.stringify(offline.offer)}, registration: ${JSON.stringify(offline.registration)}, edit: ${JSON.stringify(offline.edit)}, availability: ${JSON.stringify(offline.availability)}, named: ${JSON.stringify(offline.named)}, sync: ${JSON.stringify(offline.sync)}, restore: ${JSON.stringify(restore)}, bundle: ${JSON.stringify(offline.bundle)}, bundle restore: ${JSON.stringify(bundleRestore)}, circles: ${circleProblems(circles).join(", ")}, Keep log: ${JSON.stringify(keep.log)}`,
+        `EXP-001 evidence failed: ${failures.length} scans with violations, install errors [${offline.installErrors.join(", ")}], started offline: ${offline.startedOffline}, offer: ${JSON.stringify(offline.offer)}, registration: ${JSON.stringify(offline.registration)}, edit: ${JSON.stringify(offline.edit)}, availability: ${JSON.stringify(offline.availability)}, named: ${JSON.stringify(offline.named)}, sync: ${JSON.stringify(offline.sync)}, restore: ${JSON.stringify(restore)}, bundle: ${JSON.stringify(offline.bundle)}, bundle restore: ${JSON.stringify(bundleRestore)}, circles: ${circleProblems(circles).join(", ")}, reports: ${reportProblems(reports).join(", ")}, Keep log: ${JSON.stringify(keep.log)}`,
       );
     }
   } finally {

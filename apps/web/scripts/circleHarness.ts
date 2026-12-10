@@ -21,7 +21,7 @@ const VISIBILITY = { order: "order", circle: "circle" } as const;
 const POLL_MS = 200;
 const POLL_TRIES = 50;
 
-function signed(
+export function signed(
   by: KeyPair,
   where: { scope: string; entity: Hex; visibility: string },
   what: { type: string; lamport: number; auth: Hex | null },
@@ -42,7 +42,7 @@ function signed(
   );
 }
 
-async function push(keep: string, by: KeyPair, events: SignedEvent[]) {
+export async function push(keep: string, by: KeyPair, events: SignedEvent[]) {
   const outcomes = await new HttpTransport(keep, by).push(events);
   const refused = outcomes.filter((o) => o.status === "rejected");
   if (refused.length > 0) {

@@ -59,7 +59,7 @@
     "DOC-003"
    ],
    "summary": "The next concrete action for whoever picks up the work, and what the last session left unfinished.",
-   "sha256": "755a53a20322e0f59fe8e48ae612b692bd78cf79a963ab068f808a274a3f547c",
+   "sha256": "e4aeca052152d15d20a8cdcb99d02c1ecca6f5563a41afaa5c03d625bfc9a96a",
    "defines": [
     "DOC-005"
    ]
@@ -81,10 +81,9 @@
     "DOC-008"
    ],
    "summary": "Append-only log of what was done and what was verified. Newest last. Older entries are archived automatically.",
-   "sha256": "a523d69f4a1086d8161c51f334bb907be7ace68ae85bcaaaced706629a2137f3",
+   "sha256": "dd2c26b6a46811b5fef030e2685118ee3550f6a7829c0638b33afb0556518470",
    "defines": [
     "DOC-004",
-    "PROG-042",
     "PROG-043",
     "PROG-044",
     "PROG-045",
@@ -98,7 +97,8 @@
     "PROG-053",
     "PROG-054",
     "PROG-055",
-    "PROG-056"
+    "PROG-056",
+    "PROG-057"
    ]
   },
   {
@@ -170,7 +170,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "83f31b634c0b4eecb7c56a2ba481e7e2c50a451410cc428b7dc3d686f9c9d662",
+   "sha256": "8becd7b05ba4c2be305734d5922c266353845fca32d38572e8b4f9d458ae504f",
    "defines": [
     "DOC-003",
     "TASK-001",
@@ -881,7 +881,7 @@
    ],
    "related": [],
    "summary": "Archived progress for 2026-12. Not loaded by default; search with --include-archive.",
-   "sha256": "510fbfdc3ecd248acb8154b9969423249e90ab081a2ffd8db82ce170a4a22b65",
+   "sha256": "adf3014f9f0e77a51e062e790c6657b3f43670e97c8f638d3a5552479625001e",
    "defines": [
     "PROG-001",
     "PROG-002",
@@ -923,7 +923,8 @@
     "PROG-038",
     "PROG-039",
     "PROG-040",
-    "PROG-041"
+    "PROG-041",
+    "PROG-042"
    ]
   },
   {

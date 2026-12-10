@@ -8,6 +8,8 @@ import { REPORT_MACHINE } from "../reducers/workflows.ts";
 
 /** One step of a Report's log, with the text its author wrote for the reader. */
 export type ReportStep = {
+  /** The event's id. */
+  id: string;
   type: string;
   author: string;
   /** The author's clock, advisory only. */
@@ -56,6 +58,7 @@ export function reportAsServed(
     steps: ordered
       .filter((event) => !skipped.has(event.id))
       .map((event) => ({
+        id: event.id,
         type: event.header.type,
         author: event.header.author,
         at: event.header.created_at,

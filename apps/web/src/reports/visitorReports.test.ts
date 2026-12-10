@@ -8,18 +8,14 @@ import {
 import {
   EVENT,
   type Hex,
-  ORDER_SCOPE,
   type ReportForm,
-  type SignedEvent,
   workStamp,
 } from "@gallants/protocol";
 import {
-  ALDA,
   BRAN,
   CIRCLE,
   entityId,
   makeEvent,
-  qualified,
   ROOT,
 } from "@gallants/protocol/testing";
 import { fetchCoverage, HttpTransport } from "@gallants/store";
@@ -31,6 +27,7 @@ import {
   REPORT_ROUTE,
   statusLinkOf,
 } from "./statusLink.ts";
+import { CELL, SEED, warden } from "./testing/chapterSeed.ts";
 import {
   addInformation,
   followReport,
@@ -41,47 +38,6 @@ import {
 } from "./visitorReports.ts";
 
 const NOW = 1_800_000_000_000;
-const CELL = "gcwf5";
-
-const seneschal = makeEvent({
-  type: EVENT.roleGranted,
-  by: ROOT,
-  entity: entityId("seneschal"),
-  lamport: 1,
-  scope: ORDER_SCOPE,
-  fields: { grantee: ALDA.publicKey, role: "seneschal" },
-});
-const warden = makeEvent({
-  type: EVENT.roleGranted,
-  by: ROOT,
-  entity: entityId("warden"),
-  lamport: 1,
-  fields: { grantee: BRAN.publicKey, role: "warden" },
-});
-/** A recognized Chapter covering the cell, with Bran as its Warden. */
-const SEED: SignedEvent[] = [
-  seneschal,
-  makeEvent({
-    type: EVENT.circleRecognized,
-    by: ALDA,
-    entity: entityId("recognition"),
-    lamport: 2,
-    scope: ORDER_SCOPE,
-    auth: seneschal,
-    fields: { circle: ROOT.publicKey, kind: "chapter" },
-  }),
-  makeEvent({
-    type: EVENT.charterSet,
-    by: ROOT,
-    entity: entityId("charter"),
-    lamport: 1,
-    fields: {
-      fields: { name: "Larkmere", join: "open", area: CELL, emergency: "112" },
-    },
-  }),
-  ...qualified(BRAN),
-  warden,
-];
 
 const FORM: ReportForm = {
   subject: "other",

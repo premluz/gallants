@@ -450,11 +450,12 @@ automatically.
 - depends: TASK-044
 - implements: ADR-021 decisions 1, 4, 5 and 11, REQ-075, REQ-079, REQ-081, REQ-084, REQ-040, part of TASK-016
 - acceptance:
-  - [ ] TEST-013 passes: a Visitor submits, sees the emergency notice and the sensitive-detail warning, and follows, adds to and withdraws the Report from the status link
+  - [x] TEST-013 passes: a Visitor submits, sees the emergency notice and the sensitive-detail warning, and follows, adds to and withdraws the Report from the status link (PROG-057)
   - [ ] A member writes a Report offline and it arrives once on sync (TEST-007's Report step)
   - [ ] No WCAG 2.2 AA violations on the form and the status page
-- evidence: PROG-056 (slice 1 of 3)
+- evidence: PROG-056, PROG-057 (slices 1 and 2 of 3)
 - note: Slice 1 done: the client library in `apps/web/src/reports/` and its round trip
-  against a real Keep (PROG-056). Still to build: slice 2, the public form at
-  `#/report` and the status page at `#/report/<code>`; slice 3, the member's form with
-  the offline queue, and TEST-013 in the evidence run with WCAG scans.
+  against a real Keep (PROG-056). Slice 2 done: the public form at `#/report`, the
+  status page at `#/report/<code>` and TEST-013 in the evidence run (PROG-057). Still
+  to build, slice 3: the member's form with the offline queue (TEST-007's Report step),
+  and WCAG scans of both pages in all four appearances (scanned in light only so far).

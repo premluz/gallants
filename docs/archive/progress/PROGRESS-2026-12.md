@@ -880,3 +880,18 @@ yet check visibility. Why the refusal text was sometimes on the page twice was a
 Firefox, Safari and phones were not run. A device in a Circle with a different Order
 key would trust no entry: the founding key is still the build's constant (Q-018).
 
+## PROG-042 (2026-12-07) TASK-032: proposals for the recovery bundle and a second device
+
+Tasks: TASK-032. Agent: Fable 5.2.
+
+Done: no feature code. Wrote ADR-018 (the recovery bundle) and ADR-019 (a second device
+by two codes), both proposed, with the facts behind them (FACT-040 to FACT-042) and
+Q-020 (a QR library is a new dependency).
+
+Verified: what the installed `@noble/hashes` offers and what its audit covers, read
+from its README; the OWASP settings and the QR facts, quoted by a fetch agent; one
+scrypt timing in Node.js (275 ms at the proposed setting on a laptop).
+
+Not done: the owner has not accepted either ADR. No browser or phone timing of scrypt.
+The QR library was not installed or tried.
+

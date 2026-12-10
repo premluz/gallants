@@ -35,7 +35,7 @@ Fresh clone: `git config core.hooksPath .githooks`, `pnpm install`; `pnpm run ch
 
 ## Can start without the owner
 
-TASK-016 as ADR-021 (accepted, FACT-048): TASK-043 done (PROG-054); TASK-044 built, open only for a phone's stamp time (PROG-055, FACT-049); TASK-045 slice 1 of 3 done (PROG-056), next its slice 2, the public form and status page on `apps/web/src/reports/visitorReports.ts` (see the task's note); then TASK-017 to TASK-021, each with its matrix cells (FACT-047). Owner calls in PROG-050.
+TASK-016 as ADR-021 (accepted, FACT-048): TASK-043 done (PROG-054); TASK-044 built, open only for a phone's stamp time (PROG-055, FACT-049); TASK-045 slices 1 and 2 of 3 done (PROG-056, PROG-057), next its slice 3, the member's form with the offline queue (see the task's note); then TASK-017 to TASK-021, each with its matrix cells (FACT-047). Owner calls in PROG-050.
 Architect: Q-026, how profiles reach fellow members; it blocks TASK-014's roster search.
 TASK-032's second device waits on Q-021; `qr` is approved.
 

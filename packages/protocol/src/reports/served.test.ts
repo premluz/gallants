@@ -49,24 +49,28 @@ test("a creator reads the state and the log without the Circle's grants", () => 
     status: "in_review",
     steps: [
       {
+        id: submitted.id,
         type: EVENT.reportSubmitted,
         author: DARA.publicKey,
         at: 0,
         text: null,
       },
       {
+        id: review.id,
         type: EVENT.reportReviewStarted,
         author: BRAN.publicKey,
         at: 0,
         text: null,
       },
       {
+        id: asked.id,
         type: EVENT.reportInfoRequested,
         author: BRAN.publicKey,
         at: 0,
         text: "Which entrance?",
       },
       {
+        id: answered.id,
         type: EVENT.reportInfoAdded,
         author: DARA.publicKey,
         at: 0,

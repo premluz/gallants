@@ -2,6 +2,7 @@ import { AppShell } from "@astryxdesign/core/AppShell";
 import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Layout, LayoutContent, LayoutHeader } from "@astryxdesign/core/Layout";
+import { Link } from "@astryxdesign/core/Link";
 import { Tab, TabList } from "@astryxdesign/core/TabList";
 import { Theme } from "@astryxdesign/core/theme";
 import { VStack } from "@astryxdesign/core/VStack";
@@ -9,10 +10,14 @@ import { type ReactNode, useState } from "react";
 import { AppearanceControls, type ColorMode } from "./AppearanceControls.tsx";
 import { CIRCLE_COPY } from "./circles/circleCopy.ts";
 import { COPY } from "./copy.ts";
+import { REPORT_COPY } from "./reports/reportCopy.ts";
+import { isReportRoute, REPORT_ROUTE } from "./reports/statusLink.ts";
+import { useHash } from "./reports/useHash.ts";
 import { CallsScreen } from "./screens/CallsScreen.tsx";
 import { ChronicleScreen } from "./screens/ChronicleScreen.tsx";
 import { CirclesScreen } from "./screens/CirclesScreen.tsx";
 import { ProfileScreen } from "./screens/ProfileScreen.tsx";
+import { ReportRoute } from "./screens/ReportRoute.tsx";
 import { gallantsHighContrastTheme, gallantsTheme } from "./theme.ts";
 
 const SCREEN_IDS = ["chronicle", "profile", "circles", "calls"] as const;
@@ -29,6 +34,17 @@ const SCREEN_LABELS: Record<ScreenId, string> = {
 };
 
 const READABLE_WIDTH = 720;
+/** An empty fragment: the app's tabs. */
+const HOME_ROUTE = "#";
+
+/** Into the public Report form (REQ-075) and back out of it. */
+function ReportLink({ isOnReport }: { isOnReport: boolean }) {
+  return isOnReport ? (
+    <Link href={HOME_ROUTE}>{REPORT_COPY.back}</Link>
+  ) : (
+    <Link href={REPORT_ROUTE}>{REPORT_COPY.heading}</Link>
+  );
+}
 const PREFERS_MORE_CONTRAST = "(prefers-contrast: more)";
 
 function isScreenId(value: string): value is ScreenId {
@@ -48,6 +64,8 @@ export function App() {
     setScreen(value);
   };
   const Screen = SCREENS[screen];
+  const hash = useHash();
+  const isOnReport = isReportRoute(hash);
 
   return (
     <Theme
@@ -71,18 +89,31 @@ export function App() {
                     onHighContrastChange={setHighContrast}
                   />
                 </HStack>
-                <TabList value={screen} onChange={handleScreen} role="tablist">
-                  {SCREEN_IDS.map((id) => (
-                    <Tab key={id} value={id} label={SCREEN_LABELS[id]} />
-                  ))}
-                </TabList>
+                <ReportLink isOnReport={isOnReport} />
+                {isOnReport ? null : (
+                  <TabList
+                    value={screen}
+                    onChange={handleScreen}
+                    role="tablist"
+                  >
+                    {SCREEN_IDS.map((id) => (
+                      <Tab key={id} value={id} label={SCREEN_LABELS[id]} />
+                    ))}
+                  </TabList>
+                )}
               </VStack>
             </LayoutHeader>
           }
           content={
-            <LayoutContent role="tabpanel" label={SCREEN_LABELS[screen]}>
-              <Screen />
-            </LayoutContent>
+            isOnReport ? (
+              <LayoutContent label={REPORT_COPY.heading}>
+                <ReportRoute hash={hash} />
+              </LayoutContent>
+            ) : (
+              <LayoutContent role="tabpanel" label={SCREEN_LABELS[screen]}>
+                <Screen />
+              </LayoutContent>
+            )
           }
         />
       </AppShell>
