@@ -35,8 +35,8 @@ Fresh clone: `git config core.hooksPath .githooks`, `pnpm install`; `pnpm run ch
 
 ## Can start without the owner
 
-TASK-016 as ADR-021 (accepted, FACT-048): TASK-043 done (PROG-054); TASK-044 built, open only for a phone's stamp time (PROG-055, FACT-049); TASK-045 built, every criterion met, open until TASK-044 closes (PROG-056 to PROG-058; its note lists member Report work that no task holds yet); next TASK-017, which waits on the owner accepting ADR-022 (qualification, Calls, passing a Report on; PROG-059), then TASK-018 to TASK-021, each with its matrix cells (FACT-047). Owner calls in PROG-050.
-Architect: Q-026, how profiles reach fellow members; it blocks TASK-014's roster search. Q-027: a join by Circle code can sort before the Charter and miss an open join mode.
+TASK-016 as ADR-021 (accepted, FACT-048): TASK-043 done (PROG-054); TASK-044 built, open only for a phone's stamp time (PROG-055, FACT-049); TASK-045 built, every criterion met, open until TASK-044 closes (PROG-056 to PROG-058; its note lists member Report work that no task holds yet); TASK-017 as ADR-022 (accepted, FACT-050): TASK-046 done (PROG-060); TASK-047 and TASK-048 built, every criterion met, open behind TASK-044 (PROG-061, PROG-062; TASK-048's note lists console work that no task holds yet); next TASK-018 to TASK-021, each with its matrix cells (FACT-047). Owner calls in PROG-050.
+Architect: Q-026, how profiles reach fellow members; it blocks TASK-014's roster search. Q-027: a join by Circle code can sort before the Charter and miss an open join mode. Q-028: a new Warden is not served Reports written before the grant.
 TASK-032's second device waits on Q-021; `qr` is approved.
 
 ## Watch out
@@ -56,5 +56,5 @@ TASK-032's second device waits on Q-021; `qr` is approved.
 
 ## Open questions touching the next tasks
 
-Open: Q-027 (joins by Circle code), Q-026 (profiles and rosters), Q-024 (Visitors and the Order scope), Q-021 (ADR-019's check number), Q-019 (when "available now" lapses; hours of the day parts), Q-016 (TEST-004 against page script), Q-018 (the Order key is a development constant),
+Open: Q-028 (earlier events after a grant), Q-027 (joins by Circle code), Q-026 (profiles and rosters), Q-024 (Visitors and the Order scope), Q-021 (ADR-019's check number), Q-019 (when "available now" lapses; hours of the day parts), Q-016 (TEST-004 against page script), Q-018 (the Order key is a development constant),
 Q-015 (how devices notice a restored Keep). Q-012: verify once on arrival. Q-008: the host.

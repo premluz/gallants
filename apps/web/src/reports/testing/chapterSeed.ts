@@ -12,7 +12,7 @@ import {
 /** The cell the Chapter's Charter covers. */
 export const CELL = "gcwf5";
 
-const seneschal = makeEvent({
+export const seneschal = makeEvent({
   type: EVENT.roleGranted,
   by: ROOT,
   entity: entityId("seneschal"),

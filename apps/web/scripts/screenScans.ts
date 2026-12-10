@@ -131,6 +131,19 @@ export async function scanReportPages(
   return results;
 }
 
+/** The page as it stands, in every appearance; it is left in the last one. */
+export async function scanOpenPage(
+  page: Page,
+  screen: string,
+): Promise<ScanResult[]> {
+  const results: ScanResult[] = [];
+  for (const appearance of APPEARANCES) {
+    await applyAppearance(page, appearance);
+    results.push(await capture(page, appearance, screen));
+  }
+  return results;
+}
+
 export async function scanAll(
   browser: Browser,
   url: string,

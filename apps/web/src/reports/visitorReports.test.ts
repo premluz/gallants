@@ -6,14 +6,19 @@ import {
   startLocalKeep,
 } from "@gallants/keep/testing";
 import {
+  circleScopeOf,
   EVENT,
   type Hex,
+  ORDER_SCOPE,
   type ReportForm,
+  reportKeyFromCode,
   workStamp,
 } from "@gallants/protocol";
 import {
+  ALDA,
   BRAN,
   CIRCLE,
+  EDDA,
   entityId,
   makeEvent,
   ROOT,
@@ -27,7 +32,7 @@ import {
   REPORT_ROUTE,
   statusLinkOf,
 } from "./statusLink.ts";
-import { CELL, SEED, warden } from "./testing/chapterSeed.ts";
+import { CELL, SEED, seneschal, warden } from "./testing/chapterSeed.ts";
 import {
   addInformation,
   followReport,
@@ -194,4 +199,68 @@ test("the status link keeps the code in the fragment", () => {
   expect(isReportRoute(REPORT_ROUTE)).toBe(true);
   expect(isReportRoute("")).toBe(false);
   expect(isReportRoute("#/reports")).toBe(false);
+});
+
+test("ADR-022 (client): the code follows a Report passed to another Chapter", async () => {
+  const deps = await setup();
+  const second = circleScopeOf(EDDA.publicKey);
+  const founded = [
+    makeEvent({
+      type: EVENT.circleRecognized,
+      by: ALDA,
+      entity: entityId("recognition-second"),
+      lamport: 3,
+      scope: ORDER_SCOPE,
+      auth: seneschal,
+      fields: { circle: EDDA.publicKey, kind: "chapter" },
+    }),
+    makeEvent({
+      type: EVENT.charterSet,
+      by: EDDA,
+      entity: entityId("charter-second"),
+      lamport: 1,
+      scope: second,
+      fields: { fields: { name: "Second Mill", join: "invite" } },
+    }),
+  ];
+  const seeded = await new HttpTransport(deps.keep, EDDA).push(founded);
+  expect(seeded.map((outcome) => outcome.status)).toEqual([
+    "accepted",
+    "accepted",
+  ]);
+  const sent = await submitVisitorReport(FORM, CIRCLE, deps);
+  if (sent.kind !== "sent") throw new Error(`refused: ${sent.reason}`);
+  const original = (await followReport(sent.code, deps))?.place.entity;
+  if (original === undefined) throw new Error("the Report was not served");
+  const copy = entityId("passed-on-copy");
+  await wardenStep(deps, original, EVENT.reportReviewStarted, 2);
+  await wardenStep(deps, original, EVENT.reportTransferred, 3, {
+    to: EDDA.publicKey,
+    as: copy,
+  });
+  // The copy has not arrived: the reader is told the Report was passed on.
+  const between = await followReport(sent.code, deps);
+  expect(between?.status).toBe("transferred");
+  expect(between?.place.scope).toBe(CIRCLE);
+
+  const reporter = reportKeyFromCode(sent.code)?.publicKey ?? "";
+  const copied = makeEvent({
+    type: EVENT.reportSubmitted,
+    by: BRAN,
+    entity: copy,
+    lamport: 2,
+    scope: second,
+    visibility: REPORT_STEP_VISIBILITY,
+    fields: { fields: FORM, origin: `${CIRCLE}#${original}`, reporter },
+  });
+  const [arrived] = await new HttpTransport(deps.keep, BRAN).push([copied]);
+  expect(arrived).toEqual({ id: copied.id, status: "accepted" });
+  const followed = await followReport(sent.code, deps);
+  expect(followed?.status).toBe("submitted");
+  expect(followed?.place).toMatchObject({ scope: second, entity: copy });
+
+  expect((await withdrawReport(sent.code, deps)).kind).toBe("sent");
+  const after = await followReport(sent.code, deps);
+  expect(after?.status).toBe("withdrawn");
+  expect(after?.place.scope).toBe(second);
 });

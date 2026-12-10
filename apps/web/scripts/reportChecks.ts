@@ -1,5 +1,6 @@
 // What the Report evidence must show (TEST-013, and TEST-007's Report step); each
 // list is empty when the run passed.
+import { intakeProblems } from "./intakeChecks.ts";
 import { MISSING_ANSWERS, type reportEvidence } from "./reportFlows.ts";
 
 /** The form and the status page, in four appearances. */
@@ -74,5 +75,8 @@ export function reportProblems(report: ReportEvidence): string[] {
     ...scanChecks(report.appearances),
     ...memberChecks(report.member),
   ];
-  return checks.filter(([holds]) => !holds).map(([, problem]) => problem);
+  return [
+    ...checks.filter(([holds]) => !holds).map(([, problem]) => problem),
+    ...intakeProblems(report.intake),
+  ];
 }

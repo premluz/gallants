@@ -3,6 +3,7 @@
 // floods the Keep. Against a local Keep whose stamp is the real default.
 import type { SignedEvent } from "@gallants/protocol";
 import type { Browser, Page } from "playwright";
+import { intakeEvidence } from "./intakeFlows.ts";
 import { memberReportEvidence } from "./memberReportFlows.ts";
 import { violations } from "./offlineFlows.ts";
 import { flood } from "./reportFlood.ts";
@@ -37,7 +38,7 @@ const button = (page: Page, name: string) =>
 const shown = (page: Page, text: string) =>
   page.getByText(text, { exact: false }).first();
 
-async function choose(page: Page, label: string, option: string) {
+export async function choose(page: Page, label: string, option: string) {
   await page.getByRole("combobox", { name: label }).click();
   await page.getByRole("option", { name: option, exact: true }).click();
 }
@@ -133,7 +134,7 @@ export async function reportEvidence(
   keep: string,
   options: Options,
 ) {
-  const { warden, invite } = await foundReportChapter(keep);
+  const { warden, invite, wardenInvite } = await foundReportChapter(keep);
   const context = await browser.newContext({ viewport: options.viewport });
   const page = await context.newPage();
   const requested: string[] = [];
@@ -149,6 +150,8 @@ export async function reportEvidence(
   await context.close();
   const at = { url, keep, invite };
   const member = await memberReportEvidence(browser, at, options);
+  const wardenAt = { url, keep, invite: wardenInvite, warden };
+  const intake = await intakeEvidence(browser, wardenAt, options);
   const outcomes = await flood(keep, FLOOD);
   return {
     notices: sent.notices,
@@ -159,6 +162,7 @@ export async function reportEvidence(
     ).length,
     ...followed,
     member,
+    intake,
     flood: {
       sent: FLOOD,
       accepted: outcomes.filter((outcome) => outcome === "accepted").length,

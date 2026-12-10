@@ -47,21 +47,21 @@ export function chapterCell(): string {
  * An invite code from Bran as Steward. A join by Circle code from a device that never
  * read the Chapter can sort before its Charter (Q-027); an invite carries the clock.
  */
-function inviteFrom(steward: SignedEvent): string {
+function inviteFrom(steward: SignedEvent, label: string): string {
   const terms = {
     circle: EDDA.publicKey,
     grant: steward.id,
     lamport: STEWARD_LAMPORT,
     expires: Date.now() + INVITE_VALIDITY_MS,
-    nonce: entityId("report-chapter-invite"),
+    nonce: entityId(`report-chapter-invite-${label}`),
   };
   return inviteCode(signInvite(terms, BRAN.secretKey));
 }
 
+type Founded = { warden: SignedEvent; invite: string; wardenInvite: string };
+
 /** Recognizes the Chapter and makes Bran its Warden and a Steward. */
-export async function foundReportChapter(
-  keep: string,
-): Promise<{ warden: SignedEvent; invite: string }> {
+export async function foundReportChapter(keep: string): Promise<Founded> {
   const [seneschal] = orderSeed();
   if (seneschal === undefined)
     throw new Error("the Order seed has no Seneschal");
@@ -102,10 +102,14 @@ export async function foundReportChapter(
   );
   await push(keep, BRAN, [join]);
   await push(keep, EDDA, [grant("gallant", 2), warden, steward]);
-  return { warden, invite: inviteFrom(steward) };
+  return {
+    warden,
+    invite: inviteFrom(steward, "member"),
+    wardenInvite: inviteFrom(steward, "warden"),
+  };
 }
 
-async function wardenReads(keep: string): Promise<SignedEvent[]> {
+export async function wardenReads(keep: string): Promise<SignedEvent[]> {
   const transport = new HttpTransport(keep, BRAN);
   const events: SignedEvent[] = [];
   for (let cursor: string | null = null; ; ) {
@@ -120,7 +124,7 @@ async function wardenReads(keep: string): Promise<SignedEvent[]> {
   }
 }
 
-const describes = (description: string) => (event: SignedEvent) => {
+export const describes = (description: string) => (event: SignedEvent) => {
   const fields = event.payload?.fields;
   return (
     event.header.type === EVENT.reportSubmitted &&

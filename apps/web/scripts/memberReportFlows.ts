@@ -28,7 +28,7 @@ async function openChapter(page: Page) {
 }
 
 /** Joins the Chapter by invite and syncs until the Keep lets the member read it. */
-async function join(page: Page, invite: string) {
+export async function join(page: Page, invite: string) {
   await page
     .getByRole("textbox", { name: "Invite or Circle code" })
     .fill(invite);
@@ -69,7 +69,7 @@ async function writeOffline(page: Page, tags: string[]) {
 }
 
 /** One sync from a page that has shown no sync outcome yet. */
-async function syncOnce(page: Page) {
+export async function syncOnce(page: Page) {
   await button(page, "Sync now").click();
   await page.getByText(UP_TO_DATE, { exact: true }).waitFor();
 }

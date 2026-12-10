@@ -1,6 +1,7 @@
 // A Report from someone with no account (ADR-021, decisions 4, 5 and 7): signed with a
 // one-use key, admitted by a stamp, and followed with the code that is that key.
 import {
+  circleScopeOf,
   drawReportKey,
   EVENT,
   type Hex,
@@ -46,6 +47,8 @@ export type Sent =
 export type Followed = ServedReport & { place: ReportPlace };
 
 const PERSONA_SCOPE = "persona:";
+/** A Report passed on more often than this is followed no further. */
+const MAX_HOPS = 4;
 
 function fresh(deps: VisitorDeps): Fresh {
   return { now: deps.now(), id: deps.id };
@@ -92,6 +95,40 @@ async function served(
   }
 }
 
+function followedIn(
+  events: SignedEvent[],
+  scope: string,
+  entity: Hex,
+): Followed | null {
+  const report = reportAsServed(events, entity);
+  if (report === null) return null;
+  const seen = events.map((event) => event.header.lamport);
+  const place = { scope, entity, lamport: Math.max(...seen) + 1 };
+  return { ...report, place };
+}
+
+/**
+ * The Report where it stands now (ADR-022, decision 8): a Report passed on is followed
+ * into the Chapter that took it. Until the copy has reached this Keep the reader is
+ * shown the original, which says it was passed on.
+ */
+async function afterMoves(
+  transport: HttpTransport,
+  scopes: readonly string[],
+  from: Followed,
+): Promise<Followed> {
+  let at = from;
+  for (let hops = 0; hops < MAX_HOPS && at.moved !== null; hops += 1) {
+    const scope = circleScopeOf(at.moved.to);
+    if (!scopes.includes(scope)) return at;
+    const events = await served(transport, scope);
+    const next = followedIn(events, scope, at.moved.as);
+    if (next === null) return at;
+    at = next;
+  }
+  return at;
+}
+
 async function find(
   key: KeyPair,
   keep: string,
@@ -108,12 +145,9 @@ async function find(
         header.author === key.publicKey,
     );
     if (first === undefined) continue;
-    const { entity } = first.header;
-    const report = reportAsServed(events, entity);
+    const report = followedIn(events, scope, first.header.entity);
     if (report === null) continue;
-    const seen = events.map((event) => event.header.lamport);
-    const place = { scope, entity, lamport: Math.max(...seen) + 1 };
-    return { transport, followed: { ...report, place } };
+    return { transport, followed: await afterMoves(transport, scopes, report) };
   }
   return null;
 }

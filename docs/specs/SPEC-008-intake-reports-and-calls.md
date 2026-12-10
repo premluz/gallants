@@ -140,6 +140,17 @@ decisions sync later; concurrent decisions resolve by REQ-025.
   qualification the Keep has not checked is taken in; devices decide whether it stands.
 - The reporter lookup reads the payload field `reporter` of `report.submitted` events.
 
+## Encoding choices made in TASK-048
+
+- The console writes `report.assessed` readable by `role:warden`, the Call by
+  `role:warden+role:marshal`, and every other step by Wardens and the Report's
+  participants. A qualification is refused on the device, before anything is written,
+  when the Report as assessed lacks a field a Call needs.
+- The queue lists every Report the device holds, waiting ones first by urgency and then
+  by the time written; a Report not yet assessed counts as normal urgency.
+- A status code is followed through at most four transfers. Until the copy has reached
+  the Keep the reader is shown the original as passed on.
+
 ## Encoding choices made in TASK-044
 
 - A Report from someone outside the Circle goes to `POST /intake/report` with a session,

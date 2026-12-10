@@ -472,7 +472,12 @@ automatically.
 - depends: TASK-046, TASK-047, TASK-045
 - implements: ADR-022 decisions 1, 2, 5, 6, 8, 10 and 11, REQ-077, REQ-078, REQ-082, part of TASK-017
 - acceptance:
-  - [ ] TEST-014 passes in the evidence run: a Report routed to the covering Chapter, a duplicate flagged and merged, a correction and an assessment, qualification, and a Call whose log names the Report and the Warden
-  - [ ] A Warden works a Report offline and the steps arrive on sync
-  - [ ] The status link follows a transferred Report into its new Chapter
-  - [ ] No WCAG 2.2 AA violations on the console in the four appearances; client matrix cells for `qualify_reports` pass
+  - [x] TEST-014 passes in the evidence run: a Report routed to the covering Chapter, a duplicate flagged and merged, a correction and an assessment, qualification, and a Call whose log names the Report and the Warden
+  - [x] A Warden works a Report offline and the steps arrive on sync
+  - [x] The status link follows a transferred Report into its new Chapter
+  - [x] No WCAG 2.2 AA violations on the console in the four appearances; client matrix cells for `qualify_reports` pass
+- evidence: PROG-062
+- note: Every criterion is met; open only until TASK-045, which it depends on, closes
+  behind TASK-044. Not built and held by no task: passing a Report on from the console
+  (the evidence run plays the Warden's transfer by script), the console for the Order's
+  queue, and Reports written before a Warden's grant reaching that Warden (Q-028).

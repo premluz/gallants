@@ -972,3 +972,15 @@ retry sends it once the Keep is reachable, and the old passphrase then finds not
 Not run, at the owner's word ("without test"): the browser evidence run. The call from
 the profile screen after a sync has no test of its own.
 
+## PROG-047 (2026-12-09) TASK-015: ADR-020 proposed for Circles
+
+Tasks: TASK-015. Agent: Opus 5.5, drafting at the owner's instruction (FACT-045).
+
+ADR-020 answers Q-022: a Circle's scope is named by a one-use founding key that a
+Seneschal recognizes in the Order scope; the Charter, membership machine, offline
+invites, vouches and the per-Circle visor are signed events in the Circle; Gallant
+status is a grant that needs two vouches; sensitive roles need the named visor; the
+Keep serves each event by its visibility.
+
+Verified: `python3 tools/gmem.py closeout`. No product code changed.
+

@@ -97,6 +97,8 @@ export const REPORT_COPY = {
       referred: "Passed to another service.",
       rejected: "Not accepted.",
       withdrawn: "Withdrawn by you.",
+      transferred:
+        "Passed to another Chapter. Check again shortly to follow it there.",
     } as Readonly<Record<string, string>>,
     log: "What has happened",
     steps: {
@@ -109,6 +111,7 @@ export const REPORT_COPY = {
       "report.referred": "A Warden passed it on to",
       "report.rejected": "A Warden did not accept it",
       "report.withdrawn": "You withdrew it",
+      "report.transferred": "A Warden passed it to another Chapter",
     } as Readonly<Record<string, string>>,
     add: "Add information",
     addHint: "Answer a Warden's question, or add what you forgot.",
