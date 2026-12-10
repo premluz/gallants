@@ -579,13 +579,14 @@
           "parents": [],
           "created_at": 0,
           "visibility": "circle",
-          "payload_hash": "aee548ae42f6275d729f57e23f70c799d7a5bcbc6fd3b3bc1408e3513c746478",
+          "payload_hash": "faa3a2876f7091ea25a936c4253b7eb3863ae4993b1f40871d0e0b1220a46c7e",
           "payload_enc": "none"
         },
-        "id": "02e0800ed949ef366e171ea99e90b0c989a04bf6141c49e3c9647138529a1fb1",
-        "sig": "1de787404619199fbdf274c73671960b565af786924a90d84ede799af3a643f87820945cb2bfac998f047d7499379ca177651d9288c1e17f4a413a1b2980a704",
+        "id": "12c0d6e2d1098ddd4f421f0fab23f8aba55382acd926f998126479f86fe41775",
+        "sig": "f55f638e34b8ef8acec0fc752ec4d6d175e59bb20aa53687171e02fcd41be871236aa5edfbb07e2de80e7cd2972bfb3bc1f4c2fe4d359284e0b6243fc07bcf01",
         "payload": {
-          "salt": "fe93763d15d1c28cf9f26c259fcbf66b"
+          "call": "d77ebc68fef2b224c1716cc83791a410",
+          "salt": "c2adaa79f432e0470453a2b1309b601e"
         }
       },
       {
@@ -1304,6 +1305,98 @@
           "removed": false
         }
       },
+      "reportRecords": {
+        "b1888f4b95de4fa9f9bb124a7dc7f044": {
+          "fields": {
+            "subject": "other",
+            "craft": "shopping",
+            "description": "An elderly neighbour needs shopping done",
+            "place": "4 Invented Lane, Mill End",
+            "cell": "u3h4g",
+            "when": "now",
+            "contact": "An invented neighbour, by the green door"
+          },
+          "written": 0,
+          "reporter": null,
+          "origin": null,
+          "call": "d77ebc68fef2b224c1716cc83791a410",
+          "into": null,
+          "moved": null,
+          "steps": [
+            {
+              "id": "5ae7021c219f38fac03f7d5c1ad2da9ad69d794229ddbea20fd63aef9e91bfeb",
+              "type": "report.submitted",
+              "author": "6e7a1cdd29b0b78fd13af4c5598feff4ef2a97166e3ca6f2e4fbfccd80505bf1",
+              "at": 0,
+              "text": null,
+              "changes": null
+            },
+            {
+              "id": "dc67e0d75d4f86f69e51432b50a11cdff2ee913a2ec6563051bf61287f3bf1dd",
+              "type": "report.review_started",
+              "author": "ed4928c628d1c2c6eae90338905995612959273a5c63f93636c14614ac8737d1",
+              "at": 0,
+              "text": null,
+              "changes": null
+            },
+            {
+              "id": "12c0d6e2d1098ddd4f421f0fab23f8aba55382acd926f998126479f86fe41775",
+              "type": "report.qualified",
+              "author": "ed4928c628d1c2c6eae90338905995612959273a5c63f93636c14614ac8737d1",
+              "at": 0,
+              "text": null,
+              "changes": null
+            }
+          ]
+        },
+        "91242ac984510bd584682b1a9e404834": {
+          "fields": {},
+          "written": 0,
+          "reporter": null,
+          "origin": null,
+          "call": null,
+          "into": null,
+          "moved": null,
+          "steps": [
+            {
+              "id": "c7514414a38903289a5fa808b741c909d0baad09f281d22da86fd27c97782be2",
+              "type": "report.submitted",
+              "author": "6e7a1cdd29b0b78fd13af4c5598feff4ef2a97166e3ca6f2e4fbfccd80505bf1",
+              "at": 0,
+              "text": null,
+              "changes": null
+            }
+          ]
+        },
+        "c5879659a3c507c988d49a1a8882cadd": {
+          "fields": {
+            "subject": "other",
+            "craft": "shopping",
+            "description": "A second request",
+            "place": "4 Invented Lane, Mill End",
+            "cell": "u3h4g",
+            "when": "now",
+            "contact": "An invented neighbour, by the green door"
+          },
+          "written": 0,
+          "reporter": null,
+          "origin": null,
+          "call": null,
+          "into": null,
+          "moved": null,
+          "steps": [
+            {
+              "id": "24b907f96ae402e30cc1ff3e19155a645ea7fa8b18d3f946c010f4b3ff07a2d6",
+              "type": "report.submitted",
+              "author": "6e7a1cdd29b0b78fd13af4c5598feff4ef2a97166e3ca6f2e4fbfccd80505bf1",
+              "at": 0,
+              "text": null,
+              "changes": null
+            }
+          ]
+        }
+      },
+      "calls": {},
       "summonses": {
         "9ccd1530762650c58d0e8e52dbb66e03": {
           "status": "declined",
@@ -1366,10 +1459,10 @@
       },
       "skipped": {
         "e369fae2187954da075f65a1b77cd1d7e7d8ecd7d9e4dbf567be373aafa6be7c": "unknown_type",
-        "bdd855c9b8b4271a74e3fa520862d99f2bdac8f615b5951b1fe143ddbd43f9b5": "unauthorized",
         "a31bee95759dea2cdc7aa1df38611e95098ad7860ef2054e9a6792825c4ff96a": "unauthorized",
         "f395cfd73fdd00c97b1abab04822802d7d030e416b02b100c6b30a1f851d5c56": "superseded",
         "32dbd5411bc38f558aa71b5bdc7b46e76a59a1077aefb96d208ea2e94fca790d": "unauthorized",
+        "bdd855c9b8b4271a74e3fa520862d99f2bdac8f615b5951b1fe143ddbd43f9b5": "unauthorized",
         "21cf6795e51be73311cbfed945f134f3c4847d06d7831dd65624968e487f80c4": "unauthorized",
         "ed753f1d35b0d9f38d2f2de8ec4e7266e0c4f66359d254e7d084aae0faed0c21": "superseded",
         "1d0be5eb6de45b13b812389f5e407dc336828fb29107d0828f59966857444630": "unauthorized"

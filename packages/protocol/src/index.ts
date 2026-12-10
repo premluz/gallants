@@ -124,8 +124,17 @@ export {
 export { honorRedactions, withoutPayload } from "./redaction.ts";
 export { reduceCircle, reduceEvents, type ScopeState } from "./reduce.ts";
 export { VOUCHES_FOR_GALLANT } from "./reducers/authority.ts";
+export type { CallState } from "./reducers/calls.ts";
 export { personaScopeOf } from "./reducers/profile.ts";
 export { ORDER_SCOPE, type SkillState } from "./reducers/skills.ts";
+export { normalizeContact } from "./reports/contact.ts";
+export {
+  type Comparable,
+  DUPLICATE_WINDOW_MS,
+  type Duplicate,
+  type DuplicateReason,
+  reportDuplicates,
+} from "./reports/duplicates.ts";
 export {
   isReportForm,
   REPORT_OPTIONAL,
@@ -136,15 +145,24 @@ export {
   type ReportForm,
 } from "./reports/form.ts";
 export {
+  CALL_OPTIONAL,
+  CALL_REQUIRED,
+  type CallForm,
+  callFormOf,
+  isAssessment,
+  isCallForm,
+  MAX_GALLANTS,
+  SENSITIVE_MARKS,
+  URGENCIES,
+  type Urgency,
+} from "./reports/qualification.ts";
+export type { ReportRecord, ReportStep } from "./reports/record.ts";
+export {
   drawReportKey,
   reportCodeOf,
   reportKeyFromCode,
 } from "./reports/reportKey.ts";
-export {
-  type ReportStep,
-  reportAsServed,
-  type ServedReport,
-} from "./reports/served.ts";
+export { reportAsServed, type ServedReport } from "./reports/served.ts";
 export { EVENT, isKnownType } from "./schemas.ts";
 export {
   parseEvent,

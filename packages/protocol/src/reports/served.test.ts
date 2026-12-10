@@ -54,6 +54,7 @@ test("a creator reads the state and the log without the Circle's grants", () => 
         author: DARA.publicKey,
         at: 0,
         text: null,
+        changes: null,
       },
       {
         id: review.id,
@@ -61,6 +62,7 @@ test("a creator reads the state and the log without the Circle's grants", () => 
         author: BRAN.publicKey,
         at: 0,
         text: null,
+        changes: null,
       },
       {
         id: asked.id,
@@ -68,6 +70,7 @@ test("a creator reads the state and the log without the Circle's grants", () => 
         author: BRAN.publicKey,
         at: 0,
         text: "Which entrance?",
+        changes: null,
       },
       {
         id: answered.id,
@@ -75,13 +78,20 @@ test("a creator reads the state and the log without the Circle's grants", () => 
         author: DARA.publicKey,
         at: 0,
         text: "The green door",
+        changes: null,
       },
     ],
+    moved: null,
   });
 });
 
 test("a step the machine does not allow is left out of the log", () => {
-  const early = step({ type: EVENT.reportQualified, by: BRAN, lamport: 2 });
+  const early = step({
+    type: EVENT.reportQualified,
+    by: BRAN,
+    lamport: 2,
+    fields: { call: entityId("served-call") },
+  });
   const read = reportAsServed([submitted, early], REPORT);
   expect(read?.status).toBe("submitted");
   expect(read?.steps).toHaveLength(1);
@@ -109,4 +119,18 @@ test("a status code is the report key, and only a whole key is one", () => {
     fields: reportFields("Invented request"),
   });
   expect(verifyEvent(signed).status).toBe("valid");
+});
+
+test("a transferred Report tells its reader where to follow it (ADR-022)", () => {
+  const moved = { to: BRAN.publicKey, as: entityId("served-copy") };
+  const transferred = step({
+    type: EVENT.reportTransferred,
+    by: BRAN,
+    lamport: 3,
+    fields: moved,
+  });
+  const read = reportAsServed([submitted, review, transferred], REPORT);
+  expect(read?.status).toBe("transferred");
+  expect(read?.moved).toEqual(moved);
+  expect(read?.steps.at(-1)?.text).toBeNull();
 });

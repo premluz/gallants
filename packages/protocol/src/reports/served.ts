@@ -5,29 +5,16 @@ import { orderedUnique } from "../order.ts";
 import { honorRedactions } from "../redaction.ts";
 import { runMachine } from "../reducers/machine.ts";
 import { REPORT_MACHINE } from "../reducers/workflows.ts";
+import { type ReportRecord, type ReportStep, reportRecords } from "./record.ts";
 
-/** One step of a Report's log, with the text its author wrote for the reader. */
-export type ReportStep = {
-  /** The event's id. */
-  id: string;
-  type: string;
-  author: string;
-  /** The author's clock, advisory only. */
-  at: number;
-  text: string | null;
+export type { ReportStep };
+
+export type ServedReport = {
+  status: string;
+  steps: ReportStep[];
+  /** Where the Report was passed on to, for the reader to follow (ADR-022). */
+  moved: ReportRecord["moved"];
 };
-
-export type ServedReport = { status: string; steps: ReportStep[] };
-
-const STEP_TEXT_FIELDS = ["question", "info", "reason", "to"] as const;
-
-function textOf(event: SignedEvent): string | null {
-  for (const field of STEP_TEXT_FIELDS) {
-    const value = event.payload?.[field];
-    if (typeof value === "string") return value;
-  }
-  return null;
-}
 
 /**
  * The state of one Report from the events a Keep served its creator. A creator outside
@@ -52,17 +39,8 @@ export function reportAsServed(
     (event) => skipped.add(event.id),
   );
   const state = states[entity];
-  if (state === undefined) return null;
-  return {
-    status: state.status,
-    steps: ordered
-      .filter((event) => !skipped.has(event.id))
-      .map((event) => ({
-        id: event.id,
-        type: event.header.type,
-        author: event.header.author,
-        at: event.header.created_at,
-        text: textOf(event),
-      })),
-  };
+  const applied = ordered.filter((event) => !skipped.has(event.id));
+  const record = reportRecords(applied)[entity];
+  if (state === undefined || record === undefined) return null;
+  return { status: state.status, steps: record.steps, moved: record.moved };
 }

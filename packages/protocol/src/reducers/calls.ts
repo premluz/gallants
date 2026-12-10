@@ -1,0 +1,105 @@
+// A Call for Aid as far as `open` (ADR-022, decisions 2 to 4). The states after it
+// are TASK-018's.
+
+import { foundingKeyOf } from "../circles/scope.ts";
+import type { SignedEvent } from "../envelope.ts";
+import { EVENT } from "../schemas.ts";
+import type { Authority } from "./authority.ts";
+
+export type CallState = {
+  status: "open";
+  creator: string;
+  /** The Report whose qualification opened this Call. */
+  report: string;
+  /** The need as it is to be dispatched; empty once redacted. */
+  fields: { [field: string]: string };
+  /** The Warden's clock when the Call was opened; advisory. */
+  opened: number;
+  removed: boolean;
+};
+
+export type CallSkip =
+  | "unauthorized"
+  | "not_a_circle"
+  | "unqualified"
+  | "superseded";
+
+type Qualification = { report: string; author: string };
+
+/** The Call each accepted qualification names; the first in order keeps the id. */
+function qualifications(
+  accepted: readonly SignedEvent[],
+): Map<string, Qualification> {
+  const byCall = new Map<string, Qualification>();
+  for (const event of accepted) {
+    const call = event.payload?.call;
+    if (typeof call !== "string" || byCall.has(call)) continue;
+    byCall.set(call, {
+      report: event.header.entity,
+      author: event.header.author,
+    });
+  }
+  return byCall;
+}
+
+function textsOf(value: unknown): { [field: string]: string } {
+  const fields: { [field: string]: string } = {};
+  if (typeof value !== "object" || value === null) return fields;
+  for (const [field, text] of Object.entries(value)) {
+    if (typeof text === "string") fields[field] = text;
+  }
+  return fields;
+}
+
+function refusal(
+  event: SignedEvent,
+  authority: Pick<Authority, "allows">,
+  named: Qualification | undefined,
+): CallSkip | null {
+  const { scope, author } = event.header;
+  // A Call needs a Chapter to dispatch it (ADR-022, decision 9).
+  if (foundingKeyOf(scope) === null) return "not_a_circle";
+  if (!authority.allows(event, "qualify_reports")) return "unauthorized";
+  if (named === undefined) return "unqualified";
+  const report = event.payload?.report;
+  const isSameReport = event.payload === null || report === named.report;
+  return named.author === author && isSameReport ? null : "superseded";
+}
+
+/**
+ * `accepted` holds the `report.qualified` events the Report machine applied. A Call
+ * stands only while one of them names it and the same Warden signed both, so two
+ * Wardens qualifying one Report leave one Call. The rule reads the final set of
+ * qualifications, not their position, so it does not depend on which of the two
+ * events sorts first.
+ */
+export function reduceCalls(
+  ordered: readonly SignedEvent[],
+  authority: Pick<Authority, "allows">,
+  accepted: readonly SignedEvent[],
+  skip: (event: SignedEvent, reason: CallSkip) => void,
+): { [entity: string]: CallState } {
+  const byCall = qualifications(accepted);
+  const calls = new Map<string, CallState>();
+  for (const event of ordered) {
+    if (event.header.type !== EVENT.callOpened) continue;
+    const { entity, author, created_at } = event.header;
+    const named = byCall.get(entity);
+    const reason = refusal(event, authority, named);
+    if (reason !== null || named === undefined) {
+      skip(event, reason ?? "unqualified");
+    } else if (calls.has(entity)) {
+      skip(event, "superseded");
+    } else {
+      calls.set(entity, {
+        status: "open",
+        creator: author,
+        report: named.report,
+        fields: textsOf(event.payload?.fields),
+        opened: created_at,
+        removed: event.payload === null,
+      });
+    }
+  }
+  return Object.fromEntries(calls);
+}

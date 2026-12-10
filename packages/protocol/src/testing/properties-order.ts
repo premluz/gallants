@@ -30,6 +30,8 @@ export function orderDoesNotMatter(): Record<string, number> {
     revokedGrants: 0,
     movedReports: 0,
     withdrawnReports: 0,
+    assessedReports: 0,
+    calls: 0,
     summonses: 0,
     removed: 0,
     skills: 0,
@@ -54,6 +56,10 @@ export function orderDoesNotMatter(): Record<string, number> {
       seen.withdrawnReports += reports.filter(
         (r) => r.status === "withdrawn",
       ).length;
+      seen.assessedReports += Object.values(state.reportRecords).filter(
+        (record) => record.steps.some((step) => step.changes !== null),
+      ).length;
+      seen.calls += Object.keys(state.calls).length;
       seen.summonses += Object.keys(state.summonses).length;
       seen.removed += reports.filter((r) => r.removed).length;
       seen.skills += Object.keys(state.skills).length;

@@ -447,21 +447,22 @@ automatically.
   to another Chapter or to the Order (a stamp worked at sync, ADR-021 decision 11).
 
 ### TASK-046: Qualification and Calls in the protocol
-- status: in_progress
+- status: done
 - phase: r1
 - owner: agent (Fable 5.2)
 - depends: TASK-043
 - implements: ADR-022 decisions 1 to 7 and 9, part of TASK-017
 - acceptance:
-  - [ ] `report.assessed` is accepted from a Warden in review, leaves the state, and the assessed Report is the form with assessments laid over it in protocol order
-  - [ ] `call.opened` stands only when the Report's accepted qualification names it and the same Warden signed both; never in the `order` scope
-  - [ ] `report.merged` is accepted only into another Report that still stands
-  - [ ] `report.transferred` ends the original; a key named as `reporter` may add information and withdraw, and is a participant
-  - [ ] The duplicate function flags by contact, by cell and craft, and by shared words, inside 72 hours only
-  - [ ] Property tests show Report and Call state independent of event order; a reporter is never shown an assessment or a Call; vectors regenerated
+  - [x] `report.assessed` is accepted from a Warden in review, leaves the state, and the assessed Report is the form with assessments laid over it in protocol order
+  - [x] `call.opened` stands only when the Report's accepted qualification names it and the same Warden signed both; never in the `order` scope
+  - [x] `report.merged` is accepted only into another Report that still stands
+  - [x] `report.transferred` ends the original; a key named as `reporter` may add information and withdraw, and is a participant
+  - [x] The duplicate function flags by contact, by cell and craft, and by shared words, inside 72 hours only
+  - [x] Property tests show Report and Call state independent of event order; a reporter is never shown an assessment or a Call; vectors regenerated
+- evidence: PROG-060
 
 ### TASK-047: The Keep takes transfers and serves reporters
-- status: todo
+- status: in_progress
 - phase: r1
 - owner: agent (Fable 5.2)
 - depends: TASK-046, TASK-044

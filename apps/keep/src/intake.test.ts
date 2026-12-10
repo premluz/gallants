@@ -178,7 +178,12 @@ describe("a creator outside the Circle (decision 7)", () => {
     expect(await submit(mine)).toBe("accepted");
     expect(await keep.scopesFor(EDDA.publicKey)).toContain(CIRCLE);
 
-    const byWarden = (type: string, visibility: string, lamport: number) =>
+    const byWarden = (
+      type: string,
+      visibility: string,
+      lamport: number,
+      fields = {},
+    ) =>
       makeEvent({
         type,
         by: BRAN,
@@ -186,10 +191,13 @@ describe("a creator outside the Circle (decision 7)", () => {
         lamport,
         auth: warden,
         visibility,
+        fields,
       });
     const review = byWarden(EVENT.reportReviewStarted, STEP_VISIBILITY, 4);
-    // What Wardens keep to themselves stays `role:warden` (decision 6).
-    const wardensOnly = byWarden(EVENT.reportQualified, "role:warden", 5);
+    // What Wardens keep to themselves stays `role:warden` (ADR-022, decision 1).
+    const wardensOnly = byWarden(EVENT.reportAssessed, "role:warden", 5, {
+      fields: { urgency: "high" },
+    });
     const outcomes = await keep.push([review, wardensOnly]);
     expect(outcomes.map((o) => o.status)).toEqual(["accepted", "accepted"]);
 

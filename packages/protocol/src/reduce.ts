@@ -10,17 +10,23 @@ import type { SignedEvent } from "./envelope.ts";
 import { orderedUnique } from "./order.ts";
 import { honorRedactions } from "./redaction.ts";
 import { buildAuthority } from "./reducers/authority.ts";
+import { type CallState, reduceCalls } from "./reducers/calls.ts";
 import { type GrantState, reduceGrants } from "./reducers/grants.ts";
 import { type EntityState, runMachine } from "./reducers/machine.ts";
 import { type ProfileState, reduceProfiles } from "./reducers/profile.ts";
 import { reduceSkills, type SkillState } from "./reducers/skills.ts";
 import { REPORT_MACHINE, SUMMONS_MACHINE } from "./reducers/workflows.ts";
-import { isKnownType } from "./schemas.ts";
+import { type ReportRecord, reportRecords } from "./reports/record.ts";
+import { EVENT, isKnownType } from "./schemas.ts";
 
 export type ScopeState = {
   profiles: { [persona: string]: ProfileState };
   grants: { [grantId: string]: GrantState };
   reports: { [entity: string]: EntityState };
+  /** Each Report's assessed fields and log, as far as this reader holds them. */
+  reportRecords: { [entity: string]: ReportRecord };
+  /** Calls for Aid that an accepted qualification opened (ADR-022). */
+  calls: { [entity: string]: CallState };
   summonses: { [entity: string]: EntityState };
   /** The shared skill list where this scope is the Order's, by skill key. */
   skills: { [key: string]: SkillState };
@@ -50,10 +56,21 @@ export function reduceEvents(
     return false;
   });
   const authority = buildAuthority(ordered, root);
+  const reports = runMachine(ordered, REPORT_MACHINE, authority, skip);
+  const applied = ordered.filter(
+    ({ id, header }) =>
+      Object.hasOwn(REPORT_MACHINE.steps, header.type) &&
+      !Object.hasOwn(skipped, id),
+  );
+  const qualified = applied.filter(
+    (event) => event.header.type === EVENT.reportQualified,
+  );
   return {
     profiles: reduceProfiles(ordered, skip),
     grants: reduceGrants(ordered, authority, skip),
-    reports: runMachine(ordered, REPORT_MACHINE, authority, skip),
+    reports,
+    reportRecords: reportRecords(applied),
+    calls: reduceCalls(ordered, authority, qualified, skip),
     summonses: runMachine(ordered, SUMMONS_MACHINE, authority, skip),
     skills: reduceSkills(ordered, authority, skip),
     circles: reduceRecognitions(ordered, authority, skip),

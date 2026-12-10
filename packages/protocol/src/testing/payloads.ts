@@ -3,8 +3,37 @@ import type { JsonObject } from "../canonical.ts";
 import { CIRCLE_KINDS, VISORS } from "../circles/scope.ts";
 import type { KeyPair } from "../crypto.ts";
 import { ROLES } from "../permissions.ts";
+import { isAssessment } from "../reports/qualification.ts";
 import { EVENT } from "../schemas.ts";
-import { reportFields } from "./fixtures.ts";
+import { callFields, reportFields } from "./fixtures.ts";
+
+// Uniform choices almost never line up into an authorized chain, so the generators
+// lean towards the types that build one.
+export const COMMON_TYPES = [
+  EVENT.roleGranted,
+  EVENT.roleGranted,
+  EVENT.roleGranted,
+  EVENT.reportSubmitted,
+  EVENT.reportSubmitted,
+  EVENT.reportSubmitted,
+  EVENT.reportReviewStarted,
+  EVENT.reportReviewStarted,
+  EVENT.reportQualified,
+  EVENT.reportQualified,
+  EVENT.reportRejected,
+  EVENT.reportInfoAdded,
+  EVENT.reportWithdrawn,
+  EVENT.reportAssessed,
+  EVENT.callOpened,
+  EVENT.roleRevoked,
+  EVENT.summonsSent,
+  EVENT.summonsAccepted,
+  EVENT.skillSet,
+  EVENT.membershipJoined,
+  EVENT.membershipJoined,
+  EVENT.vouchGiven,
+  EVENT.vouchGiven,
+];
 
 type Payloads = Readonly<Record<string, fc.Arbitrary<JsonObject>>>;
 
@@ -12,6 +41,7 @@ const WORKING_ROLES = ["steward", "warden", "marshal"] as const;
 const text = fc.string({ maxLength: 12 });
 
 const none: fc.Arbitrary<JsonObject> = fc.constant({});
+const CALL_FIELDS = callFields("Invented");
 const member = (person: fc.Arbitrary<KeyPair>) =>
   fc.record({ member: person.map((key) => key.publicKey) });
 
@@ -41,7 +71,24 @@ function payloads(
     [EVENT.reportReviewStarted]: none,
     [EVENT.reportInfoRequested]: fc.record({ question: text }),
     [EVENT.reportInfoAdded]: fc.record({ info: text }),
-    [EVENT.reportQualified]: none,
+    [EVENT.reportQualified]: fc.record({ call: entity }),
+    [EVENT.reportAssessed]: fc.record({
+      fields: fc
+        .dictionary(
+          fc.constantFrom("urgency", "sensitive", "gallants"),
+          fc.constantFrom("high", "yes", "2"),
+          { minKeys: 1 },
+        )
+        .filter(isAssessment),
+    }),
+    [EVENT.reportTransferred]: fc.record({
+      to: person.map((key) => key.publicKey),
+      as: entity,
+    }),
+    [EVENT.callOpened]: fc.record({
+      report: entity,
+      fields: fc.constant(CALL_FIELDS),
+    }),
     [EVENT.reportMerged]: fc.record({ into: entity }),
     [EVENT.reportReferred]: fc.record({ to: text }),
     [EVENT.reportRejected]: fc.record({ reason: text }),

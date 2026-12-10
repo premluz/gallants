@@ -53,6 +53,21 @@ export function reportFields(description: string): JsonObject {
   };
 }
 
+/** A complete Call payload's `fields` for an invented need (ADR-022, decision 2). */
+export function callFields(description: string): JsonObject {
+  return {
+    crafts: "shopping",
+    gallants: "1",
+    description,
+    place: "4 Invented Lane, Mill End",
+    cell: "u3h4g",
+    when: "now",
+    contact: "An invented neighbour, by the green door",
+    urgency: "normal",
+    sensitive: "no",
+  };
+}
+
 export type EventSpec = {
   type: string;
   by: KeyPair;

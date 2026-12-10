@@ -14,19 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-045 (2026-12-08) TASK-032: the QR library approved; ADR-019 held back by a flaw
-
-Tasks: TASK-032. Agent: Opus 5.5.
-
-The owner approved a QR library (FACT-044, answering Q-020). `qr` 0.7.2 was fetched with
-`npm pack` and read: still the latest release, no dependencies, no install scripts,
-typed exports for drawing SVG and reading camera frames. It was not installed. Before
-building, ADR-019 was checked step by step: its check number cannot be shown on the new
-device before the secret leaves the first device, and a number from one key alone can
-be forged by trying keys. Raised as Q-021 for the architect; ADR-019 stays proposed.
-
-Verified: `python3 tools/gmem.py closeout`. No product code changed.
-
 ## PROG-046 (2026-12-08) TASK-032: a delete still owed is retried after every sync
 
 Tasks: TASK-032. Agent: Opus 5.5.
@@ -325,3 +312,27 @@ rule in `authority.ts`, the Keep's `refusal` and `pulls`. Nothing was built.
 
 Not done: the owner has not accepted it. The duplicate thresholds (72 hours, half the
 words) are unmeasured guesses. No one holds a Warden grant in the `order` scope.
+
+## PROG-060 (2026-12-10) TASK-046: qualification and Calls in the protocol
+
+Tasks: TASK-046, TASK-017. Agent: Fable 5.2.
+
+ADR-022 accepted (FACT-050) and TASK-017 split into TASK-046 to TASK-048.
+`packages/protocol`: `report.assessed`, `report.transferred`, `call.opened`, `call` on
+`report.qualified`, optional `origin` and `reporter` on `report.submitted`; a machine
+step may need something of another entity (the merge check) and may be taken by the
+creator or the named subject; `reduceCalls` with the rule that a Call stands only while
+the accepted qualification names it; `reportRecords`, `reportDuplicates`,
+`normalizeContact`, `callFormOf`. One Keep test now uses `report.assessed` as its
+Wardens-only event, since an empty `report.qualified` no longer verifies.
+
+Verified: `pnpm run check` exits 0 (103 files, 635 tests passed, 64 todo). New tests
+cover each acceptance criterion (`reducers/qualification.test.ts`,
+`reports/qualification.test.ts`, `reports/duplicates.test.ts`), among them: two Wardens
+qualifying at once leave one Call; no Call in the `order` scope; a named reporter adds
+to and withdraws a copy and a stranger cannot; a reporter is shown no assessment and no
+Call, a Marshal no Report step. The order property now also counts assessed Reports and
+standing Calls and passes its floor of 20 each. Vectors regenerated.
+
+Not done: the duplicate thresholds are unmeasured. The Keep does not yet refuse a Call
+in the `order` scope or admit transfers (TASK-047).

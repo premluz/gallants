@@ -4,24 +4,31 @@ import type { JsonObject } from "../canonical.ts";
 import type { KeyPair } from "../crypto.ts";
 import { createEvent, type SignedEvent } from "../envelope.ts";
 import { EVENT } from "../schemas.ts";
-import { entityForStep, scopeForStep, startingFacts } from "./circleSteps.ts";
+import {
+  entityForStep,
+  grantToCite,
+  lamportAfter,
+  pickFrom,
+  scopeForStep,
+  startingFacts,
+} from "./circleSteps.ts";
 import {
   ALDA,
   BRAN,
   CATO,
+  callFields,
   DARA,
   entityId,
   PEOPLE,
   ROOT,
   reportFields,
 } from "./fixtures.ts";
-import { payloadFor, payloadTypes } from "./payloads.ts";
+import { COMMON_TYPES, payloadFor, payloadTypes } from "./payloads.ts";
 
 const SALT_BYTES = 16;
 const MAX_LAMPORT = 8;
 const MIN_EVENTS = 10;
 const MAX_EVENTS = 40;
-const LAMPORT_DISORDER = 5;
 
 const ENTITIES = ["a", "b", "c"].map(entityId);
 
@@ -32,29 +39,6 @@ function hex(bytes: number): fc.Arbitrary<string> {
 // Uniform choices almost never line up into an authorized chain (the root grants a
 // role, its holder acts on a report), so the generators lean towards those cases.
 const ACTORS = [ROOT, ALDA, ALDA, BRAN, BRAN, CATO, DARA];
-const COMMON_TYPES = [
-  EVENT.roleGranted,
-  EVENT.roleGranted,
-  EVENT.roleGranted,
-  EVENT.reportSubmitted,
-  EVENT.reportSubmitted,
-  EVENT.reportSubmitted,
-  EVENT.reportReviewStarted,
-  EVENT.reportReviewStarted,
-  EVENT.reportQualified,
-  EVENT.reportQualified,
-  EVENT.reportRejected,
-  EVENT.reportInfoAdded,
-  EVENT.reportWithdrawn,
-  EVENT.roleRevoked,
-  EVENT.summonsSent,
-  EVENT.summonsAccepted,
-  EVENT.skillSet,
-  EVENT.membershipJoined,
-  EVENT.membershipJoined,
-  EVENT.vouchGiven,
-  EVENT.vouchGiven,
-];
 const ONE_IN = { redaction: 8, uncited: 4 };
 
 const person = fc.constantFrom(...ACTORS);
@@ -93,33 +77,6 @@ const plan: fc.Arbitrary<Plan> = fc
       pick: fc.nat(),
     }),
   );
-
-function pickFrom<T>(items: readonly T[], pick: number): T | undefined {
-  return items[pick % Math.max(items.length, 1)];
-}
-
-// Prefers a grant made to the acting persona, so that chains of authority form.
-function grantToCite(
-  step: Plan,
-  by: KeyPair,
-  earlier: readonly SignedEvent[],
-): SignedEvent | undefined {
-  if (!step.citesGrant) return undefined;
-  const grants = earlier.filter((e) => e.header.type === EVENT.roleGranted);
-  // Gallant status is held, seldom cited: the working role is what an action needs.
-  const own = grants.filter(
-    (e) => e.payload?.grantee === by.publicKey && e.payload.role !== "gallant",
-  );
-  return pickFrom(own.length > 0 ? own : grants, step.pick);
-}
-
-// Usually after the cited grant, as an honest device would be; sometimes not.
-function lamportAfter(step: Plan, cited: SignedEvent | undefined): number {
-  if (cited === undefined || step.pick % LAMPORT_DISORDER === 0) {
-    return step.lamport;
-  }
-  return Math.max(step.lamport, cited.header.lamport + 1);
-}
 
 function build(step: Plan, earlier: readonly SignedEvent[]): SignedEvent {
   const target = step.redactsEarlier ? pickFrom(earlier, step.pick) : undefined;
@@ -165,6 +122,12 @@ function forced(type: string, by: KeyPair, payload: JsonObject) {
   }));
 }
 
+const [CALL_REPORT, CALL] = [ENTITIES[0] ?? "", ENTITIES[1] ?? ""];
+/** Pins a step's clock and entity, so a qualification and its Call can meet. */
+const at =
+  (lamport: number, entity = CALL_REPORT) =>
+  (step: Plan) => ({ ...step, lamport, entity });
+
 function grantOf(role: string, by: KeyPair, to: KeyPair) {
   return forced(EVENT.roleGranted, by, { grantee: to.publicKey, role });
 }
@@ -177,6 +140,17 @@ const founding = fc.tuple(
   forced(EVENT.reportSubmitted, DARA, reportFields("Invented")),
   forced(EVENT.reportReviewStarted, BRAN, {}),
   forced(EVENT.reportWithdrawn, DARA, {}),
+  // One Report walked to a Call, its steps pinned so they can meet in order.
+  forced(EVENT.reportSubmitted, DARA, reportFields("Invented")).map(at(4)),
+  forced(EVENT.reportReviewStarted, BRAN, {}).map(at(5)),
+  forced(EVENT.reportAssessed, BRAN, { fields: { urgency: "high" } }).map(
+    at(6),
+  ),
+  forced(EVENT.reportQualified, BRAN, { call: CALL }).map(at(7)),
+  forced(EVENT.callOpened, BRAN, {
+    report: CALL_REPORT,
+    fields: callFields("Invented"),
+  }).map(at(7, CALL)),
   forced(EVENT.summonsSent, CATO, {
     call: entityId("call"),
     gallant: ALDA.publicKey,

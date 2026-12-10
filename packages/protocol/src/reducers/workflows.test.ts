@@ -16,6 +16,7 @@ import {
 } from "../testing/fixtures.ts";
 
 const REPORT = entityId("workflow-report");
+const CALL = entityId("workflow-call");
 const warden = grantRole(ROOT, BRAN, "warden", 1);
 const founding = [...qualified(BRAN), warden];
 
@@ -81,6 +82,7 @@ test("the creator withdraws before a decision, and nothing follows", () => {
     by: BRAN,
     lamport: 5,
     auth: warden,
+    fields: { call: CALL },
   });
   const after = reduced(submitted, review, withdrawn(4), late, info(6));
   expect(after.status).toBe("withdrawn");
@@ -93,6 +95,7 @@ test("a decided Report cannot be withdrawn", () => {
     by: BRAN,
     lamport: 4,
     auth: warden,
+    fields: { call: CALL },
   });
   const late = withdrawn(5);
   const state = reduced(submitted, review, qualifiedStep, late);

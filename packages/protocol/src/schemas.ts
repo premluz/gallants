@@ -3,6 +3,7 @@ import { isCircleKind, isVisor } from "./circles/scope.ts";
 import { isHex128, isHex256 } from "./crypto.ts";
 import { isRole } from "./permissions.ts";
 import { isReportForm } from "./reports/form.ts";
+import { isAssessment, isCallForm } from "./reports/qualification.ts";
 
 export const EVENT = {
   profileSet: "profile.set",
@@ -25,6 +26,9 @@ export const EVENT = {
   reportReferred: "report.referred",
   reportRejected: "report.rejected",
   reportWithdrawn: "report.withdrawn",
+  reportAssessed: "report.assessed",
+  reportTransferred: "report.transferred",
+  callOpened: "call.opened",
   summonsSent: "summons.sent",
   summonsAccepted: "summons.accepted",
   summonsDeclined: "summons.declined",
@@ -40,6 +44,8 @@ type Kind =
   | "role"
   | "text_map"
   | "report_form"
+  | "assessment"
+  | "call_form"
   | "circle_kind"
   | "visor";
 type Schema = Readonly<Record<string, Kind>>;
@@ -53,6 +59,8 @@ const CHECKS: Readonly<Record<Kind, (value: unknown) => boolean>> = {
   circle_kind: isCircleKind,
   visor: isVisor,
   report_form: isReportForm,
+  assessment: isAssessment,
+  call_form: isCallForm,
   text_map: (value) =>
     isRecord(value) &&
     Object.values(value).every((item) => typeof item === "string"),
@@ -77,16 +85,27 @@ const SCHEMAS: Readonly<Record<string, Schema>> = {
   [EVENT.reportReviewStarted]: {},
   [EVENT.reportInfoRequested]: { question: "text" },
   [EVENT.reportInfoAdded]: { info: "text" },
-  [EVENT.reportQualified]: {},
+  // The Call this qualification opens (ADR-022, decision 2).
+  [EVENT.reportQualified]: { call: "entity_id" },
   [EVENT.reportMerged]: { into: "entity_id" },
   [EVENT.reportReferred]: { to: "text" },
   [EVENT.reportRejected]: { reason: "text" },
   [EVENT.reportWithdrawn]: {},
+  [EVENT.reportAssessed]: { fields: "assessment" },
+  [EVENT.reportTransferred]: { to: "key", as: "entity_id" },
+  [EVENT.callOpened]: { report: "entity_id", fields: "call_form" },
   [EVENT.summonsSent]: { call: "entity_id", gallant: "key" },
   [EVENT.summonsAccepted]: {},
   [EVENT.summonsDeclined]: {},
   [EVENT.summonsWithdrawn]: {},
   [EVENT.redacted]: { target: "event_id", reason: "text" },
+};
+
+/** Fields a payload may leave out; checked like the others when present. */
+const OPTIONAL: Readonly<Record<string, Schema>> = {
+  // A Report passed on from another scope names where it came from and whose it is
+  // (ADR-022, decision 7).
+  [EVENT.reportSubmitted]: { origin: "text", reporter: "key" },
 };
 
 export function isKnownType(type: string): boolean {
@@ -100,14 +119,21 @@ export function payloadMatchesSchema(
 ): boolean {
   const schema = SCHEMAS[type];
   if (schema === undefined || !isHex128(payload.salt)) return false;
-  return Object.entries(schema).every(([field, kind]) =>
+  const required = Object.entries(schema).every(([field, kind]) =>
     CHECKS[kind](payload[field]),
+  );
+  return (
+    required &&
+    Object.entries(OPTIONAL[type] ?? {}).every(
+      ([field, kind]) =>
+        payload[field] === undefined || CHECKS[kind](payload[field]),
+    )
   );
 }
 
 /** The keys a verified payload names in its `key` fields, by the type's schema. */
 export function namedKeys(type: string, payload: JsonObject): string[] {
-  return Object.entries(SCHEMAS[type] ?? {})
+  return Object.entries({ ...SCHEMAS[type], ...OPTIONAL[type] })
     .filter(([, kind]) => kind === "key")
     .map(([field]) => payload[field])
     .filter((value): value is string => typeof value === "string");

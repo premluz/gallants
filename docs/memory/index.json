@@ -81,10 +81,9 @@
     "DOC-008"
    ],
    "summary": "Append-only log of what was done and what was verified. Newest last. Older entries are archived automatically.",
-   "sha256": "e3086835848d7fff03b04a0488b41f9cfa55c93026af1cc290c26c4bd90ad715",
+   "sha256": "7858535fab75366f1c574acc8d810d5a975f090e67d8214e075724c7b1712417",
    "defines": [
     "DOC-004",
-    "PROG-045",
     "PROG-046",
     "PROG-047",
     "PROG-048",
@@ -98,7 +97,8 @@
     "PROG-056",
     "PROG-057",
     "PROG-058",
-    "PROG-059"
+    "PROG-059",
+    "PROG-060"
    ]
   },
   {
@@ -170,7 +170,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "531a954ded0dde800a176b3e3e7513cce863f6825b235247d3164bd8dc31988e",
+   "sha256": "18d4200f44ef4e3532ead7c860724e7e9d1d4f41592622dd903b4f14843b56fc",
    "defines": [
     "DOC-003",
     "TASK-001",
@@ -934,7 +934,7 @@
    ],
    "related": [],
    "summary": "Archived progress for 2026-12. Not loaded by default; search with --include-archive.",
-   "sha256": "ab6131f2351f75be2515571306103eb19fdbea1205d0d505c44e9c1f56b5d4bf",
+   "sha256": "2672da0a82af2241aeec5c3afa5113ed67ff7fdac8cef49682b56281764fcf4e",
    "defines": [
     "PROG-001",
     "PROG-002",
@@ -979,7 +979,8 @@
     "PROG-041",
     "PROG-042",
     "PROG-043",
-    "PROG-044"
+    "PROG-044",
+    "PROG-045"
    ]
   },
   {
@@ -1668,7 +1669,7 @@
     "ADR-022"
    ],
    "summary": "The front end for submitting someone who needs help, the Report log, and qualification of Reports into Calls for Aid by Wardens.",
-   "sha256": "558242b5c7088023bbe7e4fb1fca166fa4b7f3fdc303f9852451bb690f7fe5e6",
+   "sha256": "a3bdee65942a45d02508c9bce201f2702b8a4e2c9d53f62874fa9ccadaf8095c",
    "defines": [
     "REQ-075",
     "REQ-076",

@@ -62,3 +62,37 @@ export function startingFacts(): SignedEvent[] {
     }),
   ];
 }
+
+const LAMPORT_DISORDER = 5;
+/** What citing a grant reads of a generated step. */
+type Cites = { citesGrant: boolean; pick: number; lamport: number };
+
+export function pickFrom<T>(items: readonly T[], pick: number): T | undefined {
+  return items[pick % Math.max(items.length, 1)];
+}
+
+// Prefers a grant made to the acting persona, so that chains of authority form.
+export function grantToCite(
+  step: Cites,
+  by: KeyPair,
+  earlier: readonly SignedEvent[],
+): SignedEvent | undefined {
+  if (!step.citesGrant) return undefined;
+  const grants = earlier.filter((e) => e.header.type === EVENT.roleGranted);
+  // Gallant status is held, seldom cited: the working role is what an action needs.
+  const own = grants.filter(
+    (e) => e.payload?.grantee === by.publicKey && e.payload.role !== "gallant",
+  );
+  return pickFrom(own.length > 0 ? own : grants, step.pick);
+}
+
+// Usually after the cited grant, as an honest device would be; sometimes not.
+export function lamportAfter(
+  step: Cites,
+  cited: SignedEvent | undefined,
+): number {
+  if (cited === undefined || step.pick % LAMPORT_DISORDER === 0) {
+    return step.lamport;
+  }
+  return Math.max(step.lamport, cited.header.lamport + 1);
+}

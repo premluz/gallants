@@ -90,7 +90,9 @@ function reportEvents(warden: SignedEvent, forged: SignedEvent): SignedEvent[] {
     ),
     step(EVENT.reportReviewStarted, BRAN, 3, REPORT, warden),
     // Two decisions made at the same lamport: the lower event id wins.
-    step(EVENT.reportQualified, BRAN, 4, REPORT, warden),
+    step(EVENT.reportQualified, BRAN, 4, REPORT, warden, {
+      call: entityId("call-1"),
+    }),
     step(EVENT.reportRejected, BRAN, 4, REPORT, warden, {
       reason: "duplicate",
     }),

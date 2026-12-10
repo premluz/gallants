@@ -944,3 +944,16 @@ Not done: a device restored from the phrase cannot delete a bundle stored elsewh
 Retired deletes are retried only on the next store, not on sync. Phone timing, Firefox
 and Safari still not run; no human has looked at the screens.
 
+## PROG-045 (2026-12-08) TASK-032: the QR library approved; ADR-019 held back by a flaw
+
+Tasks: TASK-032. Agent: Opus 5.5.
+
+The owner approved a QR library (FACT-044, answering Q-020). `qr` 0.7.2 was fetched with
+`npm pack` and read: still the latest release, no dependencies, no install scripts,
+typed exports for drawing SVG and reading camera frames. It was not installed. Before
+building, ADR-019 was checked step by step: its check number cannot be shown on the new
+device before the secret leaves the first device, and a number from one key alone can
+be forged by trying keys. Raised as Q-021 for the architect; ADR-019 stays proposed.
+
+Verified: `python3 tools/gmem.py closeout`. No product code changed.
+

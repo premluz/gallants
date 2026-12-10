@@ -49,6 +49,7 @@ function reportEvents(
       entity,
       lamport: lamport + 2,
       auth: warden,
+      fields: { call: entityId(`call-${entity}`) },
     }),
   ];
 }

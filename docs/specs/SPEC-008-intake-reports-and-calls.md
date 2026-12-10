@@ -113,6 +113,23 @@ decisions sync later; concurrent decisions resolve by REQ-025.
 - Unasked `report.info_added` is accepted in `submitted` and `in_review` and is not
   reported as skipped; after a decision or a withdrawal it is superseded.
 
+## Encoding choices made in TASK-046
+
+- `report.qualified` now requires `call`. `report.assessed` carries `fields`, a text map
+  naming at least one field; `urgency`, `sensitive`, `subject`, `when`, `gallants` (1 to
+  20) and `cell` are checked against their lists, other fields are free text.
+- `call.opened` carries `report` and `fields`; a Call's skip reasons are `unqualified`
+  (no accepted qualification names it yet), `superseded`, `unauthorized` and
+  `not_a_circle`. A redacted qualification no longer names its Call.
+- A merge that names itself, no Report, or a Report that is merged, withdrawn, rejected
+  or transferred at that point is skipped as `no_target`.
+- A copy's `origin` is the text `<scope>#<entity>`; `reporter` is a key and makes its
+  holder a participant.
+- The scope state gained `reportRecords` (assessed fields, log, Call, merge and transfer
+  targets per Report) and `calls`.
+- Duplicate descriptions are compared by distinct words, split on anything that is not a
+  letter or digit: at least half the words of the shorter one, which must have three.
+
 ## Encoding choices made in TASK-044
 
 - A Report from someone outside the Circle goes to `POST /intake/report` with a session,
