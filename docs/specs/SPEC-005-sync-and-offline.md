@@ -116,6 +116,24 @@ Needed to sync the web app with a Keep; open to review at TASK-012 and TASK-024.
   belongs to one persona, and carrying another persona's events in it would link the
   two at the Keep (REQ-034). Events of other scopes keep waiting for their own sync.
 
+## Choices made in TASK-052
+
+- A transport names the persona of its session. When a page of a scope stores an event
+  the device did not hold that names this persona (`role.granted` by `grantee`,
+  `membership.admitted` and `membership.removed` by `member`, `role.revoked` by the
+  grant on its entity), the store drops that scope's cursor on that Keep and pulls the
+  scope from the start in the same sync (ADR-023, decision 16). Events held already
+  count as duplicates, so the second pull restarts nothing.
+- After a `role.revoked` or `membership.removed` the store first deletes the scope's
+  accepted events this persona may no longer read, by the protocol's own `canRead`.
+  The event's validity is not checked first: a forged one costs one more pull and
+  deletes nothing, because it changes no reader.
+- A pull of a scope restarts at most once. A Keep that serves what the device has just
+  deleted would otherwise make it delete and pull without end; the device then keeps
+  what that Keep served.
+- A member removed from a Circle is served only the events they wrote there, so the
+  device does not learn of the removal by a pull. What it should do is Q-030.
+
 ## Known risks to test
 
 - Browsers may evict storage of sites that are not installed, and limits differ by

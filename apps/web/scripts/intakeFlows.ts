@@ -15,6 +15,7 @@ import {
   passOn,
   reportOnKeep,
   visitorReports,
+  waitingOnKeep,
 } from "./intakeHarness.ts";
 import { join, syncOnce } from "./memberReportFlows.ts";
 import { choose } from "./reportFlows.ts";
@@ -144,6 +145,22 @@ async function followPassedOn(browser: Browser, at: At, code: string) {
   return stepsThere;
 }
 
+/** Two Reports that share a contact, and one to pass on; returns that one's code. */
+async function visitorsReport(keep: string): Promise<string> {
+  await visitorReports(keep, {
+    description: FIRST,
+    contact: SHARED_CONTACT,
+  });
+  await visitorReports(keep, {
+    description: REPEAT,
+    contact: SHARED_CONTACT,
+  });
+  return visitorReports(keep, {
+    description: PASSED,
+    contact: "Invented contact by the bridge",
+  });
+}
+
 export async function intakeEvidence(
   browser: Browser,
   at: At,
@@ -151,24 +168,20 @@ export async function intakeEvidence(
 ) {
   const { context, page } = await device(browser, at.url, options);
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+  const beforeGrant = await waitingOnKeep(at.keep);
   const me = await becomeWarden(page, at);
-  await visitorReports(at.keep, {
-    description: FIRST,
-    contact: SHARED_CONTACT,
-  });
-  await visitorReports(at.keep, {
-    description: REPEAT,
-    contact: SHARED_CONTACT,
-  });
-  const passed = await visitorReports(at.keep, {
-    description: PASSED,
-    contact: "Invented contact by the bridge",
-  });
+  const passed = await visitorsReport(at.keep);
   const first = (await reportOnKeep(at.keep, FIRST)).header.entity;
   const repeat = (await reportOnKeep(at.keep, REPEAT)).header.entity;
   const console = page.getByRole("button", { name: CONSOLE });
   await syncUntil(page, console);
-  const waiting = await console.textContent();
+  // The console's own count against the Keep's, which holds Reports written before
+  // this member was made a Warden (ADR-023, decision 16).
+  const waiting = {
+    shown: Number(/\d+/.exec((await console.textContent()) ?? "")?.[0]),
+    onKeep: await waitingOnKeep(at.keep),
+    beforeGrant,
+  };
   await context.setOffline(true);
   await console.click();
   const review = await reviewFirst(page);

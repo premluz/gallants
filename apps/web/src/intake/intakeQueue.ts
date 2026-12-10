@@ -16,7 +16,7 @@ const WAITING: ReadonlySet<string> = new Set([
 ]);
 const DEFAULT_URGENCY: Urgency = "normal";
 
-export function isWaiting(report: ReportView): boolean {
+export function isWaiting(report: Pick<ReportView, "status">): boolean {
   return WAITING.has(report.status);
 }
 

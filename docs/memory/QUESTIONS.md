@@ -97,6 +97,21 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
 - default: no change; the evidence run joins by invite. Open Circles joined by code
   need a Steward's admission when the join sorts first.
 
+### Q-030: How does a device learn that its member was removed from a Circle?
+- status: open
+- asked: 2026-12-10
+- context: ADR-023, decision 16, has a device delete what it may no longer read when it
+  reduces a removal naming its own persona. A Keep serves a removed member only the
+  events they wrote, so the `membership.removed` never reaches the device: it keeps
+  everything it held of the Circle and still shows the member as one
+  (`apps/keep/src/standing.test.ts`, PROG-068). The same holds for a member who left
+  on another device. Options: the Keep serves a persona the membership events on its
+  own membership entity whatever its standing; or `hello` lists the scopes the persona
+  may read and the device deletes a Circle that left the list. Protocol and privacy
+  design, for the architect and then the owner.
+- default: nothing more is built. A removed member's device keeps the Circle content it
+  already held and is served nothing new.
+
 ### Q-029: How does a Call stand on the device of a Marshal who is no Warden?
 - status: answered
 - answered: 2026-12-10

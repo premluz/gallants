@@ -23,7 +23,7 @@ export class FaultyTransport implements KeepTransport {
   private readonly random: () => number;
   private readonly cutRate: number;
   /** The persona the device signs in as; the Keep serves what it may read. */
-  private readonly reader: Hex;
+  readonly persona: Hex;
 
   constructor(
     server: Keep,
@@ -32,7 +32,7 @@ export class FaultyTransport implements KeepTransport {
     this.server = server;
     this.random = seededRandom(options.seed);
     this.cutRate = options.cutRate;
-    this.reader = options.reader;
+    this.persona = options.reader;
   }
 
   async push(events: readonly SignedEvent[]): Promise<PushOutcome[]> {
@@ -41,7 +41,7 @@ export class FaultyTransport implements KeepTransport {
 
   async pull(scope: string, cursor: string | null): Promise<PullPage> {
     return this.call(async () =>
-      structuredClone(await this.server.pull(scope, cursor, this.reader)),
+      structuredClone(await this.server.pull(scope, cursor, this.persona)),
     );
   }
 

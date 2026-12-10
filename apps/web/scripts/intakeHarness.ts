@@ -8,11 +8,14 @@ import {
   ORDER_SCOPE,
   parseEvent,
   type ReportForm,
+  reduceEvents,
   reportKeyFromCode,
   type SignedEvent,
 } from "@gallants/protocol";
 import { ALDA, BRAN, DARA, EDDA, entityId } from "@gallants/protocol/testing";
 import { HttpTransport } from "@gallants/store";
+import { isWaiting } from "../src/intake/intakeQueue.ts";
+import { ORDER_ROOT_KEY } from "../src/order.ts";
 import { REPORT_STEP_VISIBILITY } from "../src/reports/reportEvents.ts";
 import { submitVisitorReport } from "../src/reports/visitorReports.ts";
 import { push, signed } from "./circleHarness.ts";
@@ -27,6 +30,12 @@ const SECOND_CHARTER = { name: "Chapter of New Bridge", join: "invite" };
 
 const topOf = (events: SignedEvent[]) =>
   Math.max(...events.map((event) => event.header.lamport));
+
+/** How many Reports the Chapter's first Warden is served that still wait. */
+export async function waitingOnKeep(keep: string): Promise<number> {
+  const { reports } = reduceEvents(await wardenReads(keep), ORDER_ROOT_KEY);
+  return Object.values(reports).filter(isWaiting).length;
+}
 
 /** The keys that have joined the Chapter, as its Warden is served them. */
 export async function joinedKeys(keep: string): Promise<Hex[]> {

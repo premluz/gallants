@@ -33,6 +33,8 @@ function timed<T>(work: () => T): { value: T; ms: number } {
 function pagedSource(events: readonly SignedEvent[]): KeepTransport {
   return {
     keep: "probe",
+    // The probe measures storage: no event it serves names this persona.
+    persona: ROOT.publicKey,
     push: async () => [],
     pull: async (_scope, cursor): Promise<PullPage> => {
       const from = cursor === null ? 0 : Number(cursor);

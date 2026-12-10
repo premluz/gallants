@@ -368,19 +368,6 @@ automatically.
   The second device: `qr` approved (FACT-044, PROG-045); waits on Q-021, a flaw in
   ADR-019's check number, then the owner's acceptance of ADR-019.
 
-### TASK-043: Reports in the protocol
-- status: done
-- phase: r1
-- owner: agent (Fable 5.2)
-- depends: TASK-039
-- implements: ADR-021 decisions 3, 6 and 8, part of TASK-016
-- acceptance:
-  - [x] `report.submitted` carries the form as `fields`; a payload without the required fields is refused
-  - [x] A visibility joining audiences with `+` verifies, and `canRead` admits a reader of any of them; an unknown audience admits no one
-  - [x] `report.withdrawn` and unasked `report.info_added` follow ADR-021 decision 8, by the creator only
-  - [x] Property tests show a Report's state is independent of event order with creator and Warden steps mixed; vectors regenerated
-- evidence: PROG-054
-
 ### TASK-044: The Keep takes Reports in
 - status: in_progress
 - phase: r1
@@ -502,15 +489,18 @@ automatically.
 - note: the matrix test now covers 8 of 15 actions; 7 wait as `test.todo` cells.
 
 ### TASK-052: A change of standing restarts the scope's pull
-- status: todo
+- status: done
 - phase: r1
 - owner: agent (Fable 5.2)
 - depends: TASK-046
 - implements: ADR-023 decision 16
 - acceptance:
-  - [ ] A device that reduces a grant, revocation, admission or removal naming its own persona drops that scope's cursor and pulls from the start; nothing is applied twice
-  - [ ] On a revocation the device deletes what it may no longer read
-  - [ ] In the evidence run a member made a Warden is shown the Reports written before the grant
+  - [x] A device that reduces a grant, revocation, admission or removal naming its own persona drops that scope's cursor and pulls from the start; nothing is applied twice
+  - [x] On a revocation the device deletes what it may no longer read
+  - [x] In the evidence run a member made a Warden is shown the Reports written before the grant
+- evidence: PROG-068
+- note: a pull restarts at most once. A removed member's device is never served the
+  removal, so it deletes nothing (Q-030).
 
 ### TASK-053: Cards and the roster on the web
 - status: todo

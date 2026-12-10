@@ -73,6 +73,7 @@ test("a postponed event waits out its backoff unless a retry is asked for", asyn
   let isDown = true;
   const transport: KeepTransport = {
     keep: "test",
+    persona: DARA.publicKey,
     push: async (events) => {
       if (isDown) throw new Error("the Keep is down");
       pushes.push(events.length);
@@ -98,6 +99,7 @@ test("a sync sends only the events of its own scopes; the rest keep waiting", as
   const pushed: string[] = [];
   const transport: KeepTransport = {
     keep: "test",
+    persona: DARA.publicKey,
     push: async (events) => {
       pushed.push(...events.map((event) => event.header.scope));
       return events.map((event) => ({ id: event.id, status: "accepted" }));
@@ -123,6 +125,7 @@ test("a Circle asked to join is pushed to but only pulled where the Keep lets it
   const pulled: string[] = [];
   const transport: KeepTransport = {
     keep: "test",
+    persona: DARA.publicKey,
     push: async (events) =>
       events.map((event) => ({ id: event.id, status: "accepted" })),
     pull: async (scope) => {

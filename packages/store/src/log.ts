@@ -67,7 +67,7 @@ function ingestOne(
   input: unknown,
   verdict: Checked,
   result: IngestResult,
-): string | null {
+): SignedEvent | null {
   if (verdict.kind === "rejected") {
     result.refused[verdict.reason] = (result.refused[verdict.reason] ?? 0) + 1;
     return null;
@@ -88,7 +88,7 @@ function ingestOne(
     return null;
   }
   result.stored += 1;
-  return event.header.scope;
+  return event;
 }
 
 /**
@@ -107,20 +107,21 @@ export function ingest(
     at: number;
   },
   verdicts: readonly Checked[],
-): { result: IngestResult; touched: Set<string> } {
+): { result: IngestResult; touched: Set<string>; fresh: SignedEvent[] } {
   if (verdicts.length !== page.events.length) {
     throw new Error(
       `${verdicts.length} verdicts for ${page.events.length} events from ${page.keep}`,
     );
   }
   const result: IngestResult = { stored: 0, duplicates: 0, refused: {} };
-  const touched = new Set<string>();
+  // Events this device did not hold, or held only as its own unanswered writes.
+  const fresh: SignedEvent[] = [];
   db.transaction(() => {
     page.events.forEach((input, n) => {
       const verdict = verdicts[n];
       if (verdict === undefined) throw new Error(`no verdict for event ${n}`);
-      const scope = ingestOne(db, input, verdict, result);
-      if (scope !== null) touched.add(scope);
+      const event = ingestOne(db, input, verdict, result);
+      if (event !== null) fresh.push(event);
     });
     db.run(
       `insert into cursors (keep, scope, cursor, synced_at) values (?, ?, ?, ?)
@@ -129,7 +130,8 @@ export function ingest(
       [page.keep, page.scope, page.cursor, page.at],
     );
   });
-  return { result, touched };
+  const touched = new Set(fresh.map((event) => event.header.scope));
+  return { result, touched, fresh };
 }
 
 /** REQ-049: a rejection leaves the event visible, with its reason, until discarded. */

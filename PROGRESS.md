@@ -14,24 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-053 (2026-12-09) ADR-021 proposed: Report intake
-
-Tasks: TASK-016 (not started). Agent: Fable 5.2.
-
-Wrote ADR-021 as a proposal answering Q-025 and Q-023: a Report is one event in the
-Chapter's scope holding the form's fields; a Visitor signs with a one-use report key
-carried in the status link; state-changing steps are readable by Wardens and the
-creator; the Keep gates admission with a hashcash stamp, rate limits and a Charter
-switch.
-
-Verified: `python3 tools/gmem.py closeout` reports 0 errors. Read against the code it
-changes: `REPORT_MACHINE`, `canRead`, the visibility pattern in `verify.ts`, the Keep's
-`scopesFor`, `pull` and sessions. Nothing was built or measured.
-
-Not done: the stamp's difficulty and the rate limits have no measured values; overlap
-between Chapters (REQ-114) and moving a Report between scopes are left to TASK-017;
-Q-024 and Q-026 are untouched. The owner has not accepted the ADR.
-
 ## PROG-054 (2026-12-09) TASK-043: Reports in the protocol
 
 Tasks: TASK-043, TASK-016. Agent: Fable 5.2.
@@ -364,3 +346,29 @@ one Call after two rival qualifications is `reducers/dispatch.test.ts` in the pr
 Not done: the Keep reads no other Summons of a Call, so a confirmation past the
 Call's places is stored and left to the reducers. A Summons that sorts before a
 closure stands even when it arrives after it.
+
+## PROG-068 (2026-12-10) TASK-052: a change of standing restarts the scope's pull
+
+Tasks: TASK-052. Agent: Fable 5.2.
+
+`packages/store`: a transport names its session's persona; when a pulled page stores a
+grant, revocation, admission or removal naming that persona, the store drops the
+scope's cursor and pulls it from the start in the same sync (`standing.ts`, `pull.ts`,
+which now holds the pull loop). After a revocation or removal it first deletes what
+the persona may no longer read, by the protocol's `canRead`.
+
+Verified: `pnpm run check` exits 0 (123 files, 748 tests passed, 56 todo); after the
+last test was added, lint, typecheck and the Keep and store tests again (196 passed).
+`apps/keep/src/standing.test.ts`, a device against a Keep: a member made a Warden
+holds the Report written before the grant, with as many events as the Keep serves
+them; a revoked Warden's device deletes it and it does not return; the scope is read
+from the start once for one's own grant and never for another's.
+`packages/store/src/standing.test.ts`: a revocation that does not stand deletes
+nothing. Evidence run (`pnpm --filter @gallants/web run evidence`, exit 0): a member
+made a Warden is shown 4 waiting Reports, the Keep holds 4, 1 of them from before the
+grant; PROG-062 saw 3.
+
+Found on the way: a Keep serving events the device had just deleted made the store
+delete and pull without end, so a pull restarts at most once (tested). A removed
+member is served only the events they wrote, so the removal never reaches the device
+and nothing is deleted there: Q-030, with a test that pins what the Keep serves.

@@ -1,4 +1,4 @@
-import type { SignedEvent } from "@gallants/protocol";
+import type { Hex, SignedEvent } from "@gallants/protocol";
 import { KeepAnswered } from "./http-transport.ts";
 import type { KeepTransport, PullPage, PushOutcome } from "./wire.ts";
 
@@ -22,11 +22,14 @@ function worthTryingNext(error: unknown): boolean {
  */
 export class FailoverTransport implements KeepTransport {
   readonly keep: string;
+  readonly persona: Hex;
   private readonly addresses: readonly KeepTransport[];
   private current = 0;
 
   constructor(keep: string, addresses: readonly KeepTransport[]) {
-    if (addresses.length === 0) throw new Error(`Keep ${keep} has no address`);
+    const [first] = addresses;
+    if (first === undefined) throw new Error(`Keep ${keep} has no address`);
+    this.persona = first.persona;
     this.keep = keep;
     this.addresses = addresses;
   }

@@ -207,3 +207,16 @@ Moved here by `tools/gmem.py archive`. IDs stay valid. Do not edit.
   included). The other 8 are `test.todo` cells in `apps/keep/src/matrix.test.ts`, moved
   to the tasks that build them (FACT-047).
 
+### TASK-043: Reports in the protocol
+- status: done
+- phase: r1
+- owner: agent (Fable 5.2)
+- depends: TASK-039
+- implements: ADR-021 decisions 3, 6 and 8, part of TASK-016
+- acceptance:
+  - [x] `report.submitted` carries the form as `fields`; a payload without the required fields is refused
+  - [x] A visibility joining audiences with `+` verifies, and `canRead` admits a reader of any of them; an unknown audience admits no one
+  - [x] `report.withdrawn` and unasked `report.info_added` follow ADR-021 decision 8, by the creator only
+  - [x] Property tests show a Report's state is independent of event order with creator and Warden steps mixed; vectors regenerated
+- evidence: PROG-054
+

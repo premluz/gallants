@@ -1,4 +1,5 @@
 import {
+  type Hex,
   type KeyPair,
   type SignedEvent,
   type Stamp,
@@ -48,6 +49,7 @@ async function answer(response: Response, what: string): Promise<unknown> {
  */
 export class HttpTransport implements KeepTransport {
   readonly keep: string;
+  readonly persona: Hex;
   private readonly identity: KeyPair;
   private readonly fetcher: typeof fetch;
   private session: HelloSession | null = null;
@@ -60,6 +62,7 @@ export class HttpTransport implements KeepTransport {
   ) {
     this.keep = baseUrl.replace(/\/$/, "");
     this.identity = identity;
+    this.persona = identity.publicKey;
     this.fetcher = fetcher;
   }
 

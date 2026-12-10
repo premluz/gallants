@@ -6,9 +6,9 @@ import {
   type SignedEvent,
   type Verifier,
 } from "@gallants/protocol";
-import { followLineage } from "./lineage.ts";
-import { cursorFor, discard, ingest, recordLocal } from "./log.ts";
+import { discard, recordLocal } from "./log.ts";
 import { drainOutbox, makeDue } from "./outbox.ts";
+import { type PullDeps, pullScope } from "./pull.ts";
 import {
   circlesJoinedBy,
   countEntity,
@@ -36,7 +36,7 @@ export class LocalStore {
   private readonly db: SqlDriver;
   private readonly models: ReadModels;
   private readonly now: () => number;
-  private readonly verifier: Verifier;
+  private readonly deps: PullDeps;
 
   /**
    * `verifier` checks pulled events before they are stored; a pool of workers keeps
@@ -52,7 +52,7 @@ export class LocalStore {
     this.db = db;
     this.models = new ReadModels(db, root);
     this.now = now;
-    this.verifier = verifier;
+    this.deps = { db, models: this.models, verifier, now };
   }
 
   /** REQ-046: applied locally at once; the Keep hears about it on the next sync. */
@@ -139,7 +139,7 @@ export class LocalStore {
     if (pushed.failed !== null) return report;
     for (const scope of pull) {
       try {
-        await this.pullScope(transport, scope, scopes, report);
+        await pullScope(this.deps, transport, scope, scopes, report);
       } catch (error) {
         report.failed = asError(error);
         return report;
@@ -147,48 +147,5 @@ export class LocalStore {
       if (report.restart) return report;
     }
     return report;
-  }
-
-  private async pullScope(
-    transport: KeepTransport,
-    scope: string,
-    scopes: readonly string[],
-    report: Pass,
-  ): Promise<void> {
-    for (let first = true; ; first = false) {
-      const page = await transport.pull(
-        scope,
-        cursorFor(this.db, transport.keep, scope),
-      );
-      if (first) {
-        const followed = followLineage(
-          this.db,
-          transport.keep,
-          page.lineage,
-          scopes,
-        );
-        if (followed.changed) {
-          // The page answered a cursor from the old lineage; start over instead.
-          report.replayed = followed.requeued;
-          report.restart = true;
-          return;
-        }
-      }
-      const verdicts = await this.verifier.check(page.events);
-      const { result, touched } = ingest(
-        this.db,
-        {
-          keep: transport.keep,
-          scope,
-          events: page.events,
-          cursor: page.cursor,
-          at: this.now(),
-        },
-        verdicts,
-      );
-      this.models.invalidate(touched);
-      report.pulled.push(result);
-      if (!page.more) return;
-    }
   }
 }

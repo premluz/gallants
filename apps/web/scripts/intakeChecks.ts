@@ -23,6 +23,11 @@ export function intakeProblems(intake: IntakeEvidence): string[] {
       flagged.first === 1 && flagged.repeat === 1,
       "a duplicate was not flagged in the queue",
     ],
+    [
+      intake.waiting.beforeGrant > 0 &&
+        intake.waiting.shown === intake.waiting.onKeep,
+      "a new Warden is not shown the Reports written before the grant",
+    ],
     [intake.namesContact === 1, "the Report does not say why it is flagged"],
     [intake.isUrgentFirst, "the urgent Report is not first in the queue"],
     [intake.whileOffline === 1, "a Warden's step reached the Keep offline"],

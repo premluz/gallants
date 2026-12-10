@@ -1,4 +1,4 @@
-import type { SignedEvent } from "@gallants/protocol";
+import type { Hex, SignedEvent } from "@gallants/protocol";
 
 /** The Keep's answer per pushed event (SPEC-005, step 3). */
 export type PushOutcome =
@@ -21,6 +21,8 @@ export type PullPage = {
 export interface KeepTransport {
   /** Cursors are per Keep, so the store needs to know which Keep answered. */
   readonly keep: string;
+  /** Whose session this is: a change of its standing restarts a pull (ADR-023). */
+  readonly persona: Hex;
   push(events: readonly SignedEvent[]): Promise<PushOutcome[]>;
   pull(scope: string, cursor: string | null): Promise<PullPage>;
 }

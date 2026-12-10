@@ -1091,3 +1091,21 @@ Not done: roster search (REQ-072) was looked at as the next TASK-014 slice and f
 blocked: a member's profile never reaches other members, and no profile field holds a
 language. Raised as Q-026.
 
+## PROG-053 (2026-12-09) ADR-021 proposed: Report intake
+
+Tasks: TASK-016 (not started). Agent: Fable 5.2.
+
+Wrote ADR-021 as a proposal answering Q-025 and Q-023: a Report is one event in the
+Chapter's scope holding the form's fields; a Visitor signs with a one-use report key
+carried in the status link; state-changing steps are readable by Wardens and the
+creator; the Keep gates admission with a hashcash stamp, rate limits and a Charter
+switch.
+
+Verified: `python3 tools/gmem.py closeout` reports 0 errors. Read against the code it
+changes: `REPORT_MACHINE`, `canRead`, the visibility pattern in `verify.ts`, the Keep's
+`scopesFor`, `pull` and sessions. Nothing was built or measured.
+
+Not done: the stamp's difficulty and the rate limits have no measured values; overlap
+between Chapters (REQ-114) and moving a Report between scopes are left to TASK-017;
+Q-024 and Q-026 are untouched. The owner has not accepted the ADR.
+
