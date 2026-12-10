@@ -43,20 +43,6 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
   memory, and treat script injection as the threat TASK-024 must answer (content security
   policy, no third-party script). TEST-004's second half stays unmet until this is decided.
 
-### Q-017: May the recovery phrase use the `@scure/bip39` library?
-- status: answered
-- answered: 2026-12-06
-- resolution: FACT-039, ADR-017
-- asked: 2026-12-06
-- context: REQ-032 needs the 32-byte root secret shown as a phrase with a checksum. The
-  common standard is BIP-39 (24 words from a list of 2,048). Writing the encoding and
-  shipping a word list by hand would be a home-made security component; `@scure/bip39`
-  is by the author of the noble libraries already chosen in ADR-016. A new dependency
-  needs the owner's approval, and its current version and audit must be checked and
-  recorded as a fact before use.
-- default: TASK-029 waits. Registration (TASK-030) is built without the phrase step and
-  is not offered to real users until the phrase exists.
-
 ### Q-018: How does a device learn the founding key of its Order?
 - status: open
 - asked: 2026-12-06
@@ -81,21 +67,6 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
   before TASK-018 (matching).
 - default: The switch stays on until the member turns it off; the parts of a day are
   labels without hours, in the member's local time.
-
-### Q-020: May a library be added to draw and read the codes for a second device?
-- status: answered
-- answered: 2026-12-08
-- resolution: FACT-044
-- asked: 2026-12-07
-- context: ADR-019 adds a second device by two scanned codes. Browsers have no feature
-  that both draws and reads QR codes everywhere (FACT-042), so this needs a new
-  dependency, which the owner approves. The candidate is `qr` 0.7.2: no dependencies,
-  same author as the cryptographic libraries, not audited, and its reader's accuracy on
-  photos is modest by its own figures. The mobile shell could later use a native
-  scanner plugin instead. Before use, its version and behaviour must be checked on real
-  phones and recorded as a fact.
-- default: The second-device part of TASK-032 waits. The recovery phrase stays the way
-  to add a device, and the bundle (ADR-018) is built first once accepted.
 
 ### Q-021: ADR-019's check number cannot be compared before the secret is shown
 - status: open
@@ -126,9 +97,10 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
 - default: no change; the evidence run joins by invite. Open Circles joined by code
   need a Steward's admission when the join sorts first.
 
-
 ### Q-028: How do Reports written before a Warden's grant reach that Warden?
-- status: open
+- status: answered
+- answered: 2026-12-10
+- resolution: ADR-023
 - asked: 2026-12-10
 - context: A device pulls a scope from a cursor it keeps per Keep and scope
   (`packages/store/src/log.ts`). Events it could not read when it passed them are not
@@ -138,12 +110,13 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
   earlier events. Options include the device starting the scope over when its own
   roles change, or the Keep serving a reader what became readable. It touches the sync
   protocol, so it is for the architect, then the owner.
-- proposed: ADR-023, decision 16 (proposed 2026-12-10, not accepted).
 - default: no change; a new Warden sees Reports written after the grant. Earlier
   Reports stay with the Wardens who already held the role.
 
 ### Q-026: How does a member's profile reach the other members of their Circles?
-- status: open
+- status: answered
+- answered: 2026-12-10
+- resolution: ADR-023
 - asked: 2026-12-09
 - context: REQ-072 (roster search by craft, language and area) and REQ-115 (the roster)
   need fellow members' `circle` profile fields, but profiles are written in the
@@ -153,7 +126,6 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
   profile into each Circle's scope or serving a persona scope to co-members; each bears
   on unlinkability (REQ-035, REQ-070, TEST-006) and on what a Keep learns. No profile
   field holds a language yet. For the architect, then the owner.
-- proposed: ADR-023, decision 1 (proposed 2026-12-10, not accepted).
 - default: TASK-014's roster search waits; no profile placement changes before a decision.
 
 ### Q-025: How do Reports work in the protocol, before TASK-016 is built?

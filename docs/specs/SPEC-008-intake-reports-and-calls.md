@@ -6,7 +6,7 @@ owner: architect
 date: 2026-12-05
 summary: The front end for submitting someone who needs help, the Report log, and qualification of Reports into Calls for Aid by Wardens.
 tags: [area/intake, area/privacy, area/moderation, phase/r1]
-related: [SPEC-004, SPEC-009, SPEC-013, SPEC-014, DOC-007, ADR-021, ADR-022]
+related: [SPEC-004, SPEC-009, SPEC-013, SPEC-014, DOC-007, ADR-021, ADR-022, ADR-023]
 ---
 
 # SPEC-008: Intake: Reports and Calls for Aid
@@ -92,6 +92,8 @@ window and offers to merge them. Phase r1. Should. Verified by TEST-014.
 ### REQ-083: The person helped can give feedback
 After a Call is done, the person or reporter can confirm that help arrived and leave a
 note, through the private link. Wardens see it; it feeds the Gallant's Deed confirmation.
+It is a `report.feedback` event that Marshals also read; a Marshal's device records the
+Deed (ADR-023, decision 13).
 Phase r1. Should. Verified by TEST-016.
 
 ### REQ-084: Reports can be submitted offline

@@ -600,3 +600,14 @@ source only). Re-verify any fact older than 90 days before relying on it for a d
 - confidence: high
 - note: TASK-017 is split into TASK-046 to TASK-048. Who holds the Warden grant in the
   `order` scope was not named.
+
+### FACT-051: The owner accepts ADR-023, roster cards, dispatch and Deeds, 2026-12-10
+- status: current
+- source: Prez, "accepted, push and go ahead", in the agent session of 2026-12-10, after
+  a summary of its decisions and three points to weigh (the summoning Marshal's device
+  confirms an acceptance without a further tap; two syncs lie between accepting and
+  the address; REQ-085, REQ-093, REQ-116 and REQ-147 narrowed for r1)
+- retrieved: 2026-12-10
+- confidence: high
+- note: Accepted without changes, so confirmation is automatic (decision 10). TASK-018
+  is split into TASK-049 to TASK-055. Q-026 and Q-028 are answered by it.

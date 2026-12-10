@@ -6,7 +6,7 @@ owner: architect
 date: 2026-12-05
 summary: Registration, the profile (coat of arms), the skill list (crafts), availability, trust marks and member search.
 tags: [area/profiles, area/identity, area/search, phase/r1]
-related: [SPEC-004, SPEC-009, SPEC-013, DOC-007]
+related: [SPEC-004, SPEC-009, SPEC-013, DOC-007, ADR-023]
 ---
 
 # SPEC-007: Profiles and skills
@@ -21,12 +21,17 @@ The owner's requirement: users register with their skills and have profiles.
 | Picture | Photo | Generated crest | circle |
 | Crafts (skills) with level | yes | yes | circle |
 | Languages spoken | yes | yes | circle |
-| Area (coarse cell) and travel radius | yes | yes | circle |
+| Area (coarse cell) | yes | yes | circle |
+| Travel radius (ADR-023, decision 1) | yes | yes | role:marshal |
 | Availability (weekly pattern, "available now" switch) | yes | yes | role:marshal |
 | Means (car, van, tools, licence types) | yes | yes | role:marshal |
 | About | yes | yes | circle |
 | Contact details | yes | yes | participants |
 | Trust marks: status, Accolades, Deeds count, since | computed | computed | circle |
+
+A profile is written in the persona's own scope. Fellow members read it as a card: a
+copy the member's device keeps in each Circle's scope, with the crafts and languages
+the member chose for that Circle (ADR-023, decisions 1 and 2).
 
 ## Skill list
 
@@ -51,7 +56,8 @@ TEST-012.
 ### REQ-067: Regulated crafts need confirmation
 A craft marked regulated is shown as "unconfirmed" and excluded from matching for sensitive
 Calls until a Steward records that a credential was seen. The credential itself is not
-stored. Phase r1. Must. Verified by TEST-015.
+stored. The record is a `craft.confirmed` event and holds in that Circle only (ADR-023,
+decision 3). Phase r1. Must. Verified by TEST-015.
 
 ### REQ-068: The area is a cell, chosen on a map or by name
 The member picks a place; the client converts it to a coarse cell on the device and only

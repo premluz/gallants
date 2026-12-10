@@ -1,12 +1,12 @@
 ---
 id: ADR-023
 type: adr
-status: proposed
+status: accepted
 owner: architect
 date: 2026-12-10
 summary: A member's card is copied into each Circle; a Summons carries a redacted summary, a Marshal's confirmation carries the address; a Deed is a Circle event; a role change restarts the scope's pull.
 tags: [area/dispatch, area/profiles, area/search, area/privacy, area/sync, area/data-model, phase/r1]
-related: [ADR-011, ADR-013, ADR-014, ADR-020, ADR-021, ADR-022, SPEC-003, SPEC-005, SPEC-007, SPEC-008, SPEC-009, SPEC-012, SPEC-013, REQ-025, REQ-035, REQ-037, REQ-039, REQ-043, REQ-050, REQ-067, REQ-070, REQ-071, REQ-072, REQ-080, REQ-083, REQ-085, REQ-086, REQ-087, REQ-088, REQ-089, REQ-090, REQ-091, REQ-092, REQ-093, REQ-115, REQ-116, REQ-117, REQ-147, TASK-014, TASK-018, Q-026, Q-028]
+related: [ADR-011, ADR-013, ADR-014, ADR-020, ADR-021, ADR-022, SPEC-003, SPEC-005, SPEC-007, SPEC-008, SPEC-009, SPEC-012, SPEC-013, REQ-025, REQ-035, REQ-037, REQ-039, REQ-043, REQ-050, REQ-067, REQ-070, REQ-071, REQ-072, REQ-080, REQ-083, REQ-085, REQ-086, REQ-087, REQ-088, REQ-089, REQ-090, REQ-091, REQ-092, REQ-093, REQ-115, REQ-116, REQ-117, REQ-147, TASK-014, TASK-018, TASK-049, TASK-050, TASK-051, TASK-052, TASK-053, TASK-054, TASK-055, Q-026, Q-028, FACT-051]
 ---
 
 # ADR-023: Roster cards, dispatch and Deeds
@@ -14,9 +14,8 @@ related: [ADR-011, ADR-013, ADR-014, ADR-020, ADR-021, ADR-022, SPEC-003, SPEC-0
 ## Status
 
 Proposed on 2026-12-10 by the architect (Fable 5.2) for TASK-018, at the owner's
-request. Not accepted: it binds nothing until the owner accepts it. It adds to ADR-020
-and ADR-022 and supersedes nothing. It proposes answers to Q-026 and Q-028, and it
-narrows REQ-085, REQ-093, REQ-116 and REQ-147 for r1 (decisions 7, 12 and 14).
+request, and accepted by the owner the same day (FACT-051). It adds to ADR-020 and
+ADR-022 and supersedes nothing. It answers Q-026 and Q-028, and it narrows REQ-085, REQ-093, REQ-116 and REQ-147 for r1 (decisions 7, 12 and 14).
 
 ## Context
 

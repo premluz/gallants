@@ -147,3 +147,32 @@ Moved here by `tools/gmem.py archive`. IDs stay valid. Do not edit.
 - default: Until answered, local matching is compared with exact distances to the true
   points of the seeded data (PROG-017); the PostGIS criterion stays unchecked.
 
+### Q-017: May the recovery phrase use the `@scure/bip39` library?
+- status: answered
+- answered: 2026-12-06
+- resolution: FACT-039, ADR-017
+- asked: 2026-12-06
+- context: REQ-032 needs the 32-byte root secret shown as a phrase with a checksum. The
+  common standard is BIP-39 (24 words from a list of 2,048). Writing the encoding and
+  shipping a word list by hand would be a home-made security component; `@scure/bip39`
+  is by the author of the noble libraries already chosen in ADR-016. A new dependency
+  needs the owner's approval, and its current version and audit must be checked and
+  recorded as a fact before use.
+- default: TASK-029 waits. Registration (TASK-030) is built without the phrase step and
+  is not offered to real users until the phrase exists.
+
+### Q-020: May a library be added to draw and read the codes for a second device?
+- status: answered
+- answered: 2026-12-08
+- resolution: FACT-044
+- asked: 2026-12-07
+- context: ADR-019 adds a second device by two scanned codes. Browsers have no feature
+  that both draws and reads QR codes everywhere (FACT-042), so this needs a new
+  dependency, which the owner approves. The candidate is `qr` 0.7.2: no dependencies,
+  same author as the cryptographic libraries, not audited, and its reader's accuracy on
+  photos is modest by its own figures. The mobile shell could later use a native
+  scanner plugin instead. Before use, its version and behaviour must be checked on real
+  phones and recorded as a fact.
+- default: The second-device part of TASK-032 waits. The recovery phrase stays the way
+  to add a device, and the bundle (ADR-018) is built first once accepted.
+

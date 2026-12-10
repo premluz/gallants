@@ -59,7 +59,7 @@
     "DOC-003"
    ],
    "summary": "The next concrete action for whoever picks up the work, and what the last session left unfinished.",
-   "sha256": "3d4aad586918617f51af732b32684ec286df16154650bf8b95b309ed5f7eaf5a",
+   "sha256": "43c1d46985a58638b4b67faf254fcd4808bd4048be9d6a255e335699f1d7f8fc",
    "defines": [
     "DOC-005"
    ]
@@ -122,7 +122,7 @@
     "SPEC-001"
    ],
    "summary": "Where Gallants is right now: phase, what exists, what is decided, what was accepted before the gate, risks and where to look next.",
-   "sha256": "a70223c401e51aaefe97102ea4d3a5d681320bfe5d6fc83130f7d4fd8e47ab9e",
+   "sha256": "651c0ff1dcebce3b51209ece50c5144847890d6e7aab8dce48d63d519967eabd",
    "defines": [
     "DOC-002"
    ]
@@ -170,7 +170,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "00544f6a68654ccacae7fe2f5e02b4e40bdd51dda262de2bde1168c3c39ce684",
+   "sha256": "8252d4b9750dbe09e244e24cefe116c010901362ad723141bfd7a8babaccaee6",
    "defines": [
     "DOC-003",
     "TASK-001",
@@ -208,7 +208,14 @@
     "TASK-045",
     "TASK-046",
     "TASK-047",
-    "TASK-048"
+    "TASK-048",
+    "TASK-049",
+    "TASK-050",
+    "TASK-051",
+    "TASK-052",
+    "TASK-053",
+    "TASK-054",
+    "TASK-055"
    ]
   },
   {
@@ -882,7 +889,7 @@
    "id": "ADR-023",
    "title": "ADR-023: Roster cards, dispatch and Deeds",
    "type": "adr",
-   "status": "proposed",
+   "status": "accepted",
    "owner": "architect",
    "date": "2026-12-10",
    "updated": "",
@@ -936,11 +943,19 @@
     "REQ-147",
     "TASK-014",
     "TASK-018",
+    "TASK-049",
+    "TASK-050",
+    "TASK-051",
+    "TASK-052",
+    "TASK-053",
+    "TASK-054",
+    "TASK-055",
     "Q-026",
-    "Q-028"
+    "Q-028",
+    "FACT-051"
    ],
    "summary": "A member's card is copied into each Circle; a Summons carries a redacted summary, a Marshal's confirmation carries the address; a Deed is a Circle event; a role change restarts the scope's pull.",
-   "sha256": "4199f50335d834168ebfb1ba95cf6679d1b5e2f39eecffe639b518743407a1bc",
+   "sha256": "c928a8831090593b8146e1ad799b55b018e5fd4ed1e630d741eb4f7e70df6c9e",
    "defines": [
     "ADR-023"
    ]
@@ -1067,7 +1082,7 @@
    ],
    "related": [],
    "summary": "Archived questions for 2026. Not loaded by default; search with --include-archive.",
-   "sha256": "66ad0588a0419dfa45f3967fcad1f28c6c08f7f5ac5bd375c79ec723e7c8a999",
+   "sha256": "87a2fc06e11ef175cf47fc7cf362bf4a7aad19cfe6cf5ca8ec22176ec744c582",
    "defines": [
     "Q-001",
     "Q-002",
@@ -1082,7 +1097,9 @@
     "Q-011",
     "Q-012",
     "Q-013",
-    "Q-014"
+    "Q-014",
+    "Q-017",
+    "Q-020"
    ]
   },
   {
@@ -1219,7 +1236,7 @@
     "ADR-005"
    ],
    "summary": "Verified findings with source, retrieval date and confidence. Only facts with provenance belong here.",
-   "sha256": "0fd379cd4e0a6e3d54240bdd3ddfd1ba62036c833aa3f3bad77dcd9e0b5fda89",
+   "sha256": "3df7a34ad7d62314a68acc27354e919b1f4bbd63327141a0bcece23757521e81",
    "defines": [
     "DOC-010",
     "FACT-001",
@@ -1268,7 +1285,8 @@
     "FACT-047",
     "FACT-048",
     "FACT-049",
-    "FACT-050"
+    "FACT-050",
+    "FACT-051"
    ]
   },
   {
@@ -1314,15 +1332,13 @@
     "DOC-002"
    ],
    "summary": "Open questions for the owner, each with the default agents take until it is answered.",
-   "sha256": "50a1e0acd3ba9e8f8083426501b448583dec2b0c544e95a2e8a2ef611cac7231",
+   "sha256": "62d98d772560fe6812de081ea6418f33d74ea8b4fc454b068944ba7456c4e3ce",
    "defines": [
     "DOC-011",
     "Q-015",
     "Q-016",
-    "Q-017",
     "Q-018",
     "Q-019",
-    "Q-020",
     "Q-021",
     "Q-022",
     "Q-023",
@@ -1619,12 +1635,13 @@
    "related": [
     "ADR-006",
     "ADR-011",
+    "ADR-023",
     "SPEC-002",
     "SPEC-003",
     "SPEC-006"
    ],
    "summary": "Local store, outbox, the scope-based sync protocol, offline capability by phase, local Keeps and device-to-device exchange.",
-   "sha256": "6d7a78b2f9ad0aff40e9cbdc2e69bf85ab1dd43eac329a2d1376f2a91965b508",
+   "sha256": "30a30bfe263280d0abe946930bb1f2db6d9fc814e69c6cc36ca789586f6b58f5",
    "defines": [
     "REQ-045",
     "REQ-046",
@@ -1698,10 +1715,11 @@
     "SPEC-004",
     "SPEC-009",
     "SPEC-013",
-    "DOC-007"
+    "DOC-007",
+    "ADR-023"
    ],
    "summary": "Registration, the profile (coat of arms), the skill list (crafts), availability, trust marks and member search.",
-   "sha256": "a8cb6786f3fc4c0923dba1ab2d0081bb79d53ceed0084fe2d288cf8ff6f290ce",
+   "sha256": "2c3a2d323af0be7a68b576a63f6b5bb9502880f2748dd7a4ec49137936992917",
    "defines": [
     "REQ-065",
     "REQ-066",
@@ -1738,10 +1756,11 @@
     "SPEC-014",
     "DOC-007",
     "ADR-021",
-    "ADR-022"
+    "ADR-022",
+    "ADR-023"
    ],
    "summary": "The front end for submitting someone who needs help, the Report log, and qualification of Reports into Calls for Aid by Wardens.",
-   "sha256": "4f00845ca662bde24277aaeedf0e95ec792ccc0fcbdb8850a97c023c4d94fdd6",
+   "sha256": "d026c4dcfe7f09ce27832df4c06a3847518602de41e2be5d9cb70598ddf7979e",
    "defines": [
     "REQ-075",
     "REQ-076",
@@ -1775,13 +1794,14 @@
    "related": [
     "ADR-013",
     "ADR-014",
+    "ADR-023",
     "SPEC-007",
     "SPEC-008",
     "SPEC-013",
     "SPEC-016"
    ],
    "summary": "The Marshal's dispatch console: matching Gallants to a Call by skills and distance, sending Summons, tracking to a recorded Deed.",
-   "sha256": "11e854f0982d92f532e41bcb553e74c37db6ab129099534bd47d1dd7360ea432",
+   "sha256": "6fa8637eb307d5047333fb092727bbd38cca5056e4df3f2c56e5f89710042679",
    "defines": [
     "REQ-085",
     "REQ-086",
@@ -1888,10 +1908,11 @@
     "SPEC-014",
     "DOC-007",
     "ADR-020",
-    "ADR-022"
+    "ADR-022",
+    "ADR-023"
    ],
    "summary": "Circles: Chapters (local groups) and Fellowships (tribes), their Charter, membership, areas and autonomy.",
-   "sha256": "8d24e9926cec430508a3ea3b5c4b31b948496a889c40691e86c4fcefb5ac822a",
+   "sha256": "d6eff67e19a829faf4658c18fdfcf7a1bfbb56cf1e97e7b93e03167861ccfb3d",
    "defines": [
     "REQ-111",
     "REQ-112",

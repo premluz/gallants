@@ -6,7 +6,7 @@ owner: architect
 date: 2026-12-05
 summary: Local store, outbox, the scope-based sync protocol, offline capability by phase, local Keeps and device-to-device exchange.
 tags: [area/sync, area/offline, area/architecture, phase/r1, phase/r2, phase/r3]
-related: [ADR-006, ADR-011, SPEC-002, SPEC-003, SPEC-006]
+related: [ADR-006, ADR-011, ADR-023, SPEC-002, SPEC-003, SPEC-006]
 ---
 
 # SPEC-005: Sync and offline
@@ -58,7 +58,9 @@ by TEST-007.
 
 ### REQ-048: Sync is idempotent and resumable
 Sending or receiving the same event twice has no effect. An interrupted sync resumes from
-the last confirmed cursor without loss or duplication. Phase r1. Must. Verified by TEST-008.
+the last confirmed cursor without loss or duplication. A device whose own role or
+membership in a scope changed pulls that scope again from the start (ADR-023, decision
+16). Phase r1. Must. Verified by TEST-008.
 
 ### REQ-049: Rejections are visible and recoverable
 If a Keep rejects an event, the local change is rolled back in the read model, the item is

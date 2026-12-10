@@ -6,7 +6,7 @@ owner: architect
 date: 2026-12-05
 summary: Circles: Chapters (local groups) and Fellowships (tribes), their Charter, membership, areas and autonomy.
 tags: [area/circles, area/roles, phase/r1, phase/r2]
-related: [SPEC-003, SPEC-006, SPEC-013, SPEC-014, DOC-007, ADR-020, ADR-022]
+related: [SPEC-003, SPEC-006, SPEC-013, SPEC-014, DOC-007, ADR-020, ADR-022, ADR-023]
 ---
 
 # SPEC-012: Circles
@@ -53,7 +53,7 @@ closed Calls, matching weights and Summons timings. Phase r1. Must. Verified by 
 
 ### REQ-117: Fellowships can assist Chapters
 A Marshal can include members of a Fellowship in matching when the Fellowship's Steward
-has agreed to assist that Chapter. Phase r1. Should. Verified by TEST-015.
+has agreed to assist that Chapter, by an `assist.agreed` event (ADR-023, decision 15). Phase r1. Should. Verified by TEST-015.
 
 ### REQ-118: A Circle is autonomous and movable
 A Circle keeps working if every other Circle disappears, and its Stewards can move it to

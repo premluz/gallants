@@ -6,7 +6,7 @@ owner: architect
 date: 2026-12-05
 summary: The Marshal's dispatch console: matching Gallants to a Call by skills and distance, sending Summons, tracking to a recorded Deed.
 tags: [area/dispatch, area/search, area/admin, phase/r1, phase/r3]
-related: [ADR-013, ADR-014, SPEC-007, SPEC-008, SPEC-013, SPEC-016]
+related: [ADR-013, ADR-014, ADR-023, SPEC-007, SPEC-008, SPEC-013, SPEC-016]
 ---
 
 # SPEC-009: Dispatch and matching
@@ -46,6 +46,13 @@ Ranking of the remaining candidates, as a weighted score whose parts are shown:
 | Response history (accept and completion rates) | reliable ranks higher |
 
 Weights are configuration of the Circle, with defaults shipped in the protocol package.
+
+How this is built is decided in ADR-023: the roster a Marshal matches against, what a
+Summons carries, how the address is released, and how a Deed is recorded. In r1
+(ADR-023, decisions 7, 12 and 14) the weights are the shipped defaults and a Circle
+cannot change them, the "means" signal and the sanction filter are not built, the
+thread of REQ-147 runs between the Marshal and one Gallant, and the log of REQ-093
+does not record who was shown as a candidate or who looked at a Call.
 
 ## Requirements
 
@@ -104,4 +111,6 @@ itself, with a Marshal able to override and every automatic action marked as suc
 
 A Marshal's device holds the Circle's open Calls and coarse roster (REQ-050), so matching
 and writing Summons work offline. Summons are delivered when the device syncs; the console
-shows which Summons have not left the device yet.
+shows which Summons have not left the device yet. A Gallant answers offline; the address
+reaches them once their acceptance has synced and a Marshal's confirmation has come
+back (ADR-023, decision 17).

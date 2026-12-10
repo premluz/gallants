@@ -204,7 +204,7 @@ automatically.
 - note: Slices done: TASK-035 (editing), TASK-036 (availability), TASK-037 (the named
   persona's profile; TEST-006 waits for Circles), TASK-038 (the craft list as events and
   the regulated mark). Still open: suggesting a craft and confirming a regulated one, the craft list as events (REQ-066, REQ-067), a map or place search
-  (REQ-068), trust marks (REQ-071), roster search (REQ-072, waits on Q-026).
+  (REQ-068), trust marks (REQ-071), roster search (REQ-072; Q-026 answered by ADR-023, built in TASK-053).
 - depends: TASK-013
 - implements: SPEC-007
 - acceptance:
@@ -252,6 +252,8 @@ automatically.
 - owner: unassigned
 - depends: TASK-017, TASK-014
 - implements: SPEC-009
+- note: ADR-023 accepted (FACT-051). Split to session size into TASK-049 to TASK-055;
+  this task closes when they have.
 - acceptance:
   - [ ] TEST-015, TEST-016 and TEST-026 pass
   - [ ] TEST-020 cells for be_summoned pass in `apps/keep/src/matrix.test.ts` and the client (FACT-047)
@@ -481,3 +483,85 @@ automatically.
   behind TASK-044. Not built and held by no task: passing a Report on from the console
   (the evidence run plays the Warden's transfer by script), the console for the Order's
   queue, and Reports written before a Warden's grant reaching that Warden (Q-028).
+
+### TASK-049: Roster cards, Summons and Deeds in the protocol
+- status: in_progress
+- phase: r1
+- owner: agent (Fable 5.2)
+- depends: TASK-046
+- implements: ADR-023 decisions 1 to 4 and 8 to 14, part of TASK-018
+- acceptance:
+  - [ ] A card is `profile.set` in a Circle's scope on the entity derived from the scope and the member's key, counted only from a standing member; `craft.confirmed` holds until redacted; a roster reducer joins cards, status, visor and confirmations
+  - [ ] `summons.sent` carries `summary` and `reply_by` and stands only for an open Call and a persona who may be summoned to it (Squire for non-sensitive; Gallant with the named visor for sensitive)
+  - [ ] At most the Call's `gallants` count of `summons.confirmed` stand, in protocol order; the rest are superseded; a decline after accepting frees the place
+  - [ ] `summons.note`, `summons.done`, `report.feedback`, `deed.recorded` (only for a done Summons) and `call.closed` (Summons to a closed Call refused) reduce as decided
+  - [ ] A Gallant is never shown a Call or another's Summons; a non-Marshal is never shown availability; property tests show the state independent of event order; vectors regenerated
+
+### TASK-050: Matching in the protocol
+- status: todo
+- phase: r1
+- owner: agent (Fable 5.2)
+- depends: TASK-049
+- implements: ADR-023 decisions 5 to 7, REQ-085, REQ-086, part of TASK-018
+- acceptance:
+  - [ ] One pure function returns every member as a candidate with a score and its parts, or as excluded with the reason
+  - [ ] The hard filters and the ranking signals of decisions 6 and 7 each have a test; unconfirmed regulated crafts and masked personas are excluded from a sensitive Call
+  - [ ] 2,000 invented members are matched in under one second, measured in Node.js and recorded
+
+### TASK-051: The Keep enforces dispatch
+- status: todo
+- phase: r1
+- owner: agent (Fable 5.2)
+- depends: TASK-049
+- implements: ADR-023 decisions 1, 3, 8 to 14, part of TASK-018
+- acceptance:
+  - [ ] The Keep refuses a card from a non-member, a Summons naming a persona who may not be summoned, a confirmation or Deed from a non-Marshal, and a Summons to a closed Call
+  - [ ] TEST-020 cells for `be_summoned` and `dispatch_calls` pass in `apps/keep/src/matrix.test.ts` (FACT-047)
+  - [ ] A Gallant is served their own Summons and no Call; a member who is no Marshal is served no availability
+  - [ ] The scenarios pass on SQLite and PostgreSQL
+
+### TASK-052: A change of standing restarts the scope's pull
+- status: todo
+- phase: r1
+- owner: agent (Fable 5.2)
+- depends: TASK-046
+- implements: ADR-023 decision 16
+- acceptance:
+  - [ ] A device that reduces a grant, revocation, admission or removal naming its own persona drops that scope's cursor and pulls from the start; nothing is applied twice
+  - [ ] On a revocation the device deletes what it may no longer read
+  - [ ] In the evidence run a member made a Warden is shown the Reports written before the grant
+
+### TASK-053: Cards and the roster on the web
+- status: todo
+- phase: r1
+- owner: agent (Fable 5.2)
+- depends: TASK-049, TASK-051
+- implements: ADR-023 decisions 1 to 4, REQ-072, REQ-115, part of TASK-018 and TASK-014
+- acceptance:
+  - [ ] Joining a Circle and editing the profile write the card; leaving empties it; the profile has languages and a travel radius
+  - [ ] The Circle page lists members by name or alias with crafts and trust marks, filtered by craft, language and area, offline
+  - [ ] A Steward confirms a regulated craft and withdraws the confirmation
+  - [ ] No WCAG 2.2 AA violations on the roster in the four appearances
+
+### TASK-054: The dispatch console, Summons and Deeds on the web
+- status: todo
+- phase: r1
+- owner: agent (Fable 5.2)
+- depends: TASK-050, TASK-051, TASK-053, TASK-048
+- implements: ADR-023 decisions 5 to 14 and 17, REQ-085 to REQ-092, REQ-147, part of TASK-018
+- acceptance:
+  - [ ] TEST-015 in a browser: 2,000 seeded members, a Call needing two crafts, ranked candidates with reasons in under one second, online and offline
+  - [ ] TEST-016 in the evidence run: three Summons; one accepted with a released contact, the address seen only after the confirmation; one declined; one expired with the next candidate proposed; notes both ways; the Deed recorded after feedback through the private link
+  - [ ] TEST-026 for Summons: three Gallants accept a Call needing one offline; every device shows the same one confirmed and the others superseded
+  - [ ] No WCAG 2.2 AA violations on the console and the Summons in the four appearances; client matrix cells for `be_summoned` and `dispatch_calls` pass
+
+### TASK-055: A Fellowship assists a Chapter
+- status: todo
+- phase: r1
+- owner: agent (Fable 5.2)
+- depends: TASK-054
+- implements: ADR-023 decision 15, REQ-117
+- acceptance:
+  - [ ] `assist.agreed` by the Fellowship's Steward lets the Chapter's Marshals be served the Fellowship's cards, memberships, grants, vouches and confirmations and nothing else
+  - [ ] A member of an assisting Fellowship is matched, summoned in the Chapter's scope and answers there
+  - [ ] Ending the agreement stops both
