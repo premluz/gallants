@@ -923,3 +923,24 @@ laptop). Firefox and Safari not run. No human has looked at the new card and res
 form. The first full check failed in the browser project while Vite optimized the newly
 imported scrypt module; a rerun passed. A second device waits on ADR-019 and Q-020.
 
+## PROG-044 (2026-12-07) TASK-032: a new passphrase deletes the old bundle
+
+Tasks: TASK-032. Agent: Opus 5.5.
+
+Done: ADR-018, decision 6. The web app keeps the current bundle's locator and bundle
+key in a second sealed vault record; storing under another locator retires the old one
+and deletes it on the Keep, and a delete that could not reach the Keep stays retired
+and is sent with the next store, which the card then says. A bundle restore adopts the
+bundle it came from. Recorded in SPEC-004 under REQ-032.
+
+Verified: `pnpm run check` (63 files, 236 tests), with service tests against a local
+Keep for the change, a cut delete retried on the next store, and an adopted bundle
+retired; the sealed record in Chromium and WebKit. `pnpm --filter @gallants/web run
+evidence` exit 0: the first device stores a bundle, then stores again under a new
+passphrase; in a second browser profile the old passphrase finds nothing and the new
+one restores both coats of arms after sync; no axe violations. Astryx doctor clean.
+
+Not done: a device restored from the phrase cannot delete a bundle stored elsewhere.
+Retired deletes are retried only on the next store, not on sync. Phone timing, Firefox
+and Safari still not run; no human has looked at the screens.
+

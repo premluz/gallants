@@ -14,27 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-044 (2026-12-07) TASK-032: a new passphrase deletes the old bundle
-
-Tasks: TASK-032. Agent: Opus 5.5.
-
-Done: ADR-018, decision 6. The web app keeps the current bundle's locator and bundle
-key in a second sealed vault record; storing under another locator retires the old one
-and deletes it on the Keep, and a delete that could not reach the Keep stays retired
-and is sent with the next store, which the card then says. A bundle restore adopts the
-bundle it came from. Recorded in SPEC-004 under REQ-032.
-
-Verified: `pnpm run check` (63 files, 236 tests), with service tests against a local
-Keep for the change, a cut delete retried on the next store, and an adopted bundle
-retired; the sealed record in Chromium and WebKit. `pnpm --filter @gallants/web run
-evidence` exit 0: the first device stores a bundle, then stores again under a new
-passphrase; in a second browser profile the old passphrase finds nothing and the new
-one restores both coats of arms after sync; no axe violations. Astryx doctor clean.
-
-Not done: a device restored from the phrase cannot delete a bundle stored elsewhere.
-Retired deletes are retried only on the next store, not on sync. Phone timing, Firefox
-and Safari still not run; no human has looked at the screens.
-
 ## PROG-045 (2026-12-08) TASK-032: the QR library approved; ADR-019 held back by a flaw
 
 Tasks: TASK-032. Agent: Opus 5.5.
@@ -327,3 +306,22 @@ restore flow, which this work did not touch; it did not recur and was not diagno
 Not built: see TASK-045's note. Screenshots `member-report-form.png` and
 `<appearance>-report-form.png`, `<appearance>-report-status.png` in
 `docs/evidence/exp-001/`; no person has looked at them.
+
+## PROG-059 (2026-12-10) ADR-022 proposed: qualification, Calls and passing a Report on
+
+Tasks: TASK-017 (not started). Agent: Fable 5.2.
+
+Wrote ADR-022 as a proposal: a Warden's corrections, urgency, sensitive mark, crafts
+and count are `report.assessed` events for Wardens only; qualifying writes
+`report.qualified` naming a Call and `call.opened` for Wardens and Marshals, and a Call
+stands only while the accepted qualification names it; duplicates are flagged by a
+pure function on the device; a Report moves to another Chapter, or out of the Order's
+queue, by a Warden's copy that names the reporter's key, so the status link keeps
+working. It narrows REQ-114 for r1.
+
+Verified: `python3 tools/gmem.py closeout` reports 0 errors. Read against the code it
+changes: `REPORT_MACHINE`, the schemas, `participantsOf` and `canRead`, the granting
+rule in `authority.ts`, the Keep's `refusal` and `pulls`. Nothing was built.
+
+Not done: the owner has not accepted it. The duplicate thresholds (72 hours, half the
+words) are unmeasured guesses. No one holds a Warden grant in the `order` scope.

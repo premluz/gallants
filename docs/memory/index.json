@@ -59,7 +59,7 @@
     "DOC-003"
    ],
    "summary": "The next concrete action for whoever picks up the work, and what the last session left unfinished.",
-   "sha256": "ac6c9bb57318c2a460ed3ef4342dca2965d36c4841535fb451be3f3e3dc474b2",
+   "sha256": "cc70ac1467be4563e0e5f7af4937bcf10eee2ce7a11fc1fb8b78e703e9636d7b",
    "defines": [
     "DOC-005"
    ]
@@ -81,10 +81,9 @@
     "DOC-008"
    ],
    "summary": "Append-only log of what was done and what was verified. Newest last. Older entries are archived automatically.",
-   "sha256": "67474c55a542dd053cb5e480935f2a8324566adf5868669fea03afdaec23506c",
+   "sha256": "e3086835848d7fff03b04a0488b41f9cfa55c93026af1cc290c26c4bd90ad715",
    "defines": [
     "DOC-004",
-    "PROG-044",
     "PROG-045",
     "PROG-046",
     "PROG-047",
@@ -98,7 +97,8 @@
     "PROG-055",
     "PROG-056",
     "PROG-057",
-    "PROG-058"
+    "PROG-058",
+    "PROG-059"
    ]
   },
   {
@@ -122,7 +122,7 @@
     "SPEC-001"
    ],
    "summary": "Where Gallants is right now: phase, what exists, what is decided, what was accepted before the gate, risks and where to look next.",
-   "sha256": "66a3efaceae85f0e60c75a6f4b09e6784c16bfe7ded9eae0930b3f7e5afbc88d",
+   "sha256": "e9a8a0c3209ecf469645984a4747ed2e031283f79b34aa402287895cf80ef08f",
    "defines": [
     "DOC-002"
    ]
@@ -170,7 +170,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "463a7582975b488b31c29cbef6ddda9c9dea043158947afbd4d0cbf6870ffb40",
+   "sha256": "c8979b5e792609f764fb2482d85bb27df030dbc9edc3a0eee4c609e0981871f4",
    "defines": [
     "DOC-003",
     "TASK-001",
@@ -825,6 +825,53 @@
    ]
   },
   {
+   "path": "docs/adr/ADR-022-qualification-and-calls.md",
+   "id": "ADR-022",
+   "title": "ADR-022: Qualification, Calls and passing a Report on",
+   "type": "adr",
+   "status": "proposed",
+   "owner": "architect",
+   "date": "2026-12-10",
+   "updated": "",
+   "tags": [
+    "area/intake",
+    "area/dispatch",
+    "area/privacy",
+    "area/data-model",
+    "phase/r1"
+   ],
+   "related": [
+    "ADR-002",
+    "ADR-011",
+    "ADR-013",
+    "ADR-020",
+    "ADR-021",
+    "SPEC-003",
+    "SPEC-008",
+    "SPEC-009",
+    "SPEC-012",
+    "SPEC-013",
+    "REQ-025",
+    "REQ-039",
+    "REQ-040",
+    "REQ-077",
+    "REQ-078",
+    "REQ-080",
+    "REQ-081",
+    "REQ-082",
+    "REQ-114",
+    "TASK-016",
+    "TASK-017",
+    "TASK-018",
+    "Q-024"
+   ],
+   "summary": "A Warden's assessment is a Wardens-only event; qualifying writes a Call beside the Report; duplicates are flagged on the device; a Report moves scope by a copy naming the reporter.",
+   "sha256": "706ceb60d1030ddc7d905173d61d4b460ea8128fdff5af2475c63de9c721c519",
+   "defines": [
+    "ADR-022"
+   ]
+  },
+  {
    "path": "docs/archive/README.md",
    "id": "DOC-014",
    "title": "Archive",
@@ -880,7 +927,7 @@
    ],
    "related": [],
    "summary": "Archived progress for 2026-12. Not loaded by default; search with --include-archive.",
-   "sha256": "f2ae229f1de1777e196c35b4394054afffb586724e81f8dde51f71294026940c",
+   "sha256": "ab6131f2351f75be2515571306103eb19fdbea1205d0d505c44e9c1f56b5d4bf",
    "defines": [
     "PROG-001",
     "PROG-002",
@@ -924,7 +971,8 @@
     "PROG-040",
     "PROG-041",
     "PROG-042",
-    "PROG-043"
+    "PROG-043",
+    "PROG-044"
    ]
   },
   {

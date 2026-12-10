@@ -241,6 +241,8 @@ automatically.
 - owner: unassigned
 - depends: TASK-016
 - implements: SPEC-008, REQ-077, REQ-078, REQ-082
+- note: Waits on ADR-022 (proposed, PROG-059): the protocol has no Call, no assessment
+  and no way to pass a Report between scopes. Not started.
 - acceptance:
   - [ ] TEST-014 passes
 
