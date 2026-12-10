@@ -895,3 +895,31 @@ scrypt timing in Node.js (275 ms at the proposed setting on a laptop).
 Not done: the owner has not accepted either ADR. No browser or phone timing of scrypt.
 The QR library was not installed or tried.
 
+## PROG-043 (2026-12-07) TASK-032: the recovery bundle, ADR-018 accepted and built
+
+Tasks: TASK-032. Agent: Opus 5.5.
+
+Done: the owner accepted ADR-018 (FACT-043). The protocol derives the locator, sealing
+key and bundle key from passphrase and recovery name, seals the root secret with
+WebCrypto AES-256-GCM and signs writes and deletes; vectors published. The Keep files
+bundles by locator in SQLite and PostgreSQL, takes only changes signed by the filed key
+and newer than it, and limits lookups per address (behind Caddy, the forwarded one,
+KEEP_TRUST_PROXY in the Compose stack). The web app derives in a worker with progress,
+stores a bundle from the coat of arms screen, and restores from one on a clean device;
+the restore screen says that without phrase or bundle there is no way back.
+
+Verified: `pnpm run check` (63 files, 231 tests), including the vectors checked against
+Node.js's own scrypt, HKDF, AES-GCM and Ed25519; `pnpm --filter @gallants/keep run
+test:postgres` (BUNDLE scenario passed on PostgreSQL; the first try failed before any
+scenario, the database not yet accepting connections); `pnpm --filter @gallants/web run
+evidence` exit 0: a too-short passphrase refused, the bundle stored, then in a second
+browser profile a wrong passphrase found nothing and the right one brought back the
+masked and the named coat of arms after sync, no axe violations; Astryx doctor on source
+and build. TEST-005 bundle path passes in Chromium.
+
+Not done: changing the passphrase leaves the old bundle on the Keep (the web app does
+not remember it). No phone or browser timing of the derivation (FACT-041 is Node.js on a
+laptop). Firefox and Safari not run. No human has looked at the new card and restore
+form. The first full check failed in the browser project while Vite optimized the newly
+imported scrypt module; a rerun passed. A second device waits on ADR-019 and Q-020.
+

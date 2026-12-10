@@ -156,3 +156,19 @@ Moved here by `tools/gmem.py archive`. IDs stay valid. Do not edit.
   Steward's confirmation of a regulated craft (needs TASK-015), any screen for a
   Seneschal to edit the list.
 
+### TASK-039: Circles in the protocol
+- status: done
+- phase: r1
+- owner: agent (Opus 5.5)
+- depends: TASK-038
+- implements: ADR-020 decisions 1 to 8, REQ-026, REQ-038, REQ-111, REQ-112, REQ-119, REQ-122, part of TASK-015
+- acceptance:
+  - [x] A Circle's events count only under its founding key and after a Seneschal's recognition, in any arrival order (PROG-048)
+  - [x] Joining (open, by request, by invite), admitting, leaving and removing follow the membership machine; an invite admits once, before it expires, while its Steward holds the grant (PROG-048)
+  - [x] A `gallant` grant counts only after two vouches; Warden, Marshal and Steward only for a named visor with Gallant status (PROG-048)
+  - [x] Property tests show order independence with all of these mixed; vectors regenerated (PROG-048)
+- evidence: PROG-048
+- note: Details beyond ADR-020 are in SPEC-012 (a repeat join changes the visor; an
+  invite carries the Steward's lamport). The Keep loads joins, vouches and the Charter
+  for its checks but does not yet refuse unrecognized Circles (TASK-040).
+

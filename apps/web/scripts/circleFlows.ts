@@ -25,7 +25,7 @@ const OUTCOME_MS = 3_000;
 
 type Options = { viewport: { width: number; height: number }; tags: string[] };
 
-async function device(browser: Browser, url: string, options: Options) {
+export async function device(browser: Browser, url: string, options: Options) {
   const context = await browser.newContext({ viewport: options.viewport });
   const page = await context.newPage();
   await page.goto(url);
@@ -45,7 +45,7 @@ const button = (scope: Page | Locator, name: string) =>
   scope.getByRole("button", { name, exact: true });
 
 /** Syncs until `outcome` shows: a sync can need a second pass to be let read. */
-async function syncUntil(page: Page, outcome: Locator): Promise<number> {
+export async function syncUntil(page: Page, outcome: Locator): Promise<number> {
   for (let tries = 1; tries <= SYNC_TRIES; tries += 1) {
     await button(page, "Sync now").click();
     try {

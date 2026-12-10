@@ -27,7 +27,8 @@ import {
   isCraftOffered,
   pickSeededCraft,
 } from "./profileFlows.ts";
-import { reportEvidence, reportProblems } from "./reportFlows.ts";
+import { reportProblems } from "./reportChecks.ts";
+import { reportEvidence } from "./reportFlows.ts";
 import {
   installabilityErrors,
   OUT_DIR,

@@ -29,6 +29,9 @@ const APPEARANCES = [
   { id: "high-contrast-dark", mode: "Dark", isHighContrast: true },
 ] as const;
 type Appearance = (typeof APPEARANCES)[number];
+const REPORT_LINK = "Report someone who needs help";
+const REPORT_SEND = "Send the Report";
+const REPORT_MISSING = "Say what is needed.";
 
 export interface ScanResult {
   appearance: string;
@@ -61,14 +64,12 @@ async function applyAppearance(page: Page, appearance: Appearance) {
   }
 }
 
-async function scanScreen(
+/** Screenshots and scans the page as it stands. */
+async function capture(
   page: Page,
   appearance: Appearance,
-  { tab: screen, heading }: Screen,
+  screen: string,
 ): Promise<ScanResult> {
-  await page.getByRole("tab", { name: screen, exact: true }).click();
-  await page.getByRole("tab", { name: screen, selected: true }).waitFor();
-  await page.getByRole("heading", { name: heading, exact: true }).waitFor();
   const screenshot = `${OUT_DIR}${appearance.id}-${slug(screen)}.png`;
   // Park the pointer and settle transitions so the tab indicator is captured at rest.
   await page.mouse.move(0, 0);
@@ -88,6 +89,46 @@ async function scanScreen(
       nodes: v.nodes.length,
     })),
   };
+}
+
+async function scanScreen(
+  page: Page,
+  appearance: Appearance,
+  { tab: screen, heading }: Screen,
+): Promise<ScanResult> {
+  await page.getByRole("tab", { name: screen, exact: true }).click();
+  await page.getByRole("tab", { name: screen, selected: true }).waitFor();
+  await page.getByRole("heading", { name: heading, exact: true }).waitFor();
+  return capture(page, appearance, screen);
+}
+
+/**
+ * The public Report form with its missing answers named, and the status page behind
+ * `statusLink`, in every appearance (TASK-045). `settled` is a sentence the status
+ * page shows once the Report has loaded.
+ */
+export async function scanReportPages(
+  browser: Browser,
+  url: string,
+  status: { link: string; settled: string },
+): Promise<ScanResult[]> {
+  const results: ScanResult[] = [];
+  for (const appearance of APPEARANCES) {
+    const context = await browser.newContext({ viewport: VIEWPORT });
+    const page = await context.newPage();
+    await page.goto(url);
+    await applyAppearance(page, appearance);
+    await page.getByRole("link", { name: REPORT_LINK, exact: true }).click();
+    await page.getByRole("button", { name: REPORT_SEND, exact: true }).click();
+    await page.getByText(REPORT_MISSING, { exact: true }).waitFor();
+    results.push(await capture(page, appearance, "Report form"));
+    await page.goto(status.link);
+    // The page prints the state after a label, in one element.
+    await page.getByText(status.settled, { exact: false }).waitFor();
+    results.push(await capture(page, appearance, "Report status"));
+    await context.close();
+  }
+  return results;
 }
 
 export async function scanAll(

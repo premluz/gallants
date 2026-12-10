@@ -111,6 +111,21 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
 - default: ADR-019 stays proposed and the second device is not built. The recovery
   phrase and the bundle stay the ways to add a device.
 
+### Q-027: What makes a join by Circle code take the Charter's join mode?
+- status: open
+- asked: 2026-12-10
+- context: A device that joins by Circle code has never read the Circle, so its join
+  gets clock value 1 (`circleService.join` passes 0 as the floor), the same as the
+  Charter. Equal clocks order by event id, so about half of such joins sort before the
+  Charter, are reduced under the default mode and stay "Asked to join" in a Circle
+  whose Charter says anyone may join. Seen in the evidence run: with a Circle code the
+  member's flow passed once and failed twice; with an invite, which carries the clock,
+  three of three (PROG-058). Options include a clock floor in the Circle code, or
+  reading a waiting join again under the Charter in force. It changes ADR-020, so it is
+  for the architect, then the owner.
+- default: no change; the evidence run joins by invite. Open Circles joined by code
+  need a Steward's admission when the join sorts first.
+
 ### Q-026: How does a member's profile reach the other members of their Circles?
 - status: open
 - asked: 2026-12-09

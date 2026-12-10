@@ -364,22 +364,6 @@ automatically.
   The second device: `qr` approved (FACT-044, PROG-045); waits on Q-021, a flaw in
   ADR-019's check number, then the owner's acceptance of ADR-019.
 
-### TASK-039: Circles in the protocol
-- status: done
-- phase: r1
-- owner: agent (Opus 5.5)
-- depends: TASK-038
-- implements: ADR-020 decisions 1 to 8, REQ-026, REQ-038, REQ-111, REQ-112, REQ-119, REQ-122, part of TASK-015
-- acceptance:
-  - [x] A Circle's events count only under its founding key and after a Seneschal's recognition, in any arrival order (PROG-048)
-  - [x] Joining (open, by request, by invite), admitting, leaving and removing follow the membership machine; an invite admits once, before it expires, while its Steward holds the grant (PROG-048)
-  - [x] A `gallant` grant counts only after two vouches; Warden, Marshal and Steward only for a named visor with Gallant status (PROG-048)
-  - [x] Property tests show order independence with all of these mixed; vectors regenerated (PROG-048)
-- evidence: PROG-048
-- note: Details beyond ADR-020 are in SPEC-012 (a repeat join changes the visor; an
-  invite carries the Steward's lamport). The Keep loads joins, vouches and the Charter
-  for its checks but does not yet refuse unrecognized Circles (TASK-040).
-
 ### TASK-040: The Keep holds Circles
 - status: done
 - phase: r1
@@ -451,11 +435,11 @@ automatically.
 - implements: ADR-021 decisions 1, 4, 5 and 11, REQ-075, REQ-079, REQ-081, REQ-084, REQ-040, part of TASK-016
 - acceptance:
   - [x] TEST-013 passes: a Visitor submits, sees the emergency notice and the sensitive-detail warning, and follows, adds to and withdraws the Report from the status link (PROG-057)
-  - [ ] A member writes a Report offline and it arrives once on sync (TEST-007's Report step)
-  - [ ] No WCAG 2.2 AA violations on the form and the status page
-- evidence: PROG-056, PROG-057 (slices 1 and 2 of 3)
-- note: Slice 1 done: the client library in `apps/web/src/reports/` and its round trip
-  against a real Keep (PROG-056). Slice 2 done: the public form at `#/report`, the
-  status page at `#/report/<code>` and TEST-013 in the evidence run (PROG-057). Still
-  to build, slice 3: the member's form with the offline queue (TEST-007's Report step),
-  and WCAG scans of both pages in all four appearances (scanned in light only so far).
+  - [x] A member writes a Report offline and it arrives once on sync (TEST-007's Report step) (PROG-058)
+  - [x] No WCAG 2.2 AA violations on the form and the status page (PROG-058)
+- evidence: PROG-056, PROG-057, PROG-058
+- note: Every criterion is met; open only until TASK-044, which it depends on, closes
+  with a phone's stamp time. Built in three slices. A member reports only to a Chapter they belong to, from
+  that Chapter's page, and sees each Report's state there. Not built, and in no task
+  yet: a member adding to or withdrawing a Report from the app, and a member's Report
+  to another Chapter or to the Order (a stamp worked at sync, ADR-021 decision 11).

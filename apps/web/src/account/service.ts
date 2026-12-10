@@ -14,11 +14,16 @@ import {
   type RootSecretVault,
   type VaultOptions,
 } from "../platform/rootSecretVault.ts";
+import {
+  createMemberReports,
+  type MemberReports,
+} from "../reports/memberReports.ts";
 import { openStoreClient, type StoreClient } from "../store/storeClient.ts";
 import { type AccountService, createAccountService } from "./accountService.ts";
 
 let service: AccountService | null = null;
 let circles: CircleService | null = null;
+let reports: MemberReports | null = null;
 let store: Promise<StoreClient> | null = null;
 let bundles: RecoveryBundles | null = null;
 let vault: RootSecretVault | null = null;
@@ -58,6 +63,15 @@ export function circleService(): CircleService {
     now: Date.now,
   });
   return circles;
+}
+
+export function memberReports(): MemberReports {
+  reports ??= createMemberReports({
+    vault: webVault(),
+    store: sharedStore,
+    now: Date.now,
+  });
+  return reports;
 }
 
 export function recoveryBundles(): RecoveryBundles {

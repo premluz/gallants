@@ -3,23 +3,24 @@
 // floods the Keep. Against a local Keep whose stamp is the real default.
 import type { SignedEvent } from "@gallants/protocol";
 import type { Browser, Page } from "playwright";
+import { memberReportEvidence } from "./memberReportFlows.ts";
 import { violations } from "./offlineFlows.ts";
+import { flood } from "./reportFlood.ts";
 import {
   AREA,
   CHAPTER,
-  flood,
   foundReportChapter,
   stepsOnKeep,
   wardenAsks,
 } from "./reportHarness.ts";
-import { OUT_DIR } from "./screenScans.ts";
+import { OUT_DIR, scanReportPages } from "./screenScans.ts";
 
 const DESCRIPTION = "A weekly shop for an invented neighbour";
 const QUESTION = "Which entrance should the helper use?";
 const ANSWER = "The green door on the lane side";
 const FLOOD = 12;
 /** What an empty form must say, one message per required answer. */
-const MISSING_ANSWERS = [
+export const MISSING_ANSWERS = [
   "Pick the kind of help.",
   "Say what is needed.",
   "Pick the area.",
@@ -27,6 +28,8 @@ const MISSING_ANSWERS = [
   "Say how to reach the person.",
 ];
 
+/** Where the appearance scans open their own pages. */
+type Scans = { browser: Browser; url: string };
 type Options = { viewport: { width: number; height: number }; tags: string[] };
 
 const button = (page: Page, name: string) =>
@@ -39,10 +42,10 @@ async function choose(page: Page, label: string, option: string) {
   await page.getByRole("option", { name: option, exact: true }).click();
 }
 
-async function fill(page: Page) {
+export async function fillReport(page: Page, description: string) {
   if (AREA === undefined) throw new Error("the form lists no areas");
   await choose(page, "What kind of help", "Shopping and errands");
-  await page.getByRole("textbox", { name: "What is needed" }).fill(DESCRIPTION);
+  await page.getByRole("textbox", { name: "What is needed" }).fill(description);
   await choose(page, "Area", AREA.label);
   await page.getByRole("textbox", { name: "Address" }).fill("4 Invented Lane");
   await page
@@ -70,7 +73,7 @@ async function submit(page: Page, tags: string[]) {
   for (const message of MISSING_ANSWERS) {
     missing[message] = await page.getByText(message, { exact: true }).count();
   }
-  await fill(page);
+  await fillReport(page, DESCRIPTION);
   await shown(page, `call ${CHAPTER.emergency} now`).waitFor();
   await shown(page, `goes to the Chapter ${CHAPTER.name}`).waitFor();
   await page.screenshot({ path: `${OUT_DIR}report-form.png`, fullPage: true });
@@ -91,7 +94,7 @@ async function submit(page: Page, tags: string[]) {
 
 async function follow(
   page: Page,
-  at: { keep: string; link: string; warden: SignedEvent },
+  at: { keep: string; link: string; warden: SignedEvent; scans: Scans },
   tags: string[],
 ) {
   const { keep, link, warden } = at;
@@ -109,10 +112,15 @@ async function follow(
     fullPage: true,
   });
   const statusViolations = await violations(page, tags);
+  // While the Report is open, so the scans see the page with all its controls.
+  const settled = "A Warden is reading it.";
+  const { browser, url } = at.scans;
+  const appearances = await scanReportPages(browser, url, { link, settled });
   await button(page, "Withdraw the Report").click();
   await shown(page, "Withdrawn by you.").waitFor();
   return {
     isQuestionShown,
+    appearances,
     canStillAct: (await button(page, "Withdraw the Report").count()) > 0,
     stepsOnKeep: await stepsOnKeep(keep, entity),
     violations: statusViolations,
@@ -125,7 +133,7 @@ export async function reportEvidence(
   keep: string,
   options: Options,
 ) {
-  const warden = await foundReportChapter(keep);
+  const { warden, invite } = await foundReportChapter(keep);
   const context = await browser.newContext({ viewport: options.viewport });
   const page = await context.newPage();
   const requested: string[] = [];
@@ -135,10 +143,12 @@ export async function reportEvidence(
   const code = sent.link.split("/").at(-1) ?? "";
   const followed = await follow(
     page,
-    { keep, link: sent.link, warden },
+    { keep, link: sent.link, warden, scans: { browser, url } },
     options.tags,
   );
   await context.close();
+  const at = { url, keep, invite };
+  const member = await memberReportEvidence(browser, at, options);
   const outcomes = await flood(keep, FLOOD);
   return {
     notices: sent.notices,
@@ -148,6 +158,7 @@ export async function reportEvidence(
       sentUrl.includes(code),
     ).length,
     ...followed,
+    member,
     flood: {
       sent: FLOOD,
       accepted: outcomes.filter((outcome) => outcome === "accepted").length,
@@ -156,41 +167,4 @@ export async function reportEvidence(
     },
     violations: [...sent.violations, ...followed.violations],
   };
-}
-
-type ReportEvidence = Awaited<ReturnType<typeof reportEvidence>>;
-
-/** What TEST-013 expects and the run did not show; empty when it passed. */
-export function reportProblems(report: ReportEvidence): string[] {
-  const { flood: flooded } = report;
-  const checks: [boolean, string][] = [
-    [report.notices.emergency === 1, "no emergency notice"],
-    [report.notices.sensitive === 1, "no sensitive-detail warning"],
-    [
-      MISSING_ANSWERS.every(
-        (message) => report.missingAnswersNamed[message] === 1,
-      ),
-      "a missing answer was not named exactly once",
-    ],
-    [report.isCodeInFragment, "the code is not in the fragment"],
-    [report.requestsCarryingTheCode === 0, "a request carried the code"],
-    [report.isQuestionShown, "the Warden's question was not shown"],
-    [!report.canStillAct, "a withdrawn Report can still be acted on"],
-    [
-      report.stepsOnKeep.at(-1) === "report.withdrawn",
-      "the Keep holds no withdrawal",
-    ],
-    [
-      report.stepsOnKeep.includes("report.info_added"),
-      "the Keep holds no answer",
-    ],
-    [flooded.accepted < flooded.sent, "the flood was not throttled"],
-    [
-      flooded.accepted + flooded.rateLimited === flooded.sent,
-      "a flooded Report was refused for another reason",
-    ],
-    [flooded.rateLimited > 0, "no Report was rate limited"],
-    [report.violations.length === 0, "WCAG violations"],
-  ];
-  return checks.filter(([holds]) => !holds).map(([, problem]) => problem);
 }

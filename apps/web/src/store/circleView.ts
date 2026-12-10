@@ -12,6 +12,7 @@ import type {
   CircleView,
   GrantView,
   MemberView,
+  ReportView,
 } from "./circleMessages.ts";
 
 /** The read models a view needs: the Circle's, its readers and the Order's. */
@@ -63,6 +64,12 @@ function grantsOf(state: ScopeState, readers: Readers): GrantView[] {
   return grants;
 }
 
+function reportsOf(state: ScopeState): ReportView[] {
+  return Object.entries(state.reports)
+    .filter(([, report]) => !report.removed)
+    .map(([entity, { status, creator }]) => ({ entity, status, creator }));
+}
+
 export function circleView(source: CircleSource, scope: string): CircleView {
   const state = source.state(scope);
   const members: MemberView[] = Object.entries(state.memberships).map(
@@ -80,5 +87,6 @@ export function circleView(source: CircleSource, scope: string): CircleView {
     charter: { ...state.charter },
     members,
     grants: grantsOf(state, source.readers(scope)),
+    reports: reportsOf(state),
   };
 }

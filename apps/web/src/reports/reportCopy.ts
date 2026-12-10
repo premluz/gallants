@@ -27,7 +27,7 @@ export const REPORT_COPY = {
   descriptionHint: "A sentence or two: what to do, and for how long.",
   descriptionMissing: "Say what is needed.",
   place: "Area",
-  placeHint: "Decides which Chapter receives the Report.",
+  placeHint: "The area where help is needed.",
   placeMissing: "Pick the area.",
   address: "Address",
   addressMissing: "Give the address where help is needed.",
@@ -119,6 +119,18 @@ export const REPORT_COPY = {
     actionFailed:
       "That could not be sent. Check your connection and try again.",
     newReport: "Report someone else",
+  },
+  member: {
+    heading: (chapter: string) => `Report a need to ${chapter}`,
+    intro:
+      "A Warden of this Chapter reads your Report. It works offline: the Report is kept on this device at once and sent when the device next syncs.",
+    open: "Report a need to this Chapter",
+    submit: "Save the Report",
+    cancel: "Back to the Chapter",
+    yours: "Your Reports here",
+    none: "You have written no Reports to this Chapter.",
+    written:
+      "Written. A Warden reads it once this device has synced with your Keep.",
   },
   back: "Back to Gallants",
 } as const;

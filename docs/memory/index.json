@@ -59,7 +59,7 @@
     "DOC-003"
    ],
    "summary": "The next concrete action for whoever picks up the work, and what the last session left unfinished.",
-   "sha256": "e4aeca052152d15d20a8cdcb99d02c1ecca6f5563a41afaa5c03d625bfc9a96a",
+   "sha256": "ac6c9bb57318c2a460ed3ef4342dca2965d36c4841535fb451be3f3e3dc474b2",
    "defines": [
     "DOC-005"
    ]
@@ -81,10 +81,9 @@
     "DOC-008"
    ],
    "summary": "Append-only log of what was done and what was verified. Newest last. Older entries are archived automatically.",
-   "sha256": "dd2c26b6a46811b5fef030e2685118ee3550f6a7829c0638b33afb0556518470",
+   "sha256": "67474c55a542dd053cb5e480935f2a8324566adf5868669fea03afdaec23506c",
    "defines": [
     "DOC-004",
-    "PROG-043",
     "PROG-044",
     "PROG-045",
     "PROG-046",
@@ -98,7 +97,8 @@
     "PROG-054",
     "PROG-055",
     "PROG-056",
-    "PROG-057"
+    "PROG-057",
+    "PROG-058"
    ]
   },
   {
@@ -122,7 +122,7 @@
     "SPEC-001"
    ],
    "summary": "Where Gallants is right now: phase, what exists, what is decided, what was accepted before the gate, risks and where to look next.",
-   "sha256": "a210b61879c4a38d9b1da27aa838a1741b3dd48213aaf5721e9657447299ab39",
+   "sha256": "66a3efaceae85f0e60c75a6f4b09e6784c16bfe7ded9eae0930b3f7e5afbc88d",
    "defines": [
     "DOC-002"
    ]
@@ -170,7 +170,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "8becd7b05ba4c2be305734d5922c266353845fca32d38572e8b4f9d458ae504f",
+   "sha256": "463a7582975b488b31c29cbef6ddda9c9dea043158947afbd4d0cbf6870ffb40",
    "defines": [
     "DOC-003",
     "TASK-001",
@@ -201,7 +201,6 @@
     "TASK-026",
     "TASK-031",
     "TASK-032",
-    "TASK-039",
     "TASK-040",
     "TASK-041",
     "TASK-042",
@@ -881,7 +880,7 @@
    ],
    "related": [],
    "summary": "Archived progress for 2026-12. Not loaded by default; search with --include-archive.",
-   "sha256": "adf3014f9f0e77a51e062e790c6657b3f43670e97c8f638d3a5552479625001e",
+   "sha256": "f2ae229f1de1777e196c35b4394054afffb586724e81f8dde51f71294026940c",
    "defines": [
     "PROG-001",
     "PROG-002",
@@ -924,7 +923,8 @@
     "PROG-039",
     "PROG-040",
     "PROG-041",
-    "PROG-042"
+    "PROG-042",
+    "PROG-043"
    ]
   },
   {
@@ -973,7 +973,7 @@
    ],
    "related": [],
    "summary": "Archived tasks for 2026. Not loaded by default; search with --include-archive.",
-   "sha256": "cf6d5f7672594ed2738d1795b4de735f45ca63fa372ae7311a80218b08042cfd",
+   "sha256": "0bf72722c9b5b53a6aa699d474b11cfe02fffe529d02940183f1b98ad982c03c",
    "defines": [
     "TASK-027",
     "TASK-028",
@@ -984,7 +984,8 @@
     "TASK-035",
     "TASK-036",
     "TASK-037",
-    "TASK-038"
+    "TASK-038",
+    "TASK-039"
    ]
   },
   {
@@ -1185,7 +1186,7 @@
     "DOC-002"
    ],
    "summary": "Open questions for the owner, each with the default agents take until it is answered.",
-   "sha256": "b53b9452a2ef350f37ccb4dd88d0a3b13b1f9cd3a7905a24f813b65b79e29297",
+   "sha256": "d21c8d0fe0d41df922632b5fa610af24008226264aa962ff706bb9eb3931d638",
    "defines": [
     "DOC-011",
     "Q-015",
@@ -1199,7 +1200,8 @@
     "Q-023",
     "Q-024",
     "Q-025",
-    "Q-026"
+    "Q-026",
+    "Q-027"
    ]
   },
   {
@@ -1608,7 +1610,7 @@
     "DOC-007"
    ],
    "summary": "The front end for submitting someone who needs help, the Report log, and qualification of Reports into Calls for Aid by Wardens.",
-   "sha256": "55eb07f18592bb72b8c4ba8fb0e2faf5a33f44164fe20604bc5c8358f274c3c9",
+   "sha256": "45a7a558080a36899169c8c594cc47a117a2296752c518ce882d07b975e593bc",
    "defines": [
     "REQ-075",
     "REQ-076",

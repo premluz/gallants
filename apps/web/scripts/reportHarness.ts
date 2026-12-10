@@ -1,23 +1,23 @@
 // What the Report evidence run plays from outside the browser, with the published
 // test keys: a recognized Chapter that covers one of the form's areas, Bran as its
-// Warden, and a scripted flood of Reports (TEST-013).
+// Warden and Steward. The scripted flood is in reportFlood.ts.
 import {
   AREA_PRECISION,
   EVENT,
   encodeCell,
   type Hex,
+  INVITE_VALIDITY_MS,
   membershipEntity,
   ORDER_SCOPE,
   parseEvent,
-  type ReportForm,
   type SignedEvent,
-  workStamp,
+  signInvite,
 } from "@gallants/protocol";
 import { ALDA, BRAN, EDDA, entityId } from "@gallants/protocol/testing";
 import { HttpTransport } from "@gallants/store";
+import { inviteCode } from "../src/circles/circleEvents.ts";
 import { PLACES } from "../src/fixtures.ts";
 import { REPORT_STEP_VISIBILITY } from "../src/reports/reportEvents.ts";
-import { submitVisitorReport } from "../src/reports/visitorReports.ts";
 import { push, signed } from "./circleHarness.ts";
 import { orderSeed } from "./orderSeed.ts";
 
@@ -25,9 +25,10 @@ export const CHAPTER = { name: "Chapter of Old Town", emergency: "112" };
 /** The area the Chapter covers, as the form lists it. */
 export const AREA = PLACES[0];
 /** Edda's key founds the Chapter: used here once, as a founding key is. */
-const SCOPE = `circle:${EDDA.publicKey}`;
+export const SCOPE = `circle:${EDDA.publicKey}`;
 const CIRCLE = "circle";
-const ID_BYTES = 16;
+/** Bran's Steward grant sits here; an invite's joiner writes after it. */
+const STEWARD_LAMPORT = 4;
 
 function inChapter(label: string, visibility: string = CIRCLE) {
   return {
@@ -37,13 +38,30 @@ function inChapter(label: string, visibility: string = CIRCLE) {
   };
 }
 
-function chapterCell(): string {
+export function chapterCell(): string {
   if (AREA === undefined) throw new Error("the form lists no areas");
   return encodeCell(AREA, AREA_PRECISION);
 }
 
-/** Recognizes the Chapter and makes Bran its Warden; returns Bran's grant. */
-export async function foundReportChapter(keep: string): Promise<SignedEvent> {
+/**
+ * An invite code from Bran as Steward. A join by Circle code from a device that never
+ * read the Chapter can sort before its Charter (Q-027); an invite carries the clock.
+ */
+function inviteFrom(steward: SignedEvent): string {
+  const terms = {
+    circle: EDDA.publicKey,
+    grant: steward.id,
+    lamport: STEWARD_LAMPORT,
+    expires: Date.now() + INVITE_VALIDITY_MS,
+    nonce: entityId("report-chapter-invite"),
+  };
+  return inviteCode(signInvite(terms, BRAN.secretKey));
+}
+
+/** Recognizes the Chapter and makes Bran its Warden and a Steward. */
+export async function foundReportChapter(
+  keep: string,
+): Promise<{ warden: SignedEvent; invite: string }> {
   const [seneschal] = orderSeed();
   if (seneschal === undefined)
     throw new Error("the Order seed has no Seneschal");
@@ -67,6 +85,7 @@ export async function foundReportChapter(keep: string): Promise<SignedEvent> {
       { grantee: BRAN.publicKey, role },
     );
   const warden = grant("warden", 3);
+  const steward = grant("steward", STEWARD_LAMPORT);
   await push(keep, EDDA, [
     signed(
       EDDA,
@@ -82,8 +101,8 @@ export async function foundReportChapter(keep: string): Promise<SignedEvent> {
     { visor: "named" },
   );
   await push(keep, BRAN, [join]);
-  await push(keep, EDDA, [grant("gallant", 2), warden]);
-  return warden;
+  await push(keep, EDDA, [grant("gallant", 2), warden, steward]);
+  return { warden, invite: inviteFrom(steward) };
 }
 
 async function wardenReads(keep: string): Promise<SignedEvent[]> {
@@ -101,6 +120,25 @@ async function wardenReads(keep: string): Promise<SignedEvent[]> {
   }
 }
 
+const describes = (description: string) => (event: SignedEvent) => {
+  const fields = event.payload?.fields;
+  return (
+    event.header.type === EVENT.reportSubmitted &&
+    typeof fields === "object" &&
+    fields !== null &&
+    !Array.isArray(fields) &&
+    fields.description === description
+  );
+};
+
+/** How many Reports with this description the Warden is served. */
+export async function reportsOnKeep(
+  keep: string,
+  description: string,
+): Promise<number> {
+  return (await wardenReads(keep)).filter(describes(description)).length;
+}
+
 /** Bran starts the review of the one Report with this description and asks a question. */
 export async function wardenAsks(
   keep: string,
@@ -109,16 +147,7 @@ export async function wardenAsks(
   question: string,
 ): Promise<Hex> {
   const events = await wardenReads(keep);
-  const report = events.find((event) => {
-    const fields = event.payload?.fields;
-    return (
-      event.header.type === EVENT.reportSubmitted &&
-      typeof fields === "object" &&
-      fields !== null &&
-      !Array.isArray(fields) &&
-      fields.description === description
-    );
-  });
+  const report = events.find(describes(description));
   if (report === undefined) throw new Error("the Warden was served no Report");
   const top = Math.max(...events.map((event) => event.header.lamport));
   const where = {
@@ -151,35 +180,4 @@ export async function stepsOnKeep(
   return (await wardenReads(keep))
     .filter((event) => event.header.entity === entity)
     .map((event) => event.header.type);
-}
-
-function randomId(): Hex {
-  const bytes = crypto.getRandomValues(new Uint8Array(ID_BYTES));
-  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join(
-    "",
-  );
-}
-
-/** A script sends `count` Reports as fast as it can; returns each outcome. */
-export async function flood(keep: string, count: number): Promise<string[]> {
-  const outcomes: string[] = [];
-  for (let n = 0; n < count; n += 1) {
-    const form: ReportForm = {
-      subject: "self",
-      craft: "shopping",
-      description: `Invented flood ${n}`,
-      place: `${n} Invented Lane`,
-      cell: chapterCell(),
-      when: "now",
-      contact: `Invented contact ${n}`,
-    };
-    const sent = await submitVisitorReport(form, SCOPE, {
-      keep,
-      now: Date.now,
-      id: randomId,
-      work: async ({ salt, eventId, bits }) => workStamp(salt, eventId, bits),
-    });
-    outcomes.push(sent.kind === "sent" ? "accepted" : sent.reason);
-  }
-  return outcomes;
 }

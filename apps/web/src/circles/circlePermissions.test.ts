@@ -30,6 +30,7 @@ const view: CircleView = {
   kind: "chapter",
   charter: { name: "Chapter of Larkmere" },
   members: [],
+  reports: [],
   grants: [
     grant(1, ALDA.publicKey, "steward"),
     grant(2, ALDA.publicKey, "gallant"),

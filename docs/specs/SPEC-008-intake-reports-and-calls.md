@@ -137,3 +137,7 @@ decisions sync later; concurrent decisions resolve by REQ-025.
   the steps the Keep served, after verifying each signature, and applies the Report
   machine to them. Members inside the Circle reduce with every grant checked.
 - To find a Report by its code the device pulls each scope `hello` lists except its own.
+- A member reports from the page of a Chapter they belong to. The Report is signed by
+  the persona that joined there, kept on the device and sent by the ordinary sync with
+  no stamp. The Circle view lists Reports by entity, state and creator; the page shows
+  the member their own.

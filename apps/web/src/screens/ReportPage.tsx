@@ -25,6 +25,7 @@ import {
 } from "../reports/useVisitorReport.ts";
 import { cellOfPlace } from "./profileInputs.tsx";
 import { ReportFields } from "./ReportFields.tsx";
+import { ReportNotices } from "./ReportNotices.tsx";
 
 const copy = REPORT_COPY;
 const NO_PROBLEMS: ReadonlySet<ProblemField> = new Set();
@@ -36,12 +37,10 @@ function chapterOf(coverage: CoverageState): ChapterListing | null {
     : null;
 }
 
-function emergencyText(coverage: CoverageState): string {
+/** The Chapter's emergency number, else the Keep's; empty when neither is known. */
+function emergencyNumber(coverage: CoverageState): string {
   const keeps = coverage.status === "found" ? coverage.coverage.emergency : "";
-  const number = chapterOf(coverage)?.emergency || keeps;
-  return number === ""
-    ? copy.emergency.generic
-    : copy.emergency.withNumber(number);
+  return chapterOf(coverage)?.emergency || keeps;
 }
 
 /** Where the Report will go, said before it is sent. */
@@ -104,24 +103,6 @@ function SentView({
   );
 }
 
-/** What every reporter must read before writing (REQ-079, REQ-040). */
-function Notices({ coverage }: { coverage: CoverageState }) {
-  return (
-    <>
-      <Banner
-        status="warning"
-        title={copy.emergency.title}
-        description={emergencyText(coverage)}
-      />
-      <Banner
-        status="info"
-        title={copy.sensitive.title}
-        description={copy.sensitive.description}
-      />
-    </>
-  );
-}
-
 /** The public form (REQ-075): no account, a connection to the Keep required. */
 export function ReportPage() {
   const [draft, setDraft] = useState(EMPTY_REPORT);
@@ -150,7 +131,7 @@ export function ReportPage() {
     <VStack gap={4}>
       <Heading level={2}>{copy.heading}</Heading>
       <Text>{copy.intro}</Text>
-      <Notices coverage={coverage} />
+      <ReportNotices emergency={emergencyNumber(coverage)} />
       <ReportFields
         draft={draft}
         problems={showProblems ? problemsOf(draft) : NO_PROBLEMS}

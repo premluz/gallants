@@ -12,6 +12,7 @@ import {
 import { ROOT } from "@gallants/protocol/testing";
 import { createCircleService } from "../../circles/circleService.ts";
 import type { RootSecretVault } from "../../platform/rootSecretVault.ts";
+import { createMemberReports } from "../../reports/memberReports.ts";
 import {
   type CircleSource,
   circleSummaries,
@@ -135,9 +136,15 @@ export function service() {
     store: async () => store.client,
     now: () => NOW,
   });
+  const reports = createMemberReports({
+    vault,
+    store: async () => store.client,
+    now: () => NOW,
+  });
   return {
     accounts,
     circles,
+    reports,
     events: store.events,
     syncs: store.syncs,
     opens: () => opens,
