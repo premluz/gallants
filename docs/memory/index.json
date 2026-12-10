@@ -170,7 +170,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "c8979b5e792609f764fb2482d85bb27df030dbc9edc3a0eee4c609e0981871f4",
+   "sha256": "531a954ded0dde800a176b3e3e7513cce863f6825b235247d3164bd8dc31988e",
    "defines": [
     "DOC-003",
     "TASK-001",
@@ -206,7 +206,10 @@
     "TASK-042",
     "TASK-043",
     "TASK-044",
-    "TASK-045"
+    "TASK-045",
+    "TASK-046",
+    "TASK-047",
+    "TASK-048"
    ]
   },
   {
@@ -829,7 +832,7 @@
    "id": "ADR-022",
    "title": "ADR-022: Qualification, Calls and passing a Report on",
    "type": "adr",
-   "status": "proposed",
+   "status": "accepted",
    "owner": "architect",
    "date": "2026-12-10",
    "updated": "",
@@ -863,10 +866,14 @@
     "TASK-016",
     "TASK-017",
     "TASK-018",
-    "Q-024"
+    "TASK-046",
+    "TASK-047",
+    "TASK-048",
+    "Q-024",
+    "FACT-050"
    ],
    "summary": "A Warden's assessment is a Wardens-only event; qualifying writes a Call beside the Report; duplicates are flagged on the device; a Report moves scope by a copy naming the reporter.",
-   "sha256": "706ceb60d1030ddc7d905173d61d4b460ea8128fdff5af2475c63de9c721c519",
+   "sha256": "2d78d06d16b0e81d6178516dd0d7838b65ce31637fd920053a0d98e5ae394628",
    "defines": [
     "ADR-022"
    ]
@@ -1140,7 +1147,7 @@
     "ADR-005"
    ],
    "summary": "Verified findings with source, retrieval date and confidence. Only facts with provenance belong here.",
-   "sha256": "524befa23adaab3c2c82d0272cfbb0bcaf02654699765a7c65bcdbcda9021786",
+   "sha256": "0fd379cd4e0a6e3d54240bdd3ddfd1ba62036c833aa3f3bad77dcd9e0b5fda89",
    "defines": [
     "DOC-010",
     "FACT-001",
@@ -1188,7 +1195,8 @@
     "FACT-046",
     "FACT-047",
     "FACT-048",
-    "FACT-049"
+    "FACT-049",
+    "FACT-050"
    ]
   },
   {
@@ -1458,7 +1466,7 @@
     "SPEC-005"
    ],
    "summary": "The signed event envelope, scopes and visibility, entity catalog, deterministic reducers, conflict rules and redaction.",
-   "sha256": "053c646ba96687085eee0135a35671acf42962e5e9369b8717a93bd6e257d0dd",
+   "sha256": "1ea1d4dc48a12c30efd3e820ae051e1245643fcca08fba942115aad5d4960a50",
    "defines": [
     "REQ-020",
     "REQ-021",
@@ -1655,10 +1663,12 @@
     "SPEC-009",
     "SPEC-013",
     "SPEC-014",
-    "DOC-007"
+    "DOC-007",
+    "ADR-021",
+    "ADR-022"
    ],
    "summary": "The front end for submitting someone who needs help, the Report log, and qualification of Reports into Calls for Aid by Wardens.",
-   "sha256": "45a7a558080a36899169c8c594cc47a117a2296752c518ce882d07b975e593bc",
+   "sha256": "558242b5c7088023bbe7e4fb1fca166fa4b7f3fdc303f9852451bb690f7fe5e6",
    "defines": [
     "REQ-075",
     "REQ-076",
@@ -1804,10 +1814,11 @@
     "SPEC-013",
     "SPEC-014",
     "DOC-007",
-    "ADR-020"
+    "ADR-020",
+    "ADR-022"
    ],
    "summary": "Circles: Chapters (local groups) and Fellowships (tribes), their Charter, membership, areas and autonomy.",
-   "sha256": "2fb1d4401d3ce5c28f04aa7c978fdeda8a86a697b4c41966d8c1f72c9148bb89",
+   "sha256": "8d24e9926cec430508a3ea3b5c4b31b948496a889c40691e86c4fcefb5ac822a",
    "defines": [
     "REQ-111",
     "REQ-112",

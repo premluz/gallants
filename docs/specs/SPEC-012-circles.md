@@ -6,7 +6,7 @@ owner: architect
 date: 2026-12-05
 summary: Circles: Chapters (local groups) and Fellowships (tribes), their Charter, membership, areas and autonomy.
 tags: [area/circles, area/roles, phase/r1, phase/r2]
-related: [SPEC-003, SPEC-006, SPEC-013, SPEC-014, DOC-007, ADR-020]
+related: [SPEC-003, SPEC-006, SPEC-013, SPEC-014, DOC-007, ADR-020, ADR-022]
 ---
 
 # SPEC-012: Circles
@@ -40,7 +40,8 @@ Typically one Chapter and any number of Fellowships, each with its own persona c
 ### REQ-114: Chapter areas
 A Chapter's area is a set of cells drawn on a map by its Steward. Areas may overlap; an
 overlapping Report is offered to each Chapter and the first to take it owns it. Phase r1.
-Must. Verified by TEST-014.
+Must. Verified by TEST-014. In r1 the Report goes to the first covering Chapter and a
+Warden passes it on; offering it to each is not built (ADR-022, decision 8).
 
 ### REQ-115: The Circle page
 Each Circle has a page with its Charter, Chronicle, Quests and Musters, roster (to

@@ -6,7 +6,7 @@ owner: architect
 date: 2026-12-05
 summary: The front end for submitting someone who needs help, the Report log, and qualification of Reports into Calls for Aid by Wardens.
 tags: [area/intake, area/privacy, area/moderation, phase/r1]
-related: [SPEC-004, SPEC-009, SPEC-013, SPEC-014, DOC-007]
+related: [SPEC-004, SPEC-009, SPEC-013, SPEC-014, DOC-007, ADR-021, ADR-022]
 ---
 
 # SPEC-008: Intake: Reports and Calls for Aid
@@ -22,6 +22,7 @@ Report:  submitted -> in_review -> qualified  (creates a Call)
                                \-> merged (duplicate of another Report)
                                \-> referred (to an emergency or public service)
                                \-> rejected (reason recorded)
+                               \-> transferred (passed to another Chapter, ADR-022)
          submitted, in_review, needs_info -> withdrawn (by the reporter, ADR-021)
 Call:    open -> dispatching -> assigned -> in_progress -> done -> closed
               \-> cancelled                          \-> failed -> open (re-dispatch)
@@ -30,7 +31,8 @@ Call:    open -> dispatching -> assigned -> in_progress -> done -> closed
 Every transition is a signed event by a Warden or Marshal, or by the reporter where the
 lifecycle says so, and appears in the Report's log. The payload, the scope a Report
 lives in, a Visitor's report key and status link, and the Keep's admission gates are
-decided in ADR-021.
+decided in ADR-021. A Warden's assessment, the Call a qualification opens, merging,
+duplicate flags and passing a Report to another Chapter are decided in ADR-022.
 
 ## Report form fields
 

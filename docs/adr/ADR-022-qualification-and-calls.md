@@ -1,21 +1,21 @@
 ---
 id: ADR-022
 type: adr
-status: proposed
+status: accepted
 owner: architect
 date: 2026-12-10
 summary: A Warden's assessment is a Wardens-only event; qualifying writes a Call beside the Report; duplicates are flagged on the device; a Report moves scope by a copy naming the reporter.
 tags: [area/intake, area/dispatch, area/privacy, area/data-model, phase/r1]
-related: [ADR-002, ADR-011, ADR-013, ADR-020, ADR-021, SPEC-003, SPEC-008, SPEC-009, SPEC-012, SPEC-013, REQ-025, REQ-039, REQ-040, REQ-077, REQ-078, REQ-080, REQ-081, REQ-082, REQ-114, TASK-016, TASK-017, TASK-018, Q-024]
+related: [ADR-002, ADR-011, ADR-013, ADR-020, ADR-021, SPEC-003, SPEC-008, SPEC-009, SPEC-012, SPEC-013, REQ-025, REQ-039, REQ-040, REQ-077, REQ-078, REQ-080, REQ-081, REQ-082, REQ-114, TASK-016, TASK-017, TASK-018, TASK-046, TASK-047, TASK-048, Q-024, FACT-050]
 ---
 
 # ADR-022: Qualification, Calls and passing a Report on
 
 ## Status
 
-Proposed on 2026-12-10 by the architect (Fable 5.2) for TASK-017. Not accepted: it
-binds nothing until the owner accepts it. Adds to ADR-021; supersedes nothing. It
-narrows REQ-114 for r1 (decision 8), which is the owner's to agree to.
+Proposed on 2026-12-10 by the architect (Fable 5.2) for TASK-017 and accepted by the
+owner the same day (FACT-050). Adds to ADR-021; supersedes nothing. It narrows REQ-114
+for r1 (decision 8).
 
 ## Context
 

@@ -241,8 +241,8 @@ automatically.
 - owner: unassigned
 - depends: TASK-016
 - implements: SPEC-008, REQ-077, REQ-078, REQ-082
-- note: Waits on ADR-022 (proposed, PROG-059): the protocol has no Call, no assessment
-  and no way to pass a Report between scopes. Not started.
+- note: ADR-022 accepted (FACT-050). Split to session size into TASK-046 to TASK-048;
+  this task closes when they have.
 - acceptance:
   - [ ] TEST-014 passes
 
@@ -445,3 +445,41 @@ automatically.
   that Chapter's page, and sees each Report's state there. Not built, and in no task
   yet: a member adding to or withdrawing a Report from the app, and a member's Report
   to another Chapter or to the Order (a stamp worked at sync, ADR-021 decision 11).
+
+### TASK-046: Qualification and Calls in the protocol
+- status: in_progress
+- phase: r1
+- owner: agent (Fable 5.2)
+- depends: TASK-043
+- implements: ADR-022 decisions 1 to 7 and 9, part of TASK-017
+- acceptance:
+  - [ ] `report.assessed` is accepted from a Warden in review, leaves the state, and the assessed Report is the form with assessments laid over it in protocol order
+  - [ ] `call.opened` stands only when the Report's accepted qualification names it and the same Warden signed both; never in the `order` scope
+  - [ ] `report.merged` is accepted only into another Report that still stands
+  - [ ] `report.transferred` ends the original; a key named as `reporter` may add information and withdraw, and is a participant
+  - [ ] The duplicate function flags by contact, by cell and craft, and by shared words, inside 72 hours only
+  - [ ] Property tests show Report and Call state independent of event order; a reporter is never shown an assessment or a Call; vectors regenerated
+
+### TASK-047: The Keep takes transfers and serves reporters
+- status: todo
+- phase: r1
+- owner: agent (Fable 5.2)
+- depends: TASK-046, TASK-044
+- implements: ADR-022 decisions 7 and 8, part of TASK-017
+- acceptance:
+  - [ ] A transferred Report's copy is admitted without a stamp when the original stands transferred to that scope by the same author; any other copy naming an origin pays as a Report from a non-member
+  - [ ] `hello` lists a scope to a key named as a reporter there, and that key is served the copy's `participants` steps and nothing else
+  - [ ] Matrix cells for `qualify_reports` pass in `apps/keep/src/matrix.test.ts` (FACT-047)
+  - [ ] The scenarios pass on SQLite and PostgreSQL
+
+### TASK-048: The intake console on the web
+- status: todo
+- phase: r1
+- owner: agent (Fable 5.2)
+- depends: TASK-046, TASK-047, TASK-045
+- implements: ADR-022 decisions 1, 2, 5, 6, 8, 10 and 11, REQ-077, REQ-078, REQ-082, part of TASK-017
+- acceptance:
+  - [ ] TEST-014 passes in the evidence run: a Report routed to the covering Chapter, a duplicate flagged and merged, a correction and an assessment, qualification, and a Call whose log names the Report and the Warden
+  - [ ] A Warden works a Report offline and the steps arrive on sync
+  - [ ] The status link follows a transferred Report into its new Chapter
+  - [ ] No WCAG 2.2 AA violations on the console in the four appearances; client matrix cells for `qualify_reports` pass

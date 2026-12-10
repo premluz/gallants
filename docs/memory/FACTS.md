@@ -590,3 +590,13 @@ source only). Re-verify any fact older than 90 days before relying on it for a d
   510,000; Chromium 165,000 to 185,000. A stamp of 16 bits needs about 65,000 hashes on
   average, so about 0.4 s in Chromium here; 18 bits about 1.5 s. No phone was measured.
   The Keep's default is 16 bits (`DEFAULT_INTAKE`), set with KEEP_INTAKE_BITS.
+
+### FACT-050: The owner accepts ADR-022, qualification and Calls, 2026-12-10
+- status: current
+- source: Prez, "accepted, go ahead with larger chunks of tasks", in the agent session of
+  2026-12-10, after a summary of its four main decisions and three points to weigh
+  (REQ-114 narrowed for r1, the Order queue's Warden, unmeasured duplicate thresholds)
+- retrieved: 2026-12-10
+- confidence: high
+- note: TASK-017 is split into TASK-046 to TASK-048. Who holds the Warden grant in the
+  `order` scope was not named.
