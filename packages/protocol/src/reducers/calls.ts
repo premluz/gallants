@@ -46,6 +46,32 @@ function qualifications(
   return byCall;
 }
 
+/**
+ * The qualifications a reader takes for Reports it was not served (ADR-024, decision
+ * 3): a Marshal holds no `report.submitted`, so the first qualification of each such
+ * Report in protocol order by a holder of the right stands in for the machine's.
+ */
+export function servedQualifications(
+  ordered: readonly SignedEvent[],
+  authority: Pick<Authority, "allows">,
+): SignedEvent[] {
+  const held = new Set(
+    ordered
+      .filter((event) => event.header.type === EVENT.reportSubmitted)
+      .map((event) => event.header.entity),
+  );
+  const first = new Map<string, SignedEvent>();
+  for (const event of ordered) {
+    const { type, entity } = event.header;
+    if (type !== EVENT.reportQualified || held.has(entity)) continue;
+    if (first.has(entity) || !authority.allows(event, "qualify_reports")) {
+      continue;
+    }
+    first.set(entity, event);
+  }
+  return [...first.values()];
+}
+
 /** The text entries of a payload map; anything else in it is ignored. */
 export function textsOf(value: unknown): { [field: string]: string } {
   const fields: { [field: string]: string } = {};

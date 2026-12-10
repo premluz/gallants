@@ -17,6 +17,8 @@ import { REPORT_STEP_VISIBILITY } from "../reports/reportEvents.ts";
 
 /** Corrections, marks and notes are for Wardens only (ADR-022, decision 1). */
 const ASSESSMENT_VISIBILITY = "role:warden";
+/** Marshals read the qualification too, to know which Call stands (ADR-024). */
+const QUALIFIED_VISIBILITY = `${REPORT_STEP_VISIBILITY}+role:marshal`;
 /** A Call is read by those who qualify and those who dispatch (decision 2). */
 const CALL_VISIBILITY = "role:warden+role:marshal";
 
@@ -92,7 +94,13 @@ export function createIntakeService(deps: CircleDeps): IntakeService {
     async qualify(scope, report) {
       const fields = await callFieldsFor(deps, scope, report);
       const call = randomId();
-      await step(scope, report, EVENT.reportQualified, { call });
+      await step(
+        scope,
+        report,
+        EVENT.reportQualified,
+        { call },
+        QUALIFIED_VISIBILITY,
+      );
       const opened = { report, fields };
       await step(scope, call, EVENT.callOpened, opened, CALL_VISIBILITY);
       return call;

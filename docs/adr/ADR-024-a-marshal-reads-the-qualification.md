@@ -1,20 +1,20 @@
 ---
 id: ADR-024
 type: adr
-status: proposed
+status: accepted
 owner: architect
 date: 2026-12-10
 summary: Marshals read report.qualified; a reader without the Report takes its first authorized qualification in protocol order; the Keep refuses a Call whose qualification does not stand.
 tags: [area/dispatch, area/intake, area/privacy, area/data-model, phase/r1]
-related: [ADR-011, ADR-020, ADR-022, ADR-023, SPEC-003, SPEC-008, SPEC-009, REQ-025, REQ-080, TASK-046, TASK-047, TASK-051, TASK-054, Q-029]
+related: [ADR-011, ADR-020, ADR-022, ADR-023, SPEC-003, SPEC-008, SPEC-009, REQ-025, REQ-080, TASK-046, TASK-047, TASK-051, TASK-054, Q-029, FACT-052]
 ---
 
 # ADR-024: A Marshal reads the qualification
 
 ## Status
 
-Proposed on 2026-12-10 by the architect (Fable 5.2) to answer Q-029. Not accepted: it
-binds nothing until the owner accepts it. It amends ADR-022, decisions 2 and 3, and
+Proposed on 2026-12-10 by the architect (Fable 5.2) to answer Q-029 and accepted by
+the owner the same day (FACT-052). It amends ADR-022, decisions 2 and 3, and
 supersedes nothing else in it.
 
 ## Context

@@ -36,7 +36,7 @@ Fresh clone: `git config core.hooksPath .githooks`, `pnpm install`; `pnpm run ch
 ## Can start without the owner
 
 TASK-016 as ADR-021 (accepted, FACT-048): TASK-043 done (PROG-054); TASK-044 built, open only for a phone's stamp time (PROG-055, FACT-049); TASK-045 built, every criterion met, open until TASK-044 closes (PROG-056 to PROG-058; its note lists member Report work that no task holds yet); TASK-017 as ADR-022 (accepted, FACT-050): TASK-046 done (PROG-060); TASK-047 and TASK-048 built, every criterion met, open behind TASK-044 (PROG-061, PROG-062; TASK-048's note lists console work that no task holds yet); next TASK-018 as ADR-023 (accepted, FACT-051; it answers Q-026 and Q-028), split into TASK-049 to TASK-055: TASK-049 (protocol) and TASK-050 (matching) done (PROG-064, PROG-065), TASK-051 (the Keep) next; then TASK-019 to TASK-021, each with its matrix cells (FACT-047). Owner calls in PROG-050.
-Owner: accept ADR-024 (proposed, PROG-066), the answer to Q-029: without it a Marshal who is no Warden holds no standing Call; TASK-051 and TASK-054 build on it. Q-027: a join by Circle code can sort before the Charter and miss an open join mode.
+ADR-024 accepted (FACT-052; a Marshal reads the qualification); its protocol rule and the Keep's refusal are built in TASK-051. Q-027: a join by Circle code can sort before the Charter and miss an open join mode.
 TASK-032's second device waits on Q-021; `qr` is approved.
 
 ## Watch out
@@ -56,5 +56,5 @@ TASK-032's second device waits on Q-021; `qr` is approved.
 
 ## Open questions touching the next tasks
 
-Open: Q-029 (Calls on a Marshal's device), Q-027 (joins by Circle code), Q-024 (Visitors and the Order scope), Q-021 (ADR-019's check number), Q-019 (when "available now" lapses; hours of the day parts), Q-016 (TEST-004 against page script), Q-018 (the Order key is a development constant),
+Open: Q-027 (joins by Circle code), Q-024 (Visitors and the Order scope), Q-021 (ADR-019's check number), Q-019 (when "available now" lapses; hours of the day parts), Q-016 (TEST-004 against page script), Q-018 (the Order key is a development constant),
 Q-015 (how devices notice a restored Keep). Q-012: verify once on arrival. Q-008: the host.

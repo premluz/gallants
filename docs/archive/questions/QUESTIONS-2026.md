@@ -176,3 +176,18 @@ Moved here by `tools/gmem.py archive`. IDs stay valid. Do not edit.
 - default: The second-device part of TASK-032 waits. The recovery phrase stays the way
   to add a device, and the bundle (ADR-018) is built first once accepted.
 
+### Q-025: How do Reports work in the protocol, before TASK-016 is built?
+- status: answered
+- answered: 2026-12-09
+- resolution: ADR-021
+- asked: 2026-12-09
+- context: `report.submitted` carries only a summary, while SPEC-008's form needs who,
+  what (craft), where (ADR-013 cells, routing in REQ-077), when, contact details and notes,
+  some of them sensitive (REQ-040, REQ-080). The public form (REQ-075, REQ-076) needs: who
+  signs a Visitor's Report, which proof-of-work and rate limits the Keep applies, how a
+  Steward's members-only switch is recorded, where the emergency number comes from
+  (REQ-079), and where a Visitor's Report lands until routing exists (TASK-017). Q-023
+  (follow-up) overlaps. Protocol and architecture work: an ADR for the architect, then
+  the owner, as ADR-020 was for Circles.
+- default: TASK-016 waits; no Report schema changes before the ADR is accepted.
+

@@ -98,7 +98,9 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
   need a Steward's admission when the join sorts first.
 
 ### Q-029: How does a Call stand on the device of a Marshal who is no Warden?
-- status: open
+- status: answered
+- answered: 2026-12-10
+- resolution: ADR-024
 - asked: 2026-12-10
 - context: A Call stands only while the Report's accepted qualification names it
   (ADR-022, decision 3), and `report.qualified` is read by Wardens and the Report's
@@ -111,7 +113,6 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
   protocol order, with the Keep refusing a `call.opened` whose qualification does
   not stand on arrival; or have a reader without the Report trust the Calls it is
   served. Either changes ADR-022, so it needs an ADR and the owner.
-- proposed: ADR-024 (proposed 2026-12-10, not accepted).
 - default: none taken. The protocol is unchanged; TASK-054's console cannot be
   demonstrated for a Marshal who is no Warden until this is decided.
 
@@ -145,21 +146,6 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
   on unlinkability (REQ-035, REQ-070, TEST-006) and on what a Keep learns. No profile
   field holds a language yet. For the architect, then the owner.
 - default: TASK-014's roster search waits; no profile placement changes before a decision.
-
-### Q-025: How do Reports work in the protocol, before TASK-016 is built?
-- status: answered
-- answered: 2026-12-09
-- resolution: ADR-021
-- asked: 2026-12-09
-- context: `report.submitted` carries only a summary, while SPEC-008's form needs who,
-  what (craft), where (ADR-013 cells, routing in REQ-077), when, contact details and notes,
-  some of them sensitive (REQ-040, REQ-080). The public form (REQ-075, REQ-076) needs: who
-  signs a Visitor's Report, which proof-of-work and rate limits the Keep applies, how a
-  Steward's members-only switch is recorded, where the emergency number comes from
-  (REQ-079), and where a Visitor's Report lands until routing exists (TASK-017). Q-023
-  (follow-up) overlaps. Protocol and architecture work: an ADR for the architect, then
-  the owner, as ADR-020 was for Circles.
-- default: TASK-016 waits; no Report schema changes before the ADR is accepted.
 
 ### Q-024: May a Visitor read the Order scope?
 - status: open

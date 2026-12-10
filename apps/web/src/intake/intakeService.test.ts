@@ -85,7 +85,10 @@ test("a Warden reviews, assesses and qualifies; a Call opens with the assessed n
   const visibilityOf = (type: string) =>
     mine.find((e) => e.header.type === type)?.header.visibility;
   expect(visibilityOf(EVENT.reportReviewStarted)).toBe(REPORT_STEP_VISIBILITY);
-  expect(visibilityOf(EVENT.reportQualified)).toBe(REPORT_STEP_VISIBILITY);
+  // Marshals read the qualification, to know which Call stands (ADR-024).
+  expect(visibilityOf(EVENT.reportQualified)).toBe(
+    `${REPORT_STEP_VISIBILITY}+role:marshal`,
+  );
   expect(visibilityOf(EVENT.reportAssessed)).toBe("role:warden");
   expect(visibilityOf(EVENT.callOpened)).toBe("role:warden+role:marshal");
   // The log names the acting Warden at every step (REQ-078).

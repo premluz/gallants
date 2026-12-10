@@ -59,7 +59,7 @@
     "DOC-003"
    ],
    "summary": "The next concrete action for whoever picks up the work, and what the last session left unfinished.",
-   "sha256": "59120813e3619bf2bcd11de91d6e9222bddba2b72c4351a4f8d5fc1c7e9a6054",
+   "sha256": "245e70b35132c28bf6a6a76c23e0b40d71f1010e078f96d02f03242cbfa89d7a",
    "defines": [
     "DOC-005"
    ]
@@ -122,7 +122,7 @@
     "SPEC-001"
    ],
    "summary": "Where Gallants is right now: phase, what exists, what is decided, what was accepted before the gate, risks and where to look next.",
-   "sha256": "955523d26ec69d70e02c0cbaced89a15150590dc105fb727470a56006c76f21d",
+   "sha256": "0ffbc5e8fa6c59823ed4f6f665fdc715c7fa3f2fcdb9d3948d08d01c913a2efd",
    "defines": [
     "DOC-002"
    ]
@@ -170,7 +170,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "3f1bdae86da0b6deb20a85d9bfa599c4541de84974ea2c4fb237f1403975701c",
+   "sha256": "c74d8243a024d6dfa20ced4aa7ac01edf834e3dfc0382d6c7d5b1a893c71864d",
    "defines": [
     "DOC-003",
     "TASK-001",
@@ -854,6 +854,7 @@
     "ADR-013",
     "ADR-020",
     "ADR-021",
+    "ADR-024",
     "SPEC-003",
     "SPEC-008",
     "SPEC-009",
@@ -878,7 +879,7 @@
     "FACT-050"
    ],
    "summary": "A Warden's assessment is a Wardens-only event; qualifying writes a Call beside the Report; duplicates are flagged on the device; a Report moves scope by a copy naming the reporter.",
-   "sha256": "2d78d06d16b0e81d6178516dd0d7838b65ce31637fd920053a0d98e5ae394628",
+   "sha256": "5e70dc7b783993e8c84106241675d502fab5ce6e61a5a953b14d4705df061e08",
    "defines": [
     "ADR-022"
    ]
@@ -964,7 +965,7 @@
    "id": "ADR-024",
    "title": "ADR-024: A Marshal reads the qualification",
    "type": "adr",
-   "status": "proposed",
+   "status": "accepted",
    "owner": "architect",
    "date": "2026-12-10",
    "updated": "",
@@ -989,10 +990,11 @@
     "TASK-047",
     "TASK-051",
     "TASK-054",
-    "Q-029"
+    "Q-029",
+    "FACT-052"
    ],
    "summary": "Marshals read report.qualified; a reader without the Report takes its first authorized qualification in protocol order; the Keep refuses a Call whose qualification does not stand.",
-   "sha256": "e21ead95053cf3170e42da1c5c9ff4ce81eb338ef740ca1ec7142d4e705f9547",
+   "sha256": "6f282e8377c4ebf343f4e00d9f9e95eb129f12ffc0a2c998500858d6f57d9d71",
    "defines": [
     "ADR-024"
    ]
@@ -1122,7 +1124,7 @@
    ],
    "related": [],
    "summary": "Archived questions for 2026. Not loaded by default; search with --include-archive.",
-   "sha256": "87a2fc06e11ef175cf47fc7cf362bf4a7aad19cfe6cf5ca8ec22176ec744c582",
+   "sha256": "304d9d694186ce81c729cfd880493ce4c30a8657d721e18abcc7889e63a32c50",
    "defines": [
     "Q-001",
     "Q-002",
@@ -1139,7 +1141,8 @@
     "Q-013",
     "Q-014",
     "Q-017",
-    "Q-020"
+    "Q-020",
+    "Q-025"
    ]
   },
   {
@@ -1277,7 +1280,7 @@
     "ADR-005"
    ],
    "summary": "Verified findings with source, retrieval date and confidence. Only facts with provenance belong here.",
-   "sha256": "3df7a34ad7d62314a68acc27354e919b1f4bbd63327141a0bcece23757521e81",
+   "sha256": "d9aa51e792b615c5976ddc8c7334321c08009378272e726f7dc37a5ccdf082b4",
    "defines": [
     "DOC-010",
     "FACT-001",
@@ -1327,7 +1330,8 @@
     "FACT-048",
     "FACT-049",
     "FACT-050",
-    "FACT-051"
+    "FACT-051",
+    "FACT-052"
    ]
   },
   {
@@ -1373,7 +1377,7 @@
     "DOC-002"
    ],
    "summary": "Open questions for the owner, each with the default agents take until it is answered.",
-   "sha256": "1d85cb889f032cee47e387a24d2349a862cc6f8448323a3edea5a15ac1a589a5",
+   "sha256": "d8d734d73ab7e3f500969a05693ef7d0b6bc3b6ee3f5d302c968192625fa9d99",
    "defines": [
     "DOC-011",
     "Q-015",
@@ -1384,7 +1388,6 @@
     "Q-022",
     "Q-023",
     "Q-024",
-    "Q-025",
     "Q-026",
     "Q-027",
     "Q-028",

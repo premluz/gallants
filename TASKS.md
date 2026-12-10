@@ -500,12 +500,13 @@ automatically.
 - evidence: PROG-065
 
 ### TASK-051: The Keep enforces dispatch
-- status: todo
+- status: in_progress
 - phase: r1
 - owner: agent (Fable 5.2)
 - depends: TASK-049
-- implements: ADR-023 decisions 1, 3, 8 to 14, part of TASK-018
+- implements: ADR-023 decisions 1, 3, 8 to 14, ADR-024, part of TASK-018
 - acceptance:
+  - [ ] ADR-024: a Marshal's device holds the one Call the Wardens hold, after one qualification and after two rival ones; the Keep refuses a `call.opened` whose qualification does not stand
   - [ ] The Keep refuses a card from a non-member, a Summons naming a persona who may not be summoned, a confirmation or Deed from a non-Marshal, and a Summons to a closed Call
   - [ ] TEST-020 cells for `be_summoned` and `dispatch_calls` pass in `apps/keep/src/matrix.test.ts` (FACT-047)
   - [ ] A Gallant is served their own Summons and no Call; a member who is no Marshal is served no availability

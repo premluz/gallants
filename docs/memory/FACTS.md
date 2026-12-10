@@ -611,3 +611,13 @@ source only). Re-verify any fact older than 90 days before relying on it for a d
 - confidence: high
 - note: Accepted without changes, so confirmation is automatic (decision 10). TASK-018
   is split into TASK-049 to TASK-055. Q-026 and Q-028 are answered by it.
+
+### FACT-052: The owner accepts ADR-024, a Marshal reads the qualification, 2026-12-10
+- status: current
+- source: Prez, "accepted, push and go ahead", in the agent session of 2026-12-10, after
+  a summary of the fault (Q-029), the three parts of the fix and the one case that
+  remains
+- retrieved: 2026-12-10
+- confidence: high
+- note: Accepted without changes. It amends ADR-022, decisions 2 and 3. Q-029 is
+  answered by it.

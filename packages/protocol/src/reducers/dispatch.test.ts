@@ -4,6 +4,7 @@ import { expect, test } from "vitest";
 import type { SignedEvent } from "../envelope.ts";
 import { reduceEvents } from "../reduce.ts";
 import { EVENT } from "../schemas.ts";
+import { grantRole } from "../testing/circleEvents.ts";
 import {
   dispatchFounding,
   marshalGrant,
@@ -16,6 +17,7 @@ import {
   BRAN,
   briefFields,
   CATO,
+  callFields,
   DARA,
   EDDA,
   entityId,
@@ -148,4 +150,51 @@ test("TEST-026 (protocol): three accept a Call needing one; one confirmation sta
   expect(after.summonses[ONE]?.status).toBe("declined");
   expect(after.summonses[THREE]?.status).toBe("confirmed");
   expect(after.calls[CALL]?.taken).toBe(1);
+});
+
+test("ADR-024: a Marshal's device, served no Report, holds the Call the Wardens hold", () => {
+  const rival = entityId("d-rival-call");
+  const report = entityId(`report-of-${CALL}`);
+  const aldaWarden = grantRole(ROOT, ALDA, "warden", 1);
+  const rivalSteps = [
+    makeEvent({
+      type: EVENT.reportQualified,
+      by: ALDA,
+      entity: report,
+      lamport: 4,
+      auth: aldaWarden,
+      fields: { call: rival },
+    }),
+    makeEvent({
+      type: EVENT.callOpened,
+      by: ALDA,
+      entity: rival,
+      lamport: 5,
+      auth: aldaWarden,
+      fields: { report, fields: callFields("Invented need") },
+    }),
+  ];
+  const all = [...call, ...rivalSteps];
+  const wardens = reduce(aldaWarden, ...all);
+  // What a Marshal is served: the qualifications and the Calls, no other Report step.
+  const forMarshal = all.filter(
+    ({ header }) =>
+      header.type === EVENT.reportQualified || header.type === EVENT.callOpened,
+  );
+  const marshal = reduce(aldaWarden, ...forMarshal, summon(ONE, CALL, DARA));
+  expect(Object.keys(wardens.calls)).toHaveLength(1);
+  expect(Object.keys(marshal.calls)).toEqual(Object.keys(wardens.calls));
+  expect(marshal.reports).toEqual({});
+  const standing = Object.keys(marshal.calls)[0];
+  expect(marshal.summonses[ONE]?.status).toBe(
+    standing === CALL ? "sent" : undefined,
+  );
+  const forged = makeEvent({
+    type: EVENT.reportQualified,
+    by: DARA,
+    entity: entityId("d-forged-report"),
+    lamport: 4,
+    fields: { call: entityId("d-forged-call") },
+  });
+  expect(reduce(forged).skipped[forged.id]).toBeDefined();
 });

@@ -10,7 +10,11 @@ import type { SignedEvent } from "./envelope.ts";
 import { orderedUnique } from "./order.ts";
 import { honorRedactions } from "./redaction.ts";
 import { type Authority, buildAuthority } from "./reducers/authority.ts";
-import { type CallState, reduceCalls } from "./reducers/calls.ts";
+import {
+  type CallState,
+  reduceCalls,
+  servedQualifications,
+} from "./reducers/calls.ts";
 import {
   type CardState,
   reduceCards,
@@ -118,7 +122,11 @@ export function reduceEvents(
     (event) => event.header.type === EVENT.reportQualified,
   );
   const circle = reduceCircleLog(ordered, authority, skip);
-  const opened = reduceCalls(ordered, authority, qualified, skip);
+  const served = servedQualifications(ordered, authority);
+  // Taken as accepted, so the machine's "superseded" for want of the Report is lifted.
+  for (const event of served) delete skipped[event.id];
+  const accepted = [...qualified, ...served];
+  const opened = reduceCalls(ordered, authority, accepted, skip);
   const dispatch = dispatchOf(ordered, opened, circle, authority, skip);
   return {
     profiles: reduceProfiles(ordered, skip),
