@@ -104,8 +104,9 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
   `order` scope, "which a Seneschal grants". The permission table gives granting
   (`manage_members`) to Stewards and the founding key, not to Seneschals, and REQ-119
   names only Steward at founding and Seneschal as a Seneschal's grants. So the Keep
-  refuses a Seneschal's Herald grant in the Order. Either the ADR's wording or the
-  table is wrong. For the architect, then the owner.
+  refuses a Seneschal's Herald grant in the Order. The owner accepted ADR-025 with this
+  point named (FACT-054), so the gap is in the implementation: the authority check and
+  REQ-119 were never widened. For the owner: confirm, so that a task can widen them.
 - default: the Order's founding key grants them; TEST-017's evidence does so.
 
 ### Q-032: Are the Chronicle's encodings the ones intended?

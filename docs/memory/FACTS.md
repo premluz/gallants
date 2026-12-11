@@ -641,3 +641,12 @@ source only). Re-verify any fact older than 90 days before relying on it for a d
 - confidence: high
 - note: Accepted without changes. Q-024 is answered by it. TASK-019 is split into
   TASK-056 to TASK-058.
+
+### FACT-055: The owner asks Opus 5.5 to write the Quests and Musters ADR, 2026-12-11
+- status: current
+- source: Prez, choosing "ADR for TASK-020 (Recommended)" in the agent session of
+  2026-12-11, offered as "Write ADR-026, Quests and Musters (proposed), for your
+  acceptance, as with ADR-025"
+- retrieved: 2026-12-11
+- confidence: high
+- note: An exception for ADR-026 only, like FACT-053; FACT-008 otherwise stands.

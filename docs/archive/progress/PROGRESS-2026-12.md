@@ -1379,3 +1379,29 @@ Not done: found while building, a Marshal who is not also a Warden is not served
 `report.qualified`, so on that device a Call is skipped as `unqualified` and no
 Summons to it stands (Q-029). The Keep does not yet enforce the new rules (TASK-051).
 
+## PROG-065 (2026-12-10) TASK-050: matching in the protocol
+
+Tasks: TASK-050, TASK-018. Agent: Fable 5.2.
+
+`packages/protocol`: `matchGallants` (`dispatch/matching.ts`) returns every standing
+member as a candidate with a score and its parts, or as excluded with the reasons;
+`dispatch/matchScore.ts` holds the shipped weights and reads each persona's Summons
+history once. How profile fields and availability are read moved from `apps/web` into
+the protocol (`profile/fields.ts`, `profile/availability.ts`), so matching and the
+profile screens read them alike; the web files re-export them. New profile fields
+`languages` and `radius` (5, 10 or 25 km).
+
+Verified: `pnpm run check` exits 0 (120 files, 720 tests passed, 64 todo).
+`dispatch/matching.test.ts`: crafts and, for a
+sensitive Call, confirmed crafts, Gallant status and the named visor; reach by radius
+between cell centres or by neighbouring cell; away and availability; ranking by level,
+language, load and reliability with the parts shown; relaxing reach and availability.
+`dispatch/matchingSpeed.test.ts`: 2,000 invented members, a Call needing two crafts,
+slowest of five runs 20.1 ms in Node.js on this machine against a budget of one
+second. No browser or phone was measured; that is TASK-054's.
+
+Not done: availability follows Q-019's default (the switch does not lapse, the parts
+of a day have no hours), so a Call for now asks only for the switch or any part of
+today, on the Marshal's calendar. The `MAX_TRAVEL_RADIUS_KM` of EXP-006's SQL matcher
+in `packages/store` and this function's radius list are two statements of one bound.
+

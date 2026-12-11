@@ -14,32 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-065 (2026-12-10) TASK-050: matching in the protocol
-
-Tasks: TASK-050, TASK-018. Agent: Fable 5.2.
-
-`packages/protocol`: `matchGallants` (`dispatch/matching.ts`) returns every standing
-member as a candidate with a score and its parts, or as excluded with the reasons;
-`dispatch/matchScore.ts` holds the shipped weights and reads each persona's Summons
-history once. How profile fields and availability are read moved from `apps/web` into
-the protocol (`profile/fields.ts`, `profile/availability.ts`), so matching and the
-profile screens read them alike; the web files re-export them. New profile fields
-`languages` and `radius` (5, 10 or 25 km).
-
-Verified: `pnpm run check` exits 0 (120 files, 720 tests passed, 64 todo).
-`dispatch/matching.test.ts`: crafts and, for a
-sensitive Call, confirmed crafts, Gallant status and the named visor; reach by radius
-between cell centres or by neighbouring cell; away and availability; ranking by level,
-language, load and reliability with the parts shown; relaxing reach and availability.
-`dispatch/matchingSpeed.test.ts`: 2,000 invented members, a Call needing two crafts,
-slowest of five runs 20.1 ms in Node.js on this machine against a budget of one
-second. No browser or phone was measured; that is TASK-054's.
-
-Not done: availability follows Q-019's default (the switch does not lapse, the parts
-of a day have no hours), so a Call for now asks only for the switch or any part of
-today, on the Marshal's calendar. The `MAX_TRAVEL_RADIUS_KM` of EXP-006's SQL matcher
-in `packages/store` and this function's radius list are two statements of one bound.
-
 ## PROG-066 (2026-12-10) ADR-024 proposed: a Marshal reads the qualification
 
 Tasks: TASK-051, TASK-054. Agent: Fable 5.2.
@@ -425,3 +399,29 @@ since its 10 s setup hook times out beside other files), the store's OPFS sync-p
 browser tests, the store and recovery-bundle tests, and the assist test the first run
 broke. TEST-015's browser speed test was not rerun: it only measures time and touches
 no changed code.
+
+## PROG-080 (2026-12-11) ADR-026 proposed: Quests and Musters
+
+Tasks: TASK-020. Agent: Opus 5.5, at the owner's instruction (FACT-055).
+
+ADR-026 proposes how SPEC-011 becomes events:
+- Quests and Musters live in their Circle's scope; Gallants propose and a Steward
+  publishes, unless the Charter's `quests_direct` reads yes.
+- Proposals are visible to the Circle, since an audience cannot change later.
+- Order-wide listing extends ADR-025's `members` audience to these events in a Circle's
+  scope. The Keep serves them beyond the Circle only once a Steward published with
+  `order: true`, the way lent rosters are served.
+- Places and the waiting list follow protocol order, which settles TEST-026's last
+  place.
+- A Muster's exact place may go to a new `attendees` audience, for TEST-027.
+- Search ranks by cell band, start and id with one function shared by the device and
+  the Keep's `GET /quests`, with no PostGIS for Quests in r1. This amends REQ-104's
+  wording.
+- The map waits for a tile-source decision.
+
+It names three points for the owner. While writing it I found that FACT-054 already
+accepts Seneschals granting Herald and Steward in the Order, so Q-033 now asks only for
+confirmation before a task widens the authority check.
+
+Verified: `python3 tools/gmem.py closeout` passes with the new ADR, fact and question.
+No code changed.

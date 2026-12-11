@@ -279,6 +279,7 @@ automatically.
 - owner: unassigned
 - depends: TASK-015
 - implements: SPEC-011
+- note: ADR-026 proposed (FACT-055, PROG-080); feature work waits for its acceptance.
 - acceptance:
   - [ ] TEST-018 passes
   - [ ] TEST-020 cells for join_quests, propose_quest pass in `apps/keep/src/matrix.test.ts` and the client (FACT-047)

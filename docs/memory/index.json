@@ -59,7 +59,7 @@
     "DOC-003"
    ],
    "summary": "The next concrete action for whoever picks up the work, and what the last session left unfinished.",
-   "sha256": "24af0e8e9752d29f3d00b9911ef2b534fb78b984e92e9496f18a94bf67f0e3e3",
+   "sha256": "721a9d8f4280174633fecff8276c3fc7682e105c0b50fb022ced90e180cf582f",
    "defines": [
     "DOC-005"
    ]
@@ -81,10 +81,9 @@
     "DOC-008"
    ],
    "summary": "Append-only log of what was done and what was verified. Newest last. Older entries are archived automatically.",
-   "sha256": "980f2a8ec9aec6ca81f36d4456e44aab8a38c7163afc816091111847f7bfa636",
+   "sha256": "677d03e94aae80be82f2b43596e35d1d6ee8a074b1745e46c26edd7e2b72a7ab",
    "defines": [
     "DOC-004",
-    "PROG-065",
     "PROG-066",
     "PROG-067",
     "PROG-068",
@@ -98,7 +97,8 @@
     "PROG-076",
     "PROG-077",
     "PROG-078",
-    "PROG-079"
+    "PROG-079",
+    "PROG-080"
    ]
   },
   {
@@ -122,7 +122,7 @@
     "SPEC-001"
    ],
    "summary": "Where Gallants is right now: phase, what exists, what is decided, what was accepted before the gate, risks and where to look next.",
-   "sha256": "a6e3c103a320ccb3b91b1ea487ed768b35620e884b01e89386f57b90479c232d",
+   "sha256": "f3de6cf72f7091549b211759e5ead977cb8c514a818c7fc5172f89b596821646",
    "defines": [
     "DOC-002"
    ]
@@ -170,7 +170,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "0646a494b51bc3fab706b1f7ca513fabaf7684dc97941f0dcff067b51a3ba1c3",
+   "sha256": "2c07b6e5ae1a00ff12a74ec1d0716a1a13d4815c38f6ec10f53d57533baebc07",
    "defines": [
     "DOC-003",
     "TASK-001",
@@ -1045,6 +1045,54 @@
    ]
   },
   {
+   "path": "docs/adr/ADR-026-quests-and-musters.md",
+   "id": "ADR-026",
+   "title": "ADR-026: Quests and Musters",
+   "type": "adr",
+   "status": "proposed",
+   "owner": "architect",
+   "date": "2026-12-11",
+   "updated": "",
+   "tags": [
+    "area/quests",
+    "area/search",
+    "area/data-model",
+    "area/privacy",
+    "phase/r1"
+   ],
+   "related": [
+    "ADR-009",
+    "ADR-011",
+    "ADR-013",
+    "ADR-020",
+    "ADR-023",
+    "ADR-025",
+    "SPEC-003",
+    "SPEC-011",
+    "SPEC-013",
+    "SPEC-016",
+    "REQ-025",
+    "REQ-103",
+    "REQ-104",
+    "REQ-105",
+    "REQ-106",
+    "REQ-107",
+    "REQ-108",
+    "REQ-109",
+    "TASK-020",
+    "TEST-018",
+    "TEST-020",
+    "TEST-026",
+    "TEST-027",
+    "FACT-055"
+   ],
+   "summary": "Quests and Musters as Circle events; Steward publication; Order-wide listing by organizer and Steward; capacity in protocol order; exact place for those going; search by cell.",
+   "sha256": "95476f8e7cfd2bab5dcfde09f51ff0a35116a2f177659ec52bed8bc4544bb13a",
+   "defines": [
+    "ADR-026"
+   ]
+  },
+  {
    "path": "docs/archive/README.md",
    "id": "DOC-014",
    "title": "Archive",
@@ -1100,7 +1148,7 @@
    ],
    "related": [],
    "summary": "Archived progress for 2026-12. Not loaded by default; search with --include-archive.",
-   "sha256": "a5218e08c1d4082e1cd98dac3c927aa3f9ae370fa7139f2069fcd79e0922503d",
+   "sha256": "8c0ff4ac61525ea49fb5461ad8d1e390817a6237ff34c96447bd53cd18743d50",
    "defines": [
     "PROG-001",
     "PROG-002",
@@ -1165,7 +1213,8 @@
     "PROG-061",
     "PROG-062",
     "PROG-063",
-    "PROG-064"
+    "PROG-064",
+    "PROG-065"
    ]
   },
   {
@@ -1346,7 +1395,7 @@
     "ADR-005"
    ],
    "summary": "Verified findings with source, retrieval date and confidence. Only facts with provenance belong here.",
-   "sha256": "a3ffe3d95e41b58ede92bac7a1c2a90c317da099b32df21eebb488743e31f5aa",
+   "sha256": "1d0c015d3f9da0233134a9d4430f548645985d753e8747f22a4b5ddb75d29063",
    "defines": [
     "DOC-010",
     "FACT-001",
@@ -1399,7 +1448,8 @@
     "FACT-051",
     "FACT-052",
     "FACT-053",
-    "FACT-054"
+    "FACT-054",
+    "FACT-055"
    ]
   },
   {
@@ -1445,7 +1495,7 @@
     "DOC-002"
    ],
    "summary": "Open questions for the owner, each with the default agents take until it is answered.",
-   "sha256": "35a0f89421771587d3b6c3b7fc4112bbe3c6a68f1f7d63bdfa08b34b430c8b52",
+   "sha256": "c6390e7c581951069dc6cbf894df989adbec140befa35401ede36d0c13f942bf",
    "defines": [
     "DOC-011",
     "Q-015",
