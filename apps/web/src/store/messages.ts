@@ -22,6 +22,7 @@ type Call =
   | { kind: "circles"; persona: Hex }
   /** Circles the persona never joined where a Summons names them. */
   | { kind: "summoned"; persona: Hex }
+  | { kind: "chronicle"; personas: Hex[] }
   | { kind: "circle"; scope: string }
   | {
       kind: "sync";
@@ -95,6 +96,10 @@ function parseCall(input: Record<string, unknown>): Call {
   }
   if (kind === "circles" && isHex256(persona)) return { kind, persona };
   if (kind === "summoned" && isHex256(persona)) return { kind, persona };
+  const { personas } = input;
+  if (kind === "chronicle" && Array.isArray(personas)) {
+    if (personas.every(isHex256)) return { kind, personas };
+  }
   if (kind === "circle" && typeof scope === "string") return { kind, scope };
   if (kind === "head" && typeof scope === "string" && isHex256(input.author)) {
     if (typeof input.type === "string") {

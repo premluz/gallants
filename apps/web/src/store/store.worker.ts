@@ -3,6 +3,7 @@
 import { foundingKeyOf, ORDER_SCOPE } from "@gallants/protocol";
 import { HttpTransport, LocalStore, type SqlDriver } from "@gallants/store";
 import { openOpfsDriver } from "@gallants/store/wasm";
+import { chronicleView, membersOf } from "./chronicleView.ts";
 import {
   type CircleSource,
   circleSummaries,
@@ -115,6 +116,12 @@ async function answer(call: StoreCall): Promise<unknown> {
         source(),
         call.persona,
         store().circlesJoinedBy(call.persona),
+      );
+    case "chronicle":
+      return chronicleView(
+        source(),
+        membersOf(source(), call.personas, (p) => store().circlesJoinedBy(p)),
+        call.personas,
       );
     case "summoned":
       return summonedElsewhere(

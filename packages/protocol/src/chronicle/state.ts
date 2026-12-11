@@ -9,6 +9,11 @@ import type { Standing } from "./standing.ts";
 export type PostState = {
   author: Hex;
   created_at: number;
+  /** What an edit, pin, comment or reaction must come after in protocol order. */
+  lamport: number;
+  /** The `post.published` and applied edits: what the author redacts to delete it. */
+  event: string;
+  edits: string[];
   /** Null once deleted: the kind went with the payload. */
   kind: PostKind | null;
   body: string | null;
@@ -24,6 +29,8 @@ export type CommentState = {
   post: string;
   author: Hex;
   created_at: number;
+  lamport: number;
+  edits: string[];
   body: string | null;
   edited: boolean;
   deleted: boolean;

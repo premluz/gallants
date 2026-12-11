@@ -4,6 +4,10 @@ import {
   type RecoveryBundles,
 } from "../bundle/recoveryBundle.ts";
 import {
+  type ChronicleService,
+  createChronicleService,
+} from "../chronicle/chronicleService.ts";
+import {
   type CircleService,
   createCircleService,
 } from "../circles/circleService.ts";
@@ -43,6 +47,7 @@ let roster: RosterService | null = null;
 let reports: MemberReports | null = null;
 let intake: IntakeService | null = null;
 let assists: AssistService | null = null;
+let chronicle: ChronicleService | null = null;
 let dispatch: DispatchService | null = null;
 let store: Promise<StoreClient> | null = null;
 let bundles: RecoveryBundles | null = null;
@@ -112,6 +117,15 @@ export function intakeService(): IntakeService {
     now: Date.now,
   });
   return intake;
+}
+
+export function chronicleService(): ChronicleService {
+  chronicle ??= createChronicleService({
+    vault: webVault(),
+    store: sharedStore,
+    now: Date.now,
+  });
+  return chronicle;
 }
 
 export function assistService(): AssistService {

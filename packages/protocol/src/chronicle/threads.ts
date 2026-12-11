@@ -5,7 +5,7 @@ import { isReaction, NO_REACTION } from "./forms.ts";
 import type { Step } from "./state.ts";
 
 export const comment: Step = (event, state, standing) => {
-  const { entity, author, created_at } = event.header;
+  const { entity, author, created_at, lamport } = event.header;
   if (!Object.hasOwn(state.posts, entity)) return "no_post";
   if (!standing.mayPost(event)) return "unauthorized";
   const body = event.payload === null ? null : readText(event.payload, "body");
@@ -13,6 +13,8 @@ export const comment: Step = (event, state, standing) => {
     post: entity,
     author,
     created_at,
+    lamport,
+    edits: [],
     body,
     edited: false,
     deleted: body === null,
@@ -31,6 +33,7 @@ export const editComment: Step = (event, state) => {
   if (target.deleted) return "deleted";
   target.body = readText(event.payload, "body");
   target.edited = true;
+  target.edits.push(event.id);
   return null;
 };
 

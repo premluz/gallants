@@ -10,6 +10,7 @@ import {
   scopeReaders,
 } from "@gallants/protocol";
 import { ROOT } from "@gallants/protocol/testing";
+import { createChronicleService } from "../../chronicle/chronicleService.ts";
 import { createCircleService } from "../../circles/circleService.ts";
 import { createRosterService } from "../../circles/rosterService.ts";
 import { createAssistService } from "../../dispatch/assistService.ts";
@@ -17,6 +18,7 @@ import { createDispatchService } from "../../dispatch/dispatchService.ts";
 import { createIntakeService } from "../../intake/intakeService.ts";
 import type { RootSecretVault } from "../../platform/rootSecretVault.ts";
 import { createMemberReports } from "../../reports/memberReports.ts";
+import { chronicleView, membersOf } from "../../store/chronicleView.ts";
 import {
   type CircleSource,
   circleSummaries,
@@ -118,6 +120,11 @@ function memoryStore() {
     summoned: async (persona) =>
       summonedElsewhere(sourceOf(events), persona, joinedBy(events, persona)),
     circle: async (scope) => circleView(sourceOf(events), scope),
+    chronicle: async (personas) => {
+      const source = sourceOf(events);
+      const joined = membersOf(source, personas, (p) => joinedBy(events, p));
+      return chronicleView(source, joined, personas);
+    },
     sync: async ({ keep, identity, scopes, circles, left, isRetry }) => {
       syncs.push({
         keep,
@@ -160,8 +167,10 @@ export function service() {
   const intake = createIntakeService(shared);
   const dispatch = createDispatchService(shared);
   const assists = createAssistService(shared);
+  const chronicle = createChronicleService(shared);
   return {
     assists,
+    chronicle,
     accounts,
     circles,
     reports,

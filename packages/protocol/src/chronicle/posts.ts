@@ -15,14 +15,22 @@ function couldHavePosted(event: SignedEvent, standing: Standing): boolean {
 }
 
 export const publish: Step = (event, state, standing) => {
-  const { entity, author, created_at, scope } = event.header;
+  const { entity, author, created_at, scope, lamport } = event.header;
   if (Object.hasOwn(state.posts, entity)) return "post_exists";
   const shown = { edited: false, pinned: false, urgent: false };
   const { payload } = event;
   if (payload === null) {
     if (!couldHavePosted(event, standing)) return "unauthorized";
     const gone = { kind: null, body: null, media: [], deleted: true };
-    state.posts[entity] = { author, created_at, ...shown, ...gone };
+    const ids = { event: event.id, edits: [] };
+    state.posts[entity] = {
+      author,
+      created_at,
+      lamport,
+      ...ids,
+      ...shown,
+      ...gone,
+    };
     return null;
   }
   const kind = readText(payload, "kind");
@@ -35,6 +43,9 @@ export const publish: Step = (event, state, standing) => {
   const media = readMedia(payload);
   state.posts[entity] = {
     author,
+    lamport,
+    event: event.id,
+    edits: [],
     created_at,
     kind,
     body,
@@ -55,6 +66,7 @@ export const edit: Step = (event, state) => {
   post.body = readText(event.payload, "body");
   post.media = readMedia(event.payload);
   post.edited = true;
+  post.edits.push(event.id);
   return null;
 };
 
