@@ -435,18 +435,6 @@ automatically.
   (the evidence run plays the Warden's transfer by script), the console for the Order's
   queue, and Reports written before a Warden's grant reaching that Warden (Q-028).
 
-### TASK-050: Matching in the protocol
-- status: done
-- phase: r1
-- owner: agent (Fable 5.2)
-- depends: TASK-049
-- implements: ADR-023 decisions 5 to 7, REQ-085, REQ-086, part of TASK-018
-- acceptance:
-  - [x] One pure function returns every member as a candidate with a score and its parts, or as excluded with the reason
-  - [x] The hard filters and the ranking signals of decisions 6 and 7 each have a test; unconfirmed regulated crafts and masked personas are excluded from a sensitive Call
-  - [x] 2,000 invented members are matched in under one second, measured in Node.js and recorded
-- evidence: PROG-065
-
 ### TASK-051: The Keep enforces dispatch
 - status: done
 - phase: r1
@@ -543,16 +531,16 @@ automatically.
   to confirm them.
 
 ### TASK-057: The Keep holds the Chronicle
-- status: in_progress
+- status: done
 - phase: r1
 - owner: agent (Opus 5.5)
 - depends: TASK-056
 - implements: ADR-025 decisions 1, 2, 5, 8 and 9, part of TASK-019
 - acceptance:
   - [x] The Keep serves `members` only to members of the Order and refuses Chronicle events the reducer would skip
-  - [ ] Images are uploaded by SHA-256, refused as `missing_media` when cited before upload, served only to a reader of an unredacted citing event, and dropped when nothing cites them
+  - [x] Images are uploaded by SHA-256, refused as `missing_media` when cited before upload, served only to a reader of an unredacted citing event, and dropped when nothing cites them
   - [x] TEST-020 cells for read_order_content, post_in_circle and publish_circle_news pass in `apps/keep/src/matrix.test.ts`
-- evidence: PROG-074
+- evidence: PROG-074, PROG-075
 
 ### TASK-058: The Chronicle on the web
 - status: todo

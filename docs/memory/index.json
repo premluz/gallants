@@ -59,7 +59,7 @@
     "DOC-003"
    ],
    "summary": "The next concrete action for whoever picks up the work, and what the last session left unfinished.",
-   "sha256": "123bc4a6a5c55cb11a9e9ef5c67c34e04bed2286d9e5d149485e7dd4a71efaaa",
+   "sha256": "d822b7fc5e097edda591a994783c66f26d88afd8a79e58ba1f3e014c2969830a",
    "defines": [
     "DOC-005"
    ]
@@ -81,10 +81,9 @@
     "DOC-008"
    ],
    "summary": "Append-only log of what was done and what was verified. Newest last. Older entries are archived automatically.",
-   "sha256": "1d735063ad748e022635ba4c5ce886ccd406436f0bb0f22d7dea1ded7d5120a6",
+   "sha256": "1bb498d551802b97ad084d69fa7ff530bbd3cbdfc700c6afedafcb208f9ff6fb",
    "defines": [
     "DOC-004",
-    "PROG-060",
     "PROG-061",
     "PROG-062",
     "PROG-063",
@@ -98,7 +97,8 @@
     "PROG-071",
     "PROG-072",
     "PROG-073",
-    "PROG-074"
+    "PROG-074",
+    "PROG-075"
    ]
   },
   {
@@ -122,7 +122,7 @@
     "SPEC-001"
    ],
    "summary": "Where Gallants is right now: phase, what exists, what is decided, what was accepted before the gate, risks and where to look next.",
-   "sha256": "d231be6f78400d6bf2d4efca71829c70a96250eb02745681c9f66cd5ec12eaaa",
+   "sha256": "aa3bf6f58406850b557ae1e15f253b67c35418c5425d81b4bfb930bebe62e34e",
    "defines": [
     "DOC-002"
    ]
@@ -170,7 +170,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "ce8b2a69631c4d9cc63b150534ce07005d024aa6c11b4907340f53ec290f51fa",
+   "sha256": "4cba48b09caa2d50648557c70393a3fbced097caa6869ac0f6ef6a1ba8b78198",
    "defines": [
     "DOC-003",
     "TASK-001",
@@ -205,7 +205,6 @@
     "TASK-045",
     "TASK-047",
     "TASK-048",
-    "TASK-050",
     "TASK-051",
     "TASK-052",
     "TASK-053",
@@ -1102,7 +1101,7 @@
    ],
    "related": [],
    "summary": "Archived progress for 2026-12. Not loaded by default; search with --include-archive.",
-   "sha256": "4e86343697a4601bb36e483084e7e5cb3036b51e1208fd35de7579d4280bf383",
+   "sha256": "5f3a03d480e8dc6792ccc5764ba6f739f91e9c4c88a03e3e753d8e4fe488ea91",
    "defines": [
     "PROG-001",
     "PROG-002",
@@ -1162,7 +1161,8 @@
     "PROG-056",
     "PROG-057",
     "PROG-058",
-    "PROG-059"
+    "PROG-059",
+    "PROG-060"
    ]
   },
   {
@@ -1215,7 +1215,7 @@
    ],
    "related": [],
    "summary": "Archived tasks for 2026. Not loaded by default; search with --include-archive.",
-   "sha256": "0a6fd063ee612c9f1733389a105ee3468acae979001e1fe2979eb7b9bfc1a0e5",
+   "sha256": "b124ac6069166d332924c8e822bafd6e4bd7ccba012f21fa1917b7e5611e9363",
    "defines": [
     "TASK-027",
     "TASK-028",
@@ -1233,7 +1233,8 @@
     "TASK-042",
     "TASK-043",
     "TASK-046",
-    "TASK-049"
+    "TASK-049",
+    "TASK-050"
    ]
   },
   {
@@ -1948,7 +1949,7 @@
     "ADR-025"
    ],
    "summary": "The Chronicle: a news wall of posts from Circles and the Order, with comments, reactions and system announcements.",
-   "sha256": "fc070ae52f09f8201c4e1ffe843a783ffec6f06165b1655d3b2cbedaf1e416b4",
+   "sha256": "c185563f93656f517a8b7d6c99ef33cb8e4eccca33b95553be6f8709df992872",
    "defines": [
     "REQ-095",
     "REQ-096",

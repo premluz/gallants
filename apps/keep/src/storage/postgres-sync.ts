@@ -2,13 +2,14 @@ import { once } from "node:events";
 import { PostgisContainer } from "../geo/postgis.ts";
 import { Keep } from "../keep.ts";
 import { createKeepServer } from "../server.ts";
+import { mediaScenario } from "../testing/media-scenario.ts";
 import { ROOT } from "../testing/scenario.ts";
 import { SCENARIOS } from "../testing/sync-scenarios.ts";
 import { postgresStorage } from "./postgres-storage.ts";
 
 /**
  * EXP-005: TEST-007 to TEST-009 against a Keep whose storage is PostgreSQL, one fresh
- * database per scenario. Usage: test:postgres.
+ * database per scenario, then the image store of ADR-025. Usage: test:postgres.
  */
 const LOOPBACK = "127.0.0.1";
 
@@ -47,6 +48,16 @@ try {
       server.close();
       await keep.close();
     }
+  }
+  postgis.sql("create database media");
+  const keep = await Keep.open(
+    postgresStorage(`${base}/media`),
+    ROOT.publicKey,
+  );
+  try {
+    console.log(`POSTGRES media passed: ${await mediaScenario(keep)}`);
+  } finally {
+    await keep.close();
   }
 } finally {
   postgis.stop();

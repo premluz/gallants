@@ -249,3 +249,15 @@ Moved here by `tools/gmem.py archive`. IDs stay valid. Do not edit.
   - [x] A Gallant is never shown a Call or another's Summons; a non-Marshal is never shown availability; property tests show the state independent of event order; vectors regenerated
 - evidence: PROG-064
 
+### TASK-050: Matching in the protocol
+- status: done
+- phase: r1
+- owner: agent (Fable 5.2)
+- depends: TASK-049
+- implements: ADR-023 decisions 5 to 7, REQ-085, REQ-086, part of TASK-018
+- acceptance:
+  - [x] One pure function returns every member as a candidate with a score and its parts, or as excluded with the reason
+  - [x] The hard filters and the ranking signals of decisions 6 and 7 each have a test; unconfirmed regulated crafts and masked personas are excluded from a sensitive Call
+  - [x] 2,000 invented members are matched in under one second, measured in Node.js and recorded
+- evidence: PROG-065
+

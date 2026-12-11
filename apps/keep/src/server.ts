@@ -20,13 +20,18 @@ import {
   intakeRoute,
 } from "./intakeRoutes.ts";
 import type { Keep } from "./keep.ts";
+import { MEDIA_ROUTES, mediaRoute } from "./mediaRoutes.ts";
 import { type Session, Sessions } from "./sessions.ts";
 import { attachSubscriptions } from "./subscribe.ts";
 
 const CURSOR = /^\d+$/;
 const BEARER = /^Bearer ([0-9a-f]+)$/;
 
-type Context = { keep: Keep; sessions: Sessions } & BundleContext &
+type Context = {
+  keep: Keep;
+  sessions: Sessions;
+  now: () => number;
+} & BundleContext &
   IntakeContext;
 
 function sessionOf(context: Context, request: IncomingMessage): Session {
@@ -97,6 +102,11 @@ async function route(
     return { challenge: context.sessions.challenge() };
   if (where === "POST /hello") return hello(context, request);
   if (where === "GET /pull") return pull(context, request, url);
+  if (MEDIA_ROUTES.has(where)) {
+    const { persona } = sessionOf(context, request);
+    const { keep, now } = context;
+    return mediaRoute(keep, request, where, url, persona, now());
+  }
   if (BUNDLE_ROUTES.has(where))
     return bundleRoute(context, request, where, url);
   if (INTAKE_ROUTES.has(where)) {
@@ -133,6 +143,7 @@ export function createKeepServer(
   const context: Context = {
     keep,
     sessions: new Sessions(options.now),
+    now: options.now,
     bundles: keep.bundles,
     lookups: new LookupLimit(options.now),
     trustProxy: options.trustProxy ?? false,

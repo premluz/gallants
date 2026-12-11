@@ -94,4 +94,10 @@ How ADR-025 is encoded. Q-032 asks the owner to confirm the first two.
   own membership.
 - The envelope check admits `members` as an audience; a Keep or device older than
   this refuses such events as malformed.
+- Images travel as base64 in JSON (`POST /media` returns the name, `GET /media?name=`
+  returns the data), both under a session. An image no reader may see answers 404,
+  as an unknown one does. An upload nothing cites is kept 24 hours for the event that
+  will cite it; an image whose last citing event its author redacted goes at once.
+- A citation counts only as long as no redaction by the citing event's own author in
+  its own scope has arrived, matching which redactions the protocol honours.
 

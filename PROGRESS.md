@@ -14,30 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-060 (2026-12-10) TASK-046: qualification and Calls in the protocol
-
-Tasks: TASK-046, TASK-017. Agent: Fable 5.2.
-
-ADR-022 accepted (FACT-050) and TASK-017 split into TASK-046 to TASK-048.
-`packages/protocol`: `report.assessed`, `report.transferred`, `call.opened`, `call` on
-`report.qualified`, optional `origin` and `reporter` on `report.submitted`; a machine
-step may need something of another entity (the merge check) and may be taken by the
-creator or the named subject; `reduceCalls` with the rule that a Call stands only while
-the accepted qualification names it; `reportRecords`, `reportDuplicates`,
-`normalizeContact`, `callFormOf`. One Keep test now uses `report.assessed` as its
-Wardens-only event, since an empty `report.qualified` no longer verifies.
-
-Verified: `pnpm run check` exits 0 (103 files, 635 tests passed, 64 todo). New tests
-cover each acceptance criterion (`reducers/qualification.test.ts`,
-`reports/qualification.test.ts`, `reports/duplicates.test.ts`), among them: two Wardens
-qualifying at once leave one Call; no Call in the `order` scope; a named reporter adds
-to and withdraws a copy and a stranger cannot; a reporter is shown no assessment and no
-Call, a Marshal no Report step. The order property now also counts assessed Reports and
-standing Calls and passes its floor of 20 each. Vectors regenerated.
-
-Not done: the duplicate thresholds are unmeasured. The Keep does not yet refuse a Call
-in the `order` scope or admit transfers (TASK-047).
-
 ## PROG-061 (2026-12-10) TASK-047: the Keep takes transfers and serves reporters
 
 Tasks: TASK-047, TASK-017. Agent: Fable 5.2.
@@ -403,3 +379,25 @@ a persona with no standing; a non-member's comment refused). `pnpm run check` un
 average 30 failed three timing-bound tests (TEST-003 at 83 s, TEST-015 in Firefox, and
 the intake stamp test seen flaky in PROG-071); all three passed on rerun. The image
 store (the second criterion) is next.
+
+## PROG-075 (2026-12-11) TASK-057 done: the Keep's image store
+
+Tasks: TASK-057. Agent: Opus 5.5.
+
+Keep: `media.ts` (`MediaShelf`) files base64 images under their SHA-256 up to
+`MAX_IMAGE_BYTES` (512 KiB, in `packages/protocol`), refuses a post or edit citing an
+image it lacks (`missing_media`), records citations on arrival with the citing event's
+author and scope, forgets them on that author's redaction in that scope and drops the
+image when nothing cites it, keeps an uncited upload 24 hours, and serves an image
+only to a persona `visible` lets read a citing event. Tables `keep_media` and
+`keep_citations` in SQLite and PostgreSQL. Routes `POST /media` and `GET /media` need a
+session (`mediaRoutes.ts`). `pushInputs.ts` takes `idOf` out of `keep.ts` for size.
+
+Verified: `apps/keep/src/media.test.ts` (5 tests: upload before citing, readers only,
+author's redaction drops and another's does not, grace period, base64 and size);
+`mediaRoutes.test.ts` over HTTP (401 without a session, upload, 200 for a reader, 404
+for an outsider); `pnpm --filter @gallants/keep run test:postgres` exit 0 with every
+scenario and the new `media` scenario passing (a first attempt failed on its first
+statement with "terminating connection due to administrator command", before any
+scenario, and passed when rerun). `pnpm run check` exit 0: 142 files, 845 passed,
+32 todo.

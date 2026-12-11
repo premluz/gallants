@@ -10,17 +10,12 @@ import { BundleShelf } from "./bundles.ts";
 import { CircleRules } from "./circleRules.ts";
 import { Chapters } from "./intake/chapters.ts";
 import { candidateScopes } from "./listing.ts";
+import { MediaShelf } from "./media.ts";
+import { idOf } from "./pushInputs.ts";
 import type { KeepStorage } from "./storage/keep-storage.ts";
 
 export const PAGE_SIZE = 500;
 const NO_STAMPS: ReadonlySet<string> = new Set();
-
-function idOf(input: unknown): string {
-  if (typeof input === "object" && input !== null && "id" in input) {
-    return typeof input.id === "string" ? input.id : "";
-  }
-  return "";
-}
 
 /** A scope gained events; `cursor` is its newest position (SPEC-005 `subscribe`). */
 export type Arrival = { scope: string; cursor: string };
@@ -42,6 +37,8 @@ export class Keep {
   private readonly verifier: Verifier;
   /** Recovery bundles (ADR-018), in the same database so a restore brings them back. */
   readonly bundles: BundleShelf;
+  /** The Chronicle's images (ADR-025, decision 9), filed beside the events citing them. */
+  readonly media: MediaShelf;
 
   private constructor(
     storage: KeepStorage,
@@ -55,6 +52,7 @@ export class Keep {
     this.lineage = lineage;
     this.verifier = verifier;
     this.bundles = new BundleShelf(storage);
+    this.media = new MediaShelf(storage);
   }
 
   /** `verifier` defaults to the calling thread; main.ts passes a VerifierPool. */
@@ -180,7 +178,9 @@ export class Keep {
     if (await this.storage.has(event.id)) {
       return { id: event.id, status: "duplicate" };
     }
-    const refusal = await this.rules.refusal(event, stamped);
+    const refusal =
+      (await this.rules.refusal(event, stamped)) ??
+      (await this.media.refusal(event));
     if (refusal !== null)
       return { id: event.id, status: "rejected", reason: refusal };
     const seq = await this.storage.insert({
@@ -191,6 +191,7 @@ export class Keep {
       author: event.header.author,
       body: JSON.stringify(event),
     });
+    await this.media.filed(event);
     arrivals.set(event.header.scope, String(seq));
     return { id: event.id, status: "accepted" };
   }

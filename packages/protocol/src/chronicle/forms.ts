@@ -25,6 +25,8 @@ export type NoticeAbout = (typeof NOTICE_ABOUT)[number];
 
 /** Images one post may cite, each by its SHA-256 (decision 2). */
 export const MAX_MEDIA = 4;
+/** The largest image a Keep files, after the device re-encodes it (decision 9). */
+export const MAX_IMAGE_BYTES = 512 * 1024;
 
 /** Charter fields a Steward sets to `yes` (ADR-025, consequences). */
 export const SQUIRES_POST = "squires_post";

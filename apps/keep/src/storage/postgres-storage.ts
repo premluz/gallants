@@ -1,7 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { text } from "@gallants/store";
 import postgres from "postgres";
-import type { KeepStorage, Positioned, StoredEvent } from "./keep-storage.ts";
+import type {
+  Citation,
+  KeepStorage,
+  Positioned,
+  Signer,
+  StoredEvent,
+} from "./keep-storage.ts";
 
 const SCHEMA: readonly string[] = [
   `create table if not exists keep_events (
@@ -19,6 +25,11 @@ const SCHEMA: readonly string[] = [
   "create index if not exists keep_events_author on keep_events (author)",
   "create table if not exists keep_meta (key text primary key, value text not null)",
   "create table if not exists keep_bundles (locator text primary key, body text not null)",
+  "create table if not exists keep_media (name text primary key, data text not null, stored_at bigint not null)",
+  `create table if not exists keep_citations (
+     name text not null, event text not null, author text not null,
+     scope text not null, primary key (name, event)
+   )`,
 ];
 
 /**
@@ -113,6 +124,45 @@ export function postgresStorage(url: string): KeepStorage {
           where scope = ${scope} and type = ${type}
             and body::jsonb -> 'payload' ->> ${field} = ${key} limit 1`
       ).length > 0,
+    ...postgresMedia(sql),
     close: () => sql.end(),
+  };
+}
+
+function postgresMedia(sql: postgres.Sql) {
+  return {
+    media: async (name: string) => {
+      const [row] = await sql`select data from keep_media where name = ${name}`;
+      return row === undefined ? null : text(row, "data");
+    },
+    putMedia: async (name: string, data: string, storedAt: number) => {
+      await sql`insert into keep_media (name, data, stored_at)
+        values (${name}, ${data}, ${storedAt}) on conflict (name) do nothing`;
+    },
+    cite: async ({ id, author, scope }: Signer, names: readonly string[]) => {
+      for (const name of names) {
+        await sql`insert into keep_citations (name, event, author, scope)
+          values (${name}, ${id}, ${author}, ${scope}) on conflict do nothing`;
+      }
+    },
+    uncite: async (event: string, { author, scope }: Signer) =>
+      (
+        await sql`delete from keep_citations where event = ${event}
+          and author = ${author} and scope = ${scope} returning name`
+      ).map((row) => text(row, "name")),
+    citing: async (name: string): Promise<Citation[]> =>
+      (
+        await sql`select e.scope, e.body from keep_citations c
+          join keep_events e on e.id = c.event
+          where c.name = ${name} order by e.seq`
+      ).map((row) => ({ scope: text(row, "scope"), body: text(row, "body") })),
+    dropUncited: async (names: readonly string[] | null, before: number) => {
+      const uncited = sql`name not in (select name from keep_citations)`;
+      if (names === null) {
+        await sql`delete from keep_media where stored_at < ${before} and ${uncited}`;
+      } else if (names.length > 0) {
+        await sql`delete from keep_media where name in ${sql(names)} and ${uncited}`;
+      }
+    },
   };
 }

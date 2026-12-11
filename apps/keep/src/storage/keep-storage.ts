@@ -51,5 +51,26 @@ export interface KeepStorage {
     type: string,
     field: string,
   ): Promise<boolean>;
+  /** An image filed under its SHA-256, as base64 (ADR-025, decision 9); null if none. */
+  media(name: string): Promise<string | null>;
+  /** Files an image at `storedAt`; filing one already held changes nothing. */
+  putMedia(name: string, data: string, storedAt: number): Promise<void>;
+  /** Records that an accepted event cites these images. */
+  cite(event: Signer, names: readonly string[]): Promise<void>;
+  /**
+   * Forgets what an event cited when `by` wrote it in that scope, as only the
+   * author's redaction counts (ADR-009), and returns those images' names.
+   */
+  uncite(event: string, by: Signer): Promise<string[]>;
+  /** The stored events that cite the image. */
+  citing(name: string): Promise<Citation[]>;
+  /** Drops the named images, or with `null` those filed before `before`, if uncited. */
+  dropUncited(names: readonly string[] | null, before: number): Promise<void>;
   close(): Promise<void>;
 }
+
+/** Who signed an event, and where: what decides whether a redaction counts. */
+export type Signer = { id: string; author: string; scope: string };
+
+/** An event that cites an image: where it is and its body, to decide who reads it. */
+export type Citation = { scope: string; body: string };
