@@ -164,8 +164,6 @@ export const READS: Partial<Record<Action, string>> = {
  * A new action must land in CELLS, READS or here, or the coverage test fails.
  */
 export const NOT_BUILT: Partial<Record<Action, string>> = {
-  join_quests: "Quests and Musters",
-  propose_quest: "Quests",
   handle_flags: "flags and sanctions",
   view_audit_log: "the audit log",
 };

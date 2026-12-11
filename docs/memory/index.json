@@ -59,7 +59,7 @@
     "DOC-003"
    ],
    "summary": "The next concrete action for whoever picks up the work, and what the last session left unfinished.",
-   "sha256": "bc2df79261e4d73896cb865267cf960fc03ec93f8ac322899d03414706798095",
+   "sha256": "a5f7225d746153f0602624a487854c3ceceb551bc00c9d1b411b9bb97f3249d7",
    "defines": [
     "DOC-005"
    ]
@@ -81,10 +81,9 @@
     "DOC-008"
    ],
    "summary": "Append-only log of what was done and what was verified. Newest last. Older entries are archived automatically.",
-   "sha256": "02dbcc4625b776cfdb72126ad41d93738980ac9633ec4c9981e5639f4362f726",
+   "sha256": "cd11946023f45addaa880755e72a2bf7fe5690008e99e99e2b01a529a6835d3c",
    "defines": [
     "DOC-004",
-    "PROG-067",
     "PROG-068",
     "PROG-069",
     "PROG-070",
@@ -98,7 +97,8 @@
     "PROG-078",
     "PROG-079",
     "PROG-080",
-    "PROG-081"
+    "PROG-081",
+    "PROG-082"
    ]
   },
   {
@@ -122,7 +122,7 @@
     "SPEC-001"
    ],
    "summary": "Where Gallants is right now: phase, what exists, what is decided, what was accepted before the gate, risks and where to look next.",
-   "sha256": "afb7cc6d54ee23eb6da4530809f70f4214fddf3b260d16a5d9781bbaa54bddb9",
+   "sha256": "af3f426c279fd606ff7c7cd1e70997cdf6e7ec6cd7662de1ef8aacc70b825d13",
    "defines": [
     "DOC-002"
    ]
@@ -170,7 +170,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "779b7015587b8189eb9fac1cad3f636d7808f60c139bdb9a4c3229f15f7cc6b2",
+   "sha256": "144b7dc6f0b30ef6baaa7e365198bd59347b8d04aa1bb29795269827768284be",
    "defines": [
     "DOC-003",
     "TASK-001",
@@ -207,7 +207,6 @@
     "TASK-048",
     "TASK-054",
     "TASK-055",
-    "TASK-056",
     "TASK-057",
     "TASK-058",
     "TASK-059",
@@ -1151,7 +1150,7 @@
    ],
    "related": [],
    "summary": "Archived progress for 2026-12. Not loaded by default; search with --include-archive.",
-   "sha256": "05da88420b5bbe6de39e5626b4d3b28500128280f856b56245d40aa3866c0972",
+   "sha256": "f2d7c7656948dedac0b60ddd14a2078246efa97c47cfb18397c091cd9d5a6f87",
    "defines": [
     "PROG-001",
     "PROG-002",
@@ -1218,7 +1217,8 @@
     "PROG-063",
     "PROG-064",
     "PROG-065",
-    "PROG-066"
+    "PROG-066",
+    "PROG-067"
    ]
   },
   {
@@ -1271,7 +1271,7 @@
    ],
    "related": [],
    "summary": "Archived tasks for 2026. Not loaded by default; search with --include-archive.",
-   "sha256": "d3aa9a6b10778f13a68ce7dd2ec5ff257fc669b5d9c4b74866b32138f55d1cdc",
+   "sha256": "039eb0f6c9cde3dd30f2dd29c6c784cf850d2a63bc9f80ff9745f95e144ea3ee",
    "defines": [
     "TASK-027",
     "TASK-028",
@@ -1293,7 +1293,8 @@
     "TASK-050",
     "TASK-051",
     "TASK-052",
-    "TASK-053"
+    "TASK-053",
+    "TASK-056"
    ]
   },
   {

@@ -3,12 +3,10 @@
 // which stored events a reader may see. Every rule is the protocol's (REQ-120).
 
 import {
-  canRead,
   EVENT,
   foundingKeyOf,
   type Hex,
   ORDER_SCOPE,
-  parseEvent,
   reduceEvents,
   type SignedEvent,
   scopeReaders,
@@ -16,7 +14,7 @@ import {
 import { AssistRules } from "./assistRules.ts";
 import { isTransferOf, originOf } from "./intake/transfers.ts";
 import { OrderRules } from "./orderRules.ts";
-import { participantCache } from "./participants.ts";
+import { QuestRules } from "./questRules.ts";
 import {
   AUTHORITY_TYPES,
   CREATOR_STEPS,
@@ -32,19 +30,16 @@ import {
   REPORTER,
   referencesOf,
 } from "./ruleTables.ts";
+import { parseStored, type Serving, visibleTo } from "./serving.ts";
 import type { KeepStorage } from "./storage/keep-storage.ts";
-
-function parseStored(body: string): SignedEvent {
-  const event = parseEvent(JSON.parse(body));
-  if (event === null) throw new Error("a stored event is corrupt");
-  return event;
-}
 
 export class CircleRules {
   private readonly storage: KeepStorage;
   private readonly root: Hex;
   private readonly assists: AssistRules;
   private readonly order: OrderRules;
+  readonly quests: QuestRules;
+  private readonly serving: Serving;
 
   constructor(storage: KeepStorage, root: Hex) {
     this.storage = storage;
@@ -58,6 +53,15 @@ export class CircleRules {
       isRecognized: (scope) => this.isRecognized(scope),
       isMember: (scope, persona) => this.isMember(scope, persona),
     });
+    const load = (scope: string, entity: string, types: readonly string[]) =>
+      this.load(scope, entity, types);
+    const isOrderMember = (persona: Hex) => this.order.isMember(persona);
+    this.quests = new QuestRules(load, root, isOrderMember);
+    const lenders = [this.assists, this.quests].map(
+      (rules) => (scope: string, persona: Hex) => rules.lent(scope, persona),
+    );
+    const attendees = (scope: string) => this.quests.attendees(scope);
+    this.serving = { load, root, isOrderMember, lenders, attendees };
   }
 
   private async load(
@@ -154,7 +158,8 @@ export class CircleRules {
    * reporter of a Report there, who is then served only what `visible` admits
    * (ADR-021, decision 7; ADR-022, decision 7). So are a Gallant a Summons there
    * names and a Marshal of a Chapter the scope's Fellowship agreed to assist
-   * (ADR-023, decision 15).
+   * (ADR-023, decision 15), and a member of the Order once a Steward listed a Quest or
+   * Muster there Order-wide (ADR-026, decision 4).
    */
   async pulls(scope: string, persona: Hex): Promise<boolean> {
     const report = EVENT.reportSubmitted;
@@ -164,36 +169,17 @@ export class CircleRules {
       (await storage.wrote(scope, persona, report)) ||
       (await storage.names(scope, persona, report, REPORTER)) ||
       (await storage.names(scope, persona, EVENT.summonsSent, GALLANT)) ||
-      (await this.assists.chaptersOf(scope, persona)).length > 0
+      (await this.assists.chaptersOf(scope, persona)).length > 0 ||
+      (await this.quests.lent(scope, persona)) !== null
     );
   }
 
   /** The bodies `persona` may read, in order; the rest are left out, headers too. */
-  async visible(
+  visible(
     scope: string,
     persona: Hex,
     bodies: readonly string[],
   ): Promise<unknown[]> {
-    const log = await this.load(scope, NO_ENTITY, READER_TYPES);
-    // Only the reader's own membership of the Order is asked (ADR-025, decision 1).
-    const inOrder =
-      scope === ORDER_SCOPE && (await this.order.isMember(persona));
-    const isOrderMember = (reader: Hex) => inOrder && reader === persona;
-    const readers = scopeReaders(log, scope, this.root, isOrderMember);
-    const lent = readers.isMember(persona)
-      ? null
-      : await this.assists.lent(scope, persona);
-    const participants = participantCache((...at) => this.load(...at), scope);
-    const shown: unknown[] = [];
-    for (const body of bodies) {
-      const event = parseStored(body);
-      const reads =
-        canRead(event, persona, readers, await participants(event)) ||
-        lent?.(event) === true;
-      if (reads) {
-        shown.push(JSON.parse(body));
-      }
-    }
-    return shown;
+    return visibleTo(this.serving, scope, persona, bodies);
   }
 }

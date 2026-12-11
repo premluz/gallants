@@ -14,32 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-067 (2026-12-10) TASK-051: the Keep enforces dispatch
-
-Tasks: TASK-051. Agent: Fable 5.2.
-
-`apps/keep`: to decide on an event the Keep now reads the entities it names, to three
-steps (`CircleRules.related`, `ruleTables.ts`), so a Summons is judged with its Call
-and that Call's Report, a Deed with its Summons. New refusals on `/push`:
-`unqualified` (ADR-024, decision 4), `not_a_member`, `not_card_entity`,
-`not_summonable`, `closed`, and `no_call` and `no_summons` for what the Keep does not
-hold. ADR-024's protocol rule and the web's wider visibility went in with a056800.
-
-Verified: `pnpm run check` exits 0 (121 files, 743 tests passed, 56 todo).
-`apps/keep/src/dispatch.test.ts`: cards, and who a Summons may name for a plain and a
-sensitive Call. `matrix.test.ts`: the cells of `dispatch_calls` and, by who a Summons
-names, of `be_summoned` (8 of 15 actions now). `qualification.test.ts`: a Call before
-its qualification is refused and taken on a second push after it; a second Call for
-the Report is refused. The new `DISPATCH` scenario (a Summons to its Deed, forged
-confirmations and Deeds, a closed Call, what a Gallant, a Squire and a Marshal are
-served) passes over HTTP on SQLite in the test run, and with the six older scenarios
-in `test:postgres` and `test:container` on Colima. The Marshal's device holding the
-one Call after two rival qualifications is `reducers/dispatch.test.ts` in the protocol.
-
-Not done: the Keep reads no other Summons of a Call, so a confirmation past the
-Call's places is stored and left to the reducers. A Summons that sorts before a
-closure stands even when it arrives after it.
-
 ## PROG-068 (2026-12-10) TASK-052: a change of standing restarts the scope's pull
 
 Tasks: TASK-052. Agent: Fable 5.2.
@@ -445,3 +419,42 @@ Verified:
   (SQLITE_CANTOPEN), which passes when rerun alone.
 - `apps/keep` `pnpm run test:postgres` passes.
 - Vectors regenerated: an empty `quests` state and the renamed unknown example.
+
+## PROG-082 (2026-12-11) TASK-061: the Keep holds Quests and Musters
+
+Tasks: TASK-061. Agent: Opus 5.5.
+
+- **Refusals:** the Keep refuses what the Quest reducer skips. The reducer's skip
+  reasons are added to REFUSED, and a Muster's `quest` field is followed like `call`
+  and `summons`, so its Quest's organizers count.
+- **`QuestRules`** (`apps/keep/src/questRules.ts`) reduces a Circle's Quest events.
+  - A member of the Order outside the Circle is served the `circle+members` events of
+    entities a Steward listed Order-wide, and the redactions of those events, by the
+    lent-scope pattern. `pulls` and `candidateScopes` list such a Circle through a new
+    storage query, `circlesWith`, on SQLite and PostgreSQL.
+  - An `attendees` event goes to those `attendeesOf` names, plus Stewards.
+- **Serving:** `visible` moved from `circleRules.ts` to `serving.ts` to keep that file
+  under 200 lines. It now takes every lender of a scope and the attendees.
+- **`GET /quests`** (`questRoutes.ts`) needs a session. It ranks the persona's
+  listings across the Circles it may pull with the protocol's `searchListings`. Its
+  filters come from the address, and a malformed filter is refused with 400.
+- **TEST-020:** `propose_quest` and `join_quests` moved from NOT_BUILT to cells.
+- **Fix to TASK-060:** `verify.ts` did not accept the `attendees` audience, so a
+  signed placement was refused as `malformed_event`. Fixed, with a case in the
+  verify test.
+- **Re-export:** the protocol re-exports all of `visibility.ts`, which brings
+  `index.ts` back under 200 lines.
+- **Fixtures (Q-027):** a join at lamport 0 sorts before the founding Charter and
+  never becomes membership, so the scenario's members join at lamport 2.
+
+Verified:
+- `quests.test.ts` passes on SQLite: refusals, Order-wide serving to Alda and nothing
+  to Cato, the place kept from the member waiting, search, the address filters, and
+  401 without a session.
+- `pnpm run test:postgres` prints "POSTGRES quests passed".
+- The matrix passes 130 tests; its 16 todos are what remains NOT_BUILT.
+- `pnpm run lint` and `pnpm run typecheck` pass.
+- `pnpm run test` passes 943 tests with 2 failures:
+  - Firefox's OPFS probe (SQLITE_CANTOPEN), as in PROG-081.
+  - TEST-003 in Chromium. Its cause was not captured. The Chromium protocol project
+    passes 145 of 145 when run twice, and the node TEST-003 passes in ten reruns.

@@ -475,20 +475,6 @@ automatically.
   a Fellowship's name on the console or the Summons; deleting a lent roster from the
   device once the agreement ends (it is kept and no longer used).
 
-### TASK-056: The Chronicle in the protocol
-- status: done
-- phase: r1
-- owner: agent (Opus 5.5)
-- depends: TASK-039
-- implements: ADR-025 decisions 1 to 8, part of TASK-019
-- acceptance:
-  - [x] `post.published`, `post.edited`, `post.pinned`, `comment.added`, `comment.edited`, `reaction.set` and `notice.posted` have schemas; a Chronicle reducer applies the authority of decisions 2 to 8, Charter fields `squires_post` and `deed_notices` included
-  - [x] Redacting a post or comment leaves a tombstone; only the author edits; the last reaction per member and the last pin win in protocol order; property tests show the state independent of event order
-  - [x] The `members` audience is read only by members of the Order; `order` is unchanged; vectors regenerated
-- evidence: PROG-073
-- note: Encoding choices in SPEC-010, "Choices made in TASK-056"; Q-032 asks the owner
-  to confirm them.
-
 ### TASK-057: The Keep holds the Chronicle
 - status: done
 - phase: r1
@@ -539,15 +525,16 @@ automatically.
 - evidence: PROG-081
 
 ### TASK-061: The Keep holds Quests and Musters
-- status: todo
+- status: done
 - phase: r1
-- owner: unassigned
+- owner: Opus 5.5
 - depends: TASK-060
 - implements: ADR-026 decisions 4, 7 and 9, part of TASK-020
 - acceptance:
-  - [ ] The Keep refuses Quest and Muster events the reducer would skip, serves `members` Quest events beyond the Circle only once published to the Order, and serves `attendees` events only to attendees
-  - [ ] `GET /quests` returns what the persona may read, ranked by the shared function, on SQLite and PostgreSQL
-  - [ ] TEST-020 cells for join_quests and propose_quest pass in `apps/keep/src/matrix.test.ts`
+  - [x] The Keep refuses Quest and Muster events the reducer would skip, serves `members` Quest events beyond the Circle only once published to the Order, and serves `attendees` events only to attendees
+  - [x] `GET /quests` returns what the persona may read, ranked by the shared function, on SQLite and PostgreSQL
+  - [x] TEST-020 cells for join_quests and propose_quest pass in `apps/keep/src/matrix.test.ts`
+- evidence: PROG-082
 
 ### TASK-062: Quests and Musters on the web
 - status: todo

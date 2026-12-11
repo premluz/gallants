@@ -306,3 +306,17 @@ Moved here by `tools/gmem.py archive`. IDs stay valid. Do not edit.
   shows is not built and no task holds it. The radius and availability go to Marshals
   only, so the evidence run's Warden does not read them; unit tests cover that split.
 
+### TASK-056: The Chronicle in the protocol
+- status: done
+- phase: r1
+- owner: agent (Opus 5.5)
+- depends: TASK-039
+- implements: ADR-025 decisions 1 to 8, part of TASK-019
+- acceptance:
+  - [x] `post.published`, `post.edited`, `post.pinned`, `comment.added`, `comment.edited`, `reaction.set` and `notice.posted` have schemas; a Chronicle reducer applies the authority of decisions 2 to 8, Charter fields `squires_post` and `deed_notices` included
+  - [x] Redacting a post or comment leaves a tombstone; only the author edits; the last reaction per member and the last pin win in protocol order; property tests show the state independent of event order
+  - [x] The `members` audience is read only by members of the Order; `order` is unchanged; vectors regenerated
+- evidence: PROG-073
+- note: Encoding choices in SPEC-010, "Choices made in TASK-056"; Q-032 asks the owner
+  to confirm them.
+

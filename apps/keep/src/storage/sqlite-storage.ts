@@ -97,6 +97,16 @@ export function sqliteStorage(db: SqlDriver): KeepStorage {
         "select 1 from keep_events where scope = ? and author = ? and type = ? limit 1",
         [scope, author, type],
       ).length > 0,
+    circlesWith: async (types) => {
+      const marks = types.map(() => "?").join(", ");
+      return db
+        .all(
+          `select distinct scope from keep_events
+           where scope like 'circle:%' and type in (${marks}) order by scope`,
+          [...types],
+        )
+        .map((row) => text(row, "scope"));
+    },
     circlesNaming: async (key, type, field) =>
       db
         .all(

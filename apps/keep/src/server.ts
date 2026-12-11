@@ -21,6 +21,7 @@ import {
 } from "./intakeRoutes.ts";
 import type { Keep } from "./keep.ts";
 import { MEDIA_ROUTES, mediaRoute } from "./mediaRoutes.ts";
+import { QUEST_ROUTE, questRoute } from "./questRoutes.ts";
 import { type Session, Sessions } from "./sessions.ts";
 import { attachSubscriptions } from "./subscribe.ts";
 
@@ -106,6 +107,9 @@ async function route(
     const { persona } = sessionOf(context, request);
     const { keep, now } = context;
     return mediaRoute(keep, request, where, url, persona, now());
+  }
+  if (where === QUEST_ROUTE) {
+    return questRoute(context.keep, url, sessionOf(context, request).persona);
   }
   if (BUNDLE_ROUTES.has(where))
     return bundleRoute(context, request, where, url);

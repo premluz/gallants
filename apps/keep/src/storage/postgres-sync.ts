@@ -4,13 +4,15 @@ import { Keep } from "../keep.ts";
 import { createKeepServer } from "../server.ts";
 import { erasureScenario } from "../testing/erasure-scenario.ts";
 import { mediaScenario } from "../testing/media-scenario.ts";
+import { questScenario } from "../testing/quest-scenario.ts";
 import { ROOT } from "../testing/scenario.ts";
 import { SCENARIOS } from "../testing/sync-scenarios.ts";
 import { postgresStorage } from "./postgres-storage.ts";
 
 /**
  * EXP-005: TEST-007 to TEST-009 against a Keep whose storage is PostgreSQL, one fresh
- * database per scenario, then the image store of ADR-025. Usage: test:postgres.
+ * database per scenario, then the image store of ADR-025, erasure and Quests (ADR-026).
+ * Usage: test:postgres.
  */
 const LOOPBACK = "127.0.0.1";
 
@@ -68,6 +70,16 @@ try {
     console.log(`POSTGRES erasure passed: ${result}`);
   } finally {
     await erasingKeep.close();
+  }
+  postgis.sql("create database quests");
+  const questKeep = await Keep.open(
+    postgresStorage(`${base}/quests`),
+    ROOT.publicKey,
+  );
+  try {
+    console.log(`POSTGRES quests passed: ${await questScenario(questKeep)}`);
+  } finally {
+    await questKeep.close();
   }
 } finally {
   postgis.stop();

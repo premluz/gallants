@@ -119,6 +119,12 @@ export function postgresStorage(url: string): KeepStorage {
         await sql`select 1 from keep_events
           where scope = ${scope} and author = ${author} and type = ${type} limit 1`
       ).length > 0,
+    circlesWith: async (types) =>
+      (
+        await sql`select distinct scope from keep_events
+          where scope like 'circle:%' and type in ${sql(types)}
+          order by scope`
+      ).map((row) => text(row, "scope")),
     circlesNaming: async (key, type, field) =>
       (
         await sql`select distinct scope from keep_events

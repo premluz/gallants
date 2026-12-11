@@ -32,10 +32,16 @@ import {
   dispatchSetup,
   summonsTo,
 } from "./testing/matrixDispatch.ts";
+import { QUEST_CELLS, questSetup } from "./testing/matrixQuests.ts";
 import { CIRCLE, ROOT } from "./testing/scenario.ts";
 import { specAllowance, specMatrix } from "./testing/specMatrix.ts";
 
-const CELLS = { ...PLAIN_CELLS, ...DISPATCH_CELLS, ...CHRONICLE_CELLS };
+const CELLS = {
+  ...PLAIN_CELLS,
+  ...DISPATCH_CELLS,
+  ...CHRONICLE_CELLS,
+  ...QUEST_CELLS,
+};
 // Decided by who a Summons names and by the Call's sensitivity, in its own tests.
 const NAMED: Action = "be_summoned";
 const SPEC = specMatrix();
@@ -55,6 +61,7 @@ async function openMatrixKeep(): Promise<Keep> {
   const events = [
     ...matrixSetup(),
     ...dispatchSetup(),
+    ...questSetup(),
     ...Object.values(READS).map((visibility) => probe(visibility)),
     orderProbe(),
   ];

@@ -193,12 +193,4 @@ export {
   type Verdict,
   verifyEvent,
 } from "./verify.ts";
-export {
-  canRead,
-  NO_ORDER_MEMBERS,
-  namesParticipants,
-  type OrderMembers,
-  participantsOf,
-  type Readers,
-  scopeReaders,
-} from "./visibility.ts";
+export * from "./visibility.ts";

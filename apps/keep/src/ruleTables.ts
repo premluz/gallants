@@ -59,7 +59,37 @@ export const REFUSED = new Set([
   "no_post",
   "no_comment",
   "deleted",
+  // Quests and Musters (ADR-026), by the reducer's own names.
+  "quest_exists",
+  "no_quest",
+  "ended",
+  "already_published",
+  "not_published",
+  "proposer",
 ]);
+
+/** Every Quest and Muster event (ADR-026), which `QuestRules` reduces per scope. */
+export const QUEST_TYPES: readonly string[] = [
+  EVENT.questProposed,
+  EVENT.questPublished,
+  EVENT.questOrganizer,
+  EVENT.questEdited,
+  EVENT.questJoined,
+  EVENT.questUpdate,
+  EVENT.questClosed,
+  EVENT.musterProposed,
+  EVENT.musterPublished,
+  EVENT.musterEdited,
+  EVENT.musterAnswered,
+  EVENT.musterPlaced,
+  EVENT.musterCancelled,
+];
+
+/** What lists a Circle's scope to members of the Order beyond it (ADR-026, 4). */
+export const PUBLICATIONS: readonly string[] = [
+  EVENT.questPublished,
+  EVENT.musterPublished,
+];
 
 /** Order writes open to any member of the Order (ADR-025, decisions 5 and 6). */
 export const ORDER_MEMBER_WRITES: ReadonlySet<string> = new Set([
@@ -80,8 +110,9 @@ export const CREATOR_STEPS: ReadonlySet<string> = new Set([
 ]);
 export const FOLLOW_UP_CAP = 20;
 
-/** Payload fields that name another entity of the scope a rule must read. */
-const REFERENCES = ["call", "report", "summons"] as const;
+/** Payload fields that name another entity of the scope a rule must read. A Muster
+ * names its Quest, whose organizers act on it too (ADR-026). */
+const REFERENCES = ["call", "report", "summons", "quest"] as const;
 /** A Deed names a Summons, which names a Call, which names a Report. */
 export const REFERENCE_HOPS = 3;
 

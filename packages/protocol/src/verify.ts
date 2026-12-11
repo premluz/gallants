@@ -27,8 +27,10 @@ const HEADER_FIELDS = 12;
 const EVENT_FIELDS = 4;
 const SCOPE = /^(order|persona:[0-9a-f]{64}|circle:[0-9a-f]{64})$/;
 // One audience, or several joined by `+` (ADR-021, decision 6).
-// `members`: members of the Order, in its scope (ADR-025, decision 1).
-const AUDIENCE = "(public|order|members|circle|participants|role:[a-z_]+)";
+// `members`: members of the Order, in its scope (ADR-025, decision 1). `attendees`: a
+// Muster's organizers, Stewards and those holding a place (ADR-026, decision 7).
+const AUDIENCE =
+  "(public|order|members|circle|participants|attendees|role:[a-z_]+)";
 const VISIBILITY = new RegExp(`^${AUDIENCE}(\\+${AUDIENCE})*$`);
 const TYPE = /^[a-z_]+(\.[a-z_]+)+$/;
 

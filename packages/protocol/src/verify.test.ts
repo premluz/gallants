@@ -75,6 +75,7 @@ test("a visibility may join audiences with +, and only whole audiences (ADR-021)
   expect(withVisibility("role:warden+participants")).toBe("valid");
   expect(withVisibility("circle+role:steward+participants")).toBe("valid");
   expect(withVisibility("members")).toBe("valid");
+  expect(withVisibility("attendees")).toBe("valid");
   for (const broken of ["role:warden+", "+circle", "circle+friends", "a b"]) {
     expect(withVisibility(broken)).toBe("rejected");
   }
