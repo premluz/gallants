@@ -3,7 +3,12 @@
 // accepts an action's event exactly when the cell says "yes", and serves a read exactly
 // when the cell is not "no". The Seneschal column is the Keep administrator: it gets
 // nothing in a Circle.
-import { type Action, PERMISSIONS, parseEvent } from "@gallants/protocol";
+import {
+  type Action,
+  ORDER_SCOPE,
+  PERMISSIONS,
+  parseEvent,
+} from "@gallants/protocol";
 import { openMemoryDriver } from "@gallants/store/wasm";
 import { beforeAll, describe, expect, test } from "vitest";
 import { Keep } from "./keep.ts";
@@ -18,6 +23,11 @@ import {
   READS,
 } from "./testing/matrix.ts";
 import {
+  CHRONICLE_CELLS,
+  ORDER_READS,
+  orderProbe,
+} from "./testing/matrixChronicle.ts";
+import {
   DISPATCH_CELLS,
   dispatchSetup,
   summonsTo,
@@ -25,7 +35,7 @@ import {
 import { CIRCLE, ROOT } from "./testing/scenario.ts";
 import { specAllowance, specMatrix } from "./testing/specMatrix.ts";
 
-const CELLS = { ...PLAIN_CELLS, ...DISPATCH_CELLS };
+const CELLS = { ...PLAIN_CELLS, ...DISPATCH_CELLS, ...CHRONICLE_CELLS };
 // Decided by who a Summons names and by the Call's sensitivity, in its own tests.
 const NAMED: Action = "be_summoned";
 const SPEC = specMatrix();
@@ -46,6 +56,7 @@ async function openMatrixKeep(): Promise<Keep> {
     ...matrixSetup(),
     ...dispatchSetup(),
     ...Object.values(READS).map((visibility) => probe(visibility)),
+    orderProbe(),
   ];
   const outcomes = await opened.push(events);
   expect(outcomes.filter((o) => o.status !== "accepted")).toEqual([]);
@@ -62,6 +73,7 @@ test("every action of the table is tested, or named as not built yet", () => {
     (action) =>
       CELLS[action] !== undefined ||
       READS[action] !== undefined ||
+      ORDER_READS[action] !== undefined ||
       action === NAMED ||
       NOT_BUILT[action] !== undefined,
   );
@@ -153,6 +165,20 @@ describe("the Keep refuses the read, headers included (TEST-020)", () => {
       if (action === "read_circle_content") expect(listed).toBe(isAdmitted);
       // Without a `hello` entry the server refuses the pull outright.
       expect(listed && isServed).toBe(isAdmitted);
+    },
+  );
+});
+
+describe("the Keep serves the Order's news to members of the Order (TEST-020)", () => {
+  test.each(cells(ORDER_READS))(
+    "$action by $holder.role",
+    async ({ action, holder }) => {
+      const reader = holder.keys.publicKey;
+      const isAdmitted = specAllowance(SPEC, action, holder.role) !== "no";
+      expect(await readKeep.scopesFor(reader)).toContain(ORDER_SCOPE);
+      const page = await readKeep.pull(ORDER_SCOPE, null, reader);
+      const ids = page.events.map((input) => parseEvent(input)?.id);
+      expect(ids.includes(orderProbe().id)).toBe(isAdmitted);
     },
   );
 });

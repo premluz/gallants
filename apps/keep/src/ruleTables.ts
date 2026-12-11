@@ -47,6 +47,24 @@ export const REFUSED = new Set([
   "no_summons",
   // A Call no standing qualification names (ADR-024, decision 4).
   "unqualified",
+  // The Chronicle (ADR-025). The reducer's own names, so no other reducer's reasons
+  // are refused by accident.
+  "wrong_scope",
+  "wrong_visibility",
+  "member_post_in_order",
+  "post_exists",
+  "notice_exists",
+  "notices_off",
+  "malformed",
+  "no_post",
+  "no_comment",
+  "deleted",
+]);
+
+/** Order writes open to any member of the Order (ADR-025, decisions 5 and 6). */
+export const ORDER_MEMBER_WRITES: ReadonlySet<string> = new Set([
+  EVENT.commentAdded,
+  EVENT.reactionSet,
 ]);
 
 /** The payload field naming whose Report a copy is (ADR-022, decision 7). */

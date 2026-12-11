@@ -81,10 +81,9 @@
     "DOC-008"
    ],
    "summary": "Append-only log of what was done and what was verified. Newest last. Older entries are archived automatically.",
-   "sha256": "4bab2b7e04fed8faea3d6ff0c51570631e2b2b7bcfaea259874e13ba22d28fb7",
+   "sha256": "1d735063ad748e022635ba4c5ce886ccd406436f0bb0f22d7dea1ded7d5120a6",
    "defines": [
     "DOC-004",
-    "PROG-059",
     "PROG-060",
     "PROG-061",
     "PROG-062",
@@ -98,7 +97,8 @@
     "PROG-070",
     "PROG-071",
     "PROG-072",
-    "PROG-073"
+    "PROG-073",
+    "PROG-074"
    ]
   },
   {
@@ -170,7 +170,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "7dfcdde548ca19cc547d55ffbd6924642aedb1a7ff73e5cd2bebb9d443484337",
+   "sha256": "ce8b2a69631c4d9cc63b150534ce07005d024aa6c11b4907340f53ec290f51fa",
    "defines": [
     "DOC-003",
     "TASK-001",
@@ -1102,7 +1102,7 @@
    ],
    "related": [],
    "summary": "Archived progress for 2026-12. Not loaded by default; search with --include-archive.",
-   "sha256": "2866a2cb5d1a4c412677c2c3fb08f8a80293f06ff50e68378bda1ab06cf837eb",
+   "sha256": "4e86343697a4601bb36e483084e7e5cb3036b51e1208fd35de7579d4280bf383",
    "defines": [
     "PROG-001",
     "PROG-002",
@@ -1161,7 +1161,8 @@
     "PROG-055",
     "PROG-056",
     "PROG-057",
-    "PROG-058"
+    "PROG-058",
+    "PROG-059"
    ]
   },
   {
@@ -1947,7 +1948,7 @@
     "ADR-025"
    ],
    "summary": "The Chronicle: a news wall of posts from Circles and the Order, with comments, reactions and system announcements.",
-   "sha256": "a39a5cab4cc89082dc63c2aa6f4572323e1f3fa1fe43f1bd35ee3ae615c0a928",
+   "sha256": "fc070ae52f09f8201c4e1ffe843a783ffec6f06165b1655d3b2cbedaf1e416b4",
    "defines": [
     "REQ-095",
     "REQ-096",

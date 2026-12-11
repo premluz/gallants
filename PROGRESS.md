@@ -14,25 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-059 (2026-12-10) ADR-022 proposed: qualification, Calls and passing a Report on
-
-Tasks: TASK-017 (not started). Agent: Fable 5.2.
-
-Wrote ADR-022 as a proposal: a Warden's corrections, urgency, sensitive mark, crafts
-and count are `report.assessed` events for Wardens only; qualifying writes
-`report.qualified` naming a Call and `call.opened` for Wardens and Marshals, and a Call
-stands only while the accepted qualification names it; duplicates are flagged by a
-pure function on the device; a Report moves to another Chapter, or out of the Order's
-queue, by a Warden's copy that names the reporter's key, so the status link keeps
-working. It narrows REQ-114 for r1.
-
-Verified: `python3 tools/gmem.py closeout` reports 0 errors. Read against the code it
-changes: `REPORT_MACHINE`, the schemas, `participantsOf` and `canRead`, the granting
-rule in `authority.ts`, the Keep's `refusal` and `pulls`. Nothing was built.
-
-Not done: the owner has not accepted it. The duplicate thresholds (72 hours, half the
-words) are unmeasured guesses. No one holds a Warden grant in the `order` scope.
-
 ## PROG-060 (2026-12-10) TASK-046: qualification and Calls in the protocol
 
 Tasks: TASK-046, TASK-017. Agent: Fable 5.2.
@@ -399,3 +380,26 @@ Verified: 9 Chronicle tests and a visibility test; TEST-003 reaches posts 293, c
 `chronicle`). `pnpm run check` exit 0: 139 files, 813 passed, 56 todo. A first run under
 load average 25 timed out in TEST-003 (81 s), the matrix hook and EXP-006's timing; all
 passed on rerun. TEST-003 alone takes 15.9 s against 14.1 s on the previous commit.
+
+## PROG-074 (2026-12-11) TASK-057, first part: the Keep's Chronicle rules
+
+Tasks: TASK-057 (two of three criteria). Agent: Opus 5.5.
+
+Keep: `orderRules.ts` decides who is a member of the Order (a standing Order grant of a
+role that may `read_order_content`, or membership of a recognized Circle the persona
+wrote to or was granted in); `visible` serves `members` by the reader's own
+membership; `refusal` refuses Order comments and reactions by non-members
+(`not_order_member`); the Chronicle's skip reasons join `REFUSED`, under names no other
+reducer uses (the protocol's `superseded` and `not_circle` became `post_exists`,
+`notice_exists` and `member_post_in_order`). `participants.ts` holds the participant
+cache `visible` used. Protocol: `verify.ts` admits the `members` audience, which
+TASK-056 had missed because its tests reduce without verifying.
+
+Verified: `apps/keep/src/matrix.test.ts` now runs read_order_content, post_in_circle and
+publish_circle_news for all eight roles (121 passed with verify.test.ts, 32 todo left);
+`apps/keep/src/chronicle.test.ts` (a Squire posts once `squires_post` is yes; Order news
+refused under `order`, accepted under `members`, served to a Circle member and not to
+a persona with no standing; a non-member's comment refused). `pnpm run check` under load
+average 30 failed three timing-bound tests (TEST-003 at 83 s, TEST-015 in Firefox, and
+the intake stamp test seen flaky in PROG-071); all three passed on rerun. The image
+store (the second criterion) is next.

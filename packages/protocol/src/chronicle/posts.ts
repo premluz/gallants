@@ -16,7 +16,7 @@ function couldHavePosted(event: SignedEvent, standing: Standing): boolean {
 
 export const publish: Step = (event, state, standing) => {
   const { entity, author, created_at, scope } = event.header;
-  if (Object.hasOwn(state.posts, entity)) return "superseded";
+  if (Object.hasOwn(state.posts, entity)) return "post_exists";
   const shown = { edited: false, pinned: false, urgent: false };
   const { payload } = event;
   if (payload === null) {
@@ -27,7 +27,7 @@ export const publish: Step = (event, state, standing) => {
   }
   const kind = readText(payload, "kind");
   if (!isPostKind(kind)) return "malformed";
-  if (kind === "member" && scope === ORDER_SCOPE) return "not_circle";
+  if (kind === "member" && scope === ORDER_SCOPE) return "member_post_in_order";
   const allowed =
     kind === "news" ? standing.mayPublishNews(event) : standing.mayPost(event);
   if (!allowed) return "unauthorized";
@@ -73,7 +73,7 @@ export const pin: Step = (event, state, standing) => {
 export const notice: Step = (event, state, standing) => {
   const { entity, author, created_at } = event.header;
   if (event.payload === null) return null;
-  if (Object.hasOwn(state.notices, entity)) return "superseded";
+  if (Object.hasOwn(state.notices, entity)) return "notice_exists";
   const about = readText(event.payload, "about");
   const extra = Object.keys(event.payload).some(
     (field) => !NOTICE_FIELDS.includes(field),

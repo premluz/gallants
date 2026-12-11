@@ -69,7 +69,7 @@ test("the Order takes news from its Heralds, under the members audience", () => 
   const state = chronicleOf([herald, news, tooWide, member, comment]);
   expect(state.chronicle.posts[POST]?.kind).toBe("news");
   expect(state.skipped[tooWide.id]).toBe("wrong_visibility");
-  expect(state.skipped[member.id]).toBe("not_circle");
+  expect(state.skipped[member.id]).toBe("member_post_in_order");
   expect(state.chronicle.comments[comment.id]?.author).toBe(CATO.publicKey);
 });
 

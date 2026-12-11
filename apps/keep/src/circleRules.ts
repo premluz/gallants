@@ -7,16 +7,16 @@ import {
   EVENT,
   foundingKeyOf,
   type Hex,
-  namesParticipants,
   ORDER_SCOPE,
   parseEvent,
-  participantsOf,
   reduceEvents,
   type SignedEvent,
   scopeReaders,
 } from "@gallants/protocol";
 import { AssistRules } from "./assistRules.ts";
 import { isTransferOf, originOf } from "./intake/transfers.ts";
+import { OrderRules } from "./orderRules.ts";
+import { participantCache } from "./participants.ts";
 import {
   AUTHORITY_TYPES,
   CREATOR_STEPS,
@@ -24,6 +24,7 @@ import {
   GALLANT,
   missingOf,
   NO_ENTITY,
+  ORDER_MEMBER_WRITES,
   READER_TYPES,
   RECOGNITION_TYPES,
   REFERENCE_HOPS,
@@ -43,11 +44,16 @@ export class CircleRules {
   private readonly storage: KeepStorage;
   private readonly root: Hex;
   private readonly assists: AssistRules;
+  private readonly order: OrderRules;
 
   constructor(storage: KeepStorage, root: Hex) {
     this.storage = storage;
     this.root = root;
     this.assists = new AssistRules((...at) => this.load(...at), root);
+    this.order = new OrderRules((...at) => this.load(...at), storage, root, {
+      isRecognized: (scope) => this.isRecognized(scope),
+      isMember: (scope, persona) => this.isMember(scope, persona),
+    });
   }
 
   private async load(
@@ -77,6 +83,10 @@ export class CircleRules {
   ): Promise<string | null> {
     const { scope, author, type } = event.header;
     if (!(await this.isRecognized(scope))) return "unrecognized";
+    const inOrder = scope === ORDER_SCOPE && ORDER_MEMBER_WRITES.has(type);
+    if (inOrder && !(await this.order.isMember(author))) {
+      return "not_order_member";
+    }
     if (type === EVENT.reportSubmitted && !stamped.has(event.id)) {
       // A member answers for a Report; anyone else pays for it (ADR-021, decision 9).
       const pays =
@@ -161,23 +171,15 @@ export class CircleRules {
     bodies: readonly string[],
   ): Promise<unknown[]> {
     const log = await this.load(scope, NO_ENTITY, READER_TYPES);
-    const readers = scopeReaders(log, scope, this.root);
+    // Only the reader's own membership of the Order is asked (ADR-025, decision 1).
+    const inOrder =
+      scope === ORDER_SCOPE && (await this.order.isMember(persona));
+    const isOrderMember = (reader: Hex) => inOrder && reader === persona;
+    const readers = scopeReaders(log, scope, this.root, isOrderMember);
     const lent = readers.isMember(persona)
       ? null
       : await this.assists.lent(scope, persona);
-    const named = new Map<string, ReadonlySet<string>>();
-    const participants = async (event: SignedEvent) => {
-      const { entity, visibility } = event.header;
-      if (!namesParticipants(visibility)) return new Set<string>();
-      const known = named.get(entity);
-      if (known !== undefined) return known;
-      // Redactions come along, so a withdrawn payload names no one.
-      const found = participantsOf(
-        await this.load(scope, entity, [EVENT.redacted]),
-      );
-      named.set(entity, found);
-      return found;
-    };
+    const participants = participantCache((...at) => this.load(...at), scope);
     const shown: unknown[] = [];
     for (const body of bodies) {
       const event = parseStored(body);

@@ -543,15 +543,16 @@ automatically.
   to confirm them.
 
 ### TASK-057: The Keep holds the Chronicle
-- status: todo
+- status: in_progress
 - phase: r1
-- owner: unassigned
+- owner: agent (Opus 5.5)
 - depends: TASK-056
 - implements: ADR-025 decisions 1, 2, 5, 8 and 9, part of TASK-019
 - acceptance:
-  - [ ] The Keep serves `members` only to members of the Order and refuses Chronicle events the reducer would skip
+  - [x] The Keep serves `members` only to members of the Order and refuses Chronicle events the reducer would skip
   - [ ] Images are uploaded by SHA-256, refused as `missing_media` when cited before upload, served only to a reader of an unredacted citing event, and dropped when nothing cites them
-  - [ ] TEST-020 cells for read_order_content, post_in_circle and publish_circle_news pass in `apps/keep/src/matrix.test.ts`
+  - [x] TEST-020 cells for read_order_content, post_in_circle and publish_circle_news pass in `apps/keep/src/matrix.test.ts`
+- evidence: PROG-074
 
 ### TASK-058: The Chronicle on the web
 - status: todo

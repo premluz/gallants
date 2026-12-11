@@ -27,7 +27,8 @@ const HEADER_FIELDS = 12;
 const EVENT_FIELDS = 4;
 const SCOPE = /^(order|persona:[0-9a-f]{64}|circle:[0-9a-f]{64})$/;
 // One audience, or several joined by `+` (ADR-021, decision 6).
-const AUDIENCE = "(public|order|circle|participants|role:[a-z_]+)";
+// `members`: members of the Order, in its scope (ADR-025, decision 1).
+const AUDIENCE = "(public|order|members|circle|participants|role:[a-z_]+)";
 const VISIBILITY = new RegExp(`^${AUDIENCE}(\\+${AUDIENCE})*$`);
 const TYPE = /^[a-z_]+(\.[a-z_]+)+$/;
 

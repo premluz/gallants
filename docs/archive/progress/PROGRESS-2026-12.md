@@ -1237,3 +1237,22 @@ Not built: see TASK-045's note. Screenshots `member-report-form.png` and
 `<appearance>-report-form.png`, `<appearance>-report-status.png` in
 `docs/evidence/exp-001/`; no person has looked at them.
 
+## PROG-059 (2026-12-10) ADR-022 proposed: qualification, Calls and passing a Report on
+
+Tasks: TASK-017 (not started). Agent: Fable 5.2.
+
+Wrote ADR-022 as a proposal: a Warden's corrections, urgency, sensitive mark, crafts
+and count are `report.assessed` events for Wardens only; qualifying writes
+`report.qualified` naming a Call and `call.opened` for Wardens and Marshals, and a Call
+stands only while the accepted qualification names it; duplicates are flagged by a
+pure function on the device; a Report moves to another Chapter, or out of the Order's
+queue, by a Warden's copy that names the reporter's key, so the status link keeps
+working. It narrows REQ-114 for r1.
+
+Verified: `python3 tools/gmem.py closeout` reports 0 errors. Read against the code it
+changes: `REPORT_MACHINE`, the schemas, `participantsOf` and `canRead`, the granting
+rule in `authority.ts`, the Keep's `refusal` and `pulls`. Nothing was built.
+
+Not done: the owner has not accepted it. The duplicate thresholds (72 hours, half the
+words) are unmeasured guesses. No one holds a Warden grant in the `order` scope.
+

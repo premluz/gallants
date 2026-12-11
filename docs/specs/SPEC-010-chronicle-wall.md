@@ -84,3 +84,14 @@ How ADR-025 is encoded. Q-032 asks the owner to confirm the first two.
   publish news there; in a Circle, if they could post either kind.
 - The reactions are `thanks`, `support`, `celebrate` and `seen`; a post cites at most
   four images.
+
+## Choices made in TASK-057
+
+- "Holding an Order grant" (ADR-025, decision 1) counts only a grant whose role the
+  table lets read the Order, so a Visitor's grant makes no one a member of the Order.
+- The Keep refuses an Order comment or reaction by a persona who is no member of the
+  Order as `not_order_member`, and serves `members` to a reader only by the reader's
+  own membership.
+- The envelope check admits `members` as an audience; a Keep or device older than
+  this refuses such events as malformed.
+
