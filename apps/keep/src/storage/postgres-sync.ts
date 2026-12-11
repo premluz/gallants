@@ -2,6 +2,7 @@ import { once } from "node:events";
 import { PostgisContainer } from "../geo/postgis.ts";
 import { Keep } from "../keep.ts";
 import { createKeepServer } from "../server.ts";
+import { erasureScenario } from "../testing/erasure-scenario.ts";
 import { mediaScenario } from "../testing/media-scenario.ts";
 import { ROOT } from "../testing/scenario.ts";
 import { SCENARIOS } from "../testing/sync-scenarios.ts";
@@ -58,6 +59,15 @@ try {
     console.log(`POSTGRES media passed: ${await mediaScenario(keep)}`);
   } finally {
     await keep.close();
+  }
+  postgis.sql("create database erasure");
+  const erasing = postgresStorage(`${base}/erasure`);
+  const erasingKeep = await Keep.open(erasing, ROOT.publicKey);
+  try {
+    const result = await erasureScenario(erasingKeep, erasing);
+    console.log(`POSTGRES erasure passed: ${result}`);
+  } finally {
+    await erasingKeep.close();
   }
 } finally {
   postgis.stop();

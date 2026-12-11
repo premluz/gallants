@@ -130,7 +130,13 @@ export {
   recoveryPhraseOf,
   rootSecretFromPhrase,
 } from "./recovery.ts";
-export { honorRedactions, withoutPayload } from "./redaction.ts";
+export {
+  type Erasure,
+  erasureOf,
+  honorRedactions,
+  mayErase,
+  withoutPayload,
+} from "./redaction.ts";
 export { reduceCircle, reduceEvents, type ScopeState } from "./reduce.ts";
 export { VOUCHES_FOR_GALLANT } from "./reducers/authority.ts";
 export type { CallState } from "./reducers/calls.ts";

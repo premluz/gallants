@@ -14,36 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-064 (2026-12-10) TASK-049: roster cards, Summons and Deeds in the protocol
-
-Tasks: TASK-049, TASK-018. Agent: Fable 5.2.
-
-ADR-023 accepted by the owner (FACT-051) and pushed; TASK-018 split into TASK-049 to
-TASK-055. `packages/protocol`: a member's card (`profile.set` in a Circle's scope, on
-`cardEntity`), `craft.confirmed`, `rosterOf`; a dispatch reducer in one pass
-(`reducers/dispatch.ts`, `summonses.ts`) for `summons.sent` with `summary` and
-`reply_by`, `.accepted` with a released contact, `.declined`, `.withdrawn`,
-`.confirmed` with the brief, `.note`, `.done`, `deed.recorded` and `call.closed`;
-`report.feedback` on a qualified Report; the Call field `language`; a Call's state
-now carries `status` open or closed, `outcome` and places `taken`.
-
-Verified: `pnpm run check` exits 0 (114 files, 705 tests passed, 64 todo) after
-regenerating the vectors. New tests: a Squire is summoned to an ordinary Call and a
-sensitive one refuses a Squire and a masked Gallant; a Summons from a non-Marshal, to
-a non-member, to a Call that does not stand and to a closed Call is skipped; three
-accept a Call needing one and the second confirmation is superseded, then a decline
-frees the place; contact, notes both ways, the Deed only after `summons.done` and
-only once; feedback only once qualified; cards, the roster and who reads what; a
-Gallant's device without the Call and a member's with only the Deed still reduce.
-TEST-003's order property passed with its floors for places taken, Deeds, closed
-Calls and cards. One run of the full check failed two unrelated tests (the stamp test
-in `apps/keep/src/intake.test.ts` and EXP-006's 19 s geo test); both passed alone and
-in the next full run, so load is suspected and nothing was changed.
-
-Not done: found while building, a Marshal who is not also a Warden is not served
-`report.qualified`, so on that device a Call is skipped as `unqualified` and no
-Summons to it stands (Q-029). The Keep does not yet enforce the new rules (TASK-051).
-
 ## PROG-065 (2026-12-10) TASK-050: matching in the protocol
 
 Tasks: TASK-050, TASK-018. Agent: Fable 5.2.
@@ -419,3 +389,39 @@ Verified: `pnpm --filter @gallants/web run evidence` exit 0, with the chronicle 
 as above (`docs/evidence/exp-001/*-chronicle-feed.png`). `cursorReader.test.ts` (1
 test) and `orderReader.test.ts` (2 tests). `pnpm run check` exit 0: 150 files, 872
 passed, 32 todo.
+
+## PROG-079 (2026-12-11) TASK-059 done: redaction erases payload bytes on the Keep and the device
+
+Tasks: TASK-059. Agent: Opus 5.5, by owner decision of 2026-12-11.
+
+The protocol's rule for which redaction erases what now lives in one place,
+`erasureOf` and `mayErase` in `redaction.ts`: the author's redaction, in the same
+scope, never of a redaction. `honorRedactions` uses it, and so do both stores. The
+Keep (`apps/keep/src/erasure.ts`) and the device store (`packages/store/src/erasure.ts`)
+note every redaction they file and rewrite the target's stored body without its payload,
+keeping header and signature. A target that arrives after its redaction is filed
+erased. New tables: `keep_erasures` (SQLite and PostgreSQL) and `erasures` on the
+device.
+
+The first full run found a real break. An assist agreement ends by its author's
+redaction (ADR-023, decision 15), and the Keep found the Chapter whose Marshal should
+be served the end in the agreement's payload, which is now erased. The Keep therefore
+notes each agreement's Chapter when it arrives (`keep_agreements`; a Chapter's key is a
+public Circle id), and `AssistRules.chaptersOf` reads that note.
+`sqlite-schema.ts` is split out for size. Agreements stored before this change are
+not back-filled: development data only.
+
+Verified: `apps/keep/src/erasure.test.ts` (the scenario on SQLite) and `pnpm --filter
+@gallants/keep run test:postgres` exit 0 with "POSTGRES erasure passed: erased either
+way; others erase nothing". `packages/store/src/erasure.test.ts` (2 tests: own
+redaction recorded here erases at once; pulled, a late target is filed erased and
+another's redaction erases nothing). The tombstones verify with `verifyEvent` in both
+stores. The Keep accepts an erased post pushed with its redaction, as when a post is
+deleted before its first sync. `pnpm run check` ran at load average 90 while other
+projects ran Playwright, and 18 tests timed out. Every file touching changed code was
+rerun and passed. TEST-003: 3 passed with a longer timeout; at 60 s it is
+timing-bound. Also passed: all `apps/keep/src` (22 files; `matrix.test.ts` alone,
+since its 10 s setup hook times out beside other files), the store's OPFS sync-path
+browser tests, the store and recovery-bundle tests, and the assist test the first run
+broke. TEST-015's browser speed test was not rerun: it only measures time and touches
+no changed code.

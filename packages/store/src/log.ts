@@ -1,4 +1,5 @@
 import { type Checked, parseEvent, type SignedEvent } from "@gallants/protocol";
+import { asFiled, honorErasure } from "./erasure.ts";
 import { optionalText, type SqlDriver, text } from "./sql.ts";
 import type { PushOutcome } from "./wire.ts";
 
@@ -30,7 +31,7 @@ function insert(
       header.author,
       header.lamport,
       header.created_at,
-      JSON.stringify(event),
+      JSON.stringify(asFiled(db, event)),
       origin,
       status,
     ],
@@ -52,6 +53,7 @@ export function recordLocal(db: SqlDriver, event: SignedEvent): void {
   db.transaction(() => {
     insert(db, event, "local", "pending");
     db.run("insert into outbox (event_id) values (?)", [event.id]);
+    honorErasure(db, event);
   });
 }
 
@@ -81,8 +83,10 @@ function ingestOne(
     return null;
   }
   const known = statusOf(db, event.id);
-  if (known === null) insert(db, event, "remote", "accepted");
-  else if (known === "pending") accept(db, event.id);
+  if (known === null) {
+    insert(db, event, "remote", "accepted");
+    honorErasure(db, event);
+  } else if (known === "pending") accept(db, event.id);
   else {
     result.duplicates += 1;
     return null;

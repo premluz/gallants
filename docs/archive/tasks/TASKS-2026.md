@@ -276,3 +276,17 @@ Moved here by `tools/gmem.py archive`. IDs stay valid. Do not edit.
 - evidence: PROG-067
 - note: the matrix test now covers 8 of 15 actions; 7 wait as `test.todo` cells.
 
+### TASK-052: A change of standing restarts the scope's pull
+- status: done
+- phase: r1
+- owner: agent (Fable 5.2)
+- depends: TASK-046
+- implements: ADR-023 decision 16
+- acceptance:
+  - [x] A device that reduces a grant, revocation, admission or removal naming its own persona drops that scope's cursor and pulls from the start; nothing is applied twice
+  - [x] On a revocation the device deletes what it may no longer read
+  - [x] In the evidence run a member made a Warden is shown the Reports written before the grant
+- evidence: PROG-068
+- note: a pull restarts at most once. A removed member's device is never served the
+  removal, so it deletes nothing (Q-030).
+

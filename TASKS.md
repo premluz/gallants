@@ -437,20 +437,6 @@ automatically.
   (the evidence run plays the Warden's transfer by script), the console for the Order's
   queue, and Reports written before a Warden's grant reaching that Warden (Q-028).
 
-### TASK-052: A change of standing restarts the scope's pull
-- status: done
-- phase: r1
-- owner: agent (Fable 5.2)
-- depends: TASK-046
-- implements: ADR-023 decision 16
-- acceptance:
-  - [x] A device that reduces a grant, revocation, admission or removal naming its own persona drops that scope's cursor and pulls from the start; nothing is applied twice
-  - [x] On a revocation the device deletes what it may no longer read
-  - [x] In the evidence run a member made a Warden is shown the Reports written before the grant
-- evidence: PROG-068
-- note: a pull restarts at most once. A removed member's device is never served the
-  removal, so it deletes nothing (Q-030).
-
 ### TASK-053: Cards and the roster on the web
 - status: done
 - phase: r1
@@ -540,3 +526,16 @@ automatically.
   - [x] Images are re-encoded on the device with no location metadata; the composer warns on a phone number or address
   - [x] The client hides the actions of the three TEST-020 cells by the same table; TEST-017 passes in the evidence run
 - evidence: PROG-076, PROG-077, PROG-078
+
+### TASK-059: Redaction erases payload bytes on the Keep and the device
+- status: done
+- phase: r1
+- owner: Opus 5.5, by owner decision of 2026-12-11
+- depends: TASK-057
+- implements: ADR-009, REQ-024, part of TEST-002 and TEST-025
+- acceptance:
+  - [x] A redaction by an event's author in its scope deletes that event's payload bytes from the Keep's storage, SQLite and PostgreSQL, whichever of the two arrives first; the header and signature stay and still verify
+  - [x] The device store does the same for the events it records and pulls, and serves the tombstone to its reducers
+  - [x] A redaction by anyone else, or of a redaction, erases nothing
+- evidence: PROG-079
+- note: Backups (TEST-025's "next backup cycle") and erasing on account deletion are not covered; they belong to TASK-023.

@@ -6,21 +6,41 @@ export function withoutPayload(event: SignedEvent): SignedEvent {
   return { ...event, payload: null };
 }
 
+/** What a redaction asks a store to erase: one event, if the redaction's signer wrote it there. */
+export type Erasure = { target: string; author: string; scope: string };
+
+export function erasureOf(event: SignedEvent): Erasure | null {
+  if (event.header.type !== EVENT.redacted || event.payload === null)
+    return null;
+  const { author, scope } = event.header;
+  return { target: readText(event.payload, "target"), author, scope };
+}
+
+/**
+ * In this experiment only the author may erase their own event, in its own scope. A
+ * redaction is never itself redactable: undoing an erasure must not be possible.
+ */
+export function mayErase(
+  target: { author: string; scope: string; type: string },
+  erasure: Erasure,
+): boolean {
+  return (
+    target.author === erasure.author &&
+    target.scope === erasure.scope &&
+    target.type !== EVENT.redacted
+  );
+}
+
 function redactionTarget(
   redaction: SignedEvent,
   byId: ReadonlyMap<string, SignedEvent>,
 ): SignedEvent | undefined {
-  if (redaction.header.type !== EVENT.redacted || redaction.payload === null) {
-    return undefined;
-  }
-  const target = byId.get(readText(redaction.payload, "target"));
+  const erasure = erasureOf(redaction);
+  if (erasure === null) return undefined;
+  const target = byId.get(erasure.target);
   if (target === undefined) return undefined;
-  // In this experiment only the author may erase their own event. A redaction is
-  // never itself redactable: undoing an erasure must not be possible.
-  const sameAuthor = target.header.author === redaction.header.author;
-  const sameScope = target.header.scope === redaction.header.scope;
-  const erasable = target.header.type !== EVENT.redacted;
-  return sameAuthor && sameScope && erasable ? target : undefined;
+  const { author, scope, type } = target.header;
+  return mayErase({ author, scope, type }, erasure) ? target : undefined;
 }
 
 /** Removes the payload of every event named by a valid redaction event (REQ-024). */

@@ -8,6 +8,11 @@ import type {
   Signer,
   StoredEvent,
 } from "./keep-storage.ts";
+import {
+  AGREEMENT_SCHEMA,
+  ERASURE_SCHEMA,
+  postgresErasures,
+} from "./postgres-erasures.ts";
 
 const SCHEMA: readonly string[] = [
   `create table if not exists keep_events (
@@ -30,6 +35,8 @@ const SCHEMA: readonly string[] = [
      name text not null, event text not null, author text not null,
      scope text not null, primary key (name, event)
    )`,
+  ERASURE_SCHEMA,
+  AGREEMENT_SCHEMA,
 ];
 
 /**
@@ -47,6 +54,7 @@ function position(row: postgres.Row): number {
 export function postgresStorage(url: string): KeepStorage {
   const sql = postgres(url, { onnotice: false });
   return {
+    ...postgresErasures(sql),
     migrate: async () => {
       await sql.begin(async (tx) => {
         for (const statement of SCHEMA) await tx.unsafe(statement);

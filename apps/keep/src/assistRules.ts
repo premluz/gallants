@@ -40,10 +40,16 @@ const textOf = (event: SignedEvent, field: string): string | null => {
 export class AssistRules {
   private readonly load: Load;
   private readonly root: Hex;
+  private readonly agreedChapters: (fellowship: string) => Promise<string[]>;
 
-  constructor(load: Load, root: Hex) {
+  constructor(
+    load: Load,
+    root: Hex,
+    agreedChapters: (fellowship: string) => Promise<string[]>,
+  ) {
     this.load = load;
     this.root = root;
+    this.agreedChapters = agreedChapters;
   }
 
   /** The Fellowship's log as far as it decides who assists and who is a member. */
@@ -66,11 +72,8 @@ export class AssistRules {
    * is a Marshal. An ended one still lists the scope, so the device is served the end.
    */
   async chaptersOf(fellowship: string, persona: Hex): Promise<Hex[]> {
-    const named = new Set<Hex>();
-    for (const event of await this.load(fellowship, NO_ENTITY, AGREEMENT)) {
-      const chapter = textOf(event, "chapter");
-      if (chapter !== null) named.add(chapter);
-    }
+    // From the Keep's own note: an ended agreement's payload is erased (ADR-009).
+    const named = await this.agreedChapters(fellowship);
     const chapters: Hex[] = [];
     for (const chapter of named) {
       if (await this.isMarshal(chapter, persona)) chapters.push(chapter);

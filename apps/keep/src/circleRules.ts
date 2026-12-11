@@ -49,7 +49,11 @@ export class CircleRules {
   constructor(storage: KeepStorage, root: Hex) {
     this.storage = storage;
     this.root = root;
-    this.assists = new AssistRules((...at) => this.load(...at), root);
+    this.assists = new AssistRules(
+      (...at) => this.load(...at),
+      root,
+      (fellowship) => storage.agreedChapters(fellowship),
+    );
     this.order = new OrderRules((...at) => this.load(...at), storage, root, {
       isRecognized: (scope) => this.isRecognized(scope),
       isMember: (scope, persona) => this.isMember(scope, persona),

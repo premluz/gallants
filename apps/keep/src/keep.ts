@@ -8,6 +8,7 @@ import {
 import type { PullPage, PushOutcome } from "@gallants/store";
 import { BundleShelf } from "./bundles.ts";
 import { CircleRules } from "./circleRules.ts";
+import { asFiled, honorErasure } from "./erasure.ts";
 import { Chapters } from "./intake/chapters.ts";
 import { candidateScopes } from "./listing.ts";
 import { MediaShelf } from "./media.ts";
@@ -189,8 +190,9 @@ export class Keep {
       type: event.header.type,
       entity: event.header.entity,
       author: event.header.author,
-      body: JSON.stringify(event),
+      body: JSON.stringify(await asFiled(this.storage, event)),
     });
+    await honorErasure(this.storage, event);
     await this.media.filed(event);
     arrivals.set(event.header.scope, String(seq));
     return { id: event.id, status: "accepted" };

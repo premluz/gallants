@@ -1349,3 +1349,33 @@ REQ-093, REQ-116 and REQ-147 for r1.
 Verified: `python3 tools/gmem.py closeout` reports 0 errors. Nothing was built; no
 requirement or spec was edited, since the ADR is not accepted.
 
+## PROG-064 (2026-12-10) TASK-049: roster cards, Summons and Deeds in the protocol
+
+Tasks: TASK-049, TASK-018. Agent: Fable 5.2.
+
+ADR-023 accepted by the owner (FACT-051) and pushed; TASK-018 split into TASK-049 to
+TASK-055. `packages/protocol`: a member's card (`profile.set` in a Circle's scope, on
+`cardEntity`), `craft.confirmed`, `rosterOf`; a dispatch reducer in one pass
+(`reducers/dispatch.ts`, `summonses.ts`) for `summons.sent` with `summary` and
+`reply_by`, `.accepted` with a released contact, `.declined`, `.withdrawn`,
+`.confirmed` with the brief, `.note`, `.done`, `deed.recorded` and `call.closed`;
+`report.feedback` on a qualified Report; the Call field `language`; a Call's state
+now carries `status` open or closed, `outcome` and places `taken`.
+
+Verified: `pnpm run check` exits 0 (114 files, 705 tests passed, 64 todo) after
+regenerating the vectors. New tests: a Squire is summoned to an ordinary Call and a
+sensitive one refuses a Squire and a masked Gallant; a Summons from a non-Marshal, to
+a non-member, to a Call that does not stand and to a closed Call is skipped; three
+accept a Call needing one and the second confirmation is superseded, then a decline
+frees the place; contact, notes both ways, the Deed only after `summons.done` and
+only once; feedback only once qualified; cards, the roster and who reads what; a
+Gallant's device without the Call and a member's with only the Deed still reduce.
+TEST-003's order property passed with its floors for places taken, Deeds, closed
+Calls and cards. One run of the full check failed two unrelated tests (the stamp test
+in `apps/keep/src/intake.test.ts` and EXP-006's 19 s geo test); both passed alone and
+in the next full run, so load is suspected and nothing was changed.
+
+Not done: found while building, a Marshal who is not also a Warden is not served
+`report.qualified`, so on that device a Call is skipped as `unqualified` and no
+Summons to it stands (Q-029). The Keep does not yet enforce the new rules (TASK-051).
+

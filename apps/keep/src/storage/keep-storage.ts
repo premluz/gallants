@@ -1,3 +1,5 @@
+import type { Erasure } from "@gallants/protocol";
+
 /** One accepted event as the Keep files it; `body` is the signed event as JSON. */
 export type StoredEvent = {
   id: string;
@@ -66,6 +68,21 @@ export interface KeepStorage {
   citing(name: string): Promise<Citation[]>;
   /** Drops the named images, or with `null` those filed before `before`, if uncited. */
   dropUncited(names: readonly string[] | null, before: number): Promise<void>;
+  /** A redaction's erasure (ADR-009), kept so a target arriving later is filed erased. */
+  noteErasure(erasure: Erasure): Promise<void>;
+  /** The noted erasures naming this event, whoever signed them. */
+  erasuresOf(id: string): Promise<Erasure[]>;
+  stored(id: string): Promise<StoredEvent | null>;
+  /** Replaces an event's body with its erased form; the position stays. */
+  rewrite(id: string, body: string): Promise<void>;
+  /** The Chapter an assist agreement named, kept past the agreement's erasure. */
+  noteAgreement(
+    fellowship: string,
+    event: string,
+    chapter: string,
+  ): Promise<void>;
+  /** Every Chapter an agreement in the Fellowship ever named, ended ones included. */
+  agreedChapters(fellowship: string): Promise<string[]>;
   close(): Promise<void>;
 }
 

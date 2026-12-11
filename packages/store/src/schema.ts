@@ -1,3 +1,4 @@
+import { ERASURES_TABLE } from "./erasure.ts";
 import type { SqlDriver } from "./sql.ts";
 
 export const SCHEMA_VERSION = 1;
@@ -44,6 +45,7 @@ const STATEMENTS: readonly string[] = [
      data text not null,
      status text not null check (status in ('pending', 'sent'))
    )`,
+  ERASURES_TABLE,
 ];
 
 export function migrate(db: SqlDriver): void {
