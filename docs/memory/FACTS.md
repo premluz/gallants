@@ -630,3 +630,14 @@ source only). Re-verify any fact older than 90 days before relying on it for a d
 - retrieved: 2026-12-11
 - confidence: high
 - note: An exception for ADR-025 only; FACT-008 otherwise stands.
+
+### FACT-054: The owner accepts ADR-025, the Chronicle, 2026-12-11
+- status: current
+- source: Prez, "accepted, push and go ahead", in the agent session of 2026-12-11, after
+  a summary of its decisions and three points to weigh (the `members` audience for
+  Q-024, Seneschals granting Herald and Steward in `order`, the owner's choices on
+  reactions, image size, Charter fields and flat comments)
+- retrieved: 2026-12-11
+- confidence: high
+- note: Accepted without changes. Q-024 is answered by it. TASK-019 is split into
+  TASK-056 to TASK-058.

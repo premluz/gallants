@@ -265,6 +265,8 @@ automatically.
 - owner: unassigned
 - depends: TASK-015
 - implements: SPEC-010
+- note: ADR-025 accepted (FACT-054). Split to session size into TASK-056 to TASK-058;
+  this task closes when they have.
 - acceptance:
   - [ ] TEST-017 passes
   - [ ] TEST-020 cells for read_order_content (Q-024), post_in_circle, publish_circle_news pass in `apps/keep/src/matrix.test.ts` and the client (FACT-047)
@@ -539,4 +541,37 @@ automatically.
   encodings. The task also waits on TASK-054, which is open behind TASK-048. Not built:
   a Fellowship's name on the console or the Summons; deleting a lent roster from the
   device once the agreement ends (it is kept and no longer used).
+
+### TASK-056: The Chronicle in the protocol
+- status: in_progress
+- phase: r1
+- owner: agent (Opus 5.5)
+- depends: TASK-015
+- implements: ADR-025 decisions 1 to 8, part of TASK-019
+- acceptance:
+  - [ ] `post.published`, `post.edited`, `post.pinned`, `comment.added`, `comment.edited`, `reaction.set` and `notice.posted` have schemas; a Chronicle reducer applies the authority of decisions 2 to 8, Charter fields `squires_post` and `deed_notices` included
+  - [ ] Redacting a post or comment leaves a tombstone; only the author edits; the last reaction per member and the last pin win in protocol order; property tests show the state independent of event order
+  - [ ] The `members` audience is read only by members of the Order; `order` is unchanged; vectors regenerated
+
+### TASK-057: The Keep holds the Chronicle
+- status: todo
+- phase: r1
+- owner: unassigned
+- depends: TASK-056
+- implements: ADR-025 decisions 1, 2, 5, 8 and 9, part of TASK-019
+- acceptance:
+  - [ ] The Keep serves `members` only to members of the Order and refuses Chronicle events the reducer would skip
+  - [ ] Images are uploaded by SHA-256, refused as `missing_media` when cited before upload, served only to a reader of an unredacted citing event, and dropped when nothing cites them
+  - [ ] TEST-020 cells for read_order_content, post_in_circle and publish_circle_news pass in `apps/keep/src/matrix.test.ts`
+
+### TASK-058: The Chronicle on the web
+- status: todo
+- phase: r1
+- owner: unassigned
+- depends: TASK-057
+- implements: ADR-025 decisions 9 to 11, SPEC-010, part of TASK-019
+- acceptance:
+  - [ ] The feed merges the Order and the member's Circles, pinned first, with filters by Circle and kind; posting, editing, deleting, commenting and reacting work and queue offline
+  - [ ] Images are re-encoded on the device with no location metadata; the composer warns on a phone number or address
+  - [ ] The client hides the actions of the three TEST-020 cells by the same table; TEST-017 passes in the evidence run
 

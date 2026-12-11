@@ -170,7 +170,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "a1490e80a1833dd29bac1ff80d19fdf8b4a3eea595fc60a2f01360daae070448",
+   "sha256": "15f935b83278fb78dee9377b0a9133032c339e871505db8bef5ee960743bca97",
    "defines": [
     "DOC-003",
     "TASK-001",
@@ -211,7 +211,10 @@
     "TASK-052",
     "TASK-053",
     "TASK-054",
-    "TASK-055"
+    "TASK-055",
+    "TASK-056",
+    "TASK-057",
+    "TASK-058"
    ]
   },
   {
@@ -1001,7 +1004,7 @@
    "id": "ADR-025",
    "title": "ADR-025: The Chronicle",
    "type": "adr",
-   "status": "proposed",
+   "status": "accepted",
    "owner": "architect",
    "date": "2026-12-11",
    "updated": "",
@@ -1035,10 +1038,11 @@
     "TEST-017",
     "TEST-020",
     "Q-024",
-    "FACT-053"
+    "FACT-053",
+    "FACT-054"
    ],
    "summary": "The Chronicle as events (posts, comments, reactions, pins, text-free notices); deletion by redaction; a members audience for the Order; images served by citation.",
-   "sha256": "1313e536b8ebee74f9683b3b2aaedfdecc3a1fdc843986203533263759737532",
+   "sha256": "dd327836ee7a91123e966a3fbb18085a796fc4679306be58543906336b53b3ef",
    "defines": [
     "ADR-025"
    ]
@@ -1174,7 +1178,7 @@
    ],
    "related": [],
    "summary": "Archived questions for 2026. Not loaded by default; search with --include-archive.",
-   "sha256": "304d9d694186ce81c729cfd880493ce4c30a8657d721e18abcc7889e63a32c50",
+   "sha256": "e3496983579e29e63a85cb688f0765c17fe871964d2eee6aba7e25bc46107b5c",
    "defines": [
     "Q-001",
     "Q-002",
@@ -1192,6 +1196,7 @@
     "Q-014",
     "Q-017",
     "Q-020",
+    "Q-023",
     "Q-025"
    ]
   },
@@ -1333,7 +1338,7 @@
     "ADR-005"
    ],
    "summary": "Verified findings with source, retrieval date and confidence. Only facts with provenance belong here.",
-   "sha256": "00a0ce3cd0709493e47b4aeb9ff5ade9ad7fd5b8a19773d8febe8420d6fabe3c",
+   "sha256": "a3ffe3d95e41b58ede92bac7a1c2a90c317da099b32df21eebb488743e31f5aa",
    "defines": [
     "DOC-010",
     "FACT-001",
@@ -1385,7 +1390,8 @@
     "FACT-050",
     "FACT-051",
     "FACT-052",
-    "FACT-053"
+    "FACT-053",
+    "FACT-054"
    ]
   },
   {
@@ -1431,7 +1437,7 @@
     "DOC-002"
    ],
    "summary": "Open questions for the owner, each with the default agents take until it is answered.",
-   "sha256": "934bd21997a0a0e3071f6465b382af0fe27fe3f9038368fdbfa185cda8c439e9",
+   "sha256": "a90e33e89624b0fca76b2af9eaa8bb74b649569439162fed76f0dccdf40fb690",
    "defines": [
     "DOC-011",
     "Q-015",
@@ -1440,7 +1446,6 @@
     "Q-019",
     "Q-021",
     "Q-022",
-    "Q-023",
     "Q-024",
     "Q-026",
     "Q-027",

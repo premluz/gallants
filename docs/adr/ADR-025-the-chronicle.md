@@ -1,12 +1,12 @@
 ---
 id: ADR-025
 type: adr
-status: proposed
+status: accepted
 owner: architect
 date: 2026-12-11
 summary: The Chronicle as events (posts, comments, reactions, pins, text-free notices); deletion by redaction; a members audience for the Order; images served by citation.
 tags: [area/wall, area/data-model, area/privacy, area/moderation, phase/r1]
-related: [ADR-009, ADR-011, ADR-020, ADR-023, SPEC-003, SPEC-010, SPEC-013, SPEC-014, SPEC-016, REQ-027, REQ-095, REQ-096, REQ-097, REQ-098, REQ-099, REQ-100, REQ-101, REQ-102, TASK-019, TEST-017, TEST-020, Q-024, FACT-053]
+related: [ADR-009, ADR-011, ADR-020, ADR-023, SPEC-003, SPEC-010, SPEC-013, SPEC-014, SPEC-016, REQ-027, REQ-095, REQ-096, REQ-097, REQ-098, REQ-099, REQ-100, REQ-101, REQ-102, TASK-019, TEST-017, TEST-020, Q-024, FACT-053, FACT-054]
 ---
 
 # ADR-025: The Chronicle
@@ -14,8 +14,8 @@ related: [ADR-009, ADR-011, ADR-020, ADR-023, SPEC-003, SPEC-010, SPEC-013, SPEC
 ## Status
 
 Proposed on 2026-12-11 by Opus 5.5 at the owner's instruction (FACT-053), in place of
-the architect of FACT-008. It answers Q-024 once accepted. It binds TASK-019 only after
-the owner accepts it.
+the architect of FACT-008, and accepted by the owner the same day (FACT-054). It
+answers Q-024.
 
 ## Context
 

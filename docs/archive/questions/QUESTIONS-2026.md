@@ -191,3 +191,17 @@ Moved here by `tools/gmem.py archive`. IDs stay valid. Do not edit.
   the owner, as ADR-020 was for Circles.
 - default: TASK-016 waits; no Report schema changes before the ADR is accepted.
 
+### Q-023: How does a requester who is not a member follow their Report?
+- status: answered
+- answered: 2026-12-09
+- resolution: ADR-021
+- asked: 2026-12-09
+- context: Anyone may report (FACT-020, Q-003), but ADR-020 decision 9 lets only members
+  pull a Circle. A person who reported to a Circle they did not join keeps their own
+  copy on the device, yet never receives the Warden's steps on it, such as a request for
+  more information (SPEC-008). Options: serve a non-member the entities they take part
+  in, report into the persona scope and copy to the Circle, or ask requesters to join.
+  This is product and protocol design, for the architect and then the owner.
+- default: only members pull a Circle (TASK-040). A requester sees their Report as
+  submitted until a later decision; TASK-041 does not build the requester's follow-up.
+

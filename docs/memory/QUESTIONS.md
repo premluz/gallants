@@ -178,7 +178,9 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
 - default: TASK-014's roster search waits; no profile placement changes before a decision.
 
 ### Q-024: May a Visitor read the Order scope?
-- status: open
+- status: answered
+- answered: 2026-12-11
+- resolution: ADR-025
 - asked: 2026-12-09
 - context: SPEC-013 says Visitors may not read the Order Chronicle or public Quests, but
   the Keep lists the Order scope to every persona in `hello` and serves it (TASK-040),
@@ -186,21 +188,6 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
   at all, or the Keep must withhold Order content from personas without a Circle role.
   For the architect, then the owner; it bears on TASK-019.
 - default: unchanged; the matrix test leaves `read_order_content` as a todo (PROG-051).
-- proposed answer: ADR-025, decision 1 (a `members` audience), awaiting the owner.
-
-### Q-023: How does a requester who is not a member follow their Report?
-- status: answered
-- answered: 2026-12-09
-- resolution: ADR-021
-- asked: 2026-12-09
-- context: Anyone may report (FACT-020, Q-003), but ADR-020 decision 9 lets only members
-  pull a Circle. A person who reported to a Circle they did not join keeps their own
-  copy on the device, yet never receives the Warden's steps on it, such as a request for
-  more information (SPEC-008). Options: serve a non-member the entities they take part
-  in, report into the persona scope and copy to the Circle, or ask requesters to join.
-  This is product and protocol design, for the architect and then the owner.
-- default: only members pull a Circle (TASK-040). A requester sees their Report as
-  submitted until a later decision; TASK-041 does not build the requester's follow-up.
 
 ### Q-022: How are Circles founded, joined and authorized, before TASK-015 is built?
 - status: answered
