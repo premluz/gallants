@@ -42,6 +42,9 @@ export function orderDoesNotMatter(): Record<string, number> {
     members: 0,
     vouched: 0,
     circles: 0,
+    posts: 0,
+    comments: 0,
+    reactions: 0,
   };
   fc.assert(
     fc.property(setAndOrder, ([events, reordered]) => {
@@ -77,6 +80,9 @@ export function orderDoesNotMatter(): Record<string, number> {
       ).length;
       seen.vouched += Object.keys(state.vouches).length;
       seen.circles += Object.keys(state.circles).length;
+      seen.posts += Object.keys(state.chronicle.posts).length;
+      seen.comments += Object.keys(state.chronicle.comments).length;
+      seen.reactions += Object.keys(state.chronicle.reactions).length;
     }),
     { numRuns: PROPERTY_RUNS },
   );

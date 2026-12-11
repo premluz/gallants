@@ -235,3 +235,17 @@ Moved here by `tools/gmem.py archive`. IDs stay valid. Do not edit.
   - [x] Property tests show Report and Call state independent of event order; a reporter is never shown an assessment or a Call; vectors regenerated
 - evidence: PROG-060
 
+### TASK-049: Roster cards, Summons and Deeds in the protocol
+- status: done
+- phase: r1
+- owner: agent (Fable 5.2)
+- depends: TASK-046
+- implements: ADR-023 decisions 1 to 4 and 8 to 14, part of TASK-018
+- acceptance:
+  - [x] A card is `profile.set` in a Circle's scope on the entity derived from the scope and the member's key, counted only from a standing member; `craft.confirmed` holds until redacted; a roster reducer joins cards, status, visor and confirmations
+  - [x] `summons.sent` carries `summary` and `reply_by` and stands only for an open Call and a persona who may be summoned to it (Squire for non-sensitive; Gallant with the named visor for sensitive)
+  - [x] At most the Call's `gallants` count of `summons.confirmed` stand, in protocol order; the rest are superseded; a decline after accepting frees the place
+  - [x] `summons.note`, `summons.done`, `report.feedback`, `deed.recorded` (only for a done Summons) and `call.closed` (Summons to a closed Call refused) reduce as decided
+  - [x] A Gallant is never shown a Call or another's Summons; a non-Marshal is never shown availability; property tests show the state independent of event order; vectors regenerated
+- evidence: PROG-064
+

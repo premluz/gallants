@@ -115,4 +115,21 @@ describe("who reads an event (ADR-020, decision 9)", () => {
     expect(readersOf(post("role:nobody"))).toEqual([DARA.publicKey]);
     expect(readersOf(post("circle", DARA, ORDER_SCOPE))).toEqual(everyone);
   });
+
+  test("members: in the Order's scope, members of the Order only (ADR-025)", () => {
+    const isOrderMember = (persona: string) => persona === BRAN.publicKey;
+    const order = scopeReaders([], ORDER_SCOPE, ROOT.publicKey, isOrderMember);
+    const readBy = (event: SignedEvent, by: typeof readers) =>
+      [ALDA, BRAN, CATO, DARA, EDDA]
+        .filter((person) => canRead(event, person.publicKey, by, none))
+        .map((person) => person.publicKey);
+    const news = post("members", DARA, ORDER_SCOPE);
+    expect(readBy(news, order)).toEqual([BRAN.publicKey, DARA.publicKey]);
+    // Without a holder of every scope, no one but the author is a member.
+    const onDevice = scopeReaders([], ORDER_SCOPE, ROOT.publicKey);
+    expect(readBy(news, onDevice)).toEqual([DARA.publicKey]);
+    // In a Circle the audience admits no one, so it cannot widen Circle content.
+    const inCircle = scopeReaders(log, CIRCLE, ROOT.publicKey, isOrderMember);
+    expect(readBy(post("members"), inCircle)).toEqual([DARA.publicKey]);
+  });
 });

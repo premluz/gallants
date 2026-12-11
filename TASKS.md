@@ -435,20 +435,6 @@ automatically.
   (the evidence run plays the Warden's transfer by script), the console for the Order's
   queue, and Reports written before a Warden's grant reaching that Warden (Q-028).
 
-### TASK-049: Roster cards, Summons and Deeds in the protocol
-- status: done
-- phase: r1
-- owner: agent (Fable 5.2)
-- depends: TASK-046
-- implements: ADR-023 decisions 1 to 4 and 8 to 14, part of TASK-018
-- acceptance:
-  - [x] A card is `profile.set` in a Circle's scope on the entity derived from the scope and the member's key, counted only from a standing member; `craft.confirmed` holds until redacted; a roster reducer joins cards, status, visor and confirmations
-  - [x] `summons.sent` carries `summary` and `reply_by` and stands only for an open Call and a persona who may be summoned to it (Squire for non-sensitive; Gallant with the named visor for sensitive)
-  - [x] At most the Call's `gallants` count of `summons.confirmed` stand, in protocol order; the rest are superseded; a decline after accepting frees the place
-  - [x] `summons.note`, `summons.done`, `report.feedback`, `deed.recorded` (only for a done Summons) and `call.closed` (Summons to a closed Call refused) reduce as decided
-  - [x] A Gallant is never shown a Call or another's Summons; a non-Marshal is never shown availability; property tests show the state independent of event order; vectors regenerated
-- evidence: PROG-064
-
 ### TASK-050: Matching in the protocol
 - status: done
 - phase: r1
@@ -543,15 +529,18 @@ automatically.
   device once the agreement ends (it is kept and no longer used).
 
 ### TASK-056: The Chronicle in the protocol
-- status: in_progress
+- status: done
 - phase: r1
 - owner: agent (Opus 5.5)
-- depends: TASK-015
+- depends: TASK-039
 - implements: ADR-025 decisions 1 to 8, part of TASK-019
 - acceptance:
-  - [ ] `post.published`, `post.edited`, `post.pinned`, `comment.added`, `comment.edited`, `reaction.set` and `notice.posted` have schemas; a Chronicle reducer applies the authority of decisions 2 to 8, Charter fields `squires_post` and `deed_notices` included
-  - [ ] Redacting a post or comment leaves a tombstone; only the author edits; the last reaction per member and the last pin win in protocol order; property tests show the state independent of event order
-  - [ ] The `members` audience is read only by members of the Order; `order` is unchanged; vectors regenerated
+  - [x] `post.published`, `post.edited`, `post.pinned`, `comment.added`, `comment.edited`, `reaction.set` and `notice.posted` have schemas; a Chronicle reducer applies the authority of decisions 2 to 8, Charter fields `squires_post` and `deed_notices` included
+  - [x] Redacting a post or comment leaves a tombstone; only the author edits; the last reaction per member and the last pin win in protocol order; property tests show the state independent of event order
+  - [x] The `members` audience is read only by members of the Order; `order` is unchanged; vectors regenerated
+- evidence: PROG-073
+- note: Encoding choices in SPEC-010, "Choices made in TASK-056"; Q-032 asks the owner
+  to confirm them.
 
 ### TASK-057: The Keep holds the Chronicle
 - status: todo
@@ -574,4 +563,3 @@ automatically.
   - [ ] The feed merges the Order and the member's Circles, pinned first, with filters by Circle and kind; posting, editing, deleting, commenting and reacting work and queue offline
   - [ ] Images are re-encoded on the device with no location metadata; the composer warns on a phone number or address
   - [ ] The client hides the actions of the three TEST-020 cells by the same table; TEST-017 passes in the evidence run
-

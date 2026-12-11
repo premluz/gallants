@@ -1,4 +1,5 @@
 import { isRecord, type JsonObject } from "./canonical.ts";
+import { CHRONICLE_CHECKS, type ChronicleKind } from "./chronicle/forms.ts";
 import { isCircleKind, isVisor } from "./circles/scope.ts";
 import { isHex128, isHex256 } from "./crypto.ts";
 import {
@@ -8,48 +9,12 @@ import {
   isSummary,
   isTime,
 } from "./dispatch/forms.ts";
+import { EVENT } from "./events.ts";
 import { isRole } from "./permissions.ts";
 import { isReportForm } from "./reports/form.ts";
 import { isAssessment, isCallForm } from "./reports/qualification.ts";
 
-export const EVENT = {
-  profileSet: "profile.set",
-  skillSet: "skill.set",
-  roleGranted: "role.granted",
-  roleRevoked: "role.revoked",
-  circleRecognized: "circle.recognized",
-  charterSet: "charter.set",
-  membershipJoined: "membership.joined",
-  membershipAdmitted: "membership.admitted",
-  membershipLeft: "membership.left",
-  membershipRemoved: "membership.removed",
-  vouchGiven: "vouch.given",
-  assistAgreed: "assist.agreed",
-  reportSubmitted: "report.submitted",
-  reportReviewStarted: "report.review_started",
-  reportInfoRequested: "report.info_requested",
-  reportInfoAdded: "report.info_added",
-  reportQualified: "report.qualified",
-  reportMerged: "report.merged",
-  reportReferred: "report.referred",
-  reportRejected: "report.rejected",
-  reportWithdrawn: "report.withdrawn",
-  reportAssessed: "report.assessed",
-  reportTransferred: "report.transferred",
-  reportFeedback: "report.feedback",
-  callOpened: "call.opened",
-  callClosed: "call.closed",
-  craftConfirmed: "craft.confirmed",
-  summonsSent: "summons.sent",
-  summonsAccepted: "summons.accepted",
-  summonsDeclined: "summons.declined",
-  summonsWithdrawn: "summons.withdrawn",
-  summonsConfirmed: "summons.confirmed",
-  summonsNote: "summons.note",
-  summonsDone: "summons.done",
-  deedRecorded: "deed.recorded",
-  redacted: "event.redacted",
-} as const;
+export { EVENT };
 
 type Kind =
   | "text"
@@ -67,7 +32,8 @@ type Kind =
   | "answer"
   | "time"
   | "circle_kind"
-  | "visor";
+  | "visor"
+  | ChronicleKind;
 type Schema = Readonly<Record<string, Kind>>;
 
 const CHECKS: Readonly<Record<Kind, (value: unknown) => boolean>> = {
@@ -86,6 +52,7 @@ const CHECKS: Readonly<Record<Kind, (value: unknown) => boolean>> = {
   outcome: isCallOutcome,
   answer: isAnswer,
   time: isTime,
+  ...CHRONICLE_CHECKS,
   text_map: (value) =>
     isRecord(value) &&
     Object.values(value).every((item) => typeof item === "string"),
@@ -137,6 +104,20 @@ const SCHEMAS: Readonly<Record<string, Schema>> = {
   [EVENT.summonsNote]: { text: "text" },
   [EVENT.summonsDone]: {},
   [EVENT.deedRecorded]: { summons: "entity_id", gallant: "key" },
+  // The Chronicle (ADR-025). Edits, pins, comments and reactions sit on the post's
+  // entity; a comment is named by the id of its `comment.added`.
+  [EVENT.postPublished]: { kind: "post_kind", body: "text", media: "media" },
+  [EVENT.postEdited]: { body: "text", media: "media" },
+  [EVENT.postPinned]: { pinned: "flag", urgent: "flag" },
+  [EVENT.commentAdded]: { body: "text" },
+  [EVENT.commentEdited]: { comment: "event_id", body: "text" },
+  [EVENT.reactionSet]: { reaction: "reaction" },
+  [EVENT.noticePosted]: {
+    about: "notice_about",
+    craft: "skill_key",
+    cell: "coarse_cell",
+    count: "count",
+  },
   [EVENT.redacted]: { target: "event_id", reason: "text" },
 };
 
@@ -152,6 +133,8 @@ const OPTIONAL: Readonly<Record<string, Schema>> = {
   [EVENT.summonsSent]: { fellowship: "text" },
   [EVENT.summonsAccepted]: { contact: "text" },
   [EVENT.summonsDone]: { note: "text" },
+  // A reaction to a comment names it; without one it is to the post.
+  [EVENT.reactionSet]: { comment: "event_id" },
 };
 
 export function isKnownType(type: string): boolean {

@@ -29,6 +29,7 @@ const NO_PARTICIPANTS: ReadonlySet<string> = new Set();
 const AS_ITS_MARSHAL = {
   isMember: () => true,
   holds: (_persona: Hex, role: string) => role === "marshal",
+  isOrderMember: () => false,
 };
 
 const textOf = (event: SignedEvent, field: string): string | null => {

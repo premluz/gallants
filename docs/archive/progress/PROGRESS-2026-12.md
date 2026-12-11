@@ -1208,3 +1208,32 @@ members-only and no-Chapter messages were not run in a browser; Firefox, Safari 
 phones; the sensitive-detail notice is fixed text, it does not react to what is typed;
 a Visitor cannot paste a code anywhere, only open the link.
 
+## PROG-058 (2026-12-10) TASK-045 (3/3): a member's Report, offline first; scans in four appearances
+
+Tasks: TASK-045, TASK-016. Agent: Fable 5.2.
+
+`apps/web`: a member of a Chapter sees "Your Reports here" on the Chapter's page and
+opens the form from it (`CircleReports`, `MemberReportForm`, the shared `ReportFields`
+and `ReportNotices`). `memberReports.submit` signs the Report as the persona that
+joined there and keeps it on the device; the ordinary sync sends it. The Circle view
+carries Reports (entity, state, creator). The evidence scripts gained the member flow,
+scans of the Report form and status page in the four appearances, and a Steward's
+invite for the test Chapter.
+
+Verified: `pnpm run check` exits 0 (94 files, 575 tests passed, 64 todo).
+`pnpm --filter @gallants/web run evidence` exits 0 three times running on the
+production build in Chromium. Each time: the member joined by invite, wrote a Report
+with the network off and saw the emergency notice with the Chapter's number; after an
+offline reload the device showed 1 Report and the Keep held 0; after one sync the Keep
+held 1; after a reload and a second sync still 1, and the device showed 1. The Report
+form (missing answers named) and the status page (Report in review) have no WCAG 2.2 AA
+violations in light, dark, high-contrast light and high-contrast dark (8 scans); nor
+has the member's form in light. `astryx doctor` passes on source and build.
+
+Found on the way: joined by Circle code instead of invite, the member's flow passed
+once and failed twice (Q-027). One run of six reported `color-contrast` in the bundle
+restore flow, which this work did not touch; it did not recur and was not diagnosed.
+Not built: see TASK-045's note. Screenshots `member-report-form.png` and
+`<appearance>-report-form.png`, `<appearance>-report-status.png` in
+`docs/evidence/exp-001/`; no person has looked at them.
+

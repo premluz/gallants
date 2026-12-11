@@ -3,6 +3,7 @@ import type { SignedEvent } from "../envelope.ts";
 import type { Action } from "../permissions.ts";
 import { EVENT, readText } from "../schemas.ts";
 import type { Authority } from "./authority.ts";
+import { isSkillKey } from "./skillKey.ts";
 
 export type SkillState = { fields: { [name: string]: string } };
 
@@ -10,8 +11,6 @@ export type SkillState = { fields: { [name: string]: string } };
 export const ORDER_SCOPE = "order";
 
 const LISTING_ACTION: Action = "manage_order";
-// The key is also the tail of a profile field name (`craft:<key>`, SPEC-007).
-const SKILL_KEY = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 function textFields(event: SignedEvent): [string, string][] {
   const fields = event.payload?.fields;
@@ -41,7 +40,7 @@ export function reduceSkills(
     }
     if (event.payload === null) continue;
     const key = readText(event.payload, "skill");
-    if (!SKILL_KEY.test(key)) {
+    if (!isSkillKey(key)) {
       skip(event, "bad_key");
       continue;
     }

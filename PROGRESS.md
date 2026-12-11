@@ -14,35 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-058 (2026-12-10) TASK-045 (3/3): a member's Report, offline first; scans in four appearances
-
-Tasks: TASK-045, TASK-016. Agent: Fable 5.2.
-
-`apps/web`: a member of a Chapter sees "Your Reports here" on the Chapter's page and
-opens the form from it (`CircleReports`, `MemberReportForm`, the shared `ReportFields`
-and `ReportNotices`). `memberReports.submit` signs the Report as the persona that
-joined there and keeps it on the device; the ordinary sync sends it. The Circle view
-carries Reports (entity, state, creator). The evidence scripts gained the member flow,
-scans of the Report form and status page in the four appearances, and a Steward's
-invite for the test Chapter.
-
-Verified: `pnpm run check` exits 0 (94 files, 575 tests passed, 64 todo).
-`pnpm --filter @gallants/web run evidence` exits 0 three times running on the
-production build in Chromium. Each time: the member joined by invite, wrote a Report
-with the network off and saw the emergency notice with the Chapter's number; after an
-offline reload the device showed 1 Report and the Keep held 0; after one sync the Keep
-held 1; after a reload and a second sync still 1, and the device showed 1. The Report
-form (missing answers named) and the status page (Report in review) have no WCAG 2.2 AA
-violations in light, dark, high-contrast light and high-contrast dark (8 scans); nor
-has the member's form in light. `astryx doctor` passes on source and build.
-
-Found on the way: joined by Circle code instead of invite, the member's flow passed
-once and failed twice (Q-027). One run of six reported `color-contrast` in the bundle
-restore flow, which this work did not touch; it did not recur and was not diagnosed.
-Not built: see TASK-045's note. Screenshots `member-report-form.png` and
-`<appearance>-report-form.png`, `<appearance>-report-status.png` in
-`docs/evidence/exp-001/`; no person has looked at them.
-
 ## PROG-059 (2026-12-10) ADR-022 proposed: qualification, Calls and passing a Report on
 
 Tasks: TASK-017 (not started). Agent: Fable 5.2.
@@ -404,3 +375,27 @@ members of the Order, leaving `order` open to every signed-in persona, because
 recognitions are already signed with `order` (checked in `scripts/reportHarness.ts`) and
 a new persona needs them before it joins. Not accepted: TASK-019 does not start until
 the owner accepts it. Verification: `python3 tools/gmem.py closeout`; no code changed.
+
+## PROG-073 (2026-12-11) TASK-056: the Chronicle in the protocol
+
+Tasks: TASK-056. Agent: Opus 5.5.
+
+ADR-025 accepted (FACT-054); TASK-019 split into TASK-056 to TASK-058. Protocol
+(`packages/protocol/src/chronicle/`): schemas for `post.published`, `post.edited`,
+`post.pinned`, `comment.added`, `comment.edited`, `reaction.set`, `notice.posted`; a
+Chronicle reducer in `reduceEvents` that judges each event by the grants, Charter and
+memberships of its point in protocol order (news by `publish_circle_news`; member posts
+and comments by `post_in_circle` or a Squire under `squires_post`; notices by
+`dispatch_calls`, Deed notices only under `deed_notices`; visibility `circle` in a Circle
+and `members` in `order`, else skipped). Tombstones for redacted posts and comments,
+author-only edits, last pin and last reaction per member in protocol order. The
+`members` audience in `visibility.ts`, read in the Order's scope by whoever the caller's
+`OrderMembers` admits (none on a device). `EVENT` moved to `events.ts`;
+`testing/arbitraries.ts` split into `plan.ts` and `founding.ts`; the skill-key check
+shared in `reducers/skillKey.ts`. Encoding choices in SPEC-010; Q-032.
+
+Verified: 9 Chronicle tests and a visibility test; TEST-003 reaches posts 293, comments
+150, reactions 200 times and holds; vectors regenerated (state gains an empty
+`chronicle`). `pnpm run check` exit 0: 139 files, 813 passed, 56 todo. A first run under
+load average 25 timed out in TEST-003 (81 s), the matrix hook and EXP-006's timing; all
+passed on rerun. TEST-003 alone takes 15.9 s against 14.1 s on the previous commit.

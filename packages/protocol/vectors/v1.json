@@ -1494,6 +1494,12 @@
           "kind": "chapter"
         }
       },
+      "chronicle": {
+        "posts": {},
+        "comments": {},
+        "reactions": {},
+        "notices": {}
+      },
       "charter": {
         "name": "Chapter of the Mill",
         "join": "request"

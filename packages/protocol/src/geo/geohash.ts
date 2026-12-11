@@ -8,6 +8,16 @@ const MAX_LON = 180;
 /** About 5 km: the precision ADR-013 stores for a profile's area. */
 export const AREA_PRECISION = 5;
 
+/** A cell no finer than the stored area precision, as public notices carry (ADR-025). */
+export function isCoarseCell(value: unknown): boolean {
+  return (
+    typeof value === "string" &&
+    value.length > 0 &&
+    value.length <= AREA_PRECISION &&
+    [...value].every((char) => BASE32.includes(char))
+  );
+}
+
 export type Point = { lat: number; lon: number };
 export type Bounds = {
   minLat: number;

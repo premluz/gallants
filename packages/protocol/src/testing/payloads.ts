@@ -5,6 +5,7 @@ import type { KeyPair } from "../crypto.ts";
 import { ROLES } from "../permissions.ts";
 import { isAssessment } from "../reports/qualification.ts";
 import { EVENT } from "../schemas.ts";
+import { chroniclePayloads } from "./chroniclePayloads.ts";
 import {
   briefFields,
   callFields,
@@ -45,6 +46,10 @@ export const COMMON_TYPES = [
   EVENT.membershipJoined,
   EVENT.vouchGiven,
   EVENT.vouchGiven,
+  EVENT.postPublished,
+  EVENT.postPublished,
+  EVENT.commentAdded,
+  EVENT.reactionSet,
 ];
 
 type Payloads = Readonly<Record<string, fc.Arbitrary<JsonObject>>>;
@@ -144,6 +149,7 @@ function payloads(
     [EVENT.membershipLeft]: none,
     [EVENT.membershipRemoved]: member(person),
     [EVENT.vouchGiven]: member(person),
+    ...chroniclePayloads(),
   };
 }
 

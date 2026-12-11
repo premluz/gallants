@@ -97,6 +97,16 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
 - default: no change; the evidence run joins by invite. Open Circles joined by code
   need a Steward's admission when the join sorts first.
 
+### Q-032: Are the Chronicle's encodings the ones intended?
+- status: open
+- asked: 2026-12-11
+- context: TASK-056 encoded ADR-025 with two departures from its wording (SPEC-010,
+  "Choices made in TASK-056"): comments, their edits and reactions sit on the post's
+  entity and a comment is named by its event id, so a deleted comment keeps its place;
+  and a notice's craft must be a skill key and a notice may carry no other field. It
+  also fixed the reaction set and four images a post. For the owner.
+- default: built as described; TASK-057 and TASK-058 build on it.
+
 ### Q-031: Are the encodings of a Fellowship's assist the ones intended?
 - status: open
 - asked: 2026-12-11

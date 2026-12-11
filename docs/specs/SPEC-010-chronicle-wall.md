@@ -64,3 +64,23 @@ Phase r1. Must. Verified by TEST-017.
 ## Offline
 
 See REQ-099.
+
+## Choices made in TASK-056
+
+How ADR-025 is encoded. Q-032 asks the owner to confirm the first two.
+
+- Every event about a post sits on the post's entity: edits, pins, comments and
+  reactions. A comment is named by the id of its `comment.added`, and its edits and
+  reactions name it in a `comment` field. So a deleted comment keeps its place under
+  its post as a tombstone; with a comment entity of its own, the redaction would take
+  the post it belongs to away with the payload. ADR-025 decision 5 spoke of a comment
+  entity and a `post` field.
+- A notice's `craft` must be a skill key, and a notice with any field beyond `about`,
+  `craft`, `cell` and `count` is skipped as `malformed`. Other schemas accept extra
+  fields, and a free-text craft or an extra field would let words onto the wall.
+- In the Order's scope the reducer takes the comments and reactions it holds: only
+  the Keep can tell who is a member of the Order, and it checks on arrival (TASK-057).
+- A deleted post in the Order's scope stands as a tombstone only if its author could
+  publish news there; in a Circle, if they could post either kind.
+- The reactions are `thanks`, `support`, `celebrate` and `seen`; a post cites at most
+  four images.

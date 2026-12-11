@@ -28,6 +28,7 @@ export {
   type Json,
   type JsonObject,
 } from "./canonical.ts";
+export * from "./chronicle/index.ts";
 export * from "./circles/assists.ts";
 export {
   DEFAULT_JOIN_MODE,
@@ -99,6 +100,7 @@ export {
   cellBounds,
   cellCenter,
   encodeCell,
+  isCoarseCell,
   neighborCells,
   type Point,
 } from "./geo/geohash.ts";
@@ -185,7 +187,9 @@ export {
 } from "./verify.ts";
 export {
   canRead,
+  NO_ORDER_MEMBERS,
   namesParticipants,
+  type OrderMembers,
   participantsOf,
   type Readers,
   scopeReaders,

@@ -1,3 +1,5 @@
+import { reduceChronicle } from "./chronicle/chronicle.ts";
+import type { ChronicleState } from "./chronicle/state.ts";
 import type { Fellows } from "./circles/assists.ts";
 import {
   type CircleState,
@@ -57,6 +59,8 @@ export type ScopeState = {
   skills: { [key: string]: SkillState };
   /** Circles a Seneschal recognized, where this scope is the Order's (ADR-020). */
   circles: RecognizedCircles;
+  /** Posts, comments, reactions and notices (ADR-025). */
+  chronicle: ChronicleState;
   /** Events that were kept but changed nothing, with the reason, by event id. */
   skipped: { [eventId: string]: string };
 } & CircleState;
@@ -159,6 +163,7 @@ export function reduceEvents(
     ...reduceConfirmations(ordered, authority, skip),
     skills: reduceSkills(ordered, authority, skip),
     circles: reduceRecognitions(ordered, authority, skip),
+    chronicle: reduceChronicle(ordered, authority, skip),
     ...circle,
     skipped,
   };

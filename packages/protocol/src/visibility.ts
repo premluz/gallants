@@ -11,10 +11,13 @@ import { orderedUnique } from "./order.ts";
 import { isRole, type Role } from "./permissions.ts";
 import { honorRedactions } from "./redaction.ts";
 import { buildAuthority } from "./reducers/authority.ts";
+import { ORDER_SCOPE } from "./reducers/skills.ts";
 import { isKnownType, namedKeys } from "./schemas.ts";
 
 const ROLE_PREFIX = "role:";
 const PARTICIPANTS = "participants";
+// Members of the Order (ADR-025, decision 1); only meaningful in the Order's scope.
+const ORDER_MEMBERS = "members";
 const OPEN_TO_SIGNED_IN = new Set(["public", "order"]);
 // A visibility may name several audiences; any of them may read (ADR-021, decision 6).
 const AUDIENCE_SEPARATOR = "+";
@@ -33,7 +36,15 @@ export type Readers = {
   /** A member of the scope's Circle: admitted and not gone. */
   isMember(persona: Hex): boolean;
   holds(persona: Hex, role: Role): boolean;
+  /** Admitted to a recognized Circle or holding an Order grant (ADR-025, decision 1). */
+  isOrderMember(persona: Hex): boolean;
 };
+
+/** Who is a member of the Order, as only a holder of every scope can tell. */
+export type OrderMembers = (persona: Hex) => boolean;
+
+/** A device holds no other persona's Circles, so it admits no one to `members`. */
+export const NO_ORDER_MEMBERS: OrderMembers = () => false;
 
 function known(events: readonly SignedEvent[]): SignedEvent[] {
   return honorRedactions(orderedUnique(events)).filter((event) =>
@@ -46,6 +57,7 @@ export function scopeReaders(
   events: readonly SignedEvent[],
   scope: string,
   orderRoot: Hex,
+  orderMembers: OrderMembers = NO_ORDER_MEMBERS,
 ): Readers {
   const ordered = known(events);
   const authority = buildAuthority(ordered, orderRoot);
@@ -54,6 +66,7 @@ export function scopeReaders(
   return {
     isMember: (persona) => memberships[persona]?.status === "member",
     holds: (persona, role) => authority.holds(scope, persona, role),
+    isOrderMember: orderMembers,
   };
 }
 
@@ -84,6 +97,9 @@ function inAudience(
     return foundingKeyOf(scope) === null || readers.isMember(persona);
   }
   if (audience === PARTICIPANTS) return participants.has(persona);
+  if (audience === ORDER_MEMBERS) {
+    return scope === ORDER_SCOPE && readers.isOrderMember(persona);
+  }
   if (!audience.startsWith(ROLE_PREFIX)) return false;
   const role = audience.slice(ROLE_PREFIX.length);
   return isRole(role) && readers.holds(persona, role);
