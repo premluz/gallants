@@ -1130,3 +1130,32 @@ limits (TASK-044); no screen writes a Report (TASK-045). A first attempt at the
 coverage counter failed once in WebKit by chance; a forced withdrawal in the starting
 set fixed it.
 
+## PROG-055 (2026-12-10) TASK-044: the Keep takes Reports in
+
+Tasks: TASK-044, TASK-016. Agent: Fable 5.2.
+
+`packages/protocol/src/intake/stamp.ts`: the hashcash stamp. `apps/keep/src/intake/`:
+challenges, rate limits, the Chapter lookup and the gate; `intakeRoutes.ts` with
+`GET /intake/chapters`, `GET /intake/challenge` and `POST /intake/report`. `/push`
+refuses an unstamped Report from a non-member; a creator may add 20 follow-ups; `hello`
+and pull admit a Report's creator (`CircleRules.pulls`, storage `wrote`). Settings
+KEEP_INTAKE_BITS and KEEP_EMERGENCY_NUMBER. Details in SPEC-008.
+
+Verified: `pnpm run check` exits 0 (88 files, 551 tests passed, 64 todo), with
+`intake.test.ts` (each gate, a 50-Report flood from one address throttled to the hourly
+then the daily allowance, the contact limit, the members-only switch, the lookup, the
+outside creator's pull, the follow-up cap) and `intake-http.test.ts`. `test:postgres`
+and `test:container` on Colima exit 0 with a new INTAKE scenario that works a real
+stamp. Hash rates measured on desktop: FACT-049; the default went from 18 to 16 bits.
+
+Changed in existing tests, no assertion removed: the matrix's write cells are pushed
+as already admitted, since the table decides permission and not admission; its read
+cells use a second Keep no cell wrote to, since a holder who reported may now pull for
+that Report; `hello.test.ts` expects `stamp_required` where an outsider's Report was
+once accepted. One full run failed in `intake-http.test.ts` and 12 solo runs did not
+reproduce it; real 18-bit work under load is the suspected cause, not confirmed. The
+HTTP fixture now uses 8 bits.
+
+Not done: no phone measured, so TASK-044 stays open. Allowances have no setting yet.
+Limits and salts are per process. Nothing calls these routes from a device (TASK-045).
+

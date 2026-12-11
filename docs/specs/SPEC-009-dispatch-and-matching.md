@@ -166,6 +166,25 @@ itself, with a Marshal able to override and every automatic action marked as suc
   last 14 days, to minus 20; up to 10 for the share of past Summons answered and
   completed. Ties are listed by persona key.
 
+## Choices made in TASK-054
+
+- A Summons carries `turn`, its place among the scope's acceptances in protocol order.
+  The device of the Marshal who sent it confirms accepted Summons in that order while
+  the Call has a free place, on every sync (ADR-023, decision 10).
+- An acceptance the Call has no place for is released by that same device with
+  `summons.withdrawn` (REQ-090). A Gallant's device, which is served no Call, shows a
+  Summons withdrawn after it was accepted and before any confirmation as released;
+  the console shows an accepted Summons of a full Call the same way.
+- A Call carries `helped`, the reporter's latest feedback. A Marshal is served the
+  feedback and not the Report, so for a Report the reader holds no submission of, the
+  latest feedback it was served is taken, as the Keep admitted it (decision 13).
+- The reply time is 30 minutes and an open Call nobody was confirmed for is marked
+  after 60 minutes; both are constants of the web app in r1 (decision 11).
+- The console ranks the whole roster and draws the first 20 candidates and the first
+  20 members left out.
+- Not built: sending several Summons in one step, a mark on Summons that have not left
+  the device yet, the radius filter and "include a Fellowship" (TASK-055).
+
 ## Offline
 
 A Marshal's device holds the Circle's open Calls and coarse roster (REQ-050), so matching

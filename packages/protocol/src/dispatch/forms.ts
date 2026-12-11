@@ -72,6 +72,14 @@ function pick(from: Fields, fields: readonly string[]) {
   return picked;
 }
 
+const DEFAULT_PLACES = 1;
+
+/** How many Gallants a Call needs, from its `gallants` field; one when it says none. */
+export function placesOf(call: Fields): number {
+  const count = Number(call.gallants);
+  return Number.isInteger(count) && count > 0 ? count : DEFAULT_PLACES;
+}
+
 /** The summary of a Call for its Summons. */
 export function summaryOf(call: Fields): Record<string, string> {
   return pick(call, [...SUMMARY_REQUIRED, ...SUMMARY_OPTIONAL]);

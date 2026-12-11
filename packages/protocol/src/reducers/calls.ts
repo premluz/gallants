@@ -12,6 +12,8 @@ export type CallState = {
   outcome: string | null;
   /** Places taken: Summonses confirmed or done. */
   taken: number;
+  /** Whether help arrived, as the reporter last said (`yes` or `no`); null if unsaid. */
+  helped: string | null;
   creator: string;
   /** The Report whose qualification opened this Call. */
   report: string;
@@ -72,6 +74,34 @@ export function servedQualifications(
   return [...first.values()];
 }
 
+/**
+ * What each Report's reporter last said of the help (ADR-023, decision 13). A Marshal
+ * records the Deed on it and holds no `report.submitted`, so the machine skipped the
+ * feedback for want of the Report: such a reader takes what the Keep admitted, and
+ * `served` names those events.
+ */
+export function feedbackOf(
+  ordered: readonly SignedEvent[],
+  skipped: { readonly [eventId: string]: string },
+): { helped: Map<string, string>; served: SignedEvent[] } {
+  const held = new Set(
+    ordered
+      .filter((event) => event.header.type === EVENT.reportSubmitted)
+      .map((event) => event.header.entity),
+  );
+  const helped = new Map<string, string>();
+  const served: SignedEvent[] = [];
+  for (const event of ordered) {
+    const { type, entity } = event.header;
+    const answer = event.payload?.helped;
+    if (type !== EVENT.reportFeedback || typeof answer !== "string") continue;
+    if (held.has(entity) && Object.hasOwn(skipped, event.id)) continue;
+    if (!held.has(entity)) served.push(event);
+    helped.set(entity, answer);
+  }
+  return { helped, served };
+}
+
 /** The text entries of a payload map; anything else in it is ignored. */
 export function textsOf(value: unknown): { [field: string]: string } {
   const fields: { [field: string]: string } = {};
@@ -126,6 +156,7 @@ export function reduceCalls(
         status: "open",
         outcome: null,
         taken: 0,
+        helped: null,
         creator: author,
         report: named.report,
         fields: textsOf(event.payload?.fields),

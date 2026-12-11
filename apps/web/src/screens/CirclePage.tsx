@@ -21,6 +21,7 @@ import type { CircleView } from "../store/circleMessages.ts";
 import { CircleMembers } from "./CircleMembers.tsx";
 import { type ChapterMode, ChapterWork } from "./CircleReports.tsx";
 import { CircleRoster } from "./CircleRoster.tsx";
+import { DispatchConsole } from "./DispatchConsole.tsx";
 import { IntakeConsole } from "./IntakeConsole.tsx";
 import { LeaveCircle } from "./LeaveCircle.tsx";
 import { MemberReportForm } from "./MemberReportForm.tsx";
@@ -59,6 +60,9 @@ export function CirclePage({ scope, me, onBack }: CirclePageProps) {
   }
   if (mode === "intake") {
     return <IntakeConsole view={view} me={me} act={act} onBack={toPage} />;
+  }
+  if (mode === "dispatch") {
+    return <DispatchConsole view={view} me={me} act={act} onBack={toPage} />;
   }
   return (
     <VStack gap={6}>

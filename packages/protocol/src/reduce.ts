@@ -12,6 +12,7 @@ import { honorRedactions } from "./redaction.ts";
 import { type Authority, buildAuthority } from "./reducers/authority.ts";
 import {
   type CallState,
+  feedbackOf,
   reduceCalls,
   servedQualifications,
 } from "./reducers/calls.ts";
@@ -59,10 +60,11 @@ export type ScopeState = {
   skipped: { [eventId: string]: string };
 } & CircleState;
 
-/** Each Call with its closure and the places taken laid over it. */
+/** Each Call with its closure, the places taken and the feedback laid over it. */
 function withClosures(
   opened: { readonly [entity: string]: CallState },
   dispatch: Pick<DispatchState, "closed" | "taken">,
+  helped: ReadonlyMap<string, string>,
 ): { [entity: string]: CallState } {
   const calls: { [entity: string]: CallState } = {};
   for (const [entity, call] of Object.entries(opened)) {
@@ -72,6 +74,7 @@ function withClosures(
       status: closure === undefined ? "open" : "closed",
       outcome: closure?.outcome ?? null,
       taken: dispatch.taken[entity] ?? 0,
+      helped: helped.get(call.report) ?? null,
     };
   }
   return calls;
@@ -98,6 +101,18 @@ function dispatchOf(
   return reduceDispatch(ordered, { calls, memberships, authority }, skip);
 }
 
+/** The Report events the machine accepted, in protocol order. */
+function appliedReportSteps(
+  ordered: readonly SignedEvent[],
+  skipped: { readonly [eventId: string]: string },
+): SignedEvent[] {
+  return ordered.filter(
+    ({ id, header }) =>
+      Object.hasOwn(REPORT_MACHINE.steps, header.type) &&
+      !Object.hasOwn(skipped, id),
+  );
+}
+
 /**
  * Derives state from a set of events that `verifyEvent` accepted or classed as
  * unknown. The result depends only on the set, never on its order (REQ-023).
@@ -115,18 +130,15 @@ export function reduceEvents(
   const ordered = knownInOrder(events, skip);
   const authority = buildAuthority(ordered, root);
   const reports = runMachine(ordered, REPORT_MACHINE, authority, skip);
-  const applied = ordered.filter(
-    ({ id, header }) =>
-      Object.hasOwn(REPORT_MACHINE.steps, header.type) &&
-      !Object.hasOwn(skipped, id),
-  );
+  const applied = appliedReportSteps(ordered, skipped);
   const qualified = applied.filter(
     (event) => event.header.type === EVENT.reportQualified,
   );
   const circle = reduceCircleLog(ordered, authority, skip);
   const served = servedQualifications(ordered, authority);
+  const feedback = feedbackOf(ordered, skipped);
   // Taken as accepted, so the machine's "superseded" for want of the Report is lifted.
-  for (const event of served) delete skipped[event.id];
+  for (const event of [...served, ...feedback.served]) delete skipped[event.id];
   const accepted = [...qualified, ...served];
   const opened = reduceCalls(ordered, authority, accepted, skip);
   const dispatch = dispatchOf(ordered, opened, circle, authority, skip);
@@ -135,7 +147,7 @@ export function reduceEvents(
     grants: reduceGrants(ordered, authority, skip),
     reports,
     reportRecords: reportRecords(applied),
-    calls: withClosures(opened, dispatch),
+    calls: withClosures(opened, dispatch, feedback.helped),
     summonses: dispatch.summonses,
     deeds: dispatch.deeds,
     cards: reduceCards(ordered, circle.memberships, skip),

@@ -100,6 +100,7 @@ export function reduceDispatch(
     summonses: new Map(),
     closed: new Map(),
     taken: new Map(),
+    turns: 0,
   };
   const heldSummonses = entitiesOf(ordered, EVENT.summonsSent);
   const deeds = new Map<string, DeedState>();

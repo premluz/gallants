@@ -1468,6 +1468,7 @@
           },
           "replyBy": 0,
           "sent": 0,
+          "turn": null,
           "contact": null,
           "brief": null,
           "notes": [],

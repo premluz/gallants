@@ -20,7 +20,7 @@ const ASSESSMENT_VISIBILITY = "role:warden";
 /** Marshals read the qualification too, to know which Call stands (ADR-024). */
 const QUALIFIED_VISIBILITY = `${REPORT_STEP_VISIBILITY}+role:marshal`;
 /** A Call is read by those who qualify and those who dispatch (decision 2). */
-const CALL_VISIBILITY = "role:warden+role:marshal";
+export const CALL_VISIBILITY = "role:warden+role:marshal";
 
 export class IncompleteCall extends Error {
   constructor() {

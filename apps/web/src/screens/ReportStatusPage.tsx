@@ -13,6 +13,7 @@ import { REPORT_COPY } from "../reports/reportCopy.ts";
 import { useFollowedReport } from "../reports/useVisitorReport.ts";
 import type { Followed } from "../reports/visitorReports.ts";
 import { fieldError } from "./profileInputs.tsx";
+import { ReportFeedback } from "./ReportFeedback.tsx";
 
 const copy = REPORT_COPY.status;
 /** The states a creator may still act in (ADR-021, decision 8). */
@@ -21,6 +22,9 @@ const OPEN_STATES: ReadonlySet<string> = new Set([
   "in_review",
   "needs_info",
 ]);
+
+/** Feedback is taken while the Report stands qualified (ADR-023, decision 13). */
+const QUALIFIED = "qualified";
 
 function stepText(step: ReportStep): string {
   const what = copy.steps[step.type] ?? step.type;
@@ -98,20 +102,37 @@ const PROBLEMS = {
   offline: copy.offline,
 } as const;
 
+function Missing(props: { title: string; onRefresh: () => Promise<void> }) {
+  return (
+    <VStack gap={4}>
+      <Heading level={2}>{copy.heading}</Heading>
+      <Banner status="error" title={props.title} />
+      <HStack>
+        <Button label={copy.refresh} onClick={() => void props.onRefresh()} />
+      </HStack>
+    </VStack>
+  );
+}
+
+function Refresh({ onRefresh }: { onRefresh: () => Promise<void> }) {
+  return (
+    <HStack>
+      <Button
+        label={copy.refresh}
+        variant="ghost"
+        onClick={() => void onRefresh()}
+      />
+    </HStack>
+  );
+}
+
 /** The private status page (REQ-081): the code in the fragment is the reporter's key. */
 export function ReportStatusPage({ code }: { code: string }) {
-  const { state, action, reload, add, withdraw } = useFollowedReport(code);
+  const followed = useFollowedReport(code);
+  const { state, action, reload } = followed;
   if (state.status === "loading") return <Spinner label={copy.loading} />;
   if (state.status !== "found") {
-    return (
-      <VStack gap={4}>
-        <Heading level={2}>{copy.heading}</Heading>
-        <Banner status="error" title={PROBLEMS[state.status]} />
-        <HStack>
-          <Button label={copy.refresh} onClick={() => void reload()} />
-        </HStack>
-      </VStack>
-    );
+    return <Missing title={PROBLEMS[state.status]} onRefresh={reload} />;
   }
   const { report } = state;
   return (
@@ -121,23 +142,23 @@ export function ReportStatusPage({ code }: { code: string }) {
         {copy.state}: {copy.states[report.status] ?? report.status}
       </Text>
       <Log report={report} />
-      {action === "failed" ? (
+      {action === "failed" && (
         <Banner status="error" title={copy.actionFailed} />
-      ) : null}
+      )}
       {OPEN_STATES.has(report.status) ? (
         <Actions
           isSending={action === "sending"}
-          onAdd={(info) => void add(info)}
-          onWithdraw={() => void withdraw()}
+          onAdd={(info) => void followed.add(info)}
+          onWithdraw={() => void followed.withdraw()}
         />
       ) : null}
-      <HStack>
-        <Button
-          label={copy.refresh}
-          variant="ghost"
-          onClick={() => void reload()}
+      {report.status === QUALIFIED ? (
+        <ReportFeedback
+          isSending={action === "sending"}
+          onSend={(given) => void followed.feedback(given)}
         />
-      </HStack>
+      ) : null}
+      <Refresh onRefresh={reload} />
     </VStack>
   );
 }

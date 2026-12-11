@@ -6,6 +6,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import type { Hex } from "@gallants/protocol";
 import { can } from "../circles/circlePermissions.ts";
+import { DISPATCH_COPY } from "../dispatch/dispatchCopy.ts";
 import { INTAKE_COPY } from "../intake/intakeCopy.ts";
 import { isWaiting } from "../intake/intakeQueue.ts";
 import { REPORT_COPY } from "../reports/reportCopy.ts";
@@ -32,7 +33,7 @@ interface CircleReportsProps {
 }
 
 /** What the Chapter's page is showing: itself, the Report form or the console. */
-export type ChapterMode = "page" | "report" | "intake";
+export type ChapterMode = "page" | "report" | "intake" | "dispatch";
 
 interface ChapterWorkProps {
   view: CircleView;
@@ -44,6 +45,7 @@ interface ChapterWorkProps {
 export function ChapterWork({ view, me, onOpen }: ChapterWorkProps) {
   if (view.kind !== "chapter") return null;
   const waiting = view.reports.filter(isWaiting).length;
+  const open = view.calls.filter((call) => call.isOpen).length;
   return (
     <>
       {mayReportTo(view, me) && (
@@ -54,6 +56,14 @@ export function ChapterWork({ view, me, onOpen }: ChapterWorkProps) {
           <Button
             label={INTAKE_COPY.open(waiting)}
             onClick={() => onOpen("intake")}
+          />
+        </HStack>
+      )}
+      {can(view, me, "dispatch_calls") && (
+        <HStack>
+          <Button
+            label={DISPATCH_COPY.open(open)}
+            onClick={() => onOpen("dispatch")}
           />
         </HStack>
       )}

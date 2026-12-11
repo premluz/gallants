@@ -1,9 +1,9 @@
 // A Summons from sent to done (ADR-023, decisions 8 to 13). Each step is one function
 // that changes the state or names why it did not.
 import { foundingKeyOf } from "../circles/scope.ts";
+import { placesOf } from "../dispatch/forms.ts";
 import type { SignedEvent } from "../envelope.ts";
 import { EVENT, readText } from "../schemas.ts";
-import type { CallState } from "./calls.ts";
 import {
   type DispatchContext,
   type DispatchSkip,
@@ -15,16 +15,10 @@ import {
 } from "./summonsState.ts";
 
 const HOLDS_A_PLACE: readonly SummonsStatus[] = ["confirmed", "done"];
-const DEFAULT_PLACES = 1;
 
 function free(context: DispatchContext, state: SummonsState): void {
   if (!HOLDS_A_PLACE.includes(state.status)) return;
   context.taken.set(state.call, (context.taken.get(state.call) ?? 1) - 1);
-}
-
-function placesOf(call: CallState): number {
-  const count = Number(call.fields.gallants);
-  return Number.isInteger(count) && count > 0 ? count : DEFAULT_PLACES;
 }
 
 /**
@@ -73,6 +67,7 @@ const send: DispatchStep = (context, event) => {
     summary: fieldsOf(event, "summary"),
     replyBy: typeof replyBy === "number" ? replyBy : 0,
     sent: event.header.created_at,
+    turn: null,
     contact: null,
     brief: null,
     notes: [],
@@ -126,7 +121,7 @@ const confirm: Move["apply"] = (context, state, event) => {
   const call = context.calls[state.call];
   const taken = context.taken.get(state.call) ?? 0;
   // The place went to a confirmation that sorted first (REQ-025, REQ-090).
-  if (call !== undefined && taken >= placesOf(call)) return "superseded";
+  if (call !== undefined && taken >= placesOf(call.fields)) return "superseded";
   context.taken.set(state.call, taken + 1);
   state.status = "confirmed";
   state.brief = fieldsOf(event, "fields");
@@ -147,8 +142,10 @@ export const SUMMONS_STEPS: Readonly<Record<string, DispatchStep>> = {
   [EVENT.summonsAccepted]: step({
     by: "gallant",
     from: ["sent"],
-    apply: (_context, state, event) => {
+    apply: (context, state, event) => {
       state.status = "accepted";
+      state.turn = context.turns;
+      context.turns += 1;
       state.contact = optionalText(event, "contact");
       return null;
     },

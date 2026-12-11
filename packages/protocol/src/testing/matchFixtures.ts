@@ -70,6 +70,7 @@ export const summons = (
   summary: {},
   replyBy: 0,
   sent,
+  turn: null,
   contact: null,
   brief: null,
   notes: [],

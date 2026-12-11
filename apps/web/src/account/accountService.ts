@@ -75,8 +75,8 @@ export interface AccountDeps {
   openStore: () => Promise<StoreClient>;
   now: () => number;
   keepUrl: string;
-  /** Brings each Circle's card in line with the profile; how many events it wrote. */
-  writeCards: () => Promise<number>;
+  /** Cards, confirmations and Deeds the device writes by itself; how many. */
+  followUp: () => Promise<number>;
 }
 
 const { coatOfArms, availability } = PROFILE_VISIBILITY;
@@ -189,10 +189,10 @@ export function createAccountService(deps: AccountDeps): AccountService {
           keep: deps.keepUrl,
           isRetry,
         });
-      await deps.writeCards();
+      await deps.followUp();
       const first = await exchange();
-      // What arrived may let a card be written, such as an admission: send it now.
-      const summary = (await deps.writeCards()) > 0 ? await exchange() : first;
+      // What arrived may call for an answer, such as an admission or an acceptance.
+      const summary = (await deps.followUp()) > 0 ? await exchange() : first;
       return { summary, account: await accountOf(rootSecret) };
     },
   };

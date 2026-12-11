@@ -72,16 +72,7 @@ export {
   type PersonaKind,
   publicKeyOf,
 } from "./crypto.ts";
-export {
-  BRIEF_OPTIONAL,
-  BRIEF_REQUIRED,
-  briefOf,
-  CALL_OUTCOMES,
-  type CallOutcome,
-  SUMMARY_OPTIONAL,
-  SUMMARY_REQUIRED,
-  summaryOf,
-} from "./dispatch/forms.ts";
+export * from "./dispatch/forms.ts";
 export * from "./dispatch/match.ts";
 export { type RosterEntry, rosterOf } from "./dispatch/roster.ts";
 export {

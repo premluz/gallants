@@ -32,6 +32,11 @@ export type SummonsState = {
   /** The Marshal's clock; shown as expiry, never reduced (decision 11). */
   replyBy: number;
   sent: number;
+  /**
+   * Its place among the scope's acceptances in protocol order, from 0; null until
+   * accepted. A Marshal's device confirms in this order (decision 10).
+   */
+  turn: number | null;
   /** What the Gallant released on accepting (REQ-037). */
   contact: string | null;
   /** The address and contact a confirmation handed over. */
@@ -64,6 +69,8 @@ export type DispatchContext = {
   closed: Map<string, Closure>;
   /** Places taken per Call: Summonses confirmed or done. */
   taken: Map<string, number>;
+  /** Acceptances applied so far. */
+  turns: number;
 };
 
 export type DispatchStep = (

@@ -14,6 +14,7 @@ import { useState } from "react";
 import { COPY } from "../copy.ts";
 import { CALLS, type Call, type CallUrgency } from "../fixtures.ts";
 import { loadOffers, toggleOffer } from "./callOffers.ts";
+import { MySummonses } from "./MySummonses.tsx";
 
 // Urgency is always spelled out in the token's label; the color only reinforces it
 // (REQ-138: no information by color alone).
@@ -77,6 +78,7 @@ export function CallsScreen() {
   };
   return (
     <VStack gap={4}>
+      <MySummonses />
       <Heading level={2}>{COPY.calls.heading}</Heading>
       {CALLS.map((call) => (
         <CallCard

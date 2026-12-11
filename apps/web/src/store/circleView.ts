@@ -15,6 +15,7 @@ import type {
   GrantView,
   MemberView,
   ReportView,
+  SummonsView,
 } from "./circleMessages.ts";
 
 /** The read models a view needs: the Circle's, its readers and the Order's. */
@@ -78,13 +79,24 @@ function reportsOf(state: ScopeState): ReportView[] {
 function callsOf(state: ScopeState): CallView[] {
   return Object.entries(state.calls)
     .filter(([, call]) => !call.removed)
-    .map(([entity, { report, creator, opened, fields }]) => ({
+    .map(([entity, call]) => ({
       entity,
-      report,
-      creator,
-      opened,
-      fields,
+      report: call.report,
+      creator: call.creator,
+      opened: call.opened,
+      fields: call.fields,
+      isOpen: call.status === "open",
+      outcome: call.outcome,
+      taken: call.taken,
+      helped: call.helped,
     }));
+}
+
+function summonsesOf(state: ScopeState): SummonsView[] {
+  return Object.entries(state.summonses).flatMap(([entity, summons]) => {
+    const { subject, removed, ...rest } = summons;
+    return removed || subject === null ? [] : [{ entity, subject, ...rest }];
+  });
 }
 
 export function circleView(source: CircleSource, scope: string): CircleView {
@@ -106,6 +118,7 @@ export function circleView(source: CircleSource, scope: string): CircleView {
     grants: grantsOf(state, source.readers(scope)),
     reports: reportsOf(state),
     calls: callsOf(state),
+    summonses: summonsesOf(state),
     roster: rosterOf(state).map(({ since: _since, ...entry }) => entry),
     confirmations: Object.entries(state.confirmationEvents).map(
       ([id, confirmation]) => ({ id, ...confirmation }),

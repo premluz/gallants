@@ -112,6 +112,7 @@ export const REPORT_COPY = {
       "report.rejected": "A Warden did not accept it",
       "report.withdrawn": "You withdrew it",
       "report.transferred": "A Warden passed it to another Chapter",
+      "report.feedback": "You said whether help arrived",
     } as Readonly<Record<string, string>>,
     add: "Add information",
     addHint: "Answer a Warden's question, or add what you forgot.",

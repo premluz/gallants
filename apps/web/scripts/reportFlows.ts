@@ -3,6 +3,7 @@
 // floods the Keep. Against a local Keep whose stamp is the real default.
 import type { SignedEvent } from "@gallants/protocol";
 import type { Browser, Page } from "playwright";
+import { dispatchEvidence } from "./dispatchEvidence.ts";
 import { intakeEvidence } from "./intakeFlows.ts";
 import { memberReportEvidence } from "./memberReportFlows.ts";
 import { violations } from "./offlineFlows.ts";
@@ -154,6 +155,7 @@ export async function reportEvidence(
   const wardenAt = { url, keep, invite: wardenInvite, warden };
   const intake = await intakeEvidence(browser, wardenAt, options);
   const roster = await rosterEvidence(browser, at, options);
+  const dispatch = await dispatchEvidence(browser, wardenAt, options);
   const outcomes = await flood(keep, FLOOD);
   return {
     notices: sent.notices,
@@ -166,6 +168,7 @@ export async function reportEvidence(
     member,
     intake,
     roster,
+    dispatch,
     flood: {
       sent: FLOOD,
       accepted: outcomes.filter((outcome) => outcome === "accepted").length,

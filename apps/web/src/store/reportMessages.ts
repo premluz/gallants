@@ -27,13 +27,20 @@ export type ReportView = {
   moved: { to: Hex; as: Hex } | null;
 };
 
-/** A Call for Aid as far as `open`; dispatch is TASK-018's. */
+/** A Call for Aid with its closure, the places taken and the reporter's feedback. */
 export type CallView = {
   entity: Hex;
   report: Hex;
   creator: Hex;
   opened: number;
   fields: { [field: string]: string };
+  isOpen: boolean;
+  /** How a Marshal closed it; null while open. */
+  outcome: string | null;
+  /** Places taken: Summonses confirmed or done. */
+  taken: number;
+  /** Whether help arrived, as the reporter last said (`yes` or `no`). */
+  helped: string | null;
 };
 
 function fail(what: string): never {
@@ -107,11 +114,19 @@ export function parseCall(value: unknown): CallView {
     fail("Call");
   }
   if (typeof opened !== "number") fail("Call");
+  const { isOpen, outcome, taken, helped } = value;
+  if (typeof isOpen !== "boolean" || typeof taken !== "number") fail("Call");
+  if (outcome !== null && typeof outcome !== "string") fail("Call outcome");
+  if (helped !== null && typeof helped !== "string") fail("Call feedback");
   return {
     entity,
     report,
     creator,
     opened,
     fields: texts(value.fields, "Call"),
+    isOpen,
+    outcome,
+    taken,
+    helped,
   };
 }

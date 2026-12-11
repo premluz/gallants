@@ -505,16 +505,22 @@ automatically.
   only, so the evidence run's Warden does not read them; unit tests cover that split.
 
 ### TASK-054: The dispatch console, Summons and Deeds on the web
-- status: todo
+- status: in_progress
 - phase: r1
 - owner: agent (Fable 5.2)
 - depends: TASK-050, TASK-051, TASK-053, TASK-048
 - implements: ADR-023 decisions 5 to 14 and 17, REQ-085 to REQ-092, REQ-147, part of TASK-018
 - acceptance:
-  - [ ] TEST-015 in a browser: 2,000 seeded members, a Call needing two crafts, ranked candidates with reasons in under one second, online and offline
-  - [ ] TEST-016 in the evidence run: three Summons; one accepted with a released contact, the address seen only after the confirmation; one declined; one expired with the next candidate proposed; notes both ways; the Deed recorded after feedback through the private link
-  - [ ] TEST-026 for Summons: three Gallants accept a Call needing one offline; every device shows the same one confirmed and the others superseded
-  - [ ] No WCAG 2.2 AA violations on the console and the Summons in the four appearances; client matrix cells for `be_summoned` and `dispatch_calls` pass
+  - [x] TEST-015 in a browser: 2,000 seeded members, a Call needing two crafts, ranked candidates with reasons in under one second, online and offline
+  - [x] TEST-016 in the evidence run: three Summons; one accepted with a released contact, the address seen only after the confirmation; one declined; one expired with the next candidate proposed; notes both ways; the Deed recorded after feedback through the private link
+  - [x] TEST-026 for Summons: three Gallants accept a Call needing one offline; every device shows the same one confirmed and the others superseded
+  - [x] No WCAG 2.2 AA violations on the console and the Summons in the four appearances; client matrix cells for `be_summoned` and `dispatch_calls` pass
+- evidence: PROG-070
+- note: Every criterion is met; open only until TASK-048, which it depends on, closes
+  (behind TASK-044's phone stamp time). Not built, held by no task yet: several
+  Summons sent in one step, a mark on a Summons not yet sent to the Keep, a filter by
+  travel radius. The placeholder Calls of the first shell (`callOffers.ts` and its
+  fixtures) still show under a member's Summons; removing them is the owner's call.
 
 ### TASK-055: A Fellowship assists a Chapter
 - status: todo

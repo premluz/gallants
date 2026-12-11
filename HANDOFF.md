@@ -4,7 +4,7 @@ type: handoff
 status: active
 owner: architect
 date: 2026-12-05
-updated: 2026-12-10
+updated: 2026-12-11
 summary: The next concrete action for whoever picks up the work, and what the last session left unfinished.
 tags: [area/process, phase/r0]
 related: [DOC-002, DOC-003]
@@ -35,7 +35,7 @@ Fresh clone: `git config core.hooksPath .githooks`, `pnpm install`; `pnpm run ch
 
 ## Can start without the owner
 
-TASK-016 as ADR-021 (accepted, FACT-048): TASK-043 done (PROG-054); TASK-044 built, open only for a phone's stamp time (PROG-055, FACT-049); TASK-045 built, every criterion met, open until TASK-044 closes (PROG-056 to PROG-058; its note lists member Report work that no task holds yet); TASK-017 as ADR-022 (accepted, FACT-050): TASK-046 done (PROG-060); TASK-047 and TASK-048 built, every criterion met, open behind TASK-044 (PROG-061, PROG-062; TASK-048's note lists console work that no task holds yet); next TASK-018 as ADR-023 (accepted, FACT-051; it answers Q-026 and Q-028), split into TASK-049 to TASK-055: TASK-049 to TASK-053 (protocol, matching, the Keep, the pull restarted on a change of standing, cards and the roster on the web) done (PROG-064 to PROG-069), TASK-054 (dispatch console, Summons and Deeds on the web) next; then TASK-019 to TASK-021, each with its matrix cells (FACT-047). Owner calls in PROG-050.
+TASK-016 as ADR-021 (accepted, FACT-048): TASK-043 done (PROG-054); TASK-044 built, open only for a phone's stamp time (PROG-055, FACT-049); TASK-045 built, every criterion met, open until TASK-044 closes (PROG-056 to PROG-058; its note lists member Report work that no task holds yet); TASK-017 as ADR-022 (accepted, FACT-050): TASK-046 done (PROG-060); TASK-047 and TASK-048 built, every criterion met, open behind TASK-044 (PROG-061, PROG-062; TASK-048's note lists console work that no task holds yet); next TASK-018 as ADR-023 (accepted, FACT-051; it answers Q-026 and Q-028), split into TASK-049 to TASK-055: TASK-049 to TASK-053 (protocol, matching, the Keep, the pull restarted on a change of standing, cards and the roster on the web) done (PROG-064 to PROG-069); TASK-054 (dispatch console, Summons and Deeds on the web) built, every criterion met, open behind TASK-048 (PROG-070; its note lists dispatch work that no task holds yet); TASK-055 (a Fellowship assists) next; then TASK-019 to TASK-021, each with its matrix cells (FACT-047). Owner calls in PROG-050.
 ADR-024 accepted (FACT-052; a Marshal reads the qualification) and built (PROG-067). Q-027: a join by Circle code can sort before the Charter and miss an open join mode.
 TASK-032's second device waits on Q-021; `qr` is approved.
 

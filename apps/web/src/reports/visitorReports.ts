@@ -173,7 +173,7 @@ export async function followReport(
   return (await find(keyOf(code), deps.keep))?.followed ?? null;
 }
 
-async function followUp(
+export async function followUp(
   code: string,
   deps: VisitorDeps,
   make: (key: KeyPair, place: ReportPlace) => SignedEvent,

@@ -1,5 +1,6 @@
 // What the Report evidence must show (TEST-013, and TEST-007's Report step); each
 // list is empty when the run passed.
+import { dispatchProblems } from "./dispatchEvidence.ts";
 import { intakeProblems } from "./intakeChecks.ts";
 import { MISSING_ANSWERS, type reportEvidence } from "./reportFlows.ts";
 import { rosterProblems } from "./rosterFlows.ts";
@@ -80,5 +81,6 @@ export function reportProblems(report: ReportEvidence): string[] {
     ...checks.filter(([holds]) => !holds).map(([, problem]) => problem),
     ...intakeProblems(report.intake),
     ...rosterProblems(report.roster),
+    ...dispatchProblems(report.dispatch),
   ];
 }

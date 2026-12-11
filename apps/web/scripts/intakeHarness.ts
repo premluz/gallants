@@ -48,7 +48,7 @@ export async function joinedKeys(keep: string): Promise<Hex[]> {
 export async function grantWithStatus(
   keep: string,
   member: Hex,
-  role: "warden" | "steward",
+  role: "warden" | "steward" | "marshal",
 ): Promise<void> {
   const top = topOf(await wardenReads(keep));
   const grant = (granted: string, lamport: number) =>
@@ -65,20 +65,23 @@ export async function grantWithStatus(
   await push(keep, EDDA, [grant("gallant", top + 1), grant(role, top + 2)]);
 }
 
+type Said = { description: string; contact: string };
+export const scriptedForm = (report: Said): ReportForm => ({
+  subject: "other",
+  subject_knows: "yes",
+  craft: "shopping",
+  place: "7 Invented Lane",
+  cell: chapterCell(),
+  when: "now",
+  ...report,
+});
+
 /** A Visitor's Report sent by script; returns its status code. */
 export async function visitorReports(
   keep: string,
-  report: { description: string; contact: string },
+  report: Said,
 ): Promise<string> {
-  const form: ReportForm = {
-    subject: "other",
-    subject_knows: "yes",
-    craft: "shopping",
-    place: "7 Invented Lane",
-    cell: chapterCell(),
-    when: "now",
-    ...report,
-  };
+  const form = scriptedForm(report);
   const sent = await submitVisitorReport(form, SCOPE, scriptDeps(keep));
   if (sent.kind !== "sent") throw new Error(`refused: ${sent.reason}`);
   return sent.code;

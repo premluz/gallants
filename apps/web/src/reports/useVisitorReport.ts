@@ -2,6 +2,7 @@ import { type Coverage, fetchCoverage } from "@gallants/store";
 import { useCallback, useEffect, useState } from "react";
 import { keepUrl } from "../order.ts";
 import { visitorDeps } from "./visitorDeps.ts";
+import { type Feedback, sendFeedback } from "./visitorFeedback.ts";
 import {
   addInformation,
   type Followed,
@@ -98,5 +99,7 @@ export function useFollowedReport(code: string) {
     reload,
     add: (info: string) => act(() => addInformation(code, info, visitorDeps())),
     withdraw: () => act(() => withdrawReport(code, visitorDeps())),
+    feedback: (given: Feedback) =>
+      act(() => sendFeedback(code, given, visitorDeps())),
   };
 }

@@ -12,6 +12,7 @@ import {
 import { ROOT } from "@gallants/protocol/testing";
 import { createCircleService } from "../../circles/circleService.ts";
 import { createRosterService } from "../../circles/rosterService.ts";
+import { createDispatchService } from "../../dispatch/dispatchService.ts";
 import { createIntakeService } from "../../intake/intakeService.ts";
 import type { RootSecretVault } from "../../platform/rootSecretVault.ts";
 import { createMemberReports } from "../../reports/memberReports.ts";
@@ -134,7 +135,8 @@ export function service() {
     },
     now: () => NOW,
     keepUrl: KEEP_URL,
-    writeCards: () => roster.syncCards(),
+    followUp: async () =>
+      (await roster.syncCards()) + (await dispatch.settle()),
   });
   const circles = createCircleService({
     vault,
@@ -145,11 +147,13 @@ export function service() {
   const roster = createRosterService(shared);
   const reports = createMemberReports(shared);
   const intake = createIntakeService(shared);
+  const dispatch = createDispatchService(shared);
   return {
     accounts,
     circles,
     reports,
     intake,
+    dispatch,
     roster,
     events: store.events,
     syncs: store.syncs,

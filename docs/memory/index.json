@@ -49,7 +49,7 @@
    "status": "active",
    "owner": "architect",
    "date": "2026-12-05",
-   "updated": "2026-12-10",
+   "updated": "2026-12-11",
    "tags": [
     "area/process",
     "phase/r0"
@@ -59,7 +59,7 @@
     "DOC-003"
    ],
    "summary": "The next concrete action for whoever picks up the work, and what the last session left unfinished.",
-   "sha256": "10bda2628848faea43cb89878c4eca86d0c659d39ea60290214d4c9786d55ce4",
+   "sha256": "614b2fc6d265e5b3f0e52f90f18ca382ee7e404bc7d8f78c48af090c17ab4da1",
    "defines": [
     "DOC-005"
    ]
@@ -81,10 +81,9 @@
     "DOC-008"
    ],
    "summary": "Append-only log of what was done and what was verified. Newest last. Older entries are archived automatically.",
-   "sha256": "d2255858e3b90496826d703362206e504141d864bbfcff64328008ad899ae319",
+   "sha256": "55b5a0d0b52f0f2da271b321a667cb1192325aada416c91d9e20742faea8fa55",
    "defines": [
     "DOC-004",
-    "PROG-055",
     "PROG-056",
     "PROG-057",
     "PROG-058",
@@ -98,7 +97,8 @@
     "PROG-066",
     "PROG-067",
     "PROG-068",
-    "PROG-069"
+    "PROG-069",
+    "PROG-070"
    ]
   },
   {
@@ -109,7 +109,7 @@
    "status": "active",
    "owner": "prez",
    "date": "2026-12-05",
-   "updated": "2026-12-10",
+   "updated": "2026-12-11",
    "tags": [
     "area/process",
     "area/product",
@@ -122,7 +122,7 @@
     "SPEC-001"
    ],
    "summary": "Where Gallants is right now: phase, what exists, what is decided, what was accepted before the gate, risks and where to look next.",
-   "sha256": "bd05bae23c8420e33ffb3d46db123f22b6da34b198433005ef0bbeca0e885ac8",
+   "sha256": "4174e672e56401610b241f2280417dd3025aeccee00cb150074ab9cfb9a4a642",
    "defines": [
     "DOC-002"
    ]
@@ -170,7 +170,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "916b6898978afb41ad6dcfbcbda465b5267338c94b67ac325c993f6ce4d31449",
+   "sha256": "7ede07cd11c5b2fe53a9b2b6e9b8245808359932fd561e93f06b6c946922d2af",
    "defines": [
     "DOC-003",
     "TASK-001",
@@ -1052,7 +1052,7 @@
    ],
    "related": [],
    "summary": "Archived progress for 2026-12. Not loaded by default; search with --include-archive.",
-   "sha256": "b683cae9753b5371f6e1db84bf98db155ac0f4955be1095a1137b7b46f87af50",
+   "sha256": "bda4d9766145a9bb30778713805015cc7b4a0264c29af307bb62db573fd4bd4e",
    "defines": [
     "PROG-001",
     "PROG-002",
@@ -1107,7 +1107,8 @@
     "PROG-051",
     "PROG-052",
     "PROG-053",
-    "PROG-054"
+    "PROG-054",
+    "PROG-055"
    ]
   },
   {
@@ -1850,7 +1851,7 @@
     "SPEC-016"
    ],
    "summary": "The Marshal's dispatch console: matching Gallants to a Call by skills and distance, sending Summons, tracking to a recorded Deed.",
-   "sha256": "7332906b6b53a56000c636483cc115550cf9b6ae5b8d9e95cac59ae306c701fb",
+   "sha256": "766eb3f972124a416befddad88eb0756c59a6f4615d32c74b9991cc43ed9fc55",
    "defines": [
     "REQ-085",
     "REQ-086",

@@ -12,6 +12,7 @@ import {
   type Role,
   type Visor,
 } from "@gallants/protocol";
+import { parseSummons, type SummonsView } from "./dispatchMessages.ts";
 import { isRecord } from "./messages.ts";
 import {
   type CallView,
@@ -27,7 +28,7 @@ import {
   type RosterView,
 } from "./rosterMessages.ts";
 
-export type { CallView, ConfirmationView, ReportView, RosterView };
+export type { CallView, ConfirmationView, ReportView, RosterView, SummonsView };
 
 export type CircleSummary = {
   scope: string;
@@ -64,6 +65,7 @@ export type CircleView = {
   grants: GrantView[];
   reports: ReportView[];
   calls: CallView[];
+  summonses: SummonsView[];
   /** Standing members with their cards, sorted by persona key. */
   roster: RosterView[];
   confirmations: ConfirmationView[];
@@ -134,8 +136,9 @@ function parseGrant(value: unknown): GrantView {
 export function parseCircle(value: unknown): CircleView {
   if (!isRecord(value)) fail("Circle");
   const { scope, foundingKey, members, grants, reports, calls } = value;
-  const { roster, confirmations } = value;
+  const { roster, confirmations, summonses } = value;
   if (!Array.isArray(roster) || !Array.isArray(confirmations)) fail("roster");
+  if (!Array.isArray(summonses)) fail("Summons list");
   if (typeof scope !== "string" || !isHex256(foundingKey)) fail("Circle");
   if (!Array.isArray(members) || !Array.isArray(grants)) fail("Circle");
   if (!Array.isArray(reports) || !Array.isArray(calls)) fail("Circle");
@@ -148,6 +151,7 @@ export function parseCircle(value: unknown): CircleView {
     grants: grants.map(parseGrant),
     reports: reports.map(parseReport),
     calls: calls.map(parseCall),
+    summonses: summonses.map(parseSummons),
     roster: roster.map(parseRosterEntry),
     confirmations: confirmations.map(parseConfirmation),
   };

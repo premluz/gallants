@@ -35,27 +35,34 @@ const button = (scope: Page | Locator, name: string) =>
   scope.getByRole("button", { name, exact: true });
 
 // An optional field's name ends with Astryx's "optional" mark, so the label is its start.
-async function choose(page: Page, label: string, option: string) {
+export async function choose(page: Page, label: string, option: string) {
   await page.getByRole("combobox", { name: new RegExp(`^${label}`) }).click();
   await page.getByRole("option", { name: option, exact: true }).click();
 }
 
-const rows = (page: Page) =>
+export const rows = (page: Page) =>
   page.getByRole("list", { name: "Roster", exact: true }).getByRole("listitem");
 
-async function openChapter(page: Page) {
+export async function openChapter(page: Page) {
   await page.getByRole("tab", { name: "Circles", exact: true }).click();
   await page.getByRole("listitem").first().click();
 }
 
-/** A named coat of arms with a regulated craft, then the Chapter joined under it. */
-async function joinNamed(page: Page, at: At): Promise<Hex> {
+type Coat = readonly (readonly [label: string, option: string])[];
+
+/** A named coat of arms, by default with a regulated craft, then the Chapter joined. */
+export async function joinNamed(
+  page: Page,
+  at: At,
+  name = NAME,
+  coat: Coat = FIRST_COAT,
+): Promise<Hex> {
   await openCoatOfArms(page);
   await page.getByRole("radio", { name: "Visor up", exact: true }).click();
-  await page.getByRole("textbox", { name: "Real name" }).fill(NAME);
-  for (const [label, option] of FIRST_COAT) await choose(page, label, option);
+  await page.getByRole("textbox", { name: "Real name" }).fill(name);
+  for (const [label, option] of coat) await choose(page, label, option);
   await button(page, "Save my named coat of arms").click();
-  await page.getByRole("heading", { name: NAME, exact: true }).waitFor();
+  await page.getByRole("heading", { name, exact: true }).waitFor();
   await page.getByRole("tab", { name: "Circles", exact: true }).click();
   const before = new Set(await joinedKeys(at.keep));
   await join(page, at.invite);

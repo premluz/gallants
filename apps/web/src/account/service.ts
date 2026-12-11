@@ -12,6 +12,10 @@ import {
   type RosterService,
 } from "../circles/rosterService.ts";
 import {
+  createDispatchService,
+  type DispatchService,
+} from "../dispatch/dispatchService.ts";
+import {
   createIntakeService,
   type IntakeService,
 } from "../intake/intakeService.ts";
@@ -34,6 +38,7 @@ let circles: CircleService | null = null;
 let roster: RosterService | null = null;
 let reports: MemberReports | null = null;
 let intake: IntakeService | null = null;
+let dispatch: DispatchService | null = null;
 let store: Promise<StoreClient> | null = null;
 let bundles: RecoveryBundles | null = null;
 let vault: RootSecretVault | null = null;
@@ -62,7 +67,8 @@ export function accountService(): AccountService {
     openStore: sharedStore,
     now: Date.now,
     keepUrl: keepUrl(),
-    writeCards: () => rosterService().syncCards(),
+    followUp: async () =>
+      (await rosterService().syncCards()) + (await dispatchService().settle()),
   });
   return service;
 }
@@ -101,6 +107,15 @@ export function intakeService(): IntakeService {
     now: Date.now,
   });
   return intake;
+}
+
+export function dispatchService(): DispatchService {
+  dispatch ??= createDispatchService({
+    vault: webVault(),
+    store: sharedStore,
+    now: Date.now,
+  });
+  return dispatch;
 }
 
 export function recoveryBundles(): RecoveryBundles {

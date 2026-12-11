@@ -63,6 +63,7 @@ export const INTAKE_COPY = {
     "report.rejected": "Rejected",
     "report.withdrawn": "Withdrawn by the reporter",
     "report.transferred": "Passed to another Chapter",
+    "report.feedback": "The reporter said whether help arrived",
   } as Readonly<Record<string, string>>,
   you: "you",
   review: "Start review",

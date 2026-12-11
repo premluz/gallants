@@ -137,6 +137,14 @@ test("the reporter says whether help arrived, once the Report is qualified", () 
   );
   expect(state.reports[report]?.status).toBe("qualified");
   expect(state.reportRecords[report]?.helped).toBe("yes");
+  expect(state.calls[CALL]?.helped).toBe("yes");
+  // A Marshal is served the qualification, the Call and the feedback, not the Report.
+  const forMarshal = [...call, early, feedback(DARA, 6, "no")].filter(
+    ({ header }) => header.type !== EVENT.reportSubmitted,
+  );
+  const marshal = reduce(...forMarshal);
+  expect(marshal.reports[report]).toBeUndefined();
+  expect(marshal.calls[CALL]?.helped).toBe("no");
   expect(state.reportRecords[report]?.steps.at(-1)).toMatchObject({
     type: EVENT.reportFeedback,
     text: "Invented thanks",
@@ -145,4 +153,21 @@ test("the reporter says whether help arrived, once the Report is qualified", () 
     [early.id]: "superseded",
     [stranger.id]: "unauthorized",
   });
+});
+
+test("acceptances take turns in protocol order, whatever order they arrive in", () => {
+  const TWO = entityId("s-two");
+  const events = [
+    ...call,
+    summon(ONE, CALL, ALDA),
+    summon(TWO, CALL, DARA),
+    summon(entityId("s-unanswered"), CALL, CATO),
+    accept(TWO, DARA, 7),
+    accept(ONE, ALDA, 8),
+  ];
+  for (const state of [reduce(...events), reduce(...events.toReversed())]) {
+    expect(state.summonses[TWO]?.turn).toBe(0);
+    expect(state.summonses[ONE]?.turn).toBe(1);
+    expect(state.summonses[entityId("s-unanswered")]?.turn).toBeNull();
+  }
 });

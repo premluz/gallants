@@ -12,6 +12,8 @@ import {
 
 /** Wardens and the creator read a Report's steps (ADR-021, decision 6). */
 export const REPORT_STEP_VISIBILITY = "role:warden+participants";
+/** Marshals read the feedback too: a Deed is recorded on it (ADR-023, decision 13). */
+const FEEDBACK_VISIBILITY = "role:warden+role:marshal+participants";
 
 const FIRST_LAMPORT = 1;
 
@@ -26,6 +28,7 @@ function step(
   type: string,
   payload: JsonObject,
   fresh: Fresh,
+  visibility = REPORT_STEP_VISIBILITY,
 ): SignedEvent {
   return createEvent(
     {
@@ -36,7 +39,7 @@ function step(
       lamport: place.lamport,
       parents: [],
       created_at: fresh.now,
-      visibility: REPORT_STEP_VISIBILITY,
+      visibility,
       payload: { ...payload, salt: fresh.id() },
     },
     by.secretKey,
@@ -68,4 +71,20 @@ export function withdrawnEvent(
   fresh: Fresh,
 ): SignedEvent {
   return step(by, place, EVENT.reportWithdrawn, {}, fresh);
+}
+
+/** Whether help arrived, with an optional note; an empty note is left out. */
+export function feedbackEvent(
+  by: KeyPair,
+  place: ReportPlace,
+  feedback: { helped: boolean; note: string },
+  fresh: Fresh,
+): SignedEvent {
+  const note = feedback.note.trim();
+  const payload = {
+    helped: feedback.helped ? "yes" : "no",
+    ...(note === "" ? {} : { note }),
+  };
+  const type = EVENT.reportFeedback;
+  return step(by, place, type, payload, fresh, FEEDBACK_VISIBILITY);
 }
