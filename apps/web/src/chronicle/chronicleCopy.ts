@@ -66,7 +66,7 @@ export const CHRONICLE_COPY = {
   remove: "Delete",
   removeTitle: "Delete this for everyone?",
   removeText:
-    "Your words are erased from this device now and from your Keep with the next sync. A marker stays to show something was deleted.",
+    "It disappears from this device now and from every other device with the next sync. A marker stays to show something was deleted.",
   pin: "Pin",
   unpin: "Unpin",
   urgent: "Pin as urgent",

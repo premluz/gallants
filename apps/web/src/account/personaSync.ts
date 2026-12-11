@@ -8,12 +8,26 @@ import type { SyncSummary } from "../store/messages.ts";
 import type { StoreClient } from "../store/storeClient.ts";
 
 const PERSONA_KINDS = ["masked", "named"] as const;
-// The Order's own scope (the skill list) is the same for everyone, so reading it says
-// nothing about the reader. One session fetches it; the masked one always exists.
-const ALSO_READS: Readonly<Record<PersonaKind, readonly string[]>> = {
-  masked: [ORDER_SCOPE],
-  named: [],
-};
+
+/**
+ * The Order's scope is pulled by the persona that is a member of the Order, the one
+ * the Keep serves its `members` news to (ADR-025, decision 1). Until one is, the
+ * masked persona pulls it: it always exists, and the recognitions and grants that
+ * make a member arrive there with the `order` audience, which says nothing about
+ * who reads it. Reading the device's state again before each persona lets a member
+ * admitted by the first exchange read the Order in the second.
+ */
+async function orderReader(
+  store: StoreClient,
+  keys: Readonly<Record<PersonaKind, KeyPair>>,
+): Promise<string> {
+  const view = await store.chronicle([
+    keys.named.publicKey,
+    keys.masked.publicKey,
+  ]);
+  const member = view.scopes.find((s) => s.scope === ORDER_SCOPE)?.persona;
+  return member ?? keys.masked.publicKey;
+}
 
 /** `waiting` counts the whole outbox, so the latest exchange has the current figure. */
 function combined(summaries: readonly SyncSummary[]): SyncSummary {
@@ -59,11 +73,13 @@ export async function syncPersonas(
   const summaries: SyncSummary[] = [];
   for (const kind of PERSONA_KINDS) {
     const identity = keys[kind];
+    const reader = await orderReader(store, keys);
+    const order = reader === identity.publicKey ? [ORDER_SCOPE] : [];
     summaries.push(
       await store.sync({
         ...options,
         identity,
-        scopes: [personaScopeOf(identity.publicKey), ...ALSO_READS[kind]],
+        scopes: [personaScopeOf(identity.publicKey), ...order],
         ...(await recognizedCircles(store, identity)),
       }),
     );

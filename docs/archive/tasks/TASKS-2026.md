@@ -261,3 +261,18 @@ Moved here by `tools/gmem.py archive`. IDs stay valid. Do not edit.
   - [x] 2,000 invented members are matched in under one second, measured in Node.js and recorded
 - evidence: PROG-065
 
+### TASK-051: The Keep enforces dispatch
+- status: done
+- phase: r1
+- owner: agent (Fable 5.2)
+- depends: TASK-049
+- implements: ADR-023 decisions 1, 3, 8 to 14, ADR-024, part of TASK-018
+- acceptance:
+  - [x] ADR-024: a Marshal's device holds the one Call the Wardens hold, after one qualification and after two rival ones; the Keep refuses a `call.opened` whose qualification does not stand
+  - [x] The Keep refuses a card from a non-member, a Summons naming a persona who may not be summoned, a confirmation or Deed from a non-Marshal, and a Summons to a closed Call
+  - [x] TEST-020 cells for `be_summoned` and `dispatch_calls` pass in `apps/keep/src/matrix.test.ts` (FACT-047)
+  - [x] A Gallant is served their own Summons and no Call; a member who is no Marshal is served no availability
+  - [x] The scenarios pass on SQLite and PostgreSQL
+- evidence: PROG-067
+- note: the matrix test now covers 8 of 15 actions; 7 wait as `test.todo` cells.
+

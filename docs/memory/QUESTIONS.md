@@ -97,6 +97,17 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
 - default: no change; the evidence run joins by invite. Open Circles joined by code
   need a Steward's admission when the join sorts first.
 
+### Q-033: Who grants Herald and Steward in the Order's scope?
+- status: open
+- asked: 2026-12-11
+- context: ADR-025, decision 2, says Order news needs a Herald or Steward grant in the
+  `order` scope, "which a Seneschal grants". The permission table gives granting
+  (`manage_members`) to Stewards and the founding key, not to Seneschals, and REQ-119
+  names only Steward at founding and Seneschal as a Seneschal's grants. So the Keep
+  refuses a Seneschal's Herald grant in the Order. Either the ADR's wording or the
+  table is wrong. For the architect, then the owner.
+- default: the Order's founding key grants them; TEST-017's evidence does so.
+
 ### Q-032: Are the Chronicle's encodings the ones intended?
 - status: open
 - asked: 2026-12-11

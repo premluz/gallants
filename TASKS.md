@@ -260,16 +260,18 @@ automatically.
   - [ ] TEST-020 cells for be_summoned pass in `apps/keep/src/matrix.test.ts` and the client (FACT-047)
 
 ### TASK-019: The Chronicle
-- status: todo
+- status: in_progress
 - phase: r1
-- owner: unassigned
+- owner: Opus 5.5
 - depends: TASK-015
 - implements: SPEC-010
-- note: ADR-025 accepted (FACT-054). Split to session size into TASK-056 to TASK-058;
-  this task closes when they have.
+- note: ADR-025 accepted (FACT-054). Split to session size into TASK-056 to TASK-058,
+  all done; every criterion met, open until TASK-015 closes. Q-033 asks who grants
+  roles in the Order's scope.
+- evidence: PROG-073 to PROG-078
 - acceptance:
-  - [ ] TEST-017 passes
-  - [ ] TEST-020 cells for read_order_content (Q-024), post_in_circle, publish_circle_news pass in `apps/keep/src/matrix.test.ts` and the client (FACT-047)
+  - [x] TEST-017 passes
+  - [x] TEST-020 cells for read_order_content (Q-024), post_in_circle, publish_circle_news pass in `apps/keep/src/matrix.test.ts` and the client (FACT-047)
 
 ### TASK-020: Quests and Musters
 - status: todo
@@ -435,21 +437,6 @@ automatically.
   (the evidence run plays the Warden's transfer by script), the console for the Order's
   queue, and Reports written before a Warden's grant reaching that Warden (Q-028).
 
-### TASK-051: The Keep enforces dispatch
-- status: done
-- phase: r1
-- owner: agent (Fable 5.2)
-- depends: TASK-049
-- implements: ADR-023 decisions 1, 3, 8 to 14, ADR-024, part of TASK-018
-- acceptance:
-  - [x] ADR-024: a Marshal's device holds the one Call the Wardens hold, after one qualification and after two rival ones; the Keep refuses a `call.opened` whose qualification does not stand
-  - [x] The Keep refuses a card from a non-member, a Summons naming a persona who may not be summoned, a confirmation or Deed from a non-Marshal, and a Summons to a closed Call
-  - [x] TEST-020 cells for `be_summoned` and `dispatch_calls` pass in `apps/keep/src/matrix.test.ts` (FACT-047)
-  - [x] A Gallant is served their own Summons and no Call; a member who is no Marshal is served no availability
-  - [x] The scenarios pass on SQLite and PostgreSQL
-- evidence: PROG-067
-- note: the matrix test now covers 8 of 15 actions; 7 wait as `test.todo` cells.
-
 ### TASK-052: A change of standing restarts the scope's pull
 - status: done
 - phase: r1
@@ -543,7 +530,7 @@ automatically.
 - evidence: PROG-074, PROG-075
 
 ### TASK-058: The Chronicle on the web
-- status: in_progress
+- status: done
 - phase: r1
 - owner: Opus 5.5
 - depends: TASK-057
@@ -551,6 +538,5 @@ automatically.
 - acceptance:
   - [x] The feed merges the Order and the member's Circles, pinned first, with filters by Circle and kind; posting, editing, deleting, commenting and reacting work and queue offline
   - [x] Images are re-encoded on the device with no location metadata; the composer warns on a phone number or address
-  - [ ] The client hides the actions of the three TEST-020 cells by the same table; TEST-017 passes in the evidence run
-- evidence: PROG-076, PROG-077
-- note: built: the text Chronicle, the client cells of TEST-020, and images (PROG-077). Still to do: TEST-017 in the evidence run, which also shows the upload going before the push in a real browser.
+  - [x] The client hides the actions of the three TEST-020 cells by the same table; TEST-017 passes in the evidence run
+- evidence: PROG-076, PROG-077, PROG-078

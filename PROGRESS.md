@@ -14,22 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-063 (2026-12-10) ADR-023 proposed: roster cards, dispatch and Deeds
-
-Tasks: TASK-018, TASK-014. Agent: Fable 5.2.
-
-The six commits of ADR-022's work were pushed to `main` at the owner's word. ADR-023
-written and left `proposed`: a member's card copied into each Circle's scope (a
-proposed answer to Q-026), `craft.confirmed`, matching as one pure function, a Summons
-with a redacted summary, the address in a Marshal's `summons.confirmed`, notes per
-Summons, `summons.done`, `report.feedback` and `deed.recorded`, `call.closed`, a
-Fellowship assisting by `assist.agreed`, and a restart of a scope's pull when the
-device's own standing changes (a proposed answer to Q-028). It narrows REQ-085,
-REQ-093, REQ-116 and REQ-147 for r1.
-
-Verified: `python3 tools/gmem.py closeout` reports 0 errors. Nothing was built; no
-requirement or spec was edited, since the ADR is not accepted.
-
 ## PROG-064 (2026-12-10) TASK-049: roster cards, Summons and Deeds in the protocol
 
 Tasks: TASK-049, TASK-018. Agent: Fable 5.2.
@@ -403,3 +387,35 @@ transport uploads under the bytes' SHA-256, and fetches for a reader but not for
 outsider. `chronicle.test.ts`: a post cites a kept image. `pnpm run check` exit 0: 148
 files, 869 passed, 32 todo. `vite build` exit 0. Not yet shown in a browser: the
 upload before the push, which is left for TEST-017's evidence flow.
+
+## PROG-078 (2026-12-11) TASK-058 done: TEST-017 in the evidence run, and the Order read by its member
+
+Tasks: TASK-058, TASK-019. Agent: Opus 5.5 (the evidence flow drafted by a Sonnet agent,
+reviewed and completed here).
+
+The flow's first run found that no device showed the Order's news. Only the masked
+persona pulled the `order` scope, and the Keep serves `members` only to a member of the
+Order. The unit tests missed it because the fakes do not filter by audience. Fixed in
+two places. `personaSync.ts` has the Order's scope pulled by the persona that
+`orderRights` finds is a member of the Order, and by the masked persona until there is
+one. `packages/store/src/cursorReader.ts` ties a cursor to the persona it was pulled
+for: the Keep filters each page by its reader, so another persona starts over. The
+deletion dialog no longer says the words are erased from the Keep: redaction erases
+payloads on no Keep or device yet (TEST-002's byte check, TEST-025). The evidence also
+showed that ADR-025 says a Seneschal grants an Order Herald, which the permission table
+refuses (Q-033); the flow has the Order's founding key grant it.
+
+`apps/web/scripts/chronicle*.ts` plays TEST-017 against a local Keep, in the Report
+chapter run. A new Squire sees the Chapter's, the Order's and 89-day-old news newest
+first, with no composer and the Call notice. A Steward posts with a JPEG carrying a
+planted EXIF block with "GPS", then edits it, thanks the Order's news and deletes a
+second post. The Keep then holds the post with one image, the edit, the reaction and
+the redaction. The image it serves has no Exif or "GPS" bytes and fits the limit, so it
+was uploaded before the push. Offline after a reload, every post and the notice are
+still readable. The notice on the Keep carries only about, craft, cell, count and the
+salt. The feed has 0 axe violations in four appearances.
+
+Verified: `pnpm --filter @gallants/web run evidence` exit 0, with the chronicle section
+as above (`docs/evidence/exp-001/*-chronicle-feed.png`). `cursorReader.test.ts` (1
+test) and `orderReader.test.ts` (2 tests). `pnpm run check` exit 0: 150 files, 872
+passed, 32 todo.

@@ -1,5 +1,6 @@
 // Pulling one scope from one Keep, page by page (SPEC-005, step 2).
 import type { Verifier } from "@gallants/protocol";
+import { claimCursor } from "./cursorReader.ts";
 import { followLineage } from "./lineage.ts";
 import { cursorFor, ingest } from "./log.ts";
 import type { ReadModels } from "./read-models.ts";
@@ -51,6 +52,7 @@ export async function pullScope(
   report: Pass,
 ): Promise<void> {
   const { keep, persona } = transport;
+  claimCursor(deps.db, keep, scope, persona);
   // One restart a pull: a Keep serving what this device deletes must not spin it.
   for (let first = true, mayRestart = true; ; first = false) {
     const page = await transport.pull(scope, cursorFor(deps.db, keep, scope));

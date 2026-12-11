@@ -1333,3 +1333,19 @@ Not done: the console has no "pass on" step (a script played the transfer) and n
 Order queue. The console showed 3 waiting Reports where the Chapter held 4: one
 written before the member was made a Warden never reached the device (Q-028).
 
+## PROG-063 (2026-12-10) ADR-023 proposed: roster cards, dispatch and Deeds
+
+Tasks: TASK-018, TASK-014. Agent: Fable 5.2.
+
+The six commits of ADR-022's work were pushed to `main` at the owner's word. ADR-023
+written and left `proposed`: a member's card copied into each Circle's scope (a
+proposed answer to Q-026), `craft.confirmed`, matching as one pure function, a Summons
+with a redacted summary, the address in a Marshal's `summons.confirmed`, notes per
+Summons, `summons.done`, `report.feedback` and `deed.recorded`, `call.closed`, a
+Fellowship assisting by `assist.agreed`, and a restart of a scope's pull when the
+device's own standing changes (a proposed answer to Q-028). It narrows REQ-085,
+REQ-093, REQ-116 and REQ-147 for r1.
+
+Verified: `python3 tools/gmem.py closeout` reports 0 errors. Nothing was built; no
+requirement or spec was edited, since the ADR is not accepted.
+
