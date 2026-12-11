@@ -1179,3 +1179,32 @@ Not done: no screen exists, so nothing here is reachable by a person; the stamp 
 itself has not run in a browser (the test works the stamp inline); the member's form
 and its offline queue; TEST-013 as a browser run; WCAG scans.
 
+## PROG-057 (2026-12-10) TASK-045 (2/3): the public Report form and the status page
+
+Tasks: TASK-045, TASK-016. Agent: Fable 5.2.
+
+`apps/web`: a link in the header opens the public form at `#/report` (`ReportPage`,
+`ReportFields`): the emergency notice with the Chapter's or the Keep's number, the
+sensitive-detail notice, the SPEC-008 questions, where the Report will go, and after
+sending the private link. `#/report/<code>` is the status page (`ReportStatusPage`):
+state, log, add information, withdraw. The stamp is worked in a worker. `ReportStep`
+gained the event id.
+
+Verified: `pnpm run check` exits 0 (93 files, 572 tests passed, 64 todo).
+`pnpm --filter @gallants/web run evidence` exits 0 on the production build in Chromium
+against a local Keep at the default 16 bits (`scripts/reportFlows.ts`): both notices
+shown; an empty form names each of the five missing answers once; a Report sent; the
+code is in the link's fragment and no request carried it; the status page shows
+"waiting", then a Warden's question after Bran's review, the answer returns it to
+review, the withdrawal ends it and removes the actions; the Keep holds submitted,
+review_started, info_requested, info_added, withdrawn. A script then sent 12 Reports:
+4 accepted, 8 `rate_limited` (the browser's Report was the hour's first). No WCAG 2.2
+AA violations on the filled form, the sent view and the status page, in the light
+appearance. `astryx doctor` passes on source and build. Screenshots `report-form.png`
+and `report-status.png` in `docs/evidence/exp-001/`; no person has looked at them.
+
+Not done: the member's form and offline queue; scans in dark and high contrast; the
+members-only and no-Chapter messages were not run in a browser; Firefox, Safari and
+phones; the sensitive-detail notice is fixed text, it does not react to what is typed;
+a Visitor cannot paste a code anywhere, only open the link.
+

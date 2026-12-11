@@ -59,7 +59,7 @@
     "DOC-003"
    ],
    "summary": "The next concrete action for whoever picks up the work, and what the last session left unfinished.",
-   "sha256": "f4e2f7c3755c2937b3aad22d9e30569e6864f4c1b8255cc4024c97470caf6273",
+   "sha256": "abb535e6639b4c9e185c74d985710d9be6ad1ce88614d3731ed2d35b1d273204",
    "defines": [
     "DOC-005"
    ]
@@ -81,10 +81,9 @@
     "DOC-008"
    ],
    "summary": "Append-only log of what was done and what was verified. Newest last. Older entries are archived automatically.",
-   "sha256": "dc691934ee4be081d103da1f20abc5fef03095c61bceb893b8e745cf0a6728b4",
+   "sha256": "557059968711ede034246b54445c5e5cafc13d7cb4f89aaa2adefda26164b1b1",
    "defines": [
     "DOC-004",
-    "PROG-057",
     "PROG-058",
     "PROG-059",
     "PROG-060",
@@ -98,7 +97,8 @@
     "PROG-068",
     "PROG-069",
     "PROG-070",
-    "PROG-071"
+    "PROG-071",
+    "PROG-072"
    ]
   },
   {
@@ -122,7 +122,7 @@
     "SPEC-001"
    ],
    "summary": "Where Gallants is right now: phase, what exists, what is decided, what was accepted before the gate, risks and where to look next.",
-   "sha256": "7ab029740853f49a94d1dc274114a62f0fe46429202a105febae5f0405ca1a74",
+   "sha256": "abea643a0adeb03ee89928d34ebe5e752bf78a67eba2496eeae8f18320a6e38d",
    "defines": [
     "DOC-002"
    ]
@@ -997,6 +997,53 @@
    ]
   },
   {
+   "path": "docs/adr/ADR-025-the-chronicle.md",
+   "id": "ADR-025",
+   "title": "ADR-025: The Chronicle",
+   "type": "adr",
+   "status": "proposed",
+   "owner": "architect",
+   "date": "2026-12-11",
+   "updated": "",
+   "tags": [
+    "area/wall",
+    "area/data-model",
+    "area/privacy",
+    "area/moderation",
+    "phase/r1"
+   ],
+   "related": [
+    "ADR-009",
+    "ADR-011",
+    "ADR-020",
+    "ADR-023",
+    "SPEC-003",
+    "SPEC-010",
+    "SPEC-013",
+    "SPEC-014",
+    "SPEC-016",
+    "REQ-027",
+    "REQ-095",
+    "REQ-096",
+    "REQ-097",
+    "REQ-098",
+    "REQ-099",
+    "REQ-100",
+    "REQ-101",
+    "REQ-102",
+    "TASK-019",
+    "TEST-017",
+    "TEST-020",
+    "Q-024",
+    "FACT-053"
+   ],
+   "summary": "The Chronicle as events (posts, comments, reactions, pins, text-free notices); deletion by redaction; a members audience for the Order; images served by citation.",
+   "sha256": "1313e536b8ebee74f9683b3b2aaedfdecc3a1fdc843986203533263759737532",
+   "defines": [
+    "ADR-025"
+   ]
+  },
+  {
    "path": "docs/archive/README.md",
    "id": "DOC-014",
    "title": "Archive",
@@ -1052,7 +1099,7 @@
    ],
    "related": [],
    "summary": "Archived progress for 2026-12. Not loaded by default; search with --include-archive.",
-   "sha256": "42ac63c233e7d56062b3d31b107608717837fd552d331c65ecd9aedd9b37e77b",
+   "sha256": "8dcd78c317c4d6dba85dfd2e658a67f93567d5487d327a794f2acfbd5869f040",
    "defines": [
     "PROG-001",
     "PROG-002",
@@ -1109,7 +1156,8 @@
     "PROG-053",
     "PROG-054",
     "PROG-055",
-    "PROG-056"
+    "PROG-056",
+    "PROG-057"
    ]
   },
   {
@@ -1285,7 +1333,7 @@
     "ADR-005"
    ],
    "summary": "Verified findings with source, retrieval date and confidence. Only facts with provenance belong here.",
-   "sha256": "d9aa51e792b615c5976ddc8c7334321c08009378272e726f7dc37a5ccdf082b4",
+   "sha256": "00a0ce3cd0709493e47b4aeb9ff5ade9ad7fd5b8a19773d8febe8420d6fabe3c",
    "defines": [
     "DOC-010",
     "FACT-001",
@@ -1336,7 +1384,8 @@
     "FACT-049",
     "FACT-050",
     "FACT-051",
-    "FACT-052"
+    "FACT-052",
+    "FACT-053"
    ]
   },
   {
@@ -1382,7 +1431,7 @@
     "DOC-002"
    ],
    "summary": "Open questions for the owner, each with the default agents take until it is answered.",
-   "sha256": "5f8f56790a7f698207dfaecf6e38bcf6c0bb9ff3b026b63d1a68542619cb9640",
+   "sha256": "934bd21997a0a0e3071f6465b382af0fe27fe3f9038368fdbfa185cda8c439e9",
    "defines": [
     "DOC-011",
     "Q-015",
@@ -1887,10 +1936,11 @@
     "SPEC-012",
     "SPEC-013",
     "SPEC-014",
-    "DOC-007"
+    "DOC-007",
+    "ADR-025"
    ],
    "summary": "The Chronicle: a news wall of posts from Circles and the Order, with comments, reactions and system announcements.",
-   "sha256": "9a7921be6ac32f446b8d3095d389ce20cbcbac78b5c53b699865d30aefdbbf82",
+   "sha256": "8e63059e2da1891b6b671d827358c16a4c3a5b54b46c888bc26642d392e819a1",
    "defines": [
     "REQ-095",
     "REQ-096",

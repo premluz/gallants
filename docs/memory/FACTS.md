@@ -621,3 +621,12 @@ source only). Re-verify any fact older than 90 days before relying on it for a d
 - confidence: high
 - note: Accepted without changes. It amends ADR-022, decisions 2 and 3. Q-029 is
   answered by it.
+
+### FACT-053: The owner asks Opus 5.5 to write the Chronicle ADR, 2026-12-11
+- status: current
+- source: Prez, "push and write the Chronicle ADR", in the agent session of 2026-12-11,
+  sent while the session ran Opus 5.5, after being told FACT-008 gives ADR work to
+  Fable 5.2
+- retrieved: 2026-12-11
+- confidence: high
+- note: An exception for ADR-025 only; FACT-008 otherwise stands.

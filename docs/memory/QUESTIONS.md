@@ -186,6 +186,7 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
   at all, or the Keep must withhold Order content from personas without a Circle role.
   For the architect, then the owner; it bears on TASK-019.
 - default: unchanged; the matrix test leaves `read_order_content` as a todo (PROG-051).
+- proposed answer: ADR-025, decision 1 (a `members` audience), awaiting the owner.
 
 ### Q-023: How does a requester who is not a member follow their Report?
 - status: answered

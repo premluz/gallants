@@ -14,35 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-057 (2026-12-10) TASK-045 (2/3): the public Report form and the status page
-
-Tasks: TASK-045, TASK-016. Agent: Fable 5.2.
-
-`apps/web`: a link in the header opens the public form at `#/report` (`ReportPage`,
-`ReportFields`): the emergency notice with the Chapter's or the Keep's number, the
-sensitive-detail notice, the SPEC-008 questions, where the Report will go, and after
-sending the private link. `#/report/<code>` is the status page (`ReportStatusPage`):
-state, log, add information, withdraw. The stamp is worked in a worker. `ReportStep`
-gained the event id.
-
-Verified: `pnpm run check` exits 0 (93 files, 572 tests passed, 64 todo).
-`pnpm --filter @gallants/web run evidence` exits 0 on the production build in Chromium
-against a local Keep at the default 16 bits (`scripts/reportFlows.ts`): both notices
-shown; an empty form names each of the five missing answers once; a Report sent; the
-code is in the link's fragment and no request carried it; the status page shows
-"waiting", then a Warden's question after Bran's review, the answer returns it to
-review, the withdrawal ends it and removes the actions; the Keep holds submitted,
-review_started, info_requested, info_added, withdrawn. A script then sent 12 Reports:
-4 accepted, 8 `rate_limited` (the browser's Report was the hour's first). No WCAG 2.2
-AA violations on the filled form, the sent view and the status page, in the light
-appearance. `astryx doctor` passes on source and build. Screenshots `report-form.png`
-and `report-status.png` in `docs/evidence/exp-001/`; no person has looked at them.
-
-Not done: the member's form and offline queue; scans in dark and high contrast; the
-members-only and no-Chapter messages were not run in a browser; Firefox, Safari and
-phones; the sensitive-detail notice is fixed text, it does not react to what is typed;
-a Visitor cannot paste a code anywhere, only open the link.
-
 ## PROG-058 (2026-12-10) TASK-045 (3/3): a member's Report, offline first; scans in four appearances
 
 Tasks: TASK-045, TASK-016. Agent: Fable 5.2.
@@ -418,3 +389,18 @@ Under load from other work one `check` run had 6 tests time out near 940 s and o
 a browser frame not start in 60 s; both passed when rerun.
 `apps/keep/src/intake.test.ts` ("a wrong counter, a spent salt and an expired salt are
 refused") failed once in a suite run and passed three reruns; not looked into.
+
+## PROG-072 (2026-12-11) ADR-025 proposed: the Chronicle
+
+Tasks: TASK-019 (preparation only). Agent: Opus 5.5, at the owner's instruction
+(FACT-053).
+
+ADR-025 proposes the Chronicle's event model for SPEC-010: `post.published`,
+`post.edited`, `post.pinned`, `comment.added`, `comment.edited`, `reaction.set` and
+`notice.posted`; deletion by the author's redaction with a tombstone; Charter fields
+`squires_post` and `deed_notices`; content-addressed images re-encoded on the device
+and served by citation. It answers Q-024 with a new `members` audience read only by
+members of the Order, leaving `order` open to every signed-in persona, because
+recognitions are already signed with `order` (checked in `scripts/reportHarness.ts`) and
+a new persona needs them before it joins. Not accepted: TASK-019 does not start until
+the owner accepts it. Verification: `python3 tools/gmem.py closeout`; no code changed.

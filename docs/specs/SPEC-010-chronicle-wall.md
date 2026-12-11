@@ -6,7 +6,7 @@ owner: architect
 date: 2026-12-05
 summary: The Chronicle: a news wall of posts from Circles and the Order, with comments, reactions and system announcements.
 tags: [area/wall, area/moderation, phase/r1]
-related: [SPEC-003, SPEC-012, SPEC-013, SPEC-014, DOC-007]
+related: [SPEC-003, SPEC-012, SPEC-013, SPEC-014, DOC-007, ADR-025]
 ---
 
 # SPEC-010: The Chronicle (wall)
