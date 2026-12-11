@@ -7,6 +7,7 @@ import {
   type JsonObject,
   type Listing,
   type ListingKind,
+  MAX_CRAFTS,
   type MusterAnswer,
 } from "@gallants/protocol";
 import { randomId } from "../account/profileEvent.ts";
@@ -57,6 +58,9 @@ const audienceOf = (asked: boolean) => (asked ? ORDER_WIDE : CIRCLE);
 export function proposalPayload(p: Proposal): JsonObject {
   const title = p.title.trim();
   if (title === "") throw new ProposalError("give it a title");
+  if (p.crafts.length > MAX_CRAFTS) {
+    throw new ProposalError(`ask for at most ${MAX_CRAFTS} crafts`);
+  }
   const { description, crafts, cell, capacity, order } = p;
   const common = { title, description: description.trim(), crafts, cell };
   const payload: JsonObject = { ...common, capacity, order };

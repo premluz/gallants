@@ -10,6 +10,8 @@ import { type ReactNode, useState } from "react";
 import { AppearanceControls, type ColorMode } from "./AppearanceControls.tsx";
 import { CIRCLE_COPY } from "./circles/circleCopy.ts";
 import { COPY } from "./copy.ts";
+import { QUEST_COPY } from "./quests/questCopy.ts";
+import { isQuestRoute } from "./quests/questRoute.ts";
 import { REPORT_COPY } from "./reports/reportCopy.ts";
 import { isReportRoute, REPORT_ROUTE } from "./reports/statusLink.ts";
 import { useHash } from "./reports/useHash.ts";
@@ -17,13 +19,21 @@ import { CallsScreen } from "./screens/CallsScreen.tsx";
 import { ChronicleScreen } from "./screens/ChronicleScreen.tsx";
 import { CirclesScreen } from "./screens/CirclesScreen.tsx";
 import { ProfileScreen } from "./screens/ProfileScreen.tsx";
+import { QuestsScreen } from "./screens/QuestsScreen.tsx";
 import { ReportRoute } from "./screens/ReportRoute.tsx";
 import { gallantsHighContrastTheme, gallantsTheme } from "./theme.ts";
 
-const SCREEN_IDS = ["chronicle", "profile", "circles", "calls"] as const;
+const SCREEN_IDS = [
+  "chronicle",
+  "quests",
+  "profile",
+  "circles",
+  "calls",
+] as const;
 type ScreenId = (typeof SCREEN_IDS)[number];
 const SCREENS: Record<ScreenId, () => ReactNode> = {
   chronicle: ChronicleScreen,
+  quests: QuestsScreen,
   profile: ProfileScreen,
   circles: CirclesScreen,
   calls: CallsScreen,
@@ -31,6 +41,7 @@ const SCREENS: Record<ScreenId, () => ReactNode> = {
 const SCREEN_LABELS: Record<ScreenId, string> = {
   ...COPY.screens,
   circles: CIRCLE_COPY.tab,
+  quests: QUEST_COPY.tab,
 };
 
 const READABLE_WIDTH = 720;
@@ -52,7 +63,10 @@ function isScreenId(value: string): value is ScreenId {
 }
 
 export function App() {
-  const [screen, setScreen] = useState<ScreenId>("chronicle");
+  // A Quest search's address opens on its tab, filters and all (REQ-105).
+  const [screen, setScreen] = useState<ScreenId>(() =>
+    isQuestRoute(window.location.hash) ? "quests" : "chronicle",
+  );
   const [mode, setMode] = useState<ColorMode>("system");
   const [isHighContrast, setHighContrast] = useState(
     () => window.matchMedia(PREFERS_MORE_CONTRAST).matches,

@@ -14,38 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-069 (2026-12-10) TASK-053: cards and the roster on the web
-
-Tasks: TASK-053. Agent: Fable 5.2.
-
-`apps/web`: every sync writes the member's card (the profile, split by audience by the
-protocol's `cardWrites`) into each Circle where they stand, before and after the
-exchange, so an admission that just arrived is answered at once (`rosterService.ts`).
-The profile gains languages and a travel radius. The Circle page lists the roster by
-name or alias with crafts and trust marks, filters it by craft, language and area from
-the device's own store, lets a Steward confirm a craft and withdraw that, and lets a
-member leave, which empties the card first. Choices recorded in SPEC-007.
-
-Verified: `pnpm run check` exits 0 (125 files, 758 tests passed, 56 todo). Evidence run
-(`pnpm --filter @gallants/web run build`, then `run evidence`, exit 0): the Keep holds
-the joined member's card with name, area, craft and languages; offline, the roster of 4
-narrows to 1 under each of the three filters; one confirmation is on the Keep and is
-withdrawn; after leaving the membership is `gone` and the card is off the roster; axe
-finds no violations on the roster in the four appearances
-(`docs/evidence/exp-001/*-roster.png`).
-
-Found on the way: the first sync after leaving failed with "Could not reach your
-Keep". The device read the Keep's hello before pushing its own leave, then pulled a
-Circle the Keep had just closed to it (403). A sync now names the Circles the persona
-left; they are pushed to and not pulled (`personaSync.ts`, `store.worker.ts`; test in
-`circleService.test.ts`).
-
-Not done: the radius and availability go to Marshals only and the evidence run reads
-as a Warden, so it does not show them; unit tests cover the split. A card cannot yet
-differ per Circle. TEST-003's property test failed once in this session ("only 20
-cases reached removed") and passed four reruns: it is unseeded and sits at its
-coverage floor of 20; not changed.
-
 ## PROG-070 (2026-12-11) TASK-054: the dispatch console, Summons and Deeds on the web
 
 Tasks: TASK-054. Agent: Fable 5.2.
@@ -464,3 +432,36 @@ Verified:
 - TEST-020's client cells for propose_quest and join_quests pass for all eight roles.
 - `pnpm run lint`, `pnpm run typecheck` and `pnpm run test` pass (960 tests, no
   failures).
+
+## PROG-084 (2026-12-11) TASK-062 part 2: the Quests screen
+
+Tasks: TASK-062. Agent: Opus 5.5.
+
+A Quests tab (`screens/QuestsScreen.tsx` and its parts) shows the device's search as a
+grid of cards or a list with distances.
+- **Distances** are measured between coarse cells from the persona's area.
+- **Filters** (kind, craft, Circle, places free, words, layout) live in the address,
+  `#quests?…` (`quests/questRoute.ts`), with the keys `GET /quests` reads. An address
+  with a Quest search opens the tab.
+- **Proposing:** a member proposes a Quest or a Muster where the table allows it.
+- **Waiting for a Steward:** what waits for publication is listed for its organizers
+  and Stewards, with Publish and, when asked, Publish to the whole Order.
+- **Taking part:** a Quest is joined or left, and a Muster answered.
+- **A Muster** offers its calendar file (`quests/calendar.ts`, RFC 5545, in UTC, with
+  the place only when shown) and its place, set by an organizer or a Steward and kept
+  for attendees if they choose.
+- **Search the whole Order** asks the Keep with the same filters, and an offline failure
+  is shown. Every flow states what happens offline.
+
+`account/useDeviceView.ts` is the generic loading hook. `useChronicle` duplicates it
+and is left for a later clean-up.
+
+Verified:
+- The calendar tests pass: escaping, folding at 75 octets on whole characters, UTC
+  start, and the place only when shown.
+- The address tests pass: the round trip, and the same keys for the device and the
+  Keep.
+- `pnpm run lint`, `pnpm run typecheck` and `pnpm run test` pass (964 tests).
+- `pnpm --filter @gallants/web run build` passes, and `astryx doctor` passes on the
+  source and on `dist`.
+- No screenshot was taken yet; the evidence run is part 3.

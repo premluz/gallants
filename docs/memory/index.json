@@ -81,10 +81,9 @@
     "DOC-008"
    ],
    "summary": "Append-only log of what was done and what was verified. Newest last. Older entries are archived automatically.",
-   "sha256": "15aeddc5b2b9bcfeb32f4148cdffcc7a779e2c3efd8b15763b4db22b530cc67f",
+   "sha256": "816b33b54e11f9edc4f312c9d2033b5c7ba72ff91d84c8723ce61e6d35a91466",
    "defines": [
     "DOC-004",
-    "PROG-069",
     "PROG-070",
     "PROG-071",
     "PROG-072",
@@ -98,7 +97,8 @@
     "PROG-080",
     "PROG-081",
     "PROG-082",
-    "PROG-083"
+    "PROG-083",
+    "PROG-084"
    ]
   },
   {
@@ -1150,7 +1150,7 @@
    ],
    "related": [],
    "summary": "Archived progress for 2026-12. Not loaded by default; search with --include-archive.",
-   "sha256": "bfab4a59525e1d2bd121b2a181b2172fe9c6afaea613f98527e44cdc5fbda75e",
+   "sha256": "8d42e3a0af143e389c8b3d13cb587cd2dd9102e20cc9c4c51a34f2b7853a700a",
    "defines": [
     "PROG-001",
     "PROG-002",
@@ -1219,7 +1219,8 @@
     "PROG-065",
     "PROG-066",
     "PROG-067",
-    "PROG-068"
+    "PROG-068",
+    "PROG-069"
    ]
   },
   {
