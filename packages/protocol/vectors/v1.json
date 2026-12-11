@@ -882,7 +882,7 @@
       {
         "header": {
           "v": 1,
-          "type": "quest.proposed",
+          "type": "future.event",
           "scope": "circle:8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c",
           "entity": "3cc99d84fcbcdd8edc01e30e0897526a",
           "author": "6e7a1cdd29b0b78fd13af4c5598feff4ef2a97166e3ca6f2e4fbfccd80505bf1",
@@ -891,14 +891,14 @@
           "parents": [],
           "created_at": 0,
           "visibility": "circle",
-          "payload_hash": "4df9dbb2f3393a756ebfa7334ce00f493d04a56a39f509234368b03b0d96dc6a",
+          "payload_hash": "45574b934651dd93dd1ed990088d7b48c76a5d279e5feafa15a11d8a67b66624",
           "payload_enc": "none"
         },
-        "id": "e369fae2187954da075f65a1b77cd1d7e7d8ecd7d9e4dbf567be373aafa6be7c",
-        "sig": "8f4fe8a0eea2ffa735fe988fec77aecf3b938840e4aee66e463d6518905ff816532240075fc98678be16c201c371370219af443c19bebb2e09a1586e077d2a05",
+        "id": "812711c1f6b9b575e43790e6e9daea440788f3613b129184401ec111276e41e4",
+        "sig": "9d85746a5ecb093895963d05741ff4a219aaa2a04ebe3ff0858064da3c0ba4dcc3c0cd19d2359cf2eba88cf02441022f0dc458000bcf20de6145072ced35f609",
         "payload": {
           "title": "A type this version does not know",
-          "salt": "ec9018197f6e501f0cbc918ef4ee385a"
+          "salt": "cffe4c436b9f7fbddc84b7dfe59541f6"
         }
       },
       {
@@ -1500,6 +1500,10 @@
         "reactions": {},
         "notices": {}
       },
+      "quests": {
+        "quests": {},
+        "musters": {}
+      },
       "charter": {
         "name": "Chapter of the Mill",
         "join": "request"
@@ -1547,7 +1551,7 @@
       },
       "assists": {},
       "skipped": {
-        "e369fae2187954da075f65a1b77cd1d7e7d8ecd7d9e4dbf567be373aafa6be7c": "unknown_type",
+        "812711c1f6b9b575e43790e6e9daea440788f3613b129184401ec111276e41e4": "unknown_type",
         "a31bee95759dea2cdc7aa1df38611e95098ad7860ef2054e9a6792825c4ff96a": "unauthorized",
         "f395cfd73fdd00c97b1abab04822802d7d030e416b02b100c6b30a1f851d5c56": "superseded",
         "32dbd5411bc38f558aa71b5bdc7b46e76a59a1077aefb96d208ea2e94fca790d": "unauthorized",

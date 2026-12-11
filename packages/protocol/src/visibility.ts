@@ -18,6 +18,9 @@ const ROLE_PREFIX = "role:";
 const PARTICIPANTS = "participants";
 // Members of the Order (ADR-025, decision 1); only meaningful in the Order's scope.
 const ORDER_MEMBERS = "members";
+// A Muster's organizers, the Circle's Stewards and those holding a place (ADR-026, 7).
+const ATTENDEES = "attendees";
+const NO_ATTENDEES: ReadonlySet<string> = new Set();
 const OPEN_TO_SIGNED_IN = new Set(["public", "order"]);
 // A visibility may name several audiences; any of them may read (ADR-021, decision 6).
 const AUDIENCE_SEPARATOR = "+";
@@ -29,6 +32,11 @@ function audiencesOf(visibility: string): string[] {
 /** Whether reading the event can depend on who its entity names. */
 export function namesParticipants(visibility: string): boolean {
   return audiencesOf(visibility).includes(PARTICIPANTS);
+}
+
+/** Whether reading the event needs the Muster's attendees, from `attendeesOf`. */
+export function namesAttendees(visibility: string): boolean {
+  return audiencesOf(visibility).includes(ATTENDEES);
 }
 
 /** What a scope's log says about its readers now. */
@@ -90,13 +98,16 @@ function inAudience(
   scope: string,
   persona: Hex,
   readers: Readers,
-  participants: ReadonlySet<string>,
+  named: Named,
 ): boolean {
   if (OPEN_TO_SIGNED_IN.has(audience)) return true;
   if (audience === "circle") {
     return foundingKeyOf(scope) === null || readers.isMember(persona);
   }
-  if (audience === PARTICIPANTS) return participants.has(persona);
+  if (audience === PARTICIPANTS) return named.participants.has(persona);
+  if (audience === ATTENDEES) {
+    return named.attendees.has(persona) || readers.holds(persona, "steward");
+  }
   if (audience === ORDER_MEMBERS) {
     return scope === ORDER_SCOPE && readers.isOrderMember(persona);
   }
@@ -105,20 +116,29 @@ function inAudience(
   return isRole(role) && readers.holds(persona, role);
 }
 
+type Named = {
+  participants: ReadonlySet<string>;
+  attendees: ReadonlySet<string>;
+};
+
 /**
  * `participants` is the set for the event's entity; pass an empty set when
- * `namesParticipants` says the visibility does not need it. Outside a Circle, `circle`
- * means the scope's own readers. An unknown audience admits no one but the author.
+ * `namesParticipants` says the visibility does not need it. `attendees` likewise, by
+ * `namesAttendees`; left out, only Stewards and the author read an `attendees` event.
+ * Outside a Circle, `circle` means the scope's own readers. An unknown audience admits
+ * no one but the author.
  */
 export function canRead(
   event: SignedEvent,
   persona: Hex,
   readers: Readers,
   participants: ReadonlySet<string>,
+  attendees: ReadonlySet<string> = NO_ATTENDEES,
 ): boolean {
   const { visibility, author, scope } = event.header;
   if (author === persona) return true;
+  const named = { participants, attendees };
   return audiencesOf(visibility).some((audience) =>
-    inAudience(audience, scope, persona, readers, participants),
+    inAudience(audience, scope, persona, readers, named),
   );
 }

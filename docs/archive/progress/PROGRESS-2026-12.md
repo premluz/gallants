@@ -1405,3 +1405,14 @@ of a day have no hours), so a Call for now asks only for the switch or any part 
 today, on the Marshal's calendar. The `MAX_TRAVEL_RADIUS_KM` of EXP-006's SQL matcher
 in `packages/store` and this function's radius list are two statements of one bound.
 
+## PROG-066 (2026-12-10) ADR-024 proposed: a Marshal reads the qualification
+
+Tasks: TASK-051, TASK-054. Agent: Fable 5.2.
+
+ADR-024 written and left `proposed`, as the answer to Q-029: Marshals read
+`report.qualified`, a reader without the Report takes its first authorized
+qualification in protocol order, and the Keep refuses a `call.opened` whose
+qualification does not stand. It amends ADR-022, decisions 2 and 3.
+
+Verified: `python3 tools/gmem.py closeout` reports 0 errors. Nothing was built.
+

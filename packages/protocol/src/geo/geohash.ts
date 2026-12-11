@@ -8,14 +8,25 @@ const MAX_LON = 180;
 /** About 5 km: the precision ADR-013 stores for a profile's area. */
 export const AREA_PRECISION = 5;
 
-/** A cell no finer than the stored area precision, as public notices carry (ADR-025). */
-export function isCoarseCell(value: unknown): boolean {
+/** About 5 m: a Muster's exact place, kept for those going (ADR-026, decision 7). */
+export const PLACE_PRECISION = 9;
+
+function isCellUpTo(value: unknown, precision: number): boolean {
   return (
     typeof value === "string" &&
     value.length > 0 &&
-    value.length <= AREA_PRECISION &&
+    value.length <= precision &&
     [...value].every((char) => BASE32.includes(char))
   );
+}
+
+/** A cell no finer than the stored area precision, as public notices carry (ADR-025). */
+export function isCoarseCell(value: unknown): boolean {
+  return isCellUpTo(value, AREA_PRECISION);
+}
+
+export function isPlaceCell(value: unknown): boolean {
+  return isCellUpTo(value, PLACE_PRECISION);
 }
 
 export type Point = { lat: number; lon: number };

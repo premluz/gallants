@@ -14,17 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-066 (2026-12-10) ADR-024 proposed: a Marshal reads the qualification
-
-Tasks: TASK-051, TASK-054. Agent: Fable 5.2.
-
-ADR-024 written and left `proposed`, as the answer to Q-029: Marshals read
-`report.qualified`, a reader without the Report takes its first authorized
-qualification in protocol order, and the Keep refuses a `call.opened` whose
-qualification does not stand. It amends ADR-022, decisions 2 and 3.
-
-Verified: `python3 tools/gmem.py closeout` reports 0 errors. Nothing was built.
-
 ## PROG-067 (2026-12-10) TASK-051: the Keep enforces dispatch
 
 Tasks: TASK-051. Agent: Fable 5.2.
@@ -425,3 +414,34 @@ confirmation before a task widens the authority check.
 
 Verified: `python3 tools/gmem.py closeout` passes with the new ADR, fact and question.
 No code changed.
+
+## PROG-081 (2026-12-11) TASK-060: Quests and Musters in the protocol
+
+Tasks: TASK-060. Agent: Opus 5.5.
+
+ADR-026 is encoded in `packages/protocol/src/quests/`:
+- Schemas for the thirteen event types.
+- A reducer in protocol order: proposing; publishing, including the Charter's
+  `quests_direct` and a Muster published with its Quest; organizers; edits field by
+  field; updates; closing and cancelling.
+- Places and the waiting list, ordered by the event that made a member joined or
+  going.
+- `attendeesOf` and the `attendees` audience in `canRead`. Its new last argument is
+  optional, so the Keep and the web are unchanged until TASK-061.
+- `listingsOf` and `searchListings`, the shared ranking.
+
+The Charter and membership pass that the Chronicle used is now one helper,
+`circleStanding`. The example of an unknown type in the vectors and in the REQ-022 test
+was `quest.proposed`, which is now a real type, so both now use `future.event`. Choices
+the ADR leaves open are listed in SPEC-011 ("Choices made in TASK-060"), and Q-034 asks
+the owner to confirm them.
+
+Verified:
+- `pnpm run lint` and `pnpm run typecheck` pass.
+- `pnpm exec vitest run packages/protocol` passes 435 tests on node, chromium and
+  webkit, including the property test that places are independent of arrival order
+  and the test of two members taking the last place.
+- `pnpm run test` passes 925 tests with 1 failure, Firefox's OPFS probe
+  (SQLITE_CANTOPEN), which passes when rerun alone.
+- `apps/keep` `pnpm run test:postgres` passes.
+- Vectors regenerated: an empty `quests` state and the renamed unknown example.

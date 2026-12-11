@@ -97,6 +97,16 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
 - default: no change; the evidence run joins by invite. Open Circles joined by code
   need a Steward's admission when the join sorts first.
 
+### Q-034: Are the Quest and Muster encodings the ones intended?
+- status: open
+- asked: 2026-12-11
+- context: TASK-060 encoded ADR-026 where its wording leaves room (SPEC-011, "Choices
+  made in TASK-060"): only the proposer names organizers, a Muster's organizers
+  include its Quest's, joining needs the item published, a Steward may also place a
+  Muster, and a Muster published with its Quest is listed when the Quest is. For the
+  owner.
+- default: built as described; TASK-061 and TASK-062 build on it.
+
 ### Q-033: Who grants Herald and Steward in the Order's scope?
 - status: open
 - asked: 2026-12-11

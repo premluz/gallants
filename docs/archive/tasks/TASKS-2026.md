@@ -290,3 +290,19 @@ Moved here by `tools/gmem.py archive`. IDs stay valid. Do not edit.
 - note: a pull restarts at most once. A removed member's device is never served the
   removal, so it deletes nothing (Q-030).
 
+### TASK-053: Cards and the roster on the web
+- status: done
+- phase: r1
+- owner: agent (Fable 5.2)
+- depends: TASK-049, TASK-051
+- implements: ADR-023 decisions 1 to 4, REQ-072, REQ-115, part of TASK-018 and TASK-014
+- acceptance:
+  - [x] Joining a Circle and editing the profile write the card; leaving empties it; the profile has languages and a travel radius
+  - [x] The Circle page lists members by name or alias with crafts and trust marks, filtered by craft, language and area, offline
+  - [x] A Steward confirms a regulated craft and withdraws the confirmation
+  - [x] No WCAG 2.2 AA violations on the roster in the four appearances
+- evidence: PROG-069
+- note: the card is the whole profile in every Circle; choosing per Circle what a card
+  shows is not built and no task holds it. The radius and availability go to Marshals
+  only, so the evidence run's Warden does not read them; unit tests cover that split.
+

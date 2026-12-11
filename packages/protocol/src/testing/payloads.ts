@@ -12,6 +12,7 @@ import {
   reportFields,
   summonsFields,
 } from "./fixtures.ts";
+import { questPayloads } from "./questPayloads.ts";
 
 // Uniform choices almost never line up into an authorized chain, so the generators
 // lean towards the types that build one.
@@ -150,6 +151,7 @@ function payloads(
     [EVENT.membershipRemoved]: member(person),
     [EVENT.vouchGiven]: member(person),
     ...chroniclePayloads(),
+    ...questPayloads(person),
   };
 }
 

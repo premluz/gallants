@@ -62,3 +62,26 @@ Should. Verified by TEST-029.
 Items already synced can be browsed, searched by location and joined offline. Map tiles
 are cached for the member's area where the tile source's terms allow; otherwise the map
 falls back to a list with distances.
+
+## Choices made in TASK-060
+
+How ADR-026 is encoded where its wording leaves room. Q-034 asks the owner to confirm.
+
+- Only the proposer names or removes organizers with `quest.organizer`, and cannot
+  remove themselves. A Muster under a Quest is organized by the Quest's organizers too,
+  so they edit, place and cancel it and read an `attendees` place.
+- Joining and answering need the item published; an unpublished proposal takes no
+  answers. A redacted proposal leaves nothing, so later events on it find no Quest.
+- A Muster published with its Quest (decision 2) is listed Order-wide when the Quest is
+  and the Muster's proposal asked for it.
+- Edits, `muster.placed`, `quest.closed` and `muster.cancelled` may come from an
+  organizer or a Steward; `quest.update` only from an organizer. A closed or cancelled
+  item takes no edits, places, answers or new organizers; updates may still follow.
+- Every event of an entity carries its proposal's audience, except `muster.placed`,
+  which carries `circle` or `attendees`; anything else is skipped as
+  `wrong_visibility`. An edit cannot change `order`, which is fixed with the audience.
+- A place's point is a geohash of at most nine characters, about 5 m. A zone is
+  checked by its shape, not against a list, since runtimes ship different lists. A
+  Quest or Muster asks for at most five crafts.
+- `capacity` 0 counts no places: everyone joined or going holds one. A capacity
+  edited down leaves the later members waiting.

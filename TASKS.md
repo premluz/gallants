@@ -439,22 +439,6 @@ automatically.
   (the evidence run plays the Warden's transfer by script), the console for the Order's
   queue, and Reports written before a Warden's grant reaching that Warden (Q-028).
 
-### TASK-053: Cards and the roster on the web
-- status: done
-- phase: r1
-- owner: agent (Fable 5.2)
-- depends: TASK-049, TASK-051
-- implements: ADR-023 decisions 1 to 4, REQ-072, REQ-115, part of TASK-018 and TASK-014
-- acceptance:
-  - [x] Joining a Circle and editing the profile write the card; leaving empties it; the profile has languages and a travel radius
-  - [x] The Circle page lists members by name or alias with crafts and trust marks, filtered by craft, language and area, offline
-  - [x] A Steward confirms a regulated craft and withdraws the confirmation
-  - [x] No WCAG 2.2 AA violations on the roster in the four appearances
-- evidence: PROG-069
-- note: the card is the whole profile in every Circle; choosing per Circle what a card
-  shows is not built and no task holds it. The radius and availability go to Marshals
-  only, so the evidence run's Warden does not read them; unit tests cover that split.
-
 ### TASK-054: The dispatch console, Summons and Deeds on the web
 - status: in_progress
 - phase: r1
@@ -543,15 +527,16 @@ automatically.
 - note: Backups (TEST-025's "next backup cycle") and erasing on account deletion are not covered; they belong to TASK-023.
 
 ### TASK-060: Quests and Musters in the protocol
-- status: in_progress
+- status: done
 - phase: r1
 - owner: Opus 5.5
 - depends: TASK-039
 - implements: ADR-026 decisions 1 to 9, part of TASK-020
 - acceptance:
-  - [ ] The thirteen Quest and Muster event types have schemas; a reducer applies proposing, publishing (with the Charter's `quests_direct`), organizers, per-field edits, updates, closing and cancelling by the authority of decisions 2, 5 and 8
-  - [ ] Places and the waiting list follow decision 6 in protocol order; property tests show the state independent of event order, two members taking the last place included
-  - [ ] The `attendees` audience reads as decision 7 says; the ranking function of decision 9 is pure and shared; vectors regenerated
+  - [x] The thirteen Quest and Muster event types have schemas; a reducer applies proposing, publishing (with the Charter's `quests_direct`), organizers, per-field edits, updates, closing and cancelling by the authority of decisions 2, 5 and 8
+  - [x] Places and the waiting list follow decision 6 in protocol order; property tests show the state independent of event order, two members taking the last place included
+  - [x] The `attendees` audience reads as decision 7 says; the ranking function of decision 9 is pure and shared; vectors regenerated
+- evidence: PROG-081
 
 ### TASK-061: The Keep holds Quests and Musters
 - status: todo

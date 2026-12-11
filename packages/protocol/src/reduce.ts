@@ -11,6 +11,8 @@ import { foundingKeyOf } from "./circles/scope.ts";
 import type { Hex } from "./crypto.ts";
 import type { SignedEvent } from "./envelope.ts";
 import { orderedUnique } from "./order.ts";
+import { reduceQuests } from "./quests/quests.ts";
+import type { QuestsState } from "./quests/state.ts";
 import { honorRedactions } from "./redaction.ts";
 import { type Authority, buildAuthority } from "./reducers/authority.ts";
 import {
@@ -61,6 +63,8 @@ export type ScopeState = {
   circles: RecognizedCircles;
   /** Posts, comments, reactions and notices (ADR-025). */
   chronicle: ChronicleState;
+  /** Quests and Musters (ADR-026). */
+  quests: QuestsState;
   /** Events that were kept but changed nothing, with the reason, by event id. */
   skipped: { [eventId: string]: string };
 } & CircleState;
@@ -164,6 +168,7 @@ export function reduceEvents(
     skills: reduceSkills(ordered, authority, skip),
     circles: reduceRecognitions(ordered, authority, skip),
     chronicle: reduceChronicle(ordered, authority, skip),
+    quests: reduceQuests(ordered, authority, skip),
     ...circle,
     skipped,
   };

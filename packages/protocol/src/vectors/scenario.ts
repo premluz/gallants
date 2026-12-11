@@ -150,7 +150,7 @@ function otherEvents(marshal: SignedEvent): SignedEvent[] {
     profile(1, { alias: "Dara of the Mill", area: "north" }),
     profile(2, { alias: "Dara" }),
     makeEvent({
-      type: "quest.proposed",
+      type: "future.event",
       by: DARA,
       entity: entityId("quest-1"),
       lamport: 1,

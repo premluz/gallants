@@ -125,6 +125,7 @@ export {
 } from "./permissions.ts";
 export * from "./profile/availability.ts";
 export * from "./profile/fields.ts";
+export * from "./quests/index.ts";
 export {
   RECOVERY_PHRASE_WORDS,
   recoveryPhraseOf,

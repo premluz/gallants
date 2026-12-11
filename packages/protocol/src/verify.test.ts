@@ -37,7 +37,7 @@ test("a payload that breaks its schema is rejected even when correctly signed", 
 
 test("REQ-022: unknown types and envelope versions are kept but never applied", () => {
   const future = makeEvent({
-    type: "quest.proposed",
+    type: "future.event",
     by: ALDA,
     entity: entityId("q"),
     lamport: 1,
