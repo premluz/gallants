@@ -18,6 +18,7 @@ import {
   type StoreReply,
   type SyncSummary,
 } from "./messages.ts";
+import { questsView } from "./questView.ts";
 
 type WorkerPort = {
   postMessage(message: StoreReply): void;
@@ -130,6 +131,15 @@ async function answer(call: StoreCall): Promise<unknown> {
         source(),
         membersOf(source(), call.personas, (p) => store().circlesJoinedBy(p)),
         call.personas,
+      );
+    case "quests":
+      return questsView(
+        source(),
+        membersOf(source(), call.personas, (p) => store().circlesJoinedBy(p)),
+      );
+    case "keepQuests":
+      return new HttpTransport(call.keep, call.identity).searchQuests(
+        new URLSearchParams(call.query),
       );
     case "summoned":
       return summonedElsewhere(

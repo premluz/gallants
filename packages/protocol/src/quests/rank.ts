@@ -33,7 +33,8 @@ export type ListingQuery = {
   text?: string;
 };
 
-function listingOf(
+/** One item as search sees it, published or not. */
+export function listingOf(
   scope: string,
   entity: string,
   kind: ListingKind,
@@ -111,10 +112,11 @@ function compareBy(from: string | undefined) {
     order(a.entity, b.entity);
 }
 
-export function searchListings(
-  listings: readonly Listing[],
+/** Generic, so a device ranks its own fuller items by the same rule. */
+export function searchListings<T extends Listing>(
+  listings: readonly T[],
   query: ListingQuery,
-): Listing[] {
+): T[] {
   return listings
     .filter((listing) => matches(listing, query))
     .sort(compareBy(query.from));

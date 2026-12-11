@@ -140,6 +140,11 @@ export class HttpTransport implements KeepTransport {
     }
   }
 
+  /** `GET /quests` (ADR-026, decision 9): the ranked listings, for the caller to parse. */
+  async searchQuests(query: URLSearchParams): Promise<unknown> {
+    return field(await this.request(`/quests?${query}`, {}), "listings");
+  }
+
   private async hello(): Promise<HelloSession> {
     if (this.session !== null) return this.session;
     const signal = AbortSignal.timeout(REQUEST_TIMEOUT_MS);

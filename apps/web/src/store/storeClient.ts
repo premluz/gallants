@@ -1,4 +1,4 @@
-import type { Hex, KeyPair, SignedEvent } from "@gallants/protocol";
+import type { Hex, KeyPair, Listing, SignedEvent } from "@gallants/protocol";
 import type { EntityHead } from "@gallants/store";
 import { parseScopes } from "./assistMessages.ts";
 import { type ChronicleView, parseChronicle } from "./chronicleMessages.ts";
@@ -20,6 +20,11 @@ import {
   type SyncSummary,
   UNADDRESSED,
 } from "./messages.ts";
+import {
+  parseListings,
+  parseQuests,
+  type QuestsView,
+} from "./questMessages.ts";
 import { parseSkills, type SkillsView } from "./skillMessages.ts";
 
 export type SyncRequest = Omit<Extract<StoreCall, { kind: "sync" }>, "kind">;
@@ -38,6 +43,14 @@ export interface StoreClient {
   summoned(persona: Hex): Promise<string[]>;
   /** The Order's and these personas' Circles' Chronicle (ADR-025). */
   chronicle(personas: readonly Hex[]): Promise<ChronicleView>;
+  /** Quests and Musters in these personas' Circles (ADR-026). */
+  quests(personas: readonly Hex[]): Promise<QuestsView>;
+  /** The Keep's `GET /quests` as `identity`, with the address's filters. */
+  searchKeep(
+    keep: string,
+    identity: KeyPair,
+    query: URLSearchParams,
+  ): Promise<Listing[]>;
   /** A Chronicle image made here, base64 under its SHA-256, uploaded on the next sync. */
   keepImage(name: Hex, data: string): Promise<void>;
   /** From the device, else fetched from the Keep as `identity` and kept; null if neither. */
@@ -125,6 +138,20 @@ export async function openStoreClient(
     async chronicle(personas) {
       const value = await send({ kind: "chronicle", personas: [...personas] });
       return parseChronicle(value);
+    },
+    async quests(personas) {
+      return parseQuests(
+        await send({ kind: "quests", personas: [...personas] }),
+      );
+    },
+    async searchKeep(keep, identity, query) {
+      const call = {
+        kind: "keepQuests" as const,
+        keep,
+        identity,
+        query: `${query}`,
+      };
+      return parseListings(await send(call));
     },
     async keepImage(name, data) {
       await send({ kind: "keepImage", name, data });

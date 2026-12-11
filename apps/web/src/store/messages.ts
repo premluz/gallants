@@ -15,6 +15,7 @@ import {
   parseIdentity,
   parseImageCall,
 } from "./imageMessages.ts";
+import { parseQuestCall, type QuestCall } from "./questCalls.ts";
 
 export type ProfileView = ScopeState["profiles"][string];
 
@@ -42,6 +43,7 @@ type Call =
       isRetry: boolean;
     }
   | ImageCall
+  | QuestCall
   | { kind: "close" };
 
 export type StoreCall = Call;
@@ -112,7 +114,7 @@ function parseCall(input: Record<string, unknown>): Call {
     const parsed = parseEvent(event);
     if (parsed !== null) return { kind, event: parsed };
   }
-  const image = parseImageCall(input);
+  const image = parseImageCall(input) ?? parseQuestCall(input);
   if (image !== null) return image;
   throw new Error(`store worker: malformed "${String(kind)}" request`);
 }

@@ -25,7 +25,7 @@ const READS_ORDER = ROLES.filter((role) =>
 );
 
 /** A standing grant the persona holds that allows `action`, or null. */
-function heldGrant(
+export function heldGrant(
   state: ScopeState,
   readers: Readers,
   persona: Hex,

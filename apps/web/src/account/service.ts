@@ -35,6 +35,10 @@ import {
   type VaultOptions,
 } from "../platform/rootSecretVault.ts";
 import {
+  createQuestService,
+  type QuestService,
+} from "../quests/questService.ts";
+import {
   createMemberReports,
   type MemberReports,
 } from "../reports/memberReports.ts";
@@ -49,6 +53,7 @@ let intake: IntakeService | null = null;
 let assists: AssistService | null = null;
 let chronicle: ChronicleService | null = null;
 let dispatch: DispatchService | null = null;
+let quests: QuestService | null = null;
 let store: Promise<StoreClient> | null = null;
 let bundles: RecoveryBundles | null = null;
 let vault: RootSecretVault | null = null;
@@ -127,6 +132,16 @@ export function chronicleService(): ChronicleService {
     keepUrl: keepUrl(),
   });
   return chronicle;
+}
+
+export function questService(): QuestService {
+  quests ??= createQuestService({
+    vault: webVault(),
+    store: sharedStore,
+    now: Date.now,
+    keepUrl: keepUrl(),
+  });
+  return quests;
 }
 
 export function assistService(): AssistService {

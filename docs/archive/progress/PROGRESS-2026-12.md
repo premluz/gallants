@@ -1442,3 +1442,29 @@ Not done: the Keep reads no other Summons of a Call, so a confirmation past the
 Call's places is stored and left to the reducers. A Summons that sorts before a
 closure stands even when it arrives after it.
 
+## PROG-068 (2026-12-10) TASK-052: a change of standing restarts the scope's pull
+
+Tasks: TASK-052. Agent: Fable 5.2.
+
+`packages/store`: a transport names its session's persona; when a pulled page stores a
+grant, revocation, admission or removal naming that persona, the store drops the
+scope's cursor and pulls it from the start in the same sync (`standing.ts`, `pull.ts`,
+which now holds the pull loop). After a revocation or removal it first deletes what
+the persona may no longer read, by the protocol's `canRead`.
+
+Verified: `pnpm run check` exits 0 (123 files, 748 tests passed, 56 todo); after the
+last test was added, lint, typecheck and the Keep and store tests again (196 passed).
+`apps/keep/src/standing.test.ts`, a device against a Keep: a member made a Warden
+holds the Report written before the grant, with as many events as the Keep serves
+them; a revoked Warden's device deletes it and it does not return; the scope is read
+from the start once for one's own grant and never for another's.
+`packages/store/src/standing.test.ts`: a revocation that does not stand deletes
+nothing. Evidence run (`pnpm --filter @gallants/web run evidence`, exit 0): a member
+made a Warden is shown 4 waiting Reports, the Keep holds 4, 1 of them from before the
+grant; PROG-062 saw 3.
+
+Found on the way: a Keep serving events the device had just deleted made the store
+delete and pull without end, so a pull restarts at most once (tested). A removed
+member is served only the events they wrote, so the removal never reaches the device
+and nothing is deleted there: Q-030, with a test that pins what the Keep serves.
+

@@ -14,32 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-068 (2026-12-10) TASK-052: a change of standing restarts the scope's pull
-
-Tasks: TASK-052. Agent: Fable 5.2.
-
-`packages/store`: a transport names its session's persona; when a pulled page stores a
-grant, revocation, admission or removal naming that persona, the store drops the
-scope's cursor and pulls it from the start in the same sync (`standing.ts`, `pull.ts`,
-which now holds the pull loop). After a revocation or removal it first deletes what
-the persona may no longer read, by the protocol's `canRead`.
-
-Verified: `pnpm run check` exits 0 (123 files, 748 tests passed, 56 todo); after the
-last test was added, lint, typecheck and the Keep and store tests again (196 passed).
-`apps/keep/src/standing.test.ts`, a device against a Keep: a member made a Warden
-holds the Report written before the grant, with as many events as the Keep serves
-them; a revoked Warden's device deletes it and it does not return; the scope is read
-from the start once for one's own grant and never for another's.
-`packages/store/src/standing.test.ts`: a revocation that does not stand deletes
-nothing. Evidence run (`pnpm --filter @gallants/web run evidence`, exit 0): a member
-made a Warden is shown 4 waiting Reports, the Keep holds 4, 1 of them from before the
-grant; PROG-062 saw 3.
-
-Found on the way: a Keep serving events the device had just deleted made the store
-delete and pull without end, so a pull restarts at most once (tested). A removed
-member is served only the events they wrote, so the removal never reaches the device
-and nothing is deleted there: Q-030, with a test that pins what the Keep serves.
-
 ## PROG-069 (2026-12-10) TASK-053: cards and the roster on the web
 
 Tasks: TASK-053. Agent: Fable 5.2.
@@ -458,3 +432,35 @@ Verified:
   - Firefox's OPFS probe (SQLITE_CANTOPEN), as in PROG-081.
   - TEST-003 in Chromium. Its cause was not captured. The Chromium protocol project
     passes 145 of 145 when run twice, and the node TEST-003 passes in ten reruns.
+
+## PROG-083 (2026-12-11) TASK-062 part 1: Quests on the device, store side
+
+Tasks: TASK-062. Agent: Opus 5.5.
+
+The store worker answers `quests` with a view built from the device's Circles
+(`store/questView.ts`, `store/questRights.ts`, parsed in `store/questMessages.ts`).
+- Unpublished items are shown only to their organizers and Stewards.
+- A kept place is shown only to those `attendeesOf` names.
+- The rights come from the same table: a Squire joins as a member without a grant.
+
+The worker answers `keepQuests` through a new `HttpTransport.searchQuests`.
+`quests/questService.ts` proposes, publishes, joins, answers and sets a place, each kept
+on the device first and carrying its proposal's audience. `quests/questSearch.ts`
+searches only what the Keep would list, with the protocol's `searchListings`, which is
+now generic so a device ranks its fuller items by the same rule.
+
+Supporting changes:
+- The fake store moved out of `account/testing/fakes.ts` into `memoryStore.ts`, to
+  stay under 200 lines.
+- The relay hands `attendees` events to attendees.
+- The Circle writer gained `keysOf`. The Chronicle keeps its own two copies of that
+  lookup; they are left for a later clean-up.
+
+Verified:
+- `apps/web/src/quests` passes 15 tests: the offered actions; propose, publish and
+  join across devices; two members taking the last place, with one place and one
+  waiting on every device (TEST-026's Muster case); a kept place hidden from the member
+  waiting; the local search; proposal checks; and the worker's answer parsing back.
+- TEST-020's client cells for propose_quest and join_quests pass for all eight roles.
+- `pnpm run lint`, `pnpm run typecheck` and `pnpm run test` pass (960 tests, no
+  failures).

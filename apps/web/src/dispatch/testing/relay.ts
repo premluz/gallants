@@ -1,12 +1,14 @@
 // Stands in for a Keep between test devices: each is handed the Circle's events its
 // persona may read (SPEC-003) and no others, as a sync would hand them.
 import {
+  attendeesOf,
   canRead,
   EVENT,
   generateRootSecret,
   type Hex,
   namesParticipants,
   participantsOf,
+  reduceEvents,
   type SignedEvent,
   scopeReaders,
 } from "@gallants/protocol";
@@ -70,11 +72,14 @@ export function relay(
           log.filter((e) => e.header.entity === event.header.entity),
         )
       : new Set<string>();
+  const quests = reduceEvents(log, ROOT.publicKey).quests;
+  const attendees = (event: SignedEvent) =>
+    attendeesOf(quests, event.header.entity);
   for (const device of devices) {
     const held = new Set(device.events.map((event) => event.id));
     for (const event of log) {
       if (held.has(event.id)) continue;
-      if (canRead(event, device.me, readers, named(event))) {
+      if (canRead(event, device.me, readers, named(event), attendees(event))) {
         device.events.push(event);
       }
     }

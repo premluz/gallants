@@ -82,8 +82,17 @@ export function createCircleWriter(deps: CircleDeps) {
     return { by, grant };
   }
 
+  /** The keys of one of this device's personas, by its public key. */
+  async function keysOf(persona: Hex): Promise<KeyPair> {
+    const { named, masked } = await personas();
+    const keys = [named, masked].find((k) => k.publicKey === persona);
+    if (keys === undefined) throw new Error("not a persona of this device");
+    return keys;
+  }
+
   return {
     personas,
+    keysOf,
     actor,
     authority,
     record,
