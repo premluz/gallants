@@ -24,6 +24,7 @@ export const EVENT = {
   membershipLeft: "membership.left",
   membershipRemoved: "membership.removed",
   vouchGiven: "vouch.given",
+  assistAgreed: "assist.agreed",
   reportSubmitted: "report.submitted",
   reportReviewStarted: "report.review_started",
   reportInfoRequested: "report.info_requested",
@@ -105,6 +106,7 @@ const SCHEMAS: Readonly<Record<string, Schema>> = {
   [EVENT.membershipLeft]: {},
   [EVENT.membershipRemoved]: { member: "key" },
   [EVENT.vouchGiven]: { member: "key" },
+  [EVENT.assistAgreed]: { chapter: "key" },
   [EVENT.reportSubmitted]: { fields: "report_form" },
   [EVENT.reportReviewStarted]: {},
   [EVENT.reportInfoRequested]: { question: "text" },
@@ -145,6 +147,9 @@ const OPTIONAL: Readonly<Record<string, Schema>> = {
   [EVENT.reportSubmitted]: { origin: "text", reporter: "key" },
   [EVENT.reportFeedback]: { note: "text" },
   // The contact a Gallant chooses to release on accepting (REQ-037).
+  // The assisting Fellowship's scope, when the Gallant is its member and not the
+  // Chapter's (ADR-023, decision 15). Text, so it names no participant.
+  [EVENT.summonsSent]: { fellowship: "text" },
   [EVENT.summonsAccepted]: { contact: "text" },
   [EVENT.summonsDone]: { note: "text" },
 };

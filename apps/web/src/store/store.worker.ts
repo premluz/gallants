@@ -1,12 +1,13 @@
 // The device's local store (REQ-045) for the web app. It runs in a dedicated worker
 // because the OPFS database needs synchronous file handles, which pages do not get.
-import { ORDER_SCOPE } from "@gallants/protocol";
+import { foundingKeyOf, ORDER_SCOPE } from "@gallants/protocol";
 import { HttpTransport, LocalStore, type SqlDriver } from "@gallants/store";
 import { openOpfsDriver } from "@gallants/store/wasm";
 import {
   type CircleSource,
   circleSummaries,
   circleView,
+  summonedElsewhere,
 } from "./circleView.ts";
 import {
   parseRequest,
@@ -38,6 +39,7 @@ function source(): CircleSource {
     state: (scope) => local.readModel(scope),
     readers: (scope) => local.readers(scope),
     order: () => local.readModel(ORDER_SCOPE),
+    holding: (type) => local.scopesHolding(type),
   };
 }
 
@@ -51,10 +53,11 @@ async function sync(
 ): Promise<SyncSummary> {
   const transport = new HttpTransport(call.keep, call.identity);
   if (call.isRetry) store().retryNow();
-  const pushTo = [...call.scopes, ...call.circles];
-  // The hello below predates the push, so it still lists a Circle this push leaves.
-  const stayed = call.circles.filter((scope) => !call.left.includes(scope));
-  const listed = await readableOf(transport, stayed);
+  const listed = await readableOf(transport, call);
+  // A Circle the Keep lists and the persona never joined is one a Summons or an
+  // agreement to assist opened (ADR-023, decision 15); answers there are pushed too.
+  const circles = new Set([...call.circles, ...listed.readable]);
+  const pushTo = [...call.scopes, ...circles];
   const report = await store().sync(transport, pushTo, [
     ...call.scopes,
     ...listed.readable,
@@ -67,16 +70,21 @@ async function sync(
   };
 }
 
-/** The Circles the Keep lets this persona read; a failed hello reads none and says why. */
+/**
+ * The Circles the Keep lets this persona read; a failed hello reads none and says why.
+ * The hello predates the push, so it still lists a Circle this push leaves.
+ */
 async function readableOf(
   transport: HttpTransport,
-  circles: readonly string[],
+  { circles, left }: { circles: readonly string[]; left: readonly string[] },
 ): Promise<{ readable: string[]; failed: string | null }> {
   if (circles.length === 0) return { readable: [], failed: null };
   try {
-    const listed = new Set(await transport.scopes());
+    const listed = await transport.scopes();
     return {
-      readable: circles.filter((scope) => listed.has(scope)),
+      readable: listed.filter(
+        (scope) => foundingKeyOf(scope) !== null && !left.includes(scope),
+      ),
       failed: null,
     };
   } catch (error) {
@@ -104,6 +112,12 @@ async function answer(call: StoreCall): Promise<unknown> {
       return store().head(call.scope, call.type, call.author);
     case "circles":
       return circleSummaries(
+        source(),
+        call.persona,
+        store().circlesJoinedBy(call.persona),
+      );
+    case "summoned":
+      return summonedElsewhere(
         source(),
         call.persona,
         store().circlesJoinedBy(call.persona),

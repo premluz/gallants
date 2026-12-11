@@ -14,7 +14,12 @@ import type {
 import { useContext, useState } from "react";
 import { CraftListContext } from "../account/useCraftList.ts";
 import { nameOf } from "../circles/roster.ts";
-import { candidatesOf, regulatedIn } from "../dispatch/candidates.ts";
+import {
+  candidatesOf,
+  fellowshipsOf,
+  regulatedIn,
+  withLent,
+} from "../dispatch/candidates.ts";
 import { DISPATCH_COPY } from "../dispatch/dispatchCopy.ts";
 import type { CallView, CircleView } from "../store/circleMessages.ts";
 import { personaLabel } from "./CircleMembers.tsx";
@@ -45,16 +50,26 @@ interface CandidatesProps {
   call: CallView;
   me: Hex;
   now: number;
-  onSummon: (gallant: Hex) => void;
+  onSummon: Summon;
 }
+
+/** `fellowship` is the assisting Fellowship's scope for a member lent by one. */
+type Summon = (gallant: Hex, fellowship: string | null) => void;
 
 interface RankedProps {
   candidates: readonly Candidate[];
   me: Hex;
-  onSummon: (gallant: Hex) => void;
+  from: ReadonlyMap<Hex, string>;
+  onSummon: Summon;
 }
 
-function Ranked({ candidates, me, onSummon }: RankedProps) {
+function Ranked({ candidates, me, from, onSummon }: RankedProps) {
+  const described = (candidate: Candidate) =>
+    from.has(candidate.entry.persona)
+      ? `${explained(candidate)} · ${copy.fromFellowship}`
+      : explained(candidate);
+  const summon = ({ persona }: RosterEntry) =>
+    onSummon(persona, from.get(persona) ?? null);
   if (candidates.length === 0) {
     return <Text type="supporting">{copy.none}</Text>;
   }
@@ -64,12 +79,12 @@ function Ranked({ candidates, me, onSummon }: RankedProps) {
         <ListItem
           key={candidate.entry.persona}
           label={memberName(candidate.entry, me)}
-          description={explained(candidate)}
+          description={described(candidate)}
           endContent={
             <Button
               label={copy.summon(memberName(candidate.entry, me))}
               size="sm"
-              onClick={() => onSummon(candidate.entry.persona)}
+              onClick={() => summon(candidate.entry)}
             />
           }
         />
@@ -98,12 +113,27 @@ function LeftOut({ excluded, me }: { excluded: readonly Excluded[]; me: Hex }) {
   );
 }
 
+interface LentProps {
+  isSensitive: boolean;
+  value: boolean;
+  onChange: (isOn: boolean) => void;
+}
+
+/** Whether the rosters lent by assisting Fellowships join the match (decision 15). */
+function Lent({ isSensitive, value, onChange }: LentProps) {
+  if (isSensitive) return <Text type="supporting">{copy.lentSensitive}</Text>;
+  return <Switch label={copy.lent} value={value} onChange={onChange} />;
+}
+
 /** The ranked candidates for one Call, from the roster this device holds. */
 export function DispatchCandidates(props: CandidatesProps) {
   const { view, call, me, now, onSummon } = props;
   const crafts = useContext(CraftListContext);
   const [relax, setRelax] = useState<readonly Relaxable[]>([]);
-  const match = candidatesOf(view, call, regulatedIn(crafts), now, relax);
+  const [hasLent, setHasLent] = useState(false);
+  const isSensitive = call.fields.sensitive === "yes";
+  const matched = hasLent && !isSensitive ? withLent(view) : view;
+  const match = candidatesOf(matched, call, regulatedIn(crafts), now, relax);
   const toggle = (filter: Relaxable, isOn: boolean) =>
     setRelax(isOn ? [...relax, filter] : relax.filter((f) => f !== filter));
   return (
@@ -117,7 +147,15 @@ export function DispatchCandidates(props: CandidatesProps) {
           onChange={(isOn) => toggle(filter, isOn)}
         />
       ))}
-      <Ranked candidates={match.candidates} me={me} onSummon={onSummon} />
+      {view.lent.length > 0 && (
+        <Lent isSensitive={isSensitive} value={hasLent} onChange={setHasLent} />
+      )}
+      <Ranked
+        candidates={match.candidates}
+        me={me}
+        from={fellowshipsOf(view)}
+        onSummon={onSummon}
+      />
       <LeftOut excluded={match.excluded} me={me} />
     </VStack>
   );

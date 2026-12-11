@@ -18,6 +18,7 @@ import { circleCode } from "../circles/circleEvents.ts";
 import { can } from "../circles/circlePermissions.ts";
 import { useCircleView } from "../circles/useCircles.ts";
 import type { CircleView } from "../store/circleMessages.ts";
+import { CircleAssists } from "./CircleAssists.tsx";
 import { CircleMembers } from "./CircleMembers.tsx";
 import { type ChapterMode, ChapterWork } from "./CircleReports.tsx";
 import { CircleRoster } from "./CircleRoster.tsx";
@@ -118,6 +119,7 @@ function Members({ view, scope, me, act }: MembersProps) {
     <>
       <CircleMembers view={view} me={me} act={act} />
       {can(view, me, "manage_members") && <InviteCard scope={scope} />}
+      <CircleAssists view={view} me={me} act={act} />
       <VStack gap={2}>
         <Heading level={3}>{copy.yourCode}</Heading>
         <Text type="supporting">{copy.yourCodeText}</Text>

@@ -1159,3 +1159,23 @@ HTTP fixture now uses 8 bits.
 Not done: no phone measured, so TASK-044 stays open. Allowances have no setting yet.
 Limits and salts are per process. Nothing calls these routes from a device (TASK-045).
 
+## PROG-056 (2026-12-10) TASK-045 (1/3): a Visitor's Report, client side
+
+Tasks: TASK-045, TASK-016. Agent: Fable 5.2.
+
+`packages/protocol`: `reports/reportKey.ts` (draw a report key; the status code) and
+`reports/served.ts` (`reportAsServed`). `packages/store`: `intake.ts` (`fetchCoverage`,
+`fetchStampChallenge`) and `HttpTransport.submitReport`. `apps/web/src/reports/`: the
+Report events, the status link, the stamp worker and `visitorReports.ts` (submit, follow
+by code, add information, withdraw). `startLocalKeep` takes intake settings.
+
+Verified: `pnpm run check` exits 0 (92 files, 568 tests passed, 64 todo). New:
+`visitorReports.test.ts` runs against a real Keep on loopback: the Chapter lookup, a
+stamped Report, following it by code through a Warden's review and question, the
+answer, the withdrawal; a second reporter sees only their own Report; a refused stamp
+gives its reason and no code. `served.test.ts` covers the reader and the code.
+
+Not done: no screen exists, so nothing here is reachable by a person; the stamp worker
+itself has not run in a browser (the test works the stamp inline); the member's form
+and its offline queue; TEST-013 as a browser run; WCAG scans.
+

@@ -1,9 +1,16 @@
 // The events of dispatch as a device signs them (ADR-023, decisions 8 to 13): who
 // writes each step, citing what, and for whom to read.
-import { briefOf, EVENT, type Hex, type JsonObject } from "@gallants/protocol";
-import type {
-  CircleDeps,
-  createCircleWriter,
+import {
+  briefOf,
+  EVENT,
+  type Hex,
+  type JsonObject,
+  type KeyPair,
+} from "@gallants/protocol";
+import {
+  type CircleDeps,
+  type createCircleWriter,
+  PERSONA_KINDS,
 } from "../circles/circleWriter.ts";
 import type { CircleView, SummonsView } from "../store/circleMessages.ts";
 
@@ -38,17 +45,35 @@ export const asMarshal = (
     payload,
   );
 
+/**
+ * The persona of this device the Summons names, or null. A member of an assisting
+ * Fellowship never joined the Chapter, so the Summons says who answers (decision 15).
+ */
+export async function summonedPersona(
+  context: Context,
+  scope: string,
+  summons: Hex,
+): Promise<KeyPair | null> {
+  const { subject } = found(await viewOf(context, scope), summons);
+  const keys = await context.writer.personas();
+  const named = PERSONA_KINDS.map((kind) => keys[kind]).find(
+    (key) => key.publicKey === subject,
+  );
+  return named ?? null;
+}
+
 /** The summoned Gallant's own step: no grant is cited, the Summons names them. */
 export async function asGallant(
-  { writer }: Context,
+  context: Context,
   scope: string,
   entity: Hex,
   type: string,
   payload: JsonObject = {},
 ) {
-  const by = await writer.actor(scope);
+  const by = await summonedPersona(context, scope, entity);
+  if (by === null) throw new Error("Dispatch: this Summons names another");
   const what = { type, auth: null, entity, visibility: SUMMONS_VISIBILITY };
-  await writer.record(by, scope, what, payload);
+  await context.writer.record(by, scope, what, payload);
 }
 
 export async function confirm(

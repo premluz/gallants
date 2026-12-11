@@ -33,6 +33,8 @@ const view: CircleView = {
   reports: [],
   calls: [],
   summonses: [],
+  assists: [],
+  lent: [],
   roster: [],
   confirmations: [],
   grants: [

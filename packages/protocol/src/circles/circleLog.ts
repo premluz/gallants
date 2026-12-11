@@ -5,6 +5,7 @@ import type { SignedEvent } from "../envelope.ts";
 import type { Authority } from "../reducers/authority.ts";
 import { ORDER_SCOPE } from "../reducers/skills.ts";
 import { EVENT, readText } from "../schemas.ts";
+import { type Assists, reduceAssists } from "./assists.ts";
 import { applyCharter, type CharterFields, isCharterEvent } from "./charter.ts";
 import {
   applyMembership,
@@ -21,6 +22,8 @@ export type CircleState = {
   memberships: { [persona: string]: MembershipState };
   /** Authorized vouchers per member, each counted once (REQ-071). */
   vouches: { [member: string]: string[] };
+  /** Chapters this Circle agreed to assist (ADR-023, decision 15). */
+  assists: Assists;
 };
 
 export type RecognizedCircles = { [foundingKey: string]: { kind: CircleKind } };
@@ -45,6 +48,7 @@ export function reduceCircleLog(
     charter,
     memberships: Object.fromEntries(log.memberships),
     vouches: reduceVouches(ordered, authority, skip),
+    assists: reduceAssists(ordered, authority, skip),
   };
 }
 

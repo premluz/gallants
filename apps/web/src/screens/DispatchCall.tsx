@@ -143,8 +143,8 @@ export function DispatchCall(props: DispatchCallProps) {
           call={call}
           me={me}
           now={now}
-          onSummon={(gallant) =>
-            run(() => dispatch.summon(scope, call.entity, gallant))
+          onSummon={(gallant, fellowship) =>
+            run(() => dispatch.summon(scope, call.entity, gallant, fellowship))
           }
         />
       )}

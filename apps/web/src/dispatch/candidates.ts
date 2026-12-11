@@ -1,6 +1,7 @@
 // Candidates for a Call from what the device holds (ADR-023, decisions 5 and 17), so
 // a Marshal matches with no connection. The ranking is the protocol's.
 import {
+  type Hex,
   type MatchResult,
   type MatchTime,
   matchGallants,
@@ -34,6 +35,27 @@ export function regulatedIn(crafts: CraftList): ReadonlySet<string> {
   return new Set(
     crafts.crafts.filter((craft) => craft.isRegulated).map((craft) => craft.id),
   );
+}
+
+/** Which assisting Fellowship each lent member is from; the Chapter's own are left out. */
+export function fellowshipsOf(view: CircleView): ReadonlyMap<Hex, string> {
+  const own = new Set(view.roster.map((entry) => entry.persona));
+  const from = new Map<Hex, string>();
+  for (const { scope, roster } of view.lent) {
+    for (const { persona } of roster) {
+      if (!own.has(persona) && !from.has(persona)) from.set(persona, scope);
+    }
+  }
+  return from;
+}
+
+/** The view with the lent members on its roster, for a Marshal who includes them. */
+export function withLent(view: CircleView): CircleView {
+  const from = fellowshipsOf(view);
+  const lent = view.lent.flatMap(({ scope, roster }) =>
+    roster.filter((entry) => from.get(entry.persona) === scope),
+  );
+  return { ...view, roster: [...view.roster, ...lent] };
 }
 
 /** Every standing member of the roster, ranked or excluded with the reasons. */

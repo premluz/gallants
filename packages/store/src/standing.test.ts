@@ -97,3 +97,38 @@ test("a Keep serving what the device may not read costs one restart, not a loop"
   }
   expect(store.countEvents(CIRCLE)).toBe(served.length);
 });
+
+const agreed = (label: string, lamport: number) =>
+  makeEvent({
+    type: EVENT.assistAgreed,
+    by: ROOT,
+    entity: entityId(`st-assist-${label}`),
+    lamport,
+    fields: { chapter: EDDA.publicKey },
+  });
+
+test("an agreement to assist restarts the pull of one who never joined the scope", async () => {
+  // Decision 15: Dara, a Marshal elsewhere, is lent this scope's roster.
+  const served = [namedMember(EDDA), admitted(EDDA), agreed("first", 2)];
+  const { transport, fromStart } = keepServing(served);
+  const store = new LocalStore(await openMemoryDriver(), ROOT.publicKey);
+  await store.sync(transport, [CIRCLE]);
+  expect(fromStart).toHaveLength(2);
+  expect(store.scopesHolding(EVENT.assistAgreed)).toEqual([CIRCLE]);
+  await store.sync(transport, [CIRCLE]);
+  expect(fromStart).toHaveLength(2);
+  served.push(agreed("renewed", 3));
+  await store.sync(transport, [CIRCLE]);
+  expect(fromStart).toHaveLength(3);
+  expect(store.countEvents(CIRCLE)).toBe(served.length);
+});
+
+test("an agreement restarts nothing for a persona who joined the scope", async () => {
+  const { transport, fromStart } = keepServing([
+    namedMember(DARA),
+    agreed("first", 2),
+  ]);
+  const store = new LocalStore(await openMemoryDriver(), ROOT.publicKey);
+  await store.sync(transport, [CIRCLE]);
+  expect(fromStart).toHaveLength(1);
+});

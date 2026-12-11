@@ -3,6 +3,7 @@
 import type { Hex, KeyPair } from "@gallants/protocol";
 import type { Browser, Page } from "playwright";
 import { shownAs } from "../src/dispatch/dispatchRules.ts";
+import { assistEvidence, assistProblems } from "./assistFlows.ts";
 import { summonsToDeed } from "./dispatchFlows.ts";
 import {
   acceptByScript,
@@ -112,8 +113,9 @@ export async function dispatchEvidence(
   const toDeed = await summonsToDeed(browser, at, people);
   const over = await overAcceptance(at, people);
   const { marshal, accepts, declines } = people;
+  const assist = await assistEvidence(browser, at, options, marshal);
   for (const member of [marshal, accepts, declines]) await member.close();
-  return { ...toDeed, over };
+  return { ...toDeed, over, assist };
 }
 
 export type DispatchEvidence = Awaited<ReturnType<typeof dispatchEvidence>>;
@@ -184,5 +186,9 @@ export function dispatchProblems(evidence: DispatchEvidence): string[] {
     ...endProblems(evidence),
     ...scanProblems(evidence),
   ];
-  return checks.filter(([holds]) => !holds).map(([, problem]) => problem);
+  const assist = assistProblems(evidence.assist);
+  const failed = checks
+    .filter(([holds]) => !holds)
+    .map(([, problem]) => problem);
+  return [...failed, ...assist];
 }

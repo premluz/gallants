@@ -16,6 +16,7 @@ import {
   type EntityHead,
   entityHead,
   rejectedScopes,
+  scopesHolding,
 } from "./queries.ts";
 import { ReadModels } from "./read-models.ts";
 import { migrate } from "./schema.ts";
@@ -73,6 +74,11 @@ export class LocalStore {
   /** The Circles `author` has asked to join, which its sessions follow. */
   circlesJoinedBy(author: Hex): string[] {
     return circlesJoinedBy(this.db, author);
+  }
+
+  /** Scopes holding an accepted event of this type. */
+  scopesHolding(type: string): string[] {
+    return scopesHolding(this.db, type);
   }
 
   isPending(id: string): boolean {

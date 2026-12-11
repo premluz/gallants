@@ -20,16 +20,21 @@ export type Device = Awaited<ReturnType<typeof member>>;
 const GRANT_LAMPORT = 5;
 const LEVEL = "capable" as const;
 
-/** A device whose named persona joined the seeded Chapter, with a card and roles. */
-export async function member(alias: string, roles: readonly string[] = []) {
+/** A device with both personas and the Order's events, in no Circle yet. */
+export async function registered(alias: string) {
   const device = service();
   await device.accounts.create(generateRootSecret());
   const profile = { alias, craft: "shopping", level: LEVEL, cell: CELL };
   await device.accounts.saveFirstProfile("masked", profile);
   const account = await device.accounts.saveFirstProfile("named", profile);
   device.events.push(...SEED);
+  return { ...device, me: account.named.key };
+}
+
+/** A device whose named persona joined the seeded Chapter, with a card and roles. */
+export async function member(alias: string, roles: readonly string[] = []) {
+  const { me, ...device } = await registered(alias);
   await device.circles.join(circleCode("chapter", ROOT.publicKey), "named");
-  const me = account.named.key;
   for (const role of roles) {
     device.events.push(
       makeEvent({
@@ -51,13 +56,14 @@ type Holder = { me: Hex; events: SignedEvent[] };
 export function relay(
   devices: readonly Holder[],
   extra: readonly SignedEvent[] = [],
+  scope: string = CIRCLE,
 ): void {
   const all = new Map<string, SignedEvent>();
   for (const event of [...devices.flatMap((d) => d.events), ...extra]) {
-    if (event.header.scope === CIRCLE) all.set(event.id, event);
+    if (event.header.scope === scope) all.set(event.id, event);
   }
   const log = [...all.values()];
-  const readers = scopeReaders(log, CIRCLE, ROOT.publicKey);
+  const readers = scopeReaders(log, scope, ROOT.publicKey);
   const named = (event: SignedEvent) =>
     namesParticipants(event.header.visibility)
       ? participantsOf(

@@ -1,4 +1,5 @@
 // What dispatch keeps of a Summons, and what its steps read (ADR-023).
+import type { Fellows } from "../circles/assists.ts";
 import type { MembershipState } from "../circles/membership.ts";
 import type { SignedEvent } from "../envelope.ts";
 import type { Authority } from "./authority.ts";
@@ -27,6 +28,8 @@ export type SummonsState = {
   subject: string | null;
   removed: boolean;
   call: string;
+  /** The assisting Fellowship's scope the Gallant was summoned from, or null. */
+  fellowship: string | null;
   /** All the Gallant reads before accepting (REQ-080). */
   summary: { [field: string]: string };
   /** The Marshal's clock; shown as expiry, never reduced (decision 11). */
@@ -65,6 +68,10 @@ export type DispatchContext = {
   heldCalls: ReadonlySet<string>;
   memberships: { readonly [persona: string]: MembershipState };
   authority: Pick<Authority, "allows" | "isNamedGallantAt">;
+  /** Null for a reader who holds no Fellowship's log and takes the Keep's word. */
+  fellows: Fellows | null;
+  /** The grants this reader holds, standing or not, by event id. */
+  heldGrants: ReadonlySet<string>;
   summonses: Map<string, SummonsState>;
   closed: Map<string, Closure>;
   /** Places taken per Call: Summonses confirmed or done. */
@@ -77,6 +84,21 @@ export type DispatchStep = (
   context: DispatchContext,
   event: SignedEvent,
 ) => DispatchSkip | null;
+
+/**
+ * Whether a Marshal wrote this step on a Summons. A member of an assisting Fellowship
+ * is served the Summons and none of the Chapter's grants (decision 15), so for a grant
+ * they do not hold they take the word of the Keep, which holds it and refused the rest.
+ */
+export function isMarshalStep(
+  context: DispatchContext,
+  event: SignedEvent,
+  fellowship: string | null,
+): boolean {
+  if (context.authority.allows(event, "dispatch_calls")) return true;
+  const { auth } = event.header;
+  return fellowship !== null && auth !== null && !context.heldGrants.has(auth);
+}
 
 export const fieldsOf = (event: SignedEvent, field: string) =>
   textsOf(event.payload?.[field]);

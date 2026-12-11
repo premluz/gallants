@@ -11,6 +11,7 @@ import {
 import type { Browser, Locator, Page } from "playwright";
 import { ORDER_ROOT_KEY } from "../src/order.ts";
 import { device, syncUntil } from "./circleFlows.ts";
+import { type Coat, choose, nameCoat } from "./coatFlows.ts";
 import { grantWithStatus, joinedKeys } from "./intakeHarness.ts";
 import { join, syncOnce } from "./memberReportFlows.ts";
 import { openCoatOfArms } from "./offlineFlows.ts";
@@ -34,12 +35,6 @@ type At = { url: string; keep: string; invite: string };
 const button = (scope: Page | Locator, name: string) =>
   scope.getByRole("button", { name, exact: true });
 
-// An optional field's name ends with Astryx's "optional" mark, so the label is its start.
-export async function choose(page: Page, label: string, option: string) {
-  await page.getByRole("combobox", { name: new RegExp(`^${label}`) }).click();
-  await page.getByRole("option", { name: option, exact: true }).click();
-}
-
 export const rows = (page: Page) =>
   page.getByRole("list", { name: "Roster", exact: true }).getByRole("listitem");
 
@@ -48,8 +43,6 @@ export async function openChapter(page: Page) {
   await page.getByRole("listitem").first().click();
 }
 
-type Coat = readonly (readonly [label: string, option: string])[];
-
 /** A named coat of arms, by default with a regulated craft, then the Chapter joined. */
 export async function joinNamed(
   page: Page,
@@ -57,13 +50,7 @@ export async function joinNamed(
   name = NAME,
   coat: Coat = FIRST_COAT,
 ): Promise<Hex> {
-  await openCoatOfArms(page);
-  await page.getByRole("radio", { name: "Visor up", exact: true }).click();
-  await page.getByRole("textbox", { name: "Real name" }).fill(name);
-  for (const [label, option] of coat) await choose(page, label, option);
-  await button(page, "Save my named coat of arms").click();
-  await page.getByRole("heading", { name, exact: true }).waitFor();
-  await page.getByRole("tab", { name: "Circles", exact: true }).click();
+  await nameCoat(page, name, coat);
   const before = new Set(await joinedKeys(at.keep));
   await join(page, at.invite);
   const [me, ...others] = (await joinedKeys(at.keep)).filter(

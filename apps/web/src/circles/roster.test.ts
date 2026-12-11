@@ -76,6 +76,8 @@ test("a Steward is offered regulated crafts to confirm and only their own to wit
     reports: [],
     calls: [],
     summonses: [],
+    assists: [],
+    lent: [],
     roster: ROSTER,
     grants: [
       {

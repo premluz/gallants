@@ -1,5 +1,6 @@
 import type { Hex, SignedEvent } from "@gallants/protocol";
 import type { EntityHead } from "@gallants/store";
+import { parseScopes } from "./assistMessages.ts";
 import {
   type CircleSummary,
   type CircleView,
@@ -31,6 +32,8 @@ export interface StoreClient {
   head(scope: string, type: string, author: Hex): Promise<EntityHead>;
   /** The Circles `persona` asked to join, as this device holds them. */
   circles(persona: Hex): Promise<CircleSummary[]>;
+  /** Circles the persona never joined where a Summons names them. */
+  summoned(persona: Hex): Promise<string[]>;
   circle(scope: string): Promise<CircleView>;
   /**
    * One push-then-pull with the Keep, saying hello as `identity`. A Keep that cannot
@@ -110,6 +113,9 @@ export async function openStoreClient(
     },
     async head(scope, type, author) {
       return parseHead(await send({ kind: "head", scope, type, author }));
+    },
+    async summoned(persona) {
+      return parseScopes(await send({ kind: "summoned", persona }));
     },
     async circles(persona) {
       return parseCircles(await send({ kind: "circles", persona }));

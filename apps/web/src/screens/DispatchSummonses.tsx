@@ -8,6 +8,7 @@ import type { Hex } from "@gallants/protocol";
 import { useState } from "react";
 import { dispatchService } from "../account/service.ts";
 import { nameOf } from "../circles/roster.ts";
+import { withLent } from "../dispatch/candidates.ts";
 import { DISPATCH_COPY } from "../dispatch/dispatchCopy.ts";
 import { isFull, type Shown, shownAs } from "../dispatch/dispatchRules.ts";
 import type {
@@ -92,8 +93,9 @@ function Steps({ view, call, now, run, summons, name, onOpen }: StepsProps) {
   );
 }
 
+/** A member of an assisting Fellowship is named from the roster it lends. */
 function nameFor(view: CircleView, persona: Hex, me: Hex): string {
-  const entry = view.roster.find((e) => e.persona === persona);
+  const entry = withLent(view).roster.find((e) => e.persona === persona);
   const name = entry === undefined ? null : nameOf(entry);
   return name ?? personaLabel(persona, me);
 }

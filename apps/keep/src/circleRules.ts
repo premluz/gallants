@@ -15,11 +15,13 @@ import {
   type SignedEvent,
   scopeReaders,
 } from "@gallants/protocol";
+import { AssistRules } from "./assistRules.ts";
 import { isTransferOf, originOf } from "./intake/transfers.ts";
 import {
   AUTHORITY_TYPES,
   CREATOR_STEPS,
   FOLLOW_UP_CAP,
+  GALLANT,
   missingOf,
   NO_ENTITY,
   READER_TYPES,
@@ -40,10 +42,12 @@ function parseStored(body: string): SignedEvent {
 export class CircleRules {
   private readonly storage: KeepStorage;
   private readonly root: Hex;
+  private readonly assists: AssistRules;
 
   constructor(storage: KeepStorage, root: Hex) {
     this.storage = storage;
     this.root = root;
+    this.assists = new AssistRules((...at) => this.load(...at), root);
   }
 
   private async load(
@@ -87,9 +91,9 @@ export class CircleRules {
       );
       if (followUps.length >= FOLLOW_UP_CAP) return "too_many_follow_ups";
     }
-    const reason = reduceEvents([...relevant, event], this.root).skipped[
-      event.id
-    ];
+    const fellows = await this.assists.fellowsFor(event);
+    const state = reduceEvents([...relevant, event], this.root, fellows);
+    const reason = state.skipped[event.id];
     if (reason !== undefined && REFUSED.has(reason)) return reason;
     return missingOf(event, relevant);
   }
@@ -126,11 +130,6 @@ export class CircleRules {
     return isTransferOf(log, this.root, origin.entity, copy);
   }
 
-  /** Circles holding a Report passed on that names this key as its reporter. */
-  reportedFor(persona: Hex): Promise<string[]> {
-    return this.storage.circlesNaming(persona, EVENT.reportSubmitted, REPORTER);
-  }
-
   async isMember(scope: string, persona: Hex): Promise<boolean> {
     const log = await this.load(scope, NO_ENTITY, READER_TYPES);
     return scopeReaders(log, scope, this.root).isMember(persona);
@@ -139,14 +138,19 @@ export class CircleRules {
   /**
    * Whether the persona may pull the scope at all: a member, or the creator or named
    * reporter of a Report there, who is then served only what `visible` admits
-   * (ADR-021, decision 7; ADR-022, decision 7).
+   * (ADR-021, decision 7; ADR-022, decision 7). So are a Gallant a Summons there
+   * names and a Marshal of a Chapter the scope's Fellowship agreed to assist
+   * (ADR-023, decision 15).
    */
   async pulls(scope: string, persona: Hex): Promise<boolean> {
     const report = EVENT.reportSubmitted;
+    const { storage } = this;
     return (
       (await this.isMember(scope, persona)) ||
-      (await this.storage.wrote(scope, persona, report)) ||
-      (await this.storage.names(scope, persona, report, REPORTER))
+      (await storage.wrote(scope, persona, report)) ||
+      (await storage.names(scope, persona, report, REPORTER)) ||
+      (await storage.names(scope, persona, EVENT.summonsSent, GALLANT)) ||
+      (await this.assists.chaptersOf(scope, persona)).length > 0
     );
   }
 
@@ -158,6 +162,9 @@ export class CircleRules {
   ): Promise<unknown[]> {
     const log = await this.load(scope, NO_ENTITY, READER_TYPES);
     const readers = scopeReaders(log, scope, this.root);
+    const lent = readers.isMember(persona)
+      ? null
+      : await this.assists.lent(scope, persona);
     const named = new Map<string, ReadonlySet<string>>();
     const participants = async (event: SignedEvent) => {
       const { entity, visibility } = event.header;
@@ -174,7 +181,10 @@ export class CircleRules {
     const shown: unknown[] = [];
     for (const body of bodies) {
       const event = parseStored(body);
-      if (canRead(event, persona, readers, await participants(event))) {
+      const reads =
+        canRead(event, persona, readers, await participants(event)) ||
+        lent?.(event) === true;
+      if (reads) {
         shown.push(JSON.parse(body));
       }
     }

@@ -77,6 +77,29 @@ export const DISPATCH_COPY = {
     excludedList: "Members left out",
     reasons: REASONS,
     relax: RELAX,
+    lent: "Include members of assisting Fellowships",
+    lentSensitive:
+      "A sensitive Call goes only to this Chapter's own named Gallants.",
+    fromFellowship: "from an assisting Fellowship",
+  },
+  assist: {
+    heading: "Assisting Chapters",
+    intro:
+      "Agree to assist a Chapter and its Marshals read this Fellowship's roster and may summon its members. It works offline: the agreement is kept on this device and reaches the Keep at the next sync. Ending it stops both.",
+    list: "Chapters this Fellowship assists",
+    none: "This Fellowship assists no Chapter.",
+    code: "Chapter's Circle code",
+    agree: "Agree to assist",
+    bad: "This is not another Chapter's Circle code.",
+    end: "End",
+    byYou: "Agreed by you",
+    byAnother: "Agreed by another Steward, who alone can end it",
+    chapterHeading: "Assisting Fellowships",
+    chapterText:
+      "A Fellowship's Steward can agree to assist this Chapter. Give them this code. Works offline: it is read from this device.",
+    chapterCode: "This Chapter's Circle code",
+    lent: (count: number) =>
+      `${count} assisting Fellowships have reached this device.`,
   },
   summonses: {
     heading: "Summons sent",
@@ -116,6 +139,7 @@ export const DISPATCH_COPY = {
     none: "No Summons has reached this device.",
     list: "Your Summons",
     from: (circle: string) => `From ${circle}`,
+    fromAssisted: "From a Chapter your Fellowship assists",
     contact: "Contact to release",
     contactHint:
       "Optional. For example a phone number. Marshals of the Chapter read it.",

@@ -7,35 +7,37 @@ import {
   summaryOf,
 } from "@gallants/protocol";
 import { randomId } from "../account/profileEvent.ts";
-import { can } from "../circles/circlePermissions.ts";
 import {
   type CircleDeps,
   createCircleWriter,
-  PERSONA_KINDS,
 } from "../circles/circleWriter.ts";
 import { CALL_VISIBILITY } from "../intake/intakeService.ts";
-import type { CircleView, SummonsView } from "../store/circleMessages.ts";
-import {
-  REPLY_WINDOW_MS,
-  type Settlement,
-  settlementsOf,
-} from "./dispatchRules.ts";
+import { type MySummons, mine, settle } from "./dispatchRounds.ts";
+import { REPLY_WINDOW_MS } from "./dispatchRules.ts";
 import {
   ACTION,
   asGallant,
   asMarshal,
   type Context,
   confirm,
-  found,
   recordDeed,
+  summonedPersona,
   viewOf,
 } from "./dispatchWrites.ts";
 
-export type MySummons = { scope: string; circle: string; summons: SummonsView };
+export type { MySummons };
 
 export interface DispatchService {
-  /** Sends the Call's redacted summary to one member; returns the Summons' entity. */
-  summon(scope: string, call: Hex, gallant: Hex): Promise<Hex>;
+  /**
+   * Sends the Call's redacted summary to one member; returns the Summons' entity.
+   * `fellowship` is the assisting Fellowship's scope when the member is one of its.
+   */
+  summon(
+    scope: string,
+    call: Hex,
+    gallant: Hex,
+    fellowship: string | null,
+  ): Promise<Hex>;
   /** `contact` is what the Gallant chooses to release; empty releases nothing. */
   accept(scope: string, summons: Hex, contact: string): Promise<void>;
   decline(scope: string, summons: Hex): Promise<void>;
@@ -50,54 +52,6 @@ export interface DispatchService {
   settle(): Promise<number>;
   /** The Summonses that name a persona of this device, in every Circle. */
   mine(): Promise<MySummons[]>;
-}
-
-async function apply(context: Context, view: CircleView, step: Settlement) {
-  const { entity } = step.summons;
-  if (step.kind === "confirm") return confirm(context, view, entity);
-  if (step.kind === "deed") return recordDeed(context, view, entity);
-  return asMarshal(context, view.scope, entity, EVENT.summonsWithdrawn);
-}
-
-/** Each Circle a persona of this device stands in, with who that persona is. */
-async function standing(context: Context) {
-  const keys = await context.writer.personas();
-  const store = await context.deps.store();
-  const places: { me: Hex; view: CircleView }[] = [];
-  for (const kind of PERSONA_KINDS) {
-    const me = keys[kind].publicKey;
-    for (const circle of await store.circles(me)) {
-      if (circle.status !== "member") continue;
-      places.push({ me, view: await store.circle(circle.scope) });
-    }
-  }
-  return places;
-}
-
-async function settle(context: Context): Promise<number> {
-  let written = 0;
-  for (const { me, view } of await standing(context)) {
-    // A Marshal whose grant no longer works writes nothing; another confirms by hand.
-    if (!can(view, me, ACTION)) continue;
-    for (const step of settlementsOf(view, me)) {
-      await apply(context, view, step);
-      written += 1;
-    }
-  }
-  return written;
-}
-
-async function mine(context: Context): Promise<MySummons[]> {
-  const places = await standing(context);
-  return places.flatMap(({ me, view }) =>
-    view.summonses
-      .filter((summons) => summons.subject === me)
-      .map((summons) => ({
-        scope: view.scope,
-        circle: view.charter.name ?? "",
-        summons,
-      })),
-  );
 }
 
 type Steps<Name extends keyof DispatchService> = Pick<DispatchService, Name>;
@@ -125,19 +79,19 @@ function gallantSteps(
         note.trim() === "" ? {} : { note: note.trim() },
       ),
     async note(scope, summons, text) {
-      const view = await viewOf(context, scope);
-      const me = (await context.writer.actor(scope)).publicKey;
-      const write = found(view, summons).subject === me ? asGallant : asMarshal;
+      const named = await summonedPersona(context, scope, summons);
+      const write = named === null ? asMarshal : asGallant;
       await write(context, scope, summons, EVENT.summonsNote, { text });
     },
   };
 }
 
+type Summoned = { call: Hex; gallant: Hex; fellowship: string | null };
+
 async function summon(
   context: Context,
   scope: string,
-  call: Hex,
-  gallant: Hex,
+  { call, gallant, fellowship }: Summoned,
 ) {
   const view = await viewOf(context, scope);
   const held = view.calls.find((c) => c.entity === call);
@@ -148,6 +102,7 @@ async function summon(
     gallant,
     summary: summaryOf(held.fields),
     reply_by: context.deps.now() + REPLY_WINDOW_MS,
+    ...(fellowship === null ? {} : { fellowship }),
   });
   return summons;
 }
@@ -171,7 +126,8 @@ export function createDispatchService(deps: CircleDeps): DispatchService {
   const context = { deps, writer: createCircleWriter(deps) };
   return {
     ...gallantSteps(context),
-    summon: (scope, call, gallant) => summon(context, scope, call, gallant),
+    summon: (scope, call, gallant, fellowship) =>
+      summon(context, scope, { call, gallant, fellowship }),
     confirm: async (scope, summons) =>
       confirm(context, await viewOf(context, scope), summons),
     withdraw: (scope, summons) =>

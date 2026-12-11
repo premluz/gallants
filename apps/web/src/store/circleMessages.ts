@@ -12,6 +12,12 @@ import {
   type Role,
   type Visor,
 } from "@gallants/protocol";
+import {
+  type AssistView,
+  type LentRoster,
+  parseAssist,
+  parseLent,
+} from "./assistMessages.ts";
 import { parseSummons, type SummonsView } from "./dispatchMessages.ts";
 import { isRecord } from "./messages.ts";
 import {
@@ -28,7 +34,15 @@ import {
   type RosterView,
 } from "./rosterMessages.ts";
 
-export type { CallView, ConfirmationView, ReportView, RosterView, SummonsView };
+export type {
+  AssistView,
+  CallView,
+  ConfirmationView,
+  LentRoster,
+  ReportView,
+  RosterView,
+  SummonsView,
+};
 
 export type CircleSummary = {
   scope: string;
@@ -69,6 +83,10 @@ export type CircleView = {
   /** Standing members with their cards, sorted by persona key. */
   roster: RosterView[];
   confirmations: ConfirmationView[];
+  /** Chapters this Circle agreed to assist (ADR-023, decision 15). */
+  assists: AssistView[];
+  /** Rosters of the Fellowships assisting this Chapter, as far as this device holds them. */
+  lent: LentRoster[];
 };
 
 const STATUSES: readonly MembershipStatus[] = ["requested", "member", "gone"];
@@ -136,7 +154,8 @@ function parseGrant(value: unknown): GrantView {
 export function parseCircle(value: unknown): CircleView {
   if (!isRecord(value)) fail("Circle");
   const { scope, foundingKey, members, grants, reports, calls } = value;
-  const { roster, confirmations, summonses } = value;
+  const { roster, confirmations, summonses, assists, lent } = value;
+  if (!Array.isArray(assists) || !Array.isArray(lent)) fail("assists");
   if (!Array.isArray(roster) || !Array.isArray(confirmations)) fail("roster");
   if (!Array.isArray(summonses)) fail("Summons list");
   if (typeof scope !== "string" || !isHex256(foundingKey)) fail("Circle");
@@ -154,5 +173,7 @@ export function parseCircle(value: unknown): CircleView {
     summonses: summonses.map(parseSummons),
     roster: roster.map(parseRosterEntry),
     confirmations: confirmations.map(parseConfirmation),
+    assists: assists.map(parseAssist),
+    lent: lent.map(parseLent),
   };
 }

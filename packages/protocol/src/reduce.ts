@@ -1,3 +1,4 @@
+import type { Fellows } from "./circles/assists.ts";
 import {
   type CircleState,
   type RecognizedCircles,
@@ -95,10 +96,10 @@ function dispatchOf(
   ordered: readonly SignedEvent[],
   calls: { readonly [entity: string]: CallState },
   { memberships }: CircleState,
-  authority: Authority,
+  rules: { authority: Authority; fellows: Fellows | null },
   skip: Skip,
 ): DispatchState {
-  return reduceDispatch(ordered, { calls, memberships, authority }, skip);
+  return reduceDispatch(ordered, { calls, memberships, ...rules }, skip);
 }
 
 /** The Report events the machine accepted, in protocol order. */
@@ -113,15 +114,20 @@ function appliedReportSteps(
   );
 }
 
+const qualifiedIn = (applied: readonly SignedEvent[]) =>
+  applied.filter((event) => event.header.type === EVENT.reportQualified);
+
 /**
  * Derives state from a set of events that `verifyEvent` accepted or classed as
  * unknown. The result depends only on the set, never on its order (REQ-023).
  * `root` is the Order's founding key; a Circle's chain ends at the key its scope is
- * named by. Use `reduceCircle` for a Circle, so its recognition is checked.
+ * named by. Use `reduceCircle` for a Circle, so its recognition is checked. `fellows`
+ * comes from whoever holds the assisting Fellowships' logs, which is the Keep.
  */
 export function reduceEvents(
   events: readonly SignedEvent[],
   root: Hex,
+  fellows: Fellows | null = null,
 ): ScopeState {
   const skipped: { [eventId: string]: string } = {};
   const skip = (event: SignedEvent, reason: string): void => {
@@ -131,9 +137,7 @@ export function reduceEvents(
   const authority = buildAuthority(ordered, root);
   const reports = runMachine(ordered, REPORT_MACHINE, authority, skip);
   const applied = appliedReportSteps(ordered, skipped);
-  const qualified = applied.filter(
-    (event) => event.header.type === EVENT.reportQualified,
-  );
+  const qualified = qualifiedIn(applied);
   const circle = reduceCircleLog(ordered, authority, skip);
   const served = servedQualifications(ordered, authority);
   const feedback = feedbackOf(ordered, skipped);
@@ -141,7 +145,8 @@ export function reduceEvents(
   for (const event of [...served, ...feedback.served]) delete skipped[event.id];
   const accepted = [...qualified, ...served];
   const opened = reduceCalls(ordered, authority, accepted, skip);
-  const dispatch = dispatchOf(ordered, opened, circle, authority, skip);
+  const by = { authority, fellows };
+  const dispatch = dispatchOf(ordered, opened, circle, by, skip);
   return {
     profiles: reduceProfiles(ordered, skip),
     grants: reduceGrants(ordered, authority, skip),

@@ -59,7 +59,7 @@
     "DOC-003"
    ],
    "summary": "The next concrete action for whoever picks up the work, and what the last session left unfinished.",
-   "sha256": "614b2fc6d265e5b3f0e52f90f18ca382ee7e404bc7d8f78c48af090c17ab4da1",
+   "sha256": "f4e2f7c3755c2937b3aad22d9e30569e6864f4c1b8255cc4024c97470caf6273",
    "defines": [
     "DOC-005"
    ]
@@ -81,10 +81,9 @@
     "DOC-008"
    ],
    "summary": "Append-only log of what was done and what was verified. Newest last. Older entries are archived automatically.",
-   "sha256": "55b5a0d0b52f0f2da271b321a667cb1192325aada416c91d9e20742faea8fa55",
+   "sha256": "dc691934ee4be081d103da1f20abc5fef03095c61bceb893b8e745cf0a6728b4",
    "defines": [
     "DOC-004",
-    "PROG-056",
     "PROG-057",
     "PROG-058",
     "PROG-059",
@@ -98,7 +97,8 @@
     "PROG-067",
     "PROG-068",
     "PROG-069",
-    "PROG-070"
+    "PROG-070",
+    "PROG-071"
    ]
   },
   {
@@ -122,7 +122,7 @@
     "SPEC-001"
    ],
    "summary": "Where Gallants is right now: phase, what exists, what is decided, what was accepted before the gate, risks and where to look next.",
-   "sha256": "4174e672e56401610b241f2280417dd3025aeccee00cb150074ab9cfb9a4a642",
+   "sha256": "7ab029740853f49a94d1dc274114a62f0fe46429202a105febae5f0405ca1a74",
    "defines": [
     "DOC-002"
    ]
@@ -170,7 +170,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "7ede07cd11c5b2fe53a9b2b6e9b8245808359932fd561e93f06b6c946922d2af",
+   "sha256": "a1490e80a1833dd29bac1ff80d19fdf8b4a3eea595fc60a2f01360daae070448",
    "defines": [
     "DOC-003",
     "TASK-001",
@@ -1052,7 +1052,7 @@
    ],
    "related": [],
    "summary": "Archived progress for 2026-12. Not loaded by default; search with --include-archive.",
-   "sha256": "bda4d9766145a9bb30778713805015cc7b4a0264c29af307bb62db573fd4bd4e",
+   "sha256": "42ac63c233e7d56062b3d31b107608717837fd552d331c65ecd9aedd9b37e77b",
    "defines": [
     "PROG-001",
     "PROG-002",
@@ -1108,7 +1108,8 @@
     "PROG-052",
     "PROG-053",
     "PROG-054",
-    "PROG-055"
+    "PROG-055",
+    "PROG-056"
    ]
   },
   {
@@ -1381,7 +1382,7 @@
     "DOC-002"
    ],
    "summary": "Open questions for the owner, each with the default agents take until it is answered.",
-   "sha256": "91835c726001fbdc05dd20144b13e24215a14e605cb55a0e95a157766ef65b1b",
+   "sha256": "5f8f56790a7f698207dfaecf6e38bcf6c0bb9ff3b026b63d1a68542619cb9640",
    "defines": [
     "DOC-011",
     "Q-015",
@@ -1396,7 +1397,8 @@
     "Q-027",
     "Q-028",
     "Q-029",
-    "Q-030"
+    "Q-030",
+    "Q-031"
    ]
   },
   {
@@ -1851,7 +1853,7 @@
     "SPEC-016"
    ],
    "summary": "The Marshal's dispatch console: matching Gallants to a Call by skills and distance, sending Summons, tracking to a recorded Deed.",
-   "sha256": "766eb3f972124a416befddad88eb0756c59a6f4615d32c74b9991cc43ed9fc55",
+   "sha256": "95dd4acbb4e27edef6b130084328f639eb3399b84e1e6c41c71bbff9b3256cc8",
    "defines": [
     "REQ-085",
     "REQ-086",

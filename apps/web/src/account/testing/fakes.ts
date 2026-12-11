@@ -12,6 +12,7 @@ import {
 import { ROOT } from "@gallants/protocol/testing";
 import { createCircleService } from "../../circles/circleService.ts";
 import { createRosterService } from "../../circles/rosterService.ts";
+import { createAssistService } from "../../dispatch/assistService.ts";
 import { createDispatchService } from "../../dispatch/dispatchService.ts";
 import { createIntakeService } from "../../intake/intakeService.ts";
 import type { RootSecretVault } from "../../platform/rootSecretVault.ts";
@@ -20,6 +21,7 @@ import {
   type CircleSource,
   circleSummaries,
   circleView,
+  summonedElsewhere,
 } from "../../store/circleView.ts";
 import type { StoreClient } from "../../store/storeClient.ts";
 import { createAccountService } from "../accountService.ts";
@@ -49,6 +51,13 @@ function sourceOf(events: readonly SignedEvent[]): CircleSource {
     state: (scope) => reduceEvents(inScope(scope), ROOT.publicKey),
     readers: (scope) => scopeReaders(inScope(scope), scope, ROOT.publicKey),
     order: () => reduceEvents(inScope(ORDER_SCOPE), ROOT.publicKey),
+    holding: (type) => [
+      ...new Set(
+        events
+          .filter((event) => event.header.type === type)
+          .map((event) => event.header.scope),
+      ),
+    ],
   };
 }
 
@@ -106,6 +115,8 @@ function memoryStore() {
     },
     circles: async (persona) =>
       circleSummaries(sourceOf(events), persona, joinedBy(events, persona)),
+    summoned: async (persona) =>
+      summonedElsewhere(sourceOf(events), persona, joinedBy(events, persona)),
     circle: async (scope) => circleView(sourceOf(events), scope),
     sync: async ({ keep, identity, scopes, circles, left, isRetry }) => {
       syncs.push({
@@ -148,7 +159,9 @@ export function service() {
   const reports = createMemberReports(shared);
   const intake = createIntakeService(shared);
   const dispatch = createDispatchService(shared);
+  const assists = createAssistService(shared);
   return {
+    assists,
     accounts,
     circles,
     reports,

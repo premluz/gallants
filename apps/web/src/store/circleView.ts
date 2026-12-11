@@ -1,8 +1,10 @@
 // Builds what the page shows of Circles from reduced state. The store worker passes its
 // read models; the Node.js tests pass states reduced from their own events.
 import {
+  EVENT,
   foundingKeyOf,
   type Hex,
+  isAssisting,
   isRole,
   type Readers,
   rosterOf,
@@ -13,8 +15,10 @@ import type {
   CircleSummary,
   CircleView,
   GrantView,
+  LentRoster,
   MemberView,
   ReportView,
+  RosterView,
   SummonsView,
 } from "./circleMessages.ts";
 
@@ -23,6 +27,8 @@ export type CircleSource = {
   state(scope: string): ScopeState;
   readers(scope: string): Readers;
   order(): ScopeState;
+  /** Scopes this device holds an event of the type in. */
+  holding(type: string): string[];
 };
 
 function foundingKey(scope: string): Hex {
@@ -99,6 +105,42 @@ function summonsesOf(state: ScopeState): SummonsView[] {
   });
 }
 
+const rosterIn = (state: ScopeState): RosterView[] =>
+  rosterOf(state).map(({ since: _since, ...entry }) => entry);
+
+/** The rosters of the Fellowships whose agreement to assist this Chapter stands. */
+function lentTo(source: CircleSource, scope: string): LentRoster[] {
+  const chapter = foundingKey(scope);
+  return source
+    .holding(EVENT.assistAgreed)
+    .filter((fellowship) => fellowship !== scope)
+    .map((fellowship) => ({ fellowship, state: source.state(fellowship) }))
+    .filter(({ state }) => isAssisting(state, chapter))
+    .map(({ fellowship, state }) => ({
+      scope: fellowship,
+      roster: rosterIn(state),
+    }));
+}
+
+/**
+ * Circles the persona never joined where a Summons names them: Chapters their
+ * Fellowship assists (ADR-023, decision 15).
+ */
+export function summonedElsewhere(
+  source: CircleSource,
+  persona: Hex,
+  joined: readonly string[],
+): string[] {
+  return source
+    .holding(EVENT.summonsSent)
+    .filter((scope) => !joined.includes(scope))
+    .filter((scope) =>
+      Object.values(source.state(scope).summonses).some(
+        (summons) => summons.subject === persona,
+      ),
+    );
+}
+
 export function circleView(source: CircleSource, scope: string): CircleView {
   const state = source.state(scope);
   const members: MemberView[] = Object.entries(state.memberships).map(
@@ -119,9 +161,13 @@ export function circleView(source: CircleSource, scope: string): CircleView {
     reports: reportsOf(state),
     calls: callsOf(state),
     summonses: summonsesOf(state),
-    roster: rosterOf(state).map(({ since: _since, ...entry }) => entry),
+    roster: rosterIn(state),
     confirmations: Object.entries(state.confirmationEvents).map(
       ([id, confirmation]) => ({ id, ...confirmation }),
     ),
+    assists: Object.entries(state.assists).flatMap(([chapter, made]) =>
+      made.map((assist) => ({ chapter, ...assist })),
+    ),
+    lent: lentTo(source, scope),
   };
 }

@@ -1,50 +1,13 @@
 // TEST-016 and TEST-026 on devices (ADR-023): a Call from Summons to Deed, and three
 // acceptances for one place. A relay hands each device only what it may read.
-import { drawReportKey, type ReportForm } from "@gallants/protocol";
 import { CIRCLE } from "@gallants/protocol/testing";
 import { expect, test } from "vitest";
 import { BUNDLED_CRAFT_LIST } from "../account/craftList.ts";
-import { randomId } from "../account/profileEvent.ts";
-import { feedbackEvent, submittedEvent } from "../reports/reportEvents.ts";
 import { CELL } from "../reports/testing/chapterSeed.ts";
 import { candidatesOf, regulatedIn } from "./candidates.ts";
 import { REPLY_WINDOW_MS, shownAs } from "./dispatchRules.ts";
-import { type Device, member, relay } from "./testing/relay.ts";
-
-const NOW = 1_700_000_000_000;
-const PLACE = "4 Invented Lane, Larkmere";
-const FORM: ReportForm = {
-  subject: "other",
-  craft: "shopping",
-  description: "A weekly shop for an invented neighbour",
-  place: PLACE,
-  cell: CELL,
-  when: "now",
-  contact: "Knock at the green door",
-};
-const fresh = { now: NOW, id: randomId };
-
-/** A Visitor's Report qualified by the Warden; the Marshal's device holds its Call. */
-async function chapter(gallants: readonly string[]) {
-  const warden = await member("Bran", ["gallant", "warden"]);
-  const marshal = await member("Cato", ["gallant", "marshal"]);
-  const others = await Promise.all(gallants.map((alias) => member(alias)));
-  const reporter = drawReportKey();
-  const submitted = submittedEvent(reporter, CIRCLE, FORM, fresh);
-  const devices = [warden, marshal, ...others];
-  const extra = [submitted];
-  const sync = () => relay(devices, extra);
-  sync();
-  const report = submitted.header.entity;
-  await warden.intake.startReview(CIRCLE, report);
-  const call = await warden.intake.qualify(CIRCLE, report);
-  sync();
-  const feedback = (helped: boolean) => {
-    const place = { scope: CIRCLE, entity: report, lamport: 99 };
-    extra.push(feedbackEvent(reporter, place, { helped, note: "" }, fresh));
-  };
-  return { marshal, others, call, sync, feedback };
-}
+import { chapter, NOW, PLACE } from "./testing/chapterCall.ts";
+import type { Device } from "./testing/relay.ts";
 
 async function own(device: Device) {
   const [mine] = await device.dispatch.mine();
@@ -58,7 +21,7 @@ async function summonEach(
   to: readonly Device[],
 ) {
   for (const gallant of to) {
-    await marshal.dispatch.summon(CIRCLE, call, gallant.me);
+    await marshal.dispatch.summon(CIRCLE, call, gallant.me, null);
   }
 }
 

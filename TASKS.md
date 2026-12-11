@@ -523,12 +523,20 @@ automatically.
   fixtures) still show under a member's Summons; removing them is the owner's call.
 
 ### TASK-055: A Fellowship assists a Chapter
-- status: todo
+- status: in_progress
 - phase: r1
 - owner: agent (Fable 5.2)
 - depends: TASK-054
 - implements: ADR-023 decision 15, REQ-117
 - acceptance:
   - [ ] `assist.agreed` by the Fellowship's Steward lets the Chapter's Marshals be served the Fellowship's cards, memberships, grants, vouches and confirmations and nothing else
-  - [ ] A member of an assisting Fellowship is matched, summoned in the Chapter's scope and answers there
-  - [ ] Ending the agreement stops both
+  - [x] A member of an assisting Fellowship is matched, summoned in the Chapter's scope and answers there
+  - [x] Ending the agreement stops both
+- evidence: PROG-071
+- note: Built and demonstrated. The first criterion stays unchecked for one reason: the
+  Keep also serves the Chapter's Marshal the Fellowship's Charter, because its join
+  mode decides who is a member; Q-031 asks the owner to confirm that and the other
+  encodings. The task also waits on TASK-054, which is open behind TASK-048. Not built:
+  a Fellowship's name on the console or the Summons; deleting a lent roster from the
+  device once the agreement ends (it is kept and no longer used).
+

@@ -50,8 +50,8 @@ export async function push(keep: string, by: KeyPair, events: SignedEvent[]) {
   }
 }
 
-/** Alda recognizes the Circle from the founder's code, then Cato asks to join it. */
-export async function recognizeAndAskToJoin(keep: string, code: string) {
+/** Alda recognizes the Circle from the founder's code; returns its scope. */
+export async function recognize(keep: string, code: string): Promise<string> {
   const circle = parseCircleCode(code);
   if (circle === null) throw new Error(`not a Circle code: ${code}`);
   const [seneschal] = orderSeed();
@@ -69,6 +69,12 @@ export async function recognizeAndAskToJoin(keep: string, code: string) {
     { circle: circle.foundingKey, kind: circle.kind },
   );
   await push(keep, ALDA, [recognition]);
+  return scope;
+}
+
+/** Alda recognizes the Circle from the founder's code, then Cato asks to join it. */
+export async function recognizeAndAskToJoin(keep: string, code: string) {
+  const scope = await recognize(keep, code);
   // Above the founding events (1 to 3), so the Steward's grants come first.
   const join = signed(
     CATO,

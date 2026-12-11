@@ -123,7 +123,9 @@ export function MySummons({ item, run }: StepProps) {
   return (
     <Card>
       <VStack gap={3}>
-        <Heading level={3}>{copy.from(circle)}</Heading>
+        <Heading level={3}>
+          {circle === "" ? copy.fromAssisted : copy.from(circle)}
+        </Heading>
         <Text>{shown === "superseded" ? copy.thanks : states[shown]}</Text>
         <FieldList fields={summons.summary} labels={DISPATCH_COPY.summary} />
         {ANSWERABLE.includes(shown) && <Answer item={item} run={run} />}

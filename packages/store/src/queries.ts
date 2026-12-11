@@ -26,6 +26,17 @@ export function circlesJoinedBy(db: SqlDriver, author: Hex): string[] {
     .map((row) => text(row, "scope"));
 }
 
+/** Scopes holding an accepted event of this type, such as an agreement to assist. */
+export function scopesHolding(db: SqlDriver, type: string): string[] {
+  return db
+    .all(
+      `select distinct scope from events
+       where type = ? and status = 'accepted' order by scope`,
+      [type],
+    )
+    .map((row) => text(row, "scope"));
+}
+
 export function countEntity(db: SqlDriver, entity: string): number {
   const [row] = db.all("select count(*) as n from events where entity = ?", [
     entity,

@@ -185,6 +185,33 @@ itself, with a Marshal able to override and every automatic action marked as suc
 - Not built: sending several Summons in one step, a mark on Summons that have not left
   the device yet, the radius filter and "include a Fellowship" (TASK-055).
 
+## Choices made in TASK-055
+
+How ADR-023, decision 15, is encoded. Q-031 asks the owner to confirm the first three.
+
+- `summons.sent` may carry `fellowship`, the assisting Fellowship's scope. It is text,
+  not a key, so it names no participant. Without it a Summons to a persona who is no
+  member of the Chapter is refused as before.
+- Only the Keep holds both logs, so only the Keep checks that the agreement stands and
+  the Gallant is the Fellowship's member, when the Summons arrives. Devices take the
+  Summons as served. A summoned member of a Fellowship is served none of the Chapter's
+  grants, so for a Summons naming a Fellowship their device also takes a Marshal's
+  steps as served when it does not hold the grant cited.
+- The Chapter's Marshal is served the Fellowship's Charter with the roster events: its
+  join mode decides who a join made a member. Cards are served as the Fellowship's own
+  Marshal reads them, availability and travel radius included.
+- A sensitive Call is never sent to a Fellowship's member (REQ-067).
+- Any holder of `manage_members` may agree; only the author of an agreement can end
+  it, because only an author may redact their event. Kinds are not checked: the
+  reducer does not know them. The web app accepts only a Chapter's Circle code.
+- After the end the Keep still lists the Fellowship's scope to the Chapter's Marshals
+  and serves only the agreements and their redactions, so a device learns of the end.
+  It keeps the roster events it already held and no longer uses them. A new agreement
+  restarts that scope's pull (as decision 16 does for a change of standing).
+- A device pulls every Circle its Keep lists for the persona, not only those it
+  joined, and pushes to them.
+- Not built: a Fellowship's name on the Marshal's console or on the Summons.
+
 ## Offline
 
 A Marshal's device holds the Circle's open Calls and coarse roster (REQ-050), so matching

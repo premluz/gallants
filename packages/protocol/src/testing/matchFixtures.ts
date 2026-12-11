@@ -67,6 +67,7 @@ export const summons = (
   subject,
   removed: false,
   call,
+  fellowship: null,
   summary: {},
   replyBy: 0,
   sent,

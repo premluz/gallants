@@ -1,6 +1,5 @@
 import {
   type Checked,
-  EVENT,
   type Hex,
   inlineVerifier,
   parseEvent,
@@ -10,6 +9,7 @@ import type { PullPage, PushOutcome } from "@gallants/store";
 import { BundleShelf } from "./bundles.ts";
 import { CircleRules } from "./circleRules.ts";
 import { Chapters } from "./intake/chapters.ts";
+import { candidateScopes } from "./listing.ts";
 import type { KeepStorage } from "./storage/keep-storage.ts";
 
 export const PAGE_SIZE = 500;
@@ -98,15 +98,12 @@ export class Keep {
   /**
    * The scopes a persona may pull, for `hello`: a Circle while the persona is a member
    * of it (ADR-020, decision 9), created a Report there (ADR-021, decision 7) or is
-   * named as the reporter of one passed on to it (ADR-022, decision 7).
+   * named as the reporter of one passed on to it (ADR-022, decision 7), and what a
+   * Summons or an agreement to assist opens (ADR-023, decision 15).
    */
   async scopesFor(persona: Hex): Promise<string[]> {
-    const candidates = new Set([
-      ...(await this.storage.circlesOf(persona, EVENT.roleGranted)),
-      ...(await this.rules.reportedFor(persona)),
-    ]);
     const circles: string[] = [];
-    for (const scope of [...candidates].sort()) {
+    for (const scope of await candidateScopes(this.storage, persona)) {
       if (await this.rules.pulls(scope, persona)) circles.push(scope);
     }
     return ["order", `persona:${persona}`, ...circles];

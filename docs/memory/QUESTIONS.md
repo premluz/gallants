@@ -97,6 +97,21 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
 - default: no change; the evidence run joins by invite. Open Circles joined by code
   need a Steward's admission when the join sorts first.
 
+### Q-031: Are the encodings of a Fellowship's assist the ones intended?
+- status: open
+- asked: 2026-12-11
+- context: ADR-023, decision 15, says what an assist does and not how the reducers
+  admit it. TASK-055 chose (SPEC-009, "Choices made in TASK-055"): an optional
+  `fellowship` field on `summons.sent`; the check that the agreement stands and the
+  Gallant is the Fellowship's member made by the Keep alone, devices taking the
+  Summons as served; a summoned member of a Fellowship taking a Marshal's steps on
+  that Summons as served, since the Chapter's grants are not theirs to read; and the
+  Fellowship's Charter served with the roster, although the decision says "nothing
+  else", because without the join mode a device cannot tell who is a member. Wire
+  format and trust rules: for the architect and then the owner.
+- default: built as described. TASK-055's first criterion stays unchecked until the
+  Charter's serving is confirmed or replaced.
+
 ### Q-030: How does a device learn that its member was removed from a Circle?
 - status: open
 - asked: 2026-12-10

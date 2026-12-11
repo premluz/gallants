@@ -3,6 +3,7 @@
 import type { Hex, SignedEvent } from "@gallants/protocol";
 import type { Browser, Locator, Page } from "playwright";
 import { device, syncUntil } from "./circleFlows.ts";
+import type { Coat } from "./coatFlows.ts";
 import { scriptedMember } from "./dispatchHarness.ts";
 import { grantWithStatus } from "./intakeHarness.ts";
 import { AREA, CHAPTER } from "./reportHarness.ts";
@@ -37,6 +38,16 @@ export const button = (scope: Page | Locator, name: string | RegExp) =>
 export const list = (page: Page, name: string) =>
   page.getByRole("list", { name, exact: true }).getByRole("listitem");
 
+/** A coat of arms with the craft the Calls need, in the Chapter's area. */
+export function helperCoat(): Coat {
+  if (AREA === undefined) throw new Error("the form lists no areas");
+  return [
+    ["Your first craft", CRAFT_LABEL],
+    ["How well you know it", "Capable"],
+    ["Your area", AREA.label],
+  ];
+}
+
 /** A device whose named persona joined the Chapter with the craft the Call needs. */
 export async function joined(
   browser: Browser,
@@ -44,13 +55,8 @@ export async function joined(
   options: Options,
   name: string,
 ): Promise<Member> {
-  if (AREA === undefined) throw new Error("the form lists no areas");
   const { context, page } = await device(browser, at.url, options);
-  const me = await joinNamed(page, at, name, [
-    ["Your first craft", CRAFT_LABEL],
-    ["How well you know it", "Capable"],
-    ["Your area", AREA.label],
-  ]);
+  const me = await joinNamed(page, at, name, helperCoat());
   await syncUntil(page, rows(page).filter({ hasText: name }));
   return { page, me, close: () => context.close() };
 }

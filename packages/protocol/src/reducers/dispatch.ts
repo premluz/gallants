@@ -1,6 +1,7 @@
 // Dispatch in one pass over a scope's events in protocol order (ADR-023): Summonses,
 // the Deeds recorded for them, and Calls closed. One pass, because a place freed or a
 // Call closed changes what the next event may do.
+import type { Fellows } from "../circles/assists.ts";
 import type { MembershipState } from "../circles/membership.ts";
 import type { SignedEvent } from "../envelope.ts";
 import { EVENT, readText } from "../schemas.ts";
@@ -36,6 +37,7 @@ type Inputs = {
   calls: { readonly [entity: string]: CallState };
   memberships: { readonly [persona: string]: MembershipState };
   authority: Pick<Authority, "allows" | "isNamedGallantAt">;
+  fellows: Fellows | null;
 };
 
 const close: DispatchStep = (context, event) => {
@@ -97,6 +99,11 @@ export function reduceDispatch(
   const context: DispatchContext = {
     ...inputs,
     heldCalls: entitiesOf(ordered, EVENT.callOpened),
+    heldGrants: new Set(
+      ordered
+        .filter((event) => event.header.type === EVENT.roleGranted)
+        .map((event) => event.id),
+    ),
     summonses: new Map(),
     closed: new Map(),
     taken: new Map(),

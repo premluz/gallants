@@ -23,6 +23,8 @@ export type SummonsView = {
   /** The Gallant it summons. */
   subject: Hex;
   call: Hex;
+  /** The assisting Fellowship's scope the Gallant was summoned from, or null. */
+  fellowship: string | null;
   /** All the Gallant reads before accepting (REQ-080). */
   summary: Fields;
   /** The Marshal's clock; past it the Summons is shown as expired. */
@@ -91,6 +93,7 @@ export function parseSummons(value: unknown): SummonsView {
     creator,
     subject,
     call,
+    fellowship: textOrNull(value.fellowship, "Summons Fellowship"),
     summary: texts(value.summary, "Summons summary"),
     replyBy,
     sent,

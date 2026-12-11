@@ -28,6 +28,7 @@ export {
   type Json,
   type JsonObject,
 } from "./canonical.ts";
+export * from "./circles/assists.ts";
 export {
   DEFAULT_JOIN_MODE,
   JOIN_MODES,

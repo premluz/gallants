@@ -9,6 +9,7 @@ import {
   type DispatchSkip,
   type DispatchStep,
   fieldsOf,
+  isMarshalStep,
   optionalText,
   type SummonsState,
   type SummonsStatus,
@@ -30,9 +31,15 @@ function mayBeSummoned(context: DispatchContext, event: SignedEvent): boolean {
   if (event.payload === null) return true;
   const { scope, lamport } = event.header;
   const gallant = readText(event.payload, "gallant");
-  if (context.memberships[gallant]?.status !== "member") return false;
   const call = context.calls[readText(event.payload, "call")];
   const mark = call?.fields.sensitive ?? fieldsOf(event, "summary").sensitive;
+  const fellowship = optionalText(event, "fellowship");
+  if (fellowship !== null) {
+    // A sensitive Call stays with the Chapter's own named Gallants (REQ-067).
+    if (mark === "yes" || foundingKeyOf(fellowship) === null) return false;
+    return context.fellows?.(fellowship, gallant) ?? true;
+  }
+  if (context.memberships[gallant]?.status !== "member") return false;
   return (
     mark !== "yes" ||
     context.authority.isNamedGallantAt(scope, gallant, lamport)
@@ -44,7 +51,8 @@ function refusalToSend(
   event: SignedEvent,
 ): DispatchSkip | null {
   if (foundingKeyOf(event.header.scope) === null) return "not_a_circle";
-  if (!context.authority.allows(event, "dispatch_calls")) return "unauthorized";
+  const fellowship = optionalText(event, "fellowship");
+  if (!isMarshalStep(context, event, fellowship)) return "unauthorized";
   if (context.summonses.has(event.header.entity)) return "superseded";
   const call = optionalText(event, "call");
   if (call !== null && context.heldCalls.has(call)) {
@@ -64,6 +72,7 @@ const send: DispatchStep = (context, event) => {
     subject: optionalText(event, "gallant"),
     removed: event.payload === null,
     call: optionalText(event, "call") ?? "",
+    fellowship: optionalText(event, "fellowship"),
     summary: fieldsOf(event, "summary"),
     replyBy: typeof replyBy === "number" ? replyBy : 0,
     sent: event.header.created_at,
@@ -91,7 +100,7 @@ function isBy(move: Move, context: DispatchContext, event: SignedEvent) {
   const state = context.summonses.get(event.header.entity);
   const isGallant = state?.subject === event.header.author;
   if (move.by === "gallant") return isGallant;
-  const isMarshal = context.authority.allows(event, "dispatch_calls");
+  const isMarshal = isMarshalStep(context, event, state?.fellowship ?? null);
   return move.by === "marshal" ? isMarshal : isGallant || isMarshal;
 }
 

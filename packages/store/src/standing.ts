@@ -32,8 +32,25 @@ function stored(db: SqlDriver, where: string, values: string[]): SignedEvent[] {
     .filter((event) => event !== null);
 }
 
+/**
+ * An agreement to assist reaching a persona who never joined the scope: a Marshal of
+ * the assisted Chapter, served the Fellowship's roster only while one stands (decision
+ * 15). What an earlier agreement's end hid may be theirs to read again.
+ */
+function lendsAnew(db: SqlDriver, event: SignedEvent, persona: Hex): boolean {
+  const { type, scope } = event.header;
+  if (type !== EVENT.assistAgreed) return false;
+  const joined = stored(db, "scope = ? and type = ? and author = ?", [
+    scope,
+    EVENT.membershipJoined,
+    persona,
+  ]);
+  return joined.length === 0;
+}
+
 function isAbout(db: SqlDriver, event: SignedEvent, persona: Hex): boolean {
   const { type, scope, entity } = event.header;
+  if (lendsAnew(db, event, persona)) return true;
   if (type === EVENT.roleRevoked) {
     // A revocation carries no name: it sits on the entity of the grant it ends.
     return stored(db, "scope = ? and entity = ? and type = ?", [

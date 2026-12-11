@@ -12,6 +12,10 @@ import {
   type RosterService,
 } from "../circles/rosterService.ts";
 import {
+  type AssistService,
+  createAssistService,
+} from "../dispatch/assistService.ts";
+import {
   createDispatchService,
   type DispatchService,
 } from "../dispatch/dispatchService.ts";
@@ -38,6 +42,7 @@ let circles: CircleService | null = null;
 let roster: RosterService | null = null;
 let reports: MemberReports | null = null;
 let intake: IntakeService | null = null;
+let assists: AssistService | null = null;
 let dispatch: DispatchService | null = null;
 let store: Promise<StoreClient> | null = null;
 let bundles: RecoveryBundles | null = null;
@@ -107,6 +112,15 @@ export function intakeService(): IntakeService {
     now: Date.now,
   });
   return intake;
+}
+
+export function assistService(): AssistService {
+  assists ??= createAssistService({
+    vault: webVault(),
+    store: sharedStore,
+    now: Date.now,
+  });
+  return assists;
 }
 
 export function dispatchService(): DispatchService {
