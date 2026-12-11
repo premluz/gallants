@@ -279,7 +279,8 @@ automatically.
 - owner: unassigned
 - depends: TASK-015
 - implements: SPEC-011
-- note: ADR-026 proposed (FACT-055, PROG-080); feature work waits for its acceptance.
+- note: ADR-026 accepted (FACT-056). Split to session size into TASK-060 to TASK-062;
+  this task closes when they have.
 - acceptance:
   - [ ] TEST-018 passes
   - [ ] TEST-020 cells for join_quests, propose_quest pass in `apps/keep/src/matrix.test.ts` and the client (FACT-047)
@@ -540,3 +541,36 @@ automatically.
   - [x] A redaction by anyone else, or of a redaction, erases nothing
 - evidence: PROG-079
 - note: Backups (TEST-025's "next backup cycle") and erasing on account deletion are not covered; they belong to TASK-023.
+
+### TASK-060: Quests and Musters in the protocol
+- status: in_progress
+- phase: r1
+- owner: Opus 5.5
+- depends: TASK-039
+- implements: ADR-026 decisions 1 to 9, part of TASK-020
+- acceptance:
+  - [ ] The thirteen Quest and Muster event types have schemas; a reducer applies proposing, publishing (with the Charter's `quests_direct`), organizers, per-field edits, updates, closing and cancelling by the authority of decisions 2, 5 and 8
+  - [ ] Places and the waiting list follow decision 6 in protocol order; property tests show the state independent of event order, two members taking the last place included
+  - [ ] The `attendees` audience reads as decision 7 says; the ranking function of decision 9 is pure and shared; vectors regenerated
+
+### TASK-061: The Keep holds Quests and Musters
+- status: todo
+- phase: r1
+- owner: unassigned
+- depends: TASK-060
+- implements: ADR-026 decisions 4, 7 and 9, part of TASK-020
+- acceptance:
+  - [ ] The Keep refuses Quest and Muster events the reducer would skip, serves `members` Quest events beyond the Circle only once published to the Order, and serves `attendees` events only to attendees
+  - [ ] `GET /quests` returns what the persona may read, ranked by the shared function, on SQLite and PostgreSQL
+  - [ ] TEST-020 cells for join_quests and propose_quest pass in `apps/keep/src/matrix.test.ts`
+
+### TASK-062: Quests and Musters on the web
+- status: todo
+- phase: r1
+- owner: unassigned
+- depends: TASK-061
+- implements: ADR-026 decisions 2 to 10, part of TASK-020
+- acceptance:
+  - [ ] The grid and the list with distances, with filters kept in the address; propose, publish, join and answer work and queue offline, and the local search orders as the Keep does
+  - [ ] A Muster's calendar file; its exact place shown only to attendees
+  - [ ] The client offers join_quests and propose_quest by the same table; TEST-018 and the Muster case of TEST-026 pass in the evidence run

@@ -1,12 +1,12 @@
 ---
 id: ADR-026
 type: adr
-status: proposed
+status: accepted
 owner: architect
 date: 2026-12-11
 summary: Quests and Musters as Circle events; Steward publication; Order-wide listing by organizer and Steward; capacity in protocol order; exact place for those going; search by cell.
 tags: [area/quests, area/search, area/data-model, area/privacy, phase/r1]
-related: [ADR-009, ADR-011, ADR-013, ADR-020, ADR-023, ADR-025, SPEC-003, SPEC-011, SPEC-013, SPEC-016, REQ-025, REQ-103, REQ-104, REQ-105, REQ-106, REQ-107, REQ-108, REQ-109, TASK-020, TEST-018, TEST-020, TEST-026, TEST-027, FACT-055]
+related: [ADR-009, ADR-011, ADR-013, ADR-020, ADR-023, ADR-025, SPEC-003, SPEC-011, SPEC-013, SPEC-016, REQ-025, REQ-103, REQ-104, REQ-105, REQ-106, REQ-107, REQ-108, REQ-109, TASK-020, TEST-018, TEST-020, TEST-026, TEST-027, FACT-055, FACT-056]
 ---
 
 # ADR-026: Quests and Musters
@@ -14,7 +14,8 @@ related: [ADR-009, ADR-011, ADR-013, ADR-020, ADR-023, ADR-025, SPEC-003, SPEC-0
 ## Status
 
 Proposed on 2026-12-11 by Opus 5.5 at the owner's instruction (FACT-055), in place of
-the architect of FACT-008. Awaiting the owner.
+the architect of FACT-008, and accepted by the owner the same day, with the three points
+below as proposed (FACT-056).
 
 ## Context
 

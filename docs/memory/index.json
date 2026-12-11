@@ -170,7 +170,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "2c07b6e5ae1a00ff12a74ec1d0716a1a13d4815c38f6ec10f53d57533baebc07",
+   "sha256": "9cff4b2feaeacdb13fccac351c85200f422500d2819e057a0eff98d36a3cb545",
    "defines": [
     "DOC-003",
     "TASK-001",
@@ -211,7 +211,10 @@
     "TASK-056",
     "TASK-057",
     "TASK-058",
-    "TASK-059"
+    "TASK-059",
+    "TASK-060",
+    "TASK-061",
+    "TASK-062"
    ]
   },
   {
@@ -1049,7 +1052,7 @@
    "id": "ADR-026",
    "title": "ADR-026: Quests and Musters",
    "type": "adr",
-   "status": "proposed",
+   "status": "accepted",
    "owner": "architect",
    "date": "2026-12-11",
    "updated": "",
@@ -1084,10 +1087,11 @@
     "TEST-020",
     "TEST-026",
     "TEST-027",
-    "FACT-055"
+    "FACT-055",
+    "FACT-056"
    ],
    "summary": "Quests and Musters as Circle events; Steward publication; Order-wide listing by organizer and Steward; capacity in protocol order; exact place for those going; search by cell.",
-   "sha256": "95476f8e7cfd2bab5dcfde09f51ff0a35116a2f177659ec52bed8bc4544bb13a",
+   "sha256": "f10d71f802f6c8d1dbb62b602eb7ab346fde83d31f556a8d2857e30927dcb3fb",
    "defines": [
     "ADR-026"
    ]
@@ -1395,7 +1399,7 @@
     "ADR-005"
    ],
    "summary": "Verified findings with source, retrieval date and confidence. Only facts with provenance belong here.",
-   "sha256": "1d0c015d3f9da0233134a9d4430f548645985d753e8747f22a4b5ddb75d29063",
+   "sha256": "be8495e6714c0870d5e1918e2048df4843d17cdaaa38fd991ec891de84ced3a5",
    "defines": [
     "DOC-010",
     "FACT-001",
@@ -1449,7 +1453,8 @@
     "FACT-052",
     "FACT-053",
     "FACT-054",
-    "FACT-055"
+    "FACT-055",
+    "FACT-056"
    ]
   },
   {

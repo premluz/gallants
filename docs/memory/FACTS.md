@@ -650,3 +650,13 @@ source only). Re-verify any fact older than 90 days before relying on it for a d
 - retrieved: 2026-12-11
 - confidence: high
 - note: An exception for ADR-026 only, like FACT-053; FACT-008 otherwise stands.
+
+### FACT-056: The owner accepts ADR-026, Quests and Musters, 2026-12-11
+- status: current
+- source: Prez, "accepted, push and go ahead", in the agent session of 2026-12-11, after
+  a summary of its decisions and three points (Order-wide listing through the Circle's
+  scope, `manage_members` for publishing, the map waiting for a tile-source decision)
+- retrieved: 2026-12-11
+- confidence: high
+- note: Accepted without changes, the three points as proposed. TASK-020 is split into
+  TASK-060 to TASK-062. Q-033 was not answered by this.
