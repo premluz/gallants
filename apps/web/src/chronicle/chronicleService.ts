@@ -2,6 +2,7 @@
 // comments and reactions, each kept on the device and sent with the next sync.
 import {
   EVENT,
+  type Hex,
   type NO_REACTION,
   type PostKind,
   type Reaction,
@@ -14,6 +15,7 @@ import type {
   PostView,
   ScopeRights,
 } from "../store/chronicleMessages.ts";
+import { chronicleImages, type ImageDeps } from "./chronicleImages.ts";
 import {
   type ChronicleWriter,
   createChronicleWriter,
@@ -26,7 +28,15 @@ type ReactionChoice = Reaction | typeof NO_REACTION;
 
 export interface ChronicleService {
   view(): Promise<ChronicleView>;
-  publish(rights: ScopeRights, kind: PostKind, body: string): Promise<void>;
+  /** `media` names images kept with keepImage first. */
+  publish(
+    rights: ScopeRights,
+    kind: PostKind,
+    body: string,
+    media: readonly Hex[],
+  ): Promise<void>;
+  keepImage(bytes: Uint8Array): Promise<Hex>;
+  image(name: Hex, persona: Hex): Promise<string | null>;
   edit(post: PostView, body: string): Promise<void>;
   remove(post: PostView): Promise<void>;
   pin(
@@ -58,10 +68,10 @@ type PostActions = Pick<
 
 function postActions(w: ChronicleWriter): PostActions {
   return {
-    async publish({ scope, persona, postGrant, newsGrant }, kind, body) {
+    async publish({ scope, persona, postGrant, newsGrant }, kind, body, media) {
       const auth = kind === "news" ? newsGrant : postGrant;
       const what = { type: EVENT.postPublished, entity: randomId(), auth };
-      const payload = { kind, body: words(body), media: [] };
+      const payload = { kind, body: words(body), media: [...media] };
       await w.write(persona, scope, what, payload, 0);
     },
     async edit(post, body) {
@@ -123,7 +133,9 @@ function threadActions(w: ChronicleWriter): ThreadActions {
   };
 }
 
-export function createChronicleService(deps: CircleDeps): ChronicleService {
+export function createChronicleService(
+  deps: CircleDeps & ImageDeps,
+): ChronicleService {
   const w = createChronicleWriter(deps);
   return {
     async view() {
@@ -133,5 +145,6 @@ export function createChronicleService(deps: CircleDeps): ChronicleService {
     },
     ...postActions(w),
     ...threadActions(w),
+    ...chronicleImages(deps, w),
   };
 }

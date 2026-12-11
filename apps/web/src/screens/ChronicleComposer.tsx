@@ -15,6 +15,7 @@ import { chronicleService } from "../account/service.ts";
 import { CHRONICLE_COPY } from "../chronicle/chronicleCopy.ts";
 import { contactHint } from "../chronicle/contactCheck.ts";
 import type { ScopeRights } from "../store/chronicleMessages.ts";
+import { keepPhotos, PhotoPicker } from "./ChronicleImages.tsx";
 import type { Act } from "./ChronicleParts.tsx";
 
 const copy = CHRONICLE_COPY.composer;
@@ -41,6 +42,7 @@ export function ChronicleComposer({ scopes, act }: ComposerProps) {
   const [scope, setScope] = useState(writable[0]?.scope ?? "");
   const [chosen, setChosen] = useState<PostKind>("member");
   const [body, setBody] = useState("");
+  const [files, setFiles] = useState<File[]>([]);
   const rights = writable.find((s) => s.scope === scope) ?? writable[0];
   if (rights === undefined) return null;
   const kinds = kindsFor(rights);
@@ -48,8 +50,10 @@ export function ChronicleComposer({ scopes, act }: ComposerProps) {
   const hint = contactHint(body);
   const send = () =>
     act(async () => {
-      await chronicleService().publish(rights, kind, body);
+      const media = await keepPhotos(files);
+      await chronicleService().publish(rights, kind, body, media);
       setBody("");
+      setFiles([]);
     });
   return (
     <Card>
@@ -80,6 +84,7 @@ export function ChronicleComposer({ scopes, act }: ComposerProps) {
           </SegmentedControl>
         )}
         <TextArea label={copy.body} value={body} onChange={setBody} />
+        <PhotoPicker files={files} onChange={setFiles} />
         {hint !== null && (
           <Banner status="warning" title={CHRONICLE_COPY.hints[hint]} />
         )}

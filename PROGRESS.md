@@ -14,35 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-062 (2026-12-10) TASK-048: the intake console on the web
-
-Tasks: TASK-048, TASK-017. Agent: Fable 5.2.
-
-`apps/web`: a Warden's intake console on the Chapter page (`screens/IntakeConsole.tsx`,
-`IntakeReport.tsx`, `IntakeActions.tsx`), its service (`intake/intakeService.ts`: start
-review, assess, ask, qualify with a Call, merge, refer, reject) and queue
-(`intake/intakeQueue.ts`: urgency, then age; lookalikes from the protocol). The store's
-Circle view carries Report records and Calls. A Visitor's status link follows a Report
-passed on into the Chapter that took it (`reports/visitorReports.ts`).
-
-Verified: `pnpm run check` exits 0 (105 files, 675 tests passed, 64 todo), with the
-client matrix cells for `qualify_reports` and a new test of the status code across a
-transfer against a local Keep. `pnpm --filter @gallants/web run build` then `run
-evidence` exited 0 twice. TEST-014 in a browser: a member made a Warden went offline,
-saw both same-contact Reports flagged "Possible duplicate" with the reason "same
-contact", corrected and assessed one as urgent (it then led the queue), merged the
-other into it and qualified it; the Keep held one event of the Report while offline
-and, after one sync, `report.review_started`, `report.assessed`, `report.qualified`
-and `call.opened` once each, the Call naming the Report and signed by the Warden, and
-the merge naming the Report. The Visitor's link showed "Passed to another Chapter",
-then the copy's state in the second Chapter, where a withdrawal was accepted. Queue
-and Report page: no WCAG 2.2 AA violations in four appearances (8 scans). `astryx
-doctor --built .` and `--built dist`: no failures.
-
-Not done: the console has no "pass on" step (a script played the transfer) and no
-Order queue. The console showed 3 waiting Reports where the Chapter held 4: one
-written before the member was made a Warden never reached the device (Q-028).
-
 ## PROG-063 (2026-12-10) ADR-023 proposed: roster cards, dispatch and Deeds
 
 Tasks: TASK-018, TASK-014. Agent: Fable 5.2.
@@ -405,3 +376,30 @@ says (8 tests). `contactCheck.test.ts` (2 tests). `pnpm run check` at load avera
 36: 858 passed and two timing-bound tests failed (TEST-003 at its 60 s limit, EXP-006
 matching at 19 s); both passed on rerun (6 tests). Vectors unchanged. `pnpm --filter @gallants/web run evidence` exit 0: the Chronicle screen has 0
 axe violations in all four appearances.
+
+## PROG-077 (2026-12-11) TASK-058 part 2: Chronicle images on the web
+
+Tasks: TASK-058. Agent: Opus 5.5 (the re-encoder drafted by a Sonnet agent, reviewed and
+tightened here).
+
+`apps/web/src/platform/imageEncode.ts` decodes a photo, draws it onto a fresh canvas at
+most 1600 px on its longest side and encodes JPEG at falling quality, then smaller,
+until it fits `MAX_IMAGE_BYTES`. It drops every APP1 segment, because WebKit writes
+its own EXIF block. The service names the bytes by SHA-256 (`sha256HexOfBytes`, new
+in `packages/protocol`, on `@noble/hashes`) and keeps them in the local store's new
+`media` table as `pending`. The worker's sync uploads every pending image with
+`HttpTransport.uploadMedia` before the outbox drains, and a failed upload stops the
+sync, since the Keep's `missing_media` refusal is final. Reading checks the device
+first, then `HttpTransport.fetchMedia` (`GET /media`), and keeps what it fetched. The
+composer has a photo picker (Astryx `FileInput`, up to four photos) and posts show
+Astryx `Thumbnail`s.
+
+Verified: `imageEncode.browser.test.ts` in Chromium and WebKit (6 passed): a JPEG with
+a planted EXIF block holding "GPS" comes out with no Exif segment and no "GPS" bytes,
+and still decodes; a 4000 × 3000 noise image fits the limit at 1600 px; non-image
+bytes reject. `packages/store/src/media.test.ts` (pending until sent; fetched never
+pending). `apps/keep/src/mediaRoutes.test.ts`: against the real Keep server, the
+transport uploads under the bytes' SHA-256, and fetches for a reader but not for an
+outsider. `chronicle.test.ts`: a post cites a kept image. `pnpm run check` exit 0: 148
+files, 869 passed, 32 todo. `vite build` exit 0. Not yet shown in a browser: the
+upload before the push, which is left for TEST-017's evidence flow.

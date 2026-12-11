@@ -2,7 +2,12 @@
 // a persona may not read answers as if it did not exist. The bytes are invented.
 import { once } from "node:events";
 import type { Server } from "node:http";
-import { EVENT, type KeyPair, signHello } from "@gallants/protocol";
+import {
+  EVENT,
+  type KeyPair,
+  sha256HexOfBytes,
+  signHello,
+} from "@gallants/protocol";
 import {
   CATO,
   DARA,
@@ -10,6 +15,7 @@ import {
   makeEvent,
   ROOT,
 } from "@gallants/protocol/testing";
+import { HttpTransport } from "@gallants/store";
 import { openMemoryDriver } from "@gallants/store/wasm";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { STATUS } from "./http-util.ts";
@@ -105,4 +111,28 @@ test("an image is uploaded and read under a session, by readers only", async () 
     fetch(`${base}/media?name=${name}`, { headers: bearer(token) });
   expect(await json(await read(dara))).toEqual({ data: IMAGE });
   expect((await read(await session(CATO))).status).toBe(STATUS.notFound);
+});
+
+test("the device's transport uploads under the bytes' SHA-256 and fetches by citation", async () => {
+  const dara = new HttpTransport(base, DARA);
+  const name = await dara.uploadMedia(IMAGE);
+  expect(name).toBe(sha256HexOfBytes(Buffer.from(IMAGE, "base64")));
+  const allowed = makeEvent({
+    type: EVENT.charterSet,
+    by: ROOT,
+    entity: entityId("charter-transport"),
+    lamport: 3,
+    fields: { fields: { squires_post: "yes" } },
+  });
+  const cited = makeEvent({
+    type: EVENT.postPublished,
+    by: DARA,
+    entity: entityId("post-by-transport"),
+    lamport: 4,
+    fields: { kind: "member", body: "Invented", media: [name] },
+  });
+  const outcomes = await keep.push([allowed, cited]);
+  expect(outcomes.map((o) => o.status)).toEqual(["accepted", "accepted"]);
+  expect(await dara.fetchMedia(name)).toBe(IMAGE);
+  expect(await new HttpTransport(base, CATO).fetchMedia(name)).toBeNull();
 });

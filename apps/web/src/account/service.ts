@@ -124,6 +124,7 @@ export function chronicleService(): ChronicleService {
     vault: webVault(),
     store: sharedStore,
     now: Date.now,
+    keepUrl: keepUrl(),
   });
   return chronicle;
 }

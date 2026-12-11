@@ -37,6 +37,13 @@ const STATEMENTS: readonly string[] = [
      primary key (keep, scope)
    )`,
   "create table if not exists meta (key text primary key, value text not null)",
+  // Chronicle images (ADR-025, decision 9): this device's own wait to be uploaded
+  // before the events citing them are pushed; others' are kept once fetched.
+  `create table if not exists media (
+     name text primary key,
+     data text not null,
+     status text not null check (status in ('pending', 'sent'))
+   )`,
 ];
 
 export function migrate(db: SqlDriver): void {

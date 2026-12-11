@@ -10,6 +10,7 @@ import {
   circleView,
   summonedElsewhere,
 } from "./circleView.ts";
+import { answerImage, uploadPending } from "./imageWorker.ts";
 import {
   parseRequest,
   requestIdOf,
@@ -59,6 +60,13 @@ async function sync(
   // agreement to assist opened (ADR-023, decision 15); answers there are pushed too.
   const circles = new Set([...call.circles, ...listed.readable]);
   const pushTo = [...call.scopes, ...circles];
+  try {
+    await uploadPending(store(), transport);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    const { waiting } = store().status();
+    return { pushed: 0, pulled: 0, waiting, failed: `images: ${message}` };
+  }
   const report = await store().sync(transport, pushTo, [
     ...call.scopes,
     ...listed.readable,
@@ -133,6 +141,13 @@ async function answer(call: StoreCall): Promise<unknown> {
       return circleView(source(), call.scope);
     case "sync":
       return sync(call);
+    case "keepImage":
+    case "image":
+      return answerImage(
+        store(),
+        call,
+        (keep, identity) => new HttpTransport(keep, identity),
+      );
     case "close":
       opened?.driver.close();
       opened = null;

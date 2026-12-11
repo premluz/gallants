@@ -50,6 +50,13 @@ export const CHRONICLE_COPY = {
     body: "What to say",
     send: "Keep and send",
   },
+  images: {
+    pick: "Photos",
+    hint: "Up to four. Location and every other detail are removed on this device before a photo is kept.",
+    missing: "This photo reaches this device with the next sync.",
+    failed: "This device could not show this photo.",
+    label: (n: number, of: number) => `Photo ${n} of ${of}`,
+  },
   marks: { pinned: "Pinned", urgent: "Urgent", edited: "Edited" },
   someone: "A member",
   deleted: "Deleted by its author.",

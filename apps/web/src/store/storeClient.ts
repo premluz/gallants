@@ -1,4 +1,4 @@
-import type { Hex, SignedEvent } from "@gallants/protocol";
+import type { Hex, KeyPair, SignedEvent } from "@gallants/protocol";
 import type { EntityHead } from "@gallants/store";
 import { parseScopes } from "./assistMessages.ts";
 import { type ChronicleView, parseChronicle } from "./chronicleMessages.ts";
@@ -8,6 +8,7 @@ import {
   parseCircle,
   parseCircles,
 } from "./circleMessages.ts";
+import { parseImage } from "./imageMessages.ts";
 import {
   type ProfileView,
   parseHead,
@@ -37,6 +38,10 @@ export interface StoreClient {
   summoned(persona: Hex): Promise<string[]>;
   /** The Order's and these personas' Circles' Chronicle (ADR-025). */
   chronicle(personas: readonly Hex[]): Promise<ChronicleView>;
+  /** A Chronicle image made here, base64 under its SHA-256, uploaded on the next sync. */
+  keepImage(name: Hex, data: string): Promise<void>;
+  /** From the device, else fetched from the Keep as `identity` and kept; null if neither. */
+  image(name: Hex, keep: string, identity: KeyPair): Promise<string | null>;
   circle(scope: string): Promise<CircleView>;
   /**
    * One push-then-pull with the Keep, saying hello as `identity`. A Keep that cannot
@@ -120,6 +125,12 @@ export async function openStoreClient(
     async chronicle(personas) {
       const value = await send({ kind: "chronicle", personas: [...personas] });
       return parseChronicle(value);
+    },
+    async keepImage(name, data) {
+      await send({ kind: "keepImage", name, data });
+    },
+    async image(name, keep, identity) {
+      return parseImage(await send({ kind: "image", name, keep, identity }));
     },
     async summoned(persona) {
       return parseScopes(await send({ kind: "summoned", persona }));

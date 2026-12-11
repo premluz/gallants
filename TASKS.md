@@ -550,7 +550,7 @@ automatically.
 - implements: ADR-025 decisions 9 to 11, SPEC-010, part of TASK-019
 - acceptance:
   - [x] The feed merges the Order and the member's Circles, pinned first, with filters by Circle and kind; posting, editing, deleting, commenting and reacting work and queue offline
-  - [ ] Images are re-encoded on the device with no location metadata; the composer warns on a phone number or address
+  - [x] Images are re-encoded on the device with no location metadata; the composer warns on a phone number or address
   - [ ] The client hides the actions of the three TEST-020 cells by the same table; TEST-017 passes in the evidence run
-- evidence: PROG-076
-- note: built so far: the text Chronicle (feed, composer with the contact warning, comments, reactions, pins) and the client cells of TEST-020. Still to build: images on the device and in sync, and TEST-017 in the evidence run.
+- evidence: PROG-076, PROG-077
+- note: built: the text Chronicle, the client cells of TEST-020, and images (PROG-077). Still to do: TEST-017 in the evidence run, which also shows the upload going before the push in a real browser.

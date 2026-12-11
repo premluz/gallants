@@ -1,5 +1,6 @@
 import {
   type Hex,
+  isHex256,
   type KeyPair,
   type SignedEvent,
   type Stamp,
@@ -20,6 +21,12 @@ import {
 export const REQUEST_TIMEOUT_MS = 15_000;
 
 const UNAUTHORIZED = 401;
+const NOT_FOUND = 404;
+
+function field(body: unknown, key: string): unknown {
+  if (typeof body !== "object" || body === null) return undefined;
+  return Object.entries(body).find(([name]) => name === key)?.[1];
+}
 
 /** The Keep (or the proxy in front of it) answered, with an error status. */
 export class KeepAnswered extends Error {
@@ -104,6 +111,33 @@ export class HttpTransport implements KeepTransport {
     const query = new URLSearchParams({ scope });
     if (cursor !== null) query.set("cursor", cursor);
     return parsePullPage(await this.request(`/pull?${query}`, {}));
+  }
+
+  /** Files a Chronicle image, base64, and returns the name the Keep gave it. */
+  async uploadMedia(data: string): Promise<Hex> {
+    const body = await this.request("/media", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ data }),
+    });
+    const name = field(body, "name");
+    if (!isHex256(name)) throw new Error("the Keep named an image wrongly");
+    return name;
+  }
+
+  /** The image as base64, or null: unknown and unreadable look alike (decision 9). */
+  async fetchMedia(name: Hex): Promise<string | null> {
+    const query = new URLSearchParams({ name });
+    try {
+      const data = field(await this.request(`/media?${query}`, {}), "data");
+      if (typeof data !== "string") throw new Error("the Keep sent no image");
+      return data;
+    } catch (error) {
+      if (error instanceof KeepAnswered && error.status === NOT_FOUND) {
+        return null;
+      }
+      throw error;
+    }
   }
 
   private async hello(): Promise<HelloSession> {

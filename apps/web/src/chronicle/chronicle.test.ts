@@ -1,11 +1,12 @@
 // The Chronicle on the device (ADR-025): what each member may do comes from the same
 // table the Keep uses, and posts, edits, deletions, pins, comments and reactions
 // reach other devices through a sync. Everyone here is invented.
-import { EVENT, ORDER_SCOPE } from "@gallants/protocol";
+import { EVENT, ORDER_SCOPE, sha256HexOfBytes } from "@gallants/protocol";
 import { CIRCLE, entityId, makeEvent, ROOT } from "@gallants/protocol/testing";
 import { expect, test } from "vitest";
 import { type Device, member, relay } from "../dispatch/testing/relay.ts";
 import type { ScopeRights } from "../store/chronicleMessages.ts";
+import { toBase64 } from "./chronicleImages.ts";
 
 async function rightsIn(device: Device, scope = CIRCLE): Promise<ScopeRights> {
   const view = await device.chronicle.view();
@@ -53,6 +54,7 @@ test("news is pinned, answered and reacted to across devices", async () => {
     heraldRights,
     "news",
     "  The hall opens at nine  ",
+    [],
   );
   relay(devices);
   const news = await onlyPost(gallant);
@@ -90,6 +92,7 @@ test("an author edits, then deletes, leaving a tombstone everywhere", async () =
     await rightsIn(gallant),
     "member",
     "Spare ladder",
+    [],
   );
   await gallant.chronicle.edit(await onlyPost(gallant), "Spare ladder, 3 m");
   relay(devices);
@@ -101,7 +104,7 @@ test("an author edits, then deletes, leaving a tombstone everywhere", async () =
   relay(devices);
   expect(await onlyPost(reader)).toMatchObject({ body: null, deleted: true });
   await expect(
-    gallant.chronicle.publish(await rightsIn(gallant), "member", "   "),
+    gallant.chronicle.publish(await rightsIn(gallant), "member", "   ", []),
   ).rejects.toThrow("write something first");
 });
 
@@ -157,11 +160,28 @@ test("an Order Herald publishes the Order's news under their Order grant", async
   herald.events.push(grant);
   const rights = await rightsIn(herald, ORDER_SCOPE);
   expect(rights).toMatchObject({ mayPublish: true, newsGrant: grant.id });
-  await herald.chronicle.publish(rights, "news", "Invented Order news");
+  await herald.chronicle.publish(rights, "news", "Invented Order news", []);
   expect(herald.events.at(-1)?.header).toMatchObject({
     type: EVENT.postPublished,
     scope: ORDER_SCOPE,
     visibility: "members",
     auth: grant.id,
   });
+});
+
+test("a post cites a kept image by the SHA-256 of its bytes", async () => {
+  const gallant = await member("Bran", ["gallant"]);
+  const bytes = new TextEncoder().encode("Invented re-encoded image");
+  const name = await gallant.chronicle.keepImage(bytes);
+  expect(name).toBe(sha256HexOfBytes(bytes));
+  await gallant.chronicle.publish(
+    await rightsIn(gallant),
+    "member",
+    "Found a ladder",
+    [name],
+  );
+  const post = await onlyPost(gallant);
+  expect(post.media).toEqual([name]);
+  const data = await gallant.chronicle.image(name, gallant.me);
+  expect(data).toBe(toBase64(bytes));
 });

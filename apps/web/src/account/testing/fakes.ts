@@ -86,6 +86,7 @@ export type SyncCall = {
 function memoryStore() {
   const events: SignedEvent[] = [];
   const syncs: SyncCall[] = [];
+  const images = new Map<string, string>();
   const client: StoreClient = {
     record: async (event) => {
       events.push(event);
@@ -125,6 +126,10 @@ function memoryStore() {
       const joined = membersOf(source, personas, (p) => joinedBy(events, p));
       return chronicleView(source, joined, personas);
     },
+    keepImage: async (name, data) => {
+      images.set(name, data);
+    },
+    image: async (name) => images.get(name) ?? null,
     sync: async ({ keep, identity, scopes, circles, left, isRetry }) => {
       syncs.push({
         keep,
@@ -167,7 +172,7 @@ export function service() {
   const intake = createIntakeService(shared);
   const dispatch = createDispatchService(shared);
   const assists = createAssistService(shared);
-  const chronicle = createChronicleService(shared);
+  const chronicle = createChronicleService({ ...shared, keepUrl: KEEP_URL });
   return {
     assists,
     chronicle,

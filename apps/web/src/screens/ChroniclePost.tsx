@@ -12,6 +12,7 @@ import { chronicleService } from "../account/service.ts";
 import { CHRONICLE_COPY } from "../chronicle/chronicleCopy.ts";
 import type { PostView, ScopeRights } from "../store/chronicleMessages.ts";
 import { scopeLabel } from "./ChronicleComposer.tsx";
+import { PostPhotos } from "./ChronicleImages.tsx";
 import { type Act, Reactions, Words } from "./ChronicleParts.tsx";
 import { ChronicleThread, isoOf } from "./ChronicleThread.tsx";
 
@@ -101,6 +102,9 @@ export function ChroniclePost({ post, rights, where, act }: PostProps) {
           onSave={(body) => service.edit(post, body)}
           onRemove={() => service.remove(post)}
         />
+        {!post.deleted && rights !== undefined && (
+          <PostPhotos media={post.media} persona={rights.persona} />
+        )}
         {!post.deleted && (
           <Reactions
             tallies={post.reactions}

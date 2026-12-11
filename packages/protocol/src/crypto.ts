@@ -37,6 +37,11 @@ export function sha256Hex(text: string): Hex {
   return bytesToHex(sha256(utf8ToBytes(text)));
 }
 
+/** The name an image travels under (ADR-025, decision 9): the SHA-256 of its bytes. */
+export function sha256HexOfBytes(bytes: Uint8Array): Hex {
+  return bytesToHex(sha256(bytes));
+}
+
 export function sha256Bytes(text: string): Uint8Array {
   return sha256(utf8ToBytes(text));
 }

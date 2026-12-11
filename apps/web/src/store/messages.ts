@@ -10,6 +10,11 @@ import {
   type SignedEvent,
 } from "@gallants/protocol";
 import type { EntityHead } from "@gallants/store";
+import {
+  type ImageCall,
+  parseIdentity,
+  parseImageCall,
+} from "./imageMessages.ts";
 
 export type ProfileView = ScopeState["profiles"][string];
 
@@ -36,6 +41,7 @@ type Call =
       /** Send postponed events now: the member asked, or the network came back. */
       isRetry: boolean;
     }
+  | ImageCall
   | { kind: "close" };
 
 export type StoreCall = Call;
@@ -58,14 +64,6 @@ export type SyncSummary = {
   /** Why the sync stopped early, or null when it ran to the end. */
   failed: string | null;
 };
-
-function parseIdentity(input: unknown): KeyPair | null {
-  if (!isRecord(input)) return null;
-  const { secretKey, publicKey } = input;
-  return isHex256(secretKey) && isHex256(publicKey)
-    ? { secretKey, publicKey }
-    : null;
-}
 
 function textsOf(value: unknown): string[] | null {
   if (!Array.isArray(value)) return null;
@@ -114,6 +112,8 @@ function parseCall(input: Record<string, unknown>): Call {
     const parsed = parseEvent(event);
     if (parsed !== null) return { kind, event: parsed };
   }
+  const image = parseImageCall(input);
+  if (image !== null) return image;
   throw new Error(`store worker: malformed "${String(kind)}" request`);
 }
 

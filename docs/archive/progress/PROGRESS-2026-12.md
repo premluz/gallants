@@ -1304,3 +1304,32 @@ withdrawal is `unauthorized`.
 Not done: the transfer check loads the origin's role and membership events on each
 copy; it was not measured on a large scope.
 
+## PROG-062 (2026-12-10) TASK-048: the intake console on the web
+
+Tasks: TASK-048, TASK-017. Agent: Fable 5.2.
+
+`apps/web`: a Warden's intake console on the Chapter page (`screens/IntakeConsole.tsx`,
+`IntakeReport.tsx`, `IntakeActions.tsx`), its service (`intake/intakeService.ts`: start
+review, assess, ask, qualify with a Call, merge, refer, reject) and queue
+(`intake/intakeQueue.ts`: urgency, then age; lookalikes from the protocol). The store's
+Circle view carries Report records and Calls. A Visitor's status link follows a Report
+passed on into the Chapter that took it (`reports/visitorReports.ts`).
+
+Verified: `pnpm run check` exits 0 (105 files, 675 tests passed, 64 todo), with the
+client matrix cells for `qualify_reports` and a new test of the status code across a
+transfer against a local Keep. `pnpm --filter @gallants/web run build` then `run
+evidence` exited 0 twice. TEST-014 in a browser: a member made a Warden went offline,
+saw both same-contact Reports flagged "Possible duplicate" with the reason "same
+contact", corrected and assessed one as urgent (it then led the queue), merged the
+other into it and qualified it; the Keep held one event of the Report while offline
+and, after one sync, `report.review_started`, `report.assessed`, `report.qualified`
+and `call.opened` once each, the Call naming the Report and signed by the Warden, and
+the merge naming the Report. The Visitor's link showed "Passed to another Chapter",
+then the copy's state in the second Chapter, where a withdrawal was accepted. Queue
+and Report page: no WCAG 2.2 AA violations in four appearances (8 scans). `astryx
+doctor --built .` and `--built dist`: no failures.
+
+Not done: the console has no "pass on" step (a script played the transfer) and no
+Order queue. The console showed 3 waiting Reports where the Chapter held 4: one
+written before the member was made a Warden never reached the device (Q-028).
+

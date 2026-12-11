@@ -7,6 +7,14 @@ import {
   type Verifier,
 } from "@gallants/protocol";
 import { discard, recordLocal } from "./log.ts";
+import {
+  cacheMedia,
+  keepMedia,
+  type MediaItem,
+  mediaData,
+  mediaSent,
+  pendingMedia,
+} from "./media.ts";
 import { drainOutbox, makeDue } from "./outbox.ts";
 import { type PullDeps, pullScope } from "./pull.ts";
 import {
@@ -107,6 +115,27 @@ export class LocalStore {
   }
 
   /** Ends the wait of postponed events, for a sync the member or the network asked for. */
+  /** A Chronicle image made here (ADR-025, decision 9), uploaded before the push. */
+  keepMedia(name: Hex, data: string): void {
+    keepMedia(this.db, name, data);
+  }
+
+  cacheMedia(name: Hex, data: string): void {
+    cacheMedia(this.db, name, data);
+  }
+
+  media(name: Hex): string | null {
+    return mediaData(this.db, name);
+  }
+
+  pendingMedia(): MediaItem[] {
+    return pendingMedia(this.db);
+  }
+
+  mediaSent(name: Hex): void {
+    mediaSent(this.db, name);
+  }
+
   retryNow(): void {
     makeDue(this.db);
   }

@@ -17,6 +17,7 @@ export {
   startLiveSync,
 } from "./live-sync.ts";
 export { discard, type EventStatus, type IngestResult } from "./log.ts";
+export type { MediaItem } from "./media.ts";
 export { BACKOFF, backoffMs, type DrainResult } from "./outbox.ts";
 export type { EntityHead } from "./queries.ts";
 export { SCHEMA_VERSION } from "./schema.ts";

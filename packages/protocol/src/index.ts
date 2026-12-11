@@ -73,6 +73,7 @@ export {
   type KeyPair,
   type PersonaKind,
   publicKeyOf,
+  sha256HexOfBytes,
 } from "./crypto.ts";
 export * from "./dispatch/forms.ts";
 export * from "./dispatch/match.ts";
