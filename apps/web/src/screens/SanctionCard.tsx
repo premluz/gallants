@@ -10,7 +10,7 @@ import { TextArea } from "@astryxdesign/core/TextArea";
 import { Token } from "@astryxdesign/core/Token";
 import { VStack } from "@astryxdesign/core/VStack";
 import { useState } from "react";
-import { moderationService } from "../account/service.ts";
+import { moderationService } from "../account/consoleServices.ts";
 import { MODERATION_COPY } from "../moderation/moderationCopy.ts";
 import type {
   ModerationRights,

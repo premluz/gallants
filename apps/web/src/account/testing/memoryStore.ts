@@ -10,6 +10,8 @@ import {
   scopeReaders,
 } from "@gallants/protocol";
 import { ROOT } from "@gallants/protocol/testing";
+import type { AuditLog } from "@gallants/store";
+import { auditView, exportLines } from "../../store/auditView.ts";
 import { chronicleView, membersOf } from "../../store/chronicleView.ts";
 import {
   type CircleSource,
@@ -58,12 +60,17 @@ export type SyncCall = {
   isRetry: boolean;
 };
 
-export function memoryStore() {
+/** `now` is the clock the overview counts Deeds from. */
+export function memoryStore(now: () => number) {
   const events: SignedEvent[] = [];
   const syncs: SyncCall[] = [];
   const images = new Map<string, string>();
   /** Recorded here and not yet accepted by a Keep, as the outbox holds them. */
   const pending = new Set<string>();
+  /** What `GET /audit` would have served, by scope; tests fill it. */
+  const auditLogs = new Map<string, AuditLog>();
+  const logOf = (scope: string): AuditLog =>
+    auditLogs.get(scope) ?? { headers: [], deliveries: [], syncedAt: null };
   const client: StoreClient = {
     record: async (event) => {
       events.push(event);
@@ -116,6 +123,20 @@ export function memoryStore() {
       const joined = membersOf(source, personas, (p) => joinedBy(events, p));
       return moderationView(source, joined, personas, (id) => pending.has(id));
     },
+    audit: async (personas) => {
+      const source = sourceOf(events);
+      const joined = membersOf(source, personas, (p) => joinedBy(events, p));
+      return auditView(source, joined, logOf, now());
+    },
+    syncAudit: async () => {
+      throw new Error("fake store: there is no Keep to sync the log from");
+    },
+    exportCircle: async (scope) => {
+      const held = events.filter(
+        (e) => e.header.scope === scope && e.payload !== null,
+      );
+      return exportLines(held.sort(compareEvents), logOf(scope).headers);
+    },
     searchKeep: async () => {
       throw new Error("fake store: there is no Keep to search");
     },
@@ -138,5 +159,5 @@ export function memoryStore() {
   };
   /** A Keep accepted everything this device recorded. */
   const accept = () => pending.clear();
-  return { client, events, syncs, accept };
+  return { client, events, syncs, accept, auditLogs };
 }

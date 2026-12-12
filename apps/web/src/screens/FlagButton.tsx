@@ -8,7 +8,7 @@ import { TextArea } from "@astryxdesign/core/TextArea";
 import { VStack } from "@astryxdesign/core/VStack";
 import { FLAG_REASONS, type FlagReason } from "@gallants/protocol";
 import { useState } from "react";
-import { moderationService } from "../account/service.ts";
+import { moderationService } from "../account/consoleServices.ts";
 import { MODERATION_COPY } from "../moderation/moderationCopy.ts";
 import type { At } from "../moderation/moderationService.ts";
 import type { Act } from "./ChronicleParts.tsx";

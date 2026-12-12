@@ -6,6 +6,7 @@ import {
   type SignedEvent,
   type Verifier,
 } from "@gallants/protocol";
+import { type DeviceAudit, deviceAudit } from "./audit.ts";
 import { discard, recordLocal } from "./log.ts";
 import {
   cacheMedia,
@@ -134,6 +135,11 @@ export class LocalStore {
 
   mediaSent(name: Hex): void {
     mediaSent(this.db, name);
+  }
+
+  /** The Circles' audit logs and exports (ADR-028, decisions 7 and 12). */
+  audit(): DeviceAudit {
+    return deviceAudit(this.db, this.now);
   }
 
   retryNow(): void {

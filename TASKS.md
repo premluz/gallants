@@ -297,8 +297,8 @@ automatically.
 - note: ADR-028 accepted (FACT-060). Split to session size into TASK-063 to TASK-065.
   TASK-015 is open only behind TASK-013, and TASK-016 to TASK-021 may start (FACT-047).
   TASK-063 (protocol) and TASK-064 (the Keep) done; the owner confirmed the
-  encodings (FACT-061). The web part is split into TASK-065 to TASK-067; TASK-065 done.
-- evidence: PROG-087 to PROG-090
+  encodings (FACT-061). The web part is split into TASK-065 to TASK-067; TASK-065 and TASK-066 done.
+- evidence: PROG-087 to PROG-091
 - acceptance:
   - [ ] TEST-021 passes
   - [ ] TEST-020 cells for handle_flags, view_audit_log pass in `apps/keep/src/matrix.test.ts` and the client (FACT-047)
@@ -483,18 +483,6 @@ automatically.
   a Fellowship's name on the console or the Summons; deleting a lent roster from the
   device once the agreement ends (it is kept and no longer used).
 
-### TASK-061: The Keep holds Quests and Musters
-- status: done
-- phase: r1
-- owner: Opus 5.5
-- depends: TASK-060
-- implements: ADR-026 decisions 4, 7 and 9, part of TASK-020
-- acceptance:
-  - [x] The Keep refuses Quest and Muster events the reducer would skip, serves `members` Quest events beyond the Circle only once published to the Order, and serves `attendees` events only to attendees
-  - [x] `GET /quests` returns what the persona may read, ranked by the shared function, on SQLite and PostgreSQL
-  - [x] TEST-020 cells for join_quests and propose_quest pass in `apps/keep/src/matrix.test.ts`
-- evidence: PROG-082
-
 ### TASK-062: Quests and Musters on the web
 - status: done
 - phase: r1
@@ -549,14 +537,17 @@ automatically.
   - [x] The client offers handle_flags by the same table as the Keep
 
 ### TASK-066: The audit log and overview on the web
-- status: todo
+- status: done
 - phase: r1
 - owner: Opus 5.5
 - depends: TASK-065
 - implements: ADR-028 decisions 7, 8, 12, 14 and 15, part of TASK-021
+- note: Two overview figures need Summons payloads a Steward cannot read, so the device
+  counts the others and says so; who counts those two is Q-038.
+- evidence: PROG-091
 - acceptance:
-  - [ ] The audit log with delivery records, export, and overview counts with small cells hidden
-  - [ ] The client offers view_audit_log by the same table as the Keep
+  - [x] The audit log with delivery records, export, and overview counts with small cells hidden
+  - [x] The client offers view_audit_log by the same table as the Keep
 
 ### TASK-067: Circle administration and the Keep console on the web
 - status: todo

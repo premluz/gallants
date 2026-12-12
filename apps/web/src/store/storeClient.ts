@@ -1,72 +1,24 @@
-import type { Hex, KeyPair, Listing, SignedEvent } from "@gallants/protocol";
-import type { EntityHead } from "@gallants/store";
+import type { Hex } from "@gallants/protocol";
 import { parseScopes } from "./assistMessages.ts";
-import { type ChronicleView, parseChronicle } from "./chronicleMessages.ts";
-import {
-  type CircleSummary,
-  type CircleView,
-  parseCircle,
-  parseCircles,
-} from "./circleMessages.ts";
+import { parseAudit } from "./auditMessages.ts";
+import { parseChronicle } from "./chronicleMessages.ts";
+import { parseCircle, parseCircles } from "./circleMessages.ts";
 import { parseImage } from "./imageMessages.ts";
 import {
-  type ProfileView,
   parseHead,
   parseProfile,
   parseReply,
   parseSyncSummary,
   type StoreCall,
   type StoreRequest,
-  type SyncSummary,
   UNADDRESSED,
 } from "./messages.ts";
-import type { ModerationView } from "./moderationMessages.ts";
 import { parseModeration } from "./moderationParse.ts";
-import {
-  parseListings,
-  parseQuests,
-  type QuestsView,
-} from "./questMessages.ts";
-import { parseSkills, type SkillsView } from "./skillMessages.ts";
+import { parseListings, parseQuests } from "./questMessages.ts";
+import { parseSkills } from "./skillMessages.ts";
+import type { StoreClient } from "./storeApi.ts";
 
-export type SyncRequest = Omit<Extract<StoreCall, { kind: "sync" }>, "kind">;
-
-export interface StoreClient {
-  /** REQ-046: kept on the device at once; syncing to a Keep comes later. */
-  record(event: SignedEvent): Promise<void>;
-  profile(scope: string, persona: Hex): Promise<ProfileView | null>;
-  /** The Order's skill list as this device holds it; empty before the first sync. */
-  skills(): Promise<SkillsView>;
-  /** What the next event `author` writes for its entity of `type` needs. */
-  head(scope: string, type: string, author: Hex): Promise<EntityHead>;
-  /** The Circles `persona` asked to join, as this device holds them. */
-  circles(persona: Hex): Promise<CircleSummary[]>;
-  /** Circles the persona never joined where a Summons names them. */
-  summoned(persona: Hex): Promise<string[]>;
-  /** The Order's and these personas' Circles' Chronicle (ADR-025). */
-  chronicle(personas: readonly Hex[]): Promise<ChronicleView>;
-  /** Quests and Musters in these personas' Circles (ADR-026). */
-  quests(personas: readonly Hex[]): Promise<QuestsView>;
-  /** The queue, sanctions and removals in these personas' Circles (ADR-028). */
-  moderation(personas: readonly Hex[]): Promise<ModerationView>;
-  /** The Keep's `GET /quests` as `identity`, with the address's filters. */
-  searchKeep(
-    keep: string,
-    identity: KeyPair,
-    query: URLSearchParams,
-  ): Promise<Listing[]>;
-  /** A Chronicle image made here, base64 under its SHA-256, uploaded on the next sync. */
-  keepImage(name: Hex, data: string): Promise<void>;
-  /** From the device, else fetched from the Keep as `identity` and kept; null if neither. */
-  image(name: Hex, keep: string, identity: KeyPair): Promise<string | null>;
-  circle(scope: string): Promise<CircleView>;
-  /**
-   * One push-then-pull with the Keep, saying hello as `identity`. A Keep that cannot
-   * be reached is reported in the summary, not thrown: the outbox keeps the events.
-   */
-  sync(request: SyncRequest): Promise<SyncSummary>;
-  close(): Promise<void>;
-}
+export type { StoreClient, SyncRequest } from "./storeApi.ts";
 
 export interface StoreOptions {
   filename: string;
@@ -151,6 +103,19 @@ export async function openStoreClient(
     async moderation(personas) {
       const value = await send({ kind: "moderation", personas: [...personas] });
       return parseModeration(value);
+    },
+    async audit(personas) {
+      return parseAudit(await send({ kind: "audit", personas: [...personas] }));
+    },
+    async syncAudit(keep, identity, scope) {
+      const kept = await send({ kind: "auditSync", keep, identity, scope });
+      if (typeof kept !== "number") throw new Error("malformed audit sync");
+      return kept;
+    },
+    async exportCircle(scope) {
+      const lines = await send({ kind: "export", scope });
+      if (typeof lines !== "string") throw new Error("malformed export");
+      return lines;
     },
     async searchKeep(keep, identity, query) {
       const call = {

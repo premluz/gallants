@@ -14,6 +14,7 @@ import {
   makeEvent,
   ROOT,
 } from "@gallants/protocol/testing";
+import { HttpTransport, LocalStore } from "@gallants/store";
 import { openMemoryDriver } from "@gallants/store/wasm";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { STATUS } from "./http-util.ts";
@@ -82,6 +83,18 @@ test("the audit log serves a Steward headers without payloads; others get 403", 
       )
     : [];
   expect(payloads.every((payload) => payload === null)).toBe(true);
+});
+
+test("the device's transport syncs the log into the store's audit tables", async () => {
+  const store = new LocalStore(await openMemoryDriver(), ROOT.publicKey);
+  const kept = await store.audit().sync(new HttpTransport(base, EDDA), CIRCLE);
+  const log = store.audit().log(CIRCLE);
+  expect(kept).toBeGreaterThan(0);
+  expect(log.headers).toHaveLength(kept);
+  expect(log.headers.every((header) => header.payload === null)).toBe(true);
+  expect(store.countEvents(CIRCLE)).toBe(0);
+  const refused = store.audit().sync(new HttpTransport(base, DARA), CIRCLE);
+  await expect(refused).rejects.toThrow("403");
 });
 
 test("the status answers a Seneschal with sessions, refusals and version", async () => {

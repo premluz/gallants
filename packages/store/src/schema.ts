@@ -1,3 +1,4 @@
+import { AUDIT_TABLES } from "./audit.ts";
 import { ERASURES_TABLE } from "./erasure.ts";
 import type { SqlDriver } from "./sql.ts";
 
@@ -46,6 +47,7 @@ const STATEMENTS: readonly string[] = [
      status text not null check (status in ('pending', 'sent'))
    )`,
   ERASURES_TABLE,
+  ...AUDIT_TABLES,
 ];
 
 export function migrate(db: SqlDriver): void {

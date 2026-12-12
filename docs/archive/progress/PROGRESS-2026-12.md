@@ -1668,3 +1668,31 @@ statement with "terminating connection due to administrator command", before any
 scenario, and passed when rerun). `pnpm run check` exit 0: 142 files, 845 passed,
 32 todo.
 
+## PROG-076 (2026-12-11) TASK-058 part 1: the text Chronicle on the web
+
+Tasks: TASK-058. Agent: Opus 5.5.
+
+Protocol: `PostState` and `CommentState` keep their clock and the ids of their edits,
+so the author's deletion redacts every event that holds the words. Store worker: a
+`chronicle` call builds the feed from the Order and the Circles the device's personas
+are members of, pinned first and then newest first (`chronicleView.ts`). What each
+persona may do in each scope, and the grant the event will carry, comes from the
+protocol's table (`chronicleRights.ts`). In the Order this means holding an Order
+grant of a role that reads it, or membership of a recognized Circle; news there needs
+a Herald or Steward Order grant (ADR-025, decisions 1 and 2). Web:
+`chronicle/chronicleService.ts` (publish, edit, delete, pin, comment, react, all kept
+on the device first), `contactCheck.ts` (the composer's phone and address warning),
+and the screen in `screens/Chronicle*.tsx` (Astryx only, with filters by Circle and by
+kind, notices included). The old `CHRONICLE` fixture in `fixtures.ts` and
+`COPY.chronicle.postedBy` are now unused.
+
+Verified: `apps/web/src/chronicle/chronicle.test.ts` (5 tests: rights by the table;
+news pinned, answered and reacted to across two devices; edit then delete leaving a
+tombstone; Order news commented on under `members`; an Order Herald publishing under
+the Order grant). `chronicleMatrix.test.ts`: the client offers post_in_circle,
+publish_circle_news and read_order_content to each of the eight roles as SPEC-013
+says (8 tests). `contactCheck.test.ts` (2 tests). `pnpm run check` at load average
+36: 858 passed and two timing-bound tests failed (TEST-003 at its 60 s limit, EXP-006
+matching at 19 s); both passed on rerun (6 tests). Vectors unchanged. `pnpm --filter @gallants/web run evidence` exit 0: the Chronicle screen has 0
+axe violations in all four appearances.
+

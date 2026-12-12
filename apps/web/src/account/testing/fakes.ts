@@ -2,6 +2,7 @@
 // services are tested in Node.js.
 
 import type { Hex } from "@gallants/protocol";
+import { createAuditService } from "../../audit/auditService.ts";
 import { createChronicleService } from "../../chronicle/chronicleService.ts";
 import { createCircleService } from "../../circles/circleService.ts";
 import { createRosterService } from "../../circles/rosterService.ts";
@@ -36,7 +37,7 @@ function memoryVault(): RootSecretVault {
 }
 
 export function service() {
-  const store = memoryStore();
+  const store = memoryStore(() => NOW);
   const vault = memoryVault();
   let opens = 0;
   const accounts = createAccountService({
@@ -64,7 +65,9 @@ export function service() {
   const chronicle = createChronicleService({ ...shared, keepUrl: KEEP_URL });
   const quests = createQuestService({ ...shared, keepUrl: KEEP_URL });
   const moderation = createModerationService(shared);
+  const audit = createAuditService({ ...shared, keepUrl: KEEP_URL });
   return {
+    audit,
     quests,
     moderation,
     assists,
@@ -78,6 +81,7 @@ export function service() {
     events: store.events,
     syncs: store.syncs,
     accept: store.accept,
+    auditLogs: store.auditLogs,
     opens: () => opens,
   };
 }

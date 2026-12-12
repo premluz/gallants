@@ -12,7 +12,7 @@ import {
   type SanctionKind,
 } from "@gallants/protocol";
 import { useState } from "react";
-import { moderationService } from "../account/service.ts";
+import { moderationService } from "../account/consoleServices.ts";
 import { MODERATION_COPY } from "../moderation/moderationCopy.ts";
 import type {
   FlagGroup,

@@ -369,3 +369,15 @@ Moved here by `tools/gmem.py archive`. IDs stay valid. Do not edit.
   - [x] The `attendees` audience reads as decision 7 says; the ranking function of decision 9 is pure and shared; vectors regenerated
 - evidence: PROG-081
 
+### TASK-061: The Keep holds Quests and Musters
+- status: done
+- phase: r1
+- owner: Opus 5.5
+- depends: TASK-060
+- implements: ADR-026 decisions 4, 7 and 9, part of TASK-020
+- acceptance:
+  - [x] The Keep refuses Quest and Muster events the reducer would skip, serves `members` Quest events beyond the Circle only once published to the Order, and serves `attendees` events only to attendees
+  - [x] `GET /quests` returns what the persona may read, ranked by the shared function, on SQLite and PostgreSQL
+  - [x] TEST-020 cells for join_quests and propose_quest pass in `apps/keep/src/matrix.test.ts`
+- evidence: PROG-082
+

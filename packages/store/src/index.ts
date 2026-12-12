@@ -1,3 +1,11 @@
+export {
+  type AuditLog,
+  type AuditPage,
+  type AuditSource,
+  type Delivery,
+  type DeviceAudit,
+  parseAuditPage,
+} from "./audit.ts";
 export { FailoverTransport } from "./failover.ts";
 export {
   HttpTransport,

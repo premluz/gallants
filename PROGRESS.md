@@ -14,34 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-076 (2026-12-11) TASK-058 part 1: the text Chronicle on the web
-
-Tasks: TASK-058. Agent: Opus 5.5.
-
-Protocol: `PostState` and `CommentState` keep their clock and the ids of their edits,
-so the author's deletion redacts every event that holds the words. Store worker: a
-`chronicle` call builds the feed from the Order and the Circles the device's personas
-are members of, pinned first and then newest first (`chronicleView.ts`). What each
-persona may do in each scope, and the grant the event will carry, comes from the
-protocol's table (`chronicleRights.ts`). In the Order this means holding an Order
-grant of a role that reads it, or membership of a recognized Circle; news there needs
-a Herald or Steward Order grant (ADR-025, decisions 1 and 2). Web:
-`chronicle/chronicleService.ts` (publish, edit, delete, pin, comment, react, all kept
-on the device first), `contactCheck.ts` (the composer's phone and address warning),
-and the screen in `screens/Chronicle*.tsx` (Astryx only, with filters by Circle and by
-kind, notices included). The old `CHRONICLE` fixture in `fixtures.ts` and
-`COPY.chronicle.postedBy` are now unused.
-
-Verified: `apps/web/src/chronicle/chronicle.test.ts` (5 tests: rights by the table;
-news pinned, answered and reacted to across two devices; edit then delete leaving a
-tombstone; Order news commented on under `members`; an Order Herald publishing under
-the Order grant). `chronicleMatrix.test.ts`: the client offers post_in_circle,
-publish_circle_news and read_order_content to each of the eight roles as SPEC-013
-says (8 tests). `contactCheck.test.ts` (2 tests). `pnpm run check` at load average
-36: 858 passed and two timing-bound tests failed (TEST-003 at its 60 s limit, EXP-006
-matching at 19 s); both passed on rerun (6 tests). Vectors unchanged. `pnpm --filter @gallants/web run evidence` exit 0: the Chronicle screen has 0
-axe violations in all four appearances.
-
 ## PROG-077 (2026-12-11) TASK-058 part 2: Chronicle images on the web
 
 Tasks: TASK-058. Agent: Opus 5.5 (the re-encoder drafted by a Sonnet agent, reviewed and
@@ -497,3 +469,45 @@ Verified:
   SPEC-013.
 - `pnpm exec astryx doctor --built .` in `apps/web` passes 13 checks.
 - No browser run of the new screens yet. TEST-021's evidence run is TASK-067.
+
+## PROG-091 (2026-12-12) TASK-066: the audit log and overview on the web
+
+Tasks: TASK-066, part of TASK-021. Agent: Opus 5.5.
+
+ADR-028 decisions 7, 8, 12 and 14 now work on the device:
+- `packages/store/src/audit.ts` keeps a Circle's audit headers, delivery records and
+  cursor in their own tables, apart from the event log. `syncAudit` pages
+  `GET /audit` (new in `HttpTransport.audit`) from where it last stopped. It drops any
+  header that does not verify alone. `LocalStore.audit()` gives the log, the sync and
+  `readable` (events held with payloads, from `exportLog.ts`).
+- The worker answers `audit`, `auditSync` and `export` (`store/auditWorker.ts`).
+  `store/auditView.ts` lists, for each Circle where the persona holds
+  `view_audit_log`, every header with its author's name from the cards, and who the
+  Keep first delivered it to. It lists them newest first.
+- `store/overview.ts` counts Reports by latest step, the median time to first
+  assessment, Calls closed, and distinct Gallants with a Deed in 30 days. Counts go
+  through `shownCount`; a median from fewer than 5 cases is hidden too. The time from
+  Call to confirmed Summons, and Calls with a Deed, need Summons payloads a Steward
+  cannot read. The screen says so, and Q-038 asks who counts them.
+- An Audit log tab has per-Circle sync, export as newline-delimited JSON (events read
+  in full, then headers not among them) and the overview. Its log filters by who,
+  what, since and item, each event type with its name in the knightly convention.
+- Line budgets: the worker's sync moved to `store/syncWorker.ts`. The `StoreClient`
+  interface moved to `store/storeApi.ts`, re-exported. The moderation and audit
+  services moved to `account/consoleServices.ts`.
+
+Verified:
+- `pnpm run check` passes: lint, type check, 1064 tests. They include:
+  - `packages/store/src/audit.test.ts`: paging from the cursor, a forged header
+    dropped, nothing in the event log, the export without headers.
+  - `apps/web/src/audit/audit.test.ts`: a Steward's log with delivery names, a Gallant
+    reading none, small counts and a median hidden then shown, the 30-day Deed
+    window, the export.
+  - `auditMatrix.test.ts`: the view_audit_log cell for all 8 roles against SPEC-013.
+  - `auditRoutes.test.ts`: the device's transport syncs a real Keep's log into the
+    audit tables, and a non-Steward gets 403.
+- The first gate run timed out 10 unrelated tests while another job (ffmpeg at about
+  830% CPU, plus a Swift build) held the machine. Those files passed alone, then the
+  whole gate passed.
+- `pnpm exec astryx doctor --built .` passes. No browser run of the new screens yet;
+  TEST-021's evidence run is TASK-067.

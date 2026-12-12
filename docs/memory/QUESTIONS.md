@@ -97,6 +97,21 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
 - default: no change; the evidence run joins by invite. Open Circles joined by code
   need a Steward's admission when the join sorts first.
 
+### Q-038: Who counts the overview figures a Steward's device cannot?
+- status: open
+- asked: 2026-12-12
+- context: ADR-028 decision 14 has a Steward's device count every overview figure from
+  audit headers. Two figures cannot be counted that way: the time from Call to
+  confirmed Summons, and Calls with a Deed against Calls closed. Both need the Summons
+  payload that names its Call, and a header has no payload. A Steward is not in a
+  Summons' audience, so the device cannot read it in full either. Found in TASK-066. A
+  protocol question for the architect, then the owner.
+- default: the device counts the other figures. These are Reports by state, the median
+  time to first assessment, Calls closed, and Gallants with a Deed in 30 days, from the
+  Deeds every member is served. Its screen says the two others need the Keep. TASK-067
+  could have `GET /keep/status`, or a per-Circle route for holders of
+  `view_audit_log`, count them on the Keep, which holds the payloads.
+
 ### Q-037: Are the moderation encodings the ones intended?
 - status: answered
 - answered: 2026-12-12

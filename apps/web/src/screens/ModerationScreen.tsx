@@ -7,7 +7,7 @@ import { Heading } from "@astryxdesign/core/Heading";
 import { Spinner } from "@astryxdesign/core/Spinner";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { moderationService } from "../account/service.ts";
+import { moderationService } from "../account/consoleServices.ts";
 import { useDeviceView } from "../account/useDeviceView.ts";
 import { MODERATION_COPY } from "../moderation/moderationCopy.ts";
 import type {

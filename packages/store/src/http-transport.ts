@@ -145,6 +145,13 @@ export class HttpTransport implements KeepTransport {
     return field(await this.request(`/quests?${query}`, {}), "listings");
   }
 
+  /** `GET /audit` (ADR-028, decision 7): a page for `parseAuditPage` to check. */
+  async audit(scope: string, cursor: string | null): Promise<unknown> {
+    const query = new URLSearchParams({ scope });
+    if (cursor !== null) query.set("cursor", cursor);
+    return this.request(`/audit?${query}`, {});
+  }
+
   private async hello(): Promise<HelloSession> {
     if (this.session !== null) return this.session;
     const signal = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
