@@ -659,13 +659,16 @@ automatically.
   - [ ] A flood test shows a member's sync still completing while a stranger floods
 
 ### TASK-079: Logs carry no personal data and push endpoints are checked
-- status: todo
+- status: in_progress
 - phase: r1
 - owner: unassigned
 - depends: TASK-024
 - implements: REQ-017, RISK-06 of DOC-017, part of TASK-023
+- note: The list of push services needs each vendor's documentation checked and
+  recorded as a fact before it is written.
+- evidence: PROG-099
 - acceptance:
-  - [ ] A failed request is logged by method, path and status, never its query; a test holds a locator and a cell out of the log
+  - [x] A failed request is logged by method, path and status, never its query; a test holds a locator and a cell out of the log
   - [ ] A push endpoint must belong to a listed push service or it is refused
   - [ ] Release mobile builds do not log plugin arguments
 

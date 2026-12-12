@@ -7,6 +7,7 @@ import {
   LookupLimit,
 } from "./bundleRoutes.ts";
 import {
+  failureLine,
   HttpError,
   readJson,
   STATUS,
@@ -176,9 +177,7 @@ export function createKeepServer(
         const status =
           error instanceof HttpError ? error.status : STATUS.internal;
         const message = error instanceof Error ? error.message : String(error);
-        options.log(
-          `${request.method} ${request.url} -> ${status}: ${message}`,
-        );
+        options.log(failureLine(request, status, message));
         send(response, status, { error: message });
       },
     );

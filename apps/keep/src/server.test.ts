@@ -86,6 +86,16 @@ describe("the Keep over HTTP", () => {
       body: "{",
     });
     expect(response.status).toBe(401);
-    expect(log).toHaveLength(2);
+    expect(log).toEqual(["GET /pull -> 400", "POST /push -> 401"]);
+  });
+
+  test("REQ-017: a failed request is logged without its query or a stranger's path", async () => {
+    const { log, transport } = await fixture(null);
+    const locator = "ab".repeat(32);
+    await fetch(`${transport.keep}/pull?scope=${locator}&cell=u3qcn`);
+    await fetch(`${transport.keep}/people/${locator}`);
+    expect(log.join()).not.toContain(locator);
+    expect(log.join()).not.toContain("u3qcn");
+    expect(log).toEqual(["GET /pull -> 401", "GET (no route) -> 404"]);
   });
 });

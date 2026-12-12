@@ -44,6 +44,27 @@ export class HttpError extends Error {
   }
 }
 
+const NO_ROUTE = "(no route)";
+const PARSE_BASE = "http://keep.invalid";
+
+/**
+ * One log line for a request that failed (REQ-017). The query never appears: it
+ * carries bundle locators, cells and image names. A path nobody serves is the client's
+ * text, so it is not repeated. The reason is given only for the Keep's own faults; a
+ * refusal's reason quotes what the client sent, and the client has it in the answer.
+ */
+export function failureLine(
+  request: Pick<IncomingMessage, "method" | "url">,
+  status: number,
+  reason: string,
+): string {
+  const raw = request.url ?? "/";
+  const isServed = status !== STATUS.notFound && URL.canParse(raw, PARSE_BASE);
+  const path = isServed ? new URL(raw, PARSE_BASE).pathname : NO_ROUTE;
+  const line = `${request.method} ${path} -> ${status}`;
+  return status >= STATUS.internal ? `${line}: ${reason}` : line;
+}
+
 export async function readJson(request: IncomingMessage): Promise<unknown> {
   const chunks: Buffer[] = [];
   let size = 0;

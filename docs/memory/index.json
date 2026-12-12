@@ -59,7 +59,7 @@
     "DOC-003"
    ],
    "summary": "The next concrete action for whoever picks up the work, and what the last session left unfinished.",
-   "sha256": "6179f7cb350a6ac078ae47a6dc1f729d154351f2fedf125bc6f8b83f045e1f35",
+   "sha256": "368217a6bf514a650e5cb1e5aa05ae70864f42e4e6f1b4a524dc39be594736f3",
    "defines": [
     "DOC-005"
    ]
@@ -81,10 +81,9 @@
     "DOC-008"
    ],
    "summary": "Append-only log of what was done and what was verified. Newest last. Older entries are archived automatically.",
-   "sha256": "d0e7a436c8f98777f6151479622776b47b026881c618132aad15f741cdd5e740",
+   "sha256": "4b5cac24d96ee7f48a3559cfa60f3fbea9bf222434a302392bc2458fc9338960",
    "defines": [
     "DOC-004",
-    "PROG-084",
     "PROG-085",
     "PROG-086",
     "PROG-087",
@@ -98,7 +97,8 @@
     "PROG-095",
     "PROG-096",
     "PROG-097",
-    "PROG-098"
+    "PROG-098",
+    "PROG-099"
    ]
   },
   {
@@ -122,7 +122,7 @@
     "SPEC-001"
    ],
    "summary": "Where Gallants is right now: phase, what exists, what is decided, what was accepted before the gate, risks and where to look next.",
-   "sha256": "290f33552f8a18f148513c067bc0378fa10dee31589d1260d676784dc7f689b4",
+   "sha256": "bf0404ff84e59ea396bb8d508ecd9f9c243dffd5a55194ba24243bf1a98a4c63",
    "defines": [
     "DOC-002"
    ]
@@ -170,7 +170,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "a7d6280fcfcac81574b04a64e3c1d24b6c3e933202629a3536a01c3a9faa84bc",
+   "sha256": "6830c627324e96bf588f4f19becc3602628e548cdea35cf7746389e8586c864d",
    "defines": [
     "DOC-003",
     "TASK-001",
@@ -1299,7 +1299,7 @@
    ],
    "related": [],
    "summary": "Archived progress for 2026-12. Not loaded by default; search with --include-archive.",
-   "sha256": "f370d0f2a97ef20f5eadcacf0c1910f3ba98025e9405431ea670c3cfd69727bd",
+   "sha256": "79b6dc90c81c96bcb67b9a8aea96d9916ea11940a92c0d8bf1b071252c8d6563",
    "defines": [
     "PROG-001",
     "PROG-002",
@@ -1383,7 +1383,8 @@
     "PROG-080",
     "PROG-081",
     "PROG-082",
-    "PROG-083"
+    "PROG-083",
+    "PROG-084"
    ]
   },
   {

@@ -14,39 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-084 (2026-12-11) TASK-062 part 2: the Quests screen
-
-Tasks: TASK-062. Agent: Opus 5.5.
-
-A Quests tab (`screens/QuestsScreen.tsx` and its parts) shows the device's search as a
-grid of cards or a list with distances.
-- **Distances** are measured between coarse cells from the persona's area.
-- **Filters** (kind, craft, Circle, places free, words, layout) live in the address,
-  `#quests?…` (`quests/questRoute.ts`), with the keys `GET /quests` reads. An address
-  with a Quest search opens the tab.
-- **Proposing:** a member proposes a Quest or a Muster where the table allows it.
-- **Waiting for a Steward:** what waits for publication is listed for its organizers
-  and Stewards, with Publish and, when asked, Publish to the whole Order.
-- **Taking part:** a Quest is joined or left, and a Muster answered.
-- **A Muster** offers its calendar file (`quests/calendar.ts`, RFC 5545, in UTC, with
-  the place only when shown) and its place, set by an organizer or a Steward and kept
-  for attendees if they choose.
-- **Search the whole Order** asks the Keep with the same filters, and an offline failure
-  is shown. Every flow states what happens offline.
-
-`account/useDeviceView.ts` is the generic loading hook. `useChronicle` duplicates it
-and is left for a later clean-up.
-
-Verified:
-- The calendar tests pass: escaping, folding at 75 octets on whole characters, UTC
-  start, and the place only when shown.
-- The address tests pass: the round trip, and the same keys for the device and the
-  Keep.
-- `pnpm run lint`, `pnpm run typecheck` and `pnpm run test` pass (964 tests).
-- `pnpm --filter @gallants/web run build` passes, and `astryx doctor` passes on the
-  source and on `dist`.
-- No screenshot was taken yet; the evidence run is part 3.
-
 ## PROG-085 (2026-12-12) An ended assist agreement reaches its Marshals again; TASK-062's evidence run finds Q-035
 
 Tasks: TASK-062, TASK-059 (a regression). Agent: Opus 5.5, by owner decision of 2026-12-12.
@@ -586,3 +553,25 @@ used. The remaining claims were not each re-read; DOC-017's section 6 asks for a
 second review against the code before the beta.
 
 Not done: the owner's review. No mitigation is built by this entry.
+
+## PROG-099 (2026-12-12) TASK-079: failed requests are logged without their query
+
+Task: TASK-079, first criterion. Agent: Fable 5.2.
+
+- `failureLine` in `apps/keep/src/http-util.ts` writes the Keep's line for a failed
+  request: method, path and status. The query is never written. A path nobody serves
+  is written as `(no route)`. The reason is written only for the Keep's own faults
+  (status 500 and above); a refusal's reason can quote the client, who has it in the
+  answer.
+- Before, the line held the whole address and the reason, so bundle locators, cells,
+  image names and malformed cursors reached the log (RISK-06 of DOC-017).
+
+Verified:
+- `server.test.ts`: a refused pull with a locator and a cell in its query, and a
+  request to an unknown path holding the locator, log exactly `GET /pull -> 401` and
+  `GET (no route) -> 404`; the earlier log test now names its two lines.
+- `pnpm run check` run alone exited 0: 211 files, 1122 tests.
+
+Open in TASK-079: the list of push services, and release mobile builds that do not
+log plugin arguments. The reason of a 500 is still written and could quote data from
+a storage error; TASK-023's log audit should read real logs for that.

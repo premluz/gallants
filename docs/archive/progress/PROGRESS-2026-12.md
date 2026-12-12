@@ -1919,3 +1919,36 @@ Verified:
 - `pnpm run lint`, `pnpm run typecheck` and `pnpm run test` pass (960 tests, no
   failures).
 
+## PROG-084 (2026-12-11) TASK-062 part 2: the Quests screen
+
+Tasks: TASK-062. Agent: Opus 5.5.
+
+A Quests tab (`screens/QuestsScreen.tsx` and its parts) shows the device's search as a
+grid of cards or a list with distances.
+- **Distances** are measured between coarse cells from the persona's area.
+- **Filters** (kind, craft, Circle, places free, words, layout) live in the address,
+  `#quests?…` (`quests/questRoute.ts`), with the keys `GET /quests` reads. An address
+  with a Quest search opens the tab.
+- **Proposing:** a member proposes a Quest or a Muster where the table allows it.
+- **Waiting for a Steward:** what waits for publication is listed for its organizers
+  and Stewards, with Publish and, when asked, Publish to the whole Order.
+- **Taking part:** a Quest is joined or left, and a Muster answered.
+- **A Muster** offers its calendar file (`quests/calendar.ts`, RFC 5545, in UTC, with
+  the place only when shown) and its place, set by an organizer or a Steward and kept
+  for attendees if they choose.
+- **Search the whole Order** asks the Keep with the same filters, and an offline failure
+  is shown. Every flow states what happens offline.
+
+`account/useDeviceView.ts` is the generic loading hook. `useChronicle` duplicates it
+and is left for a later clean-up.
+
+Verified:
+- The calendar tests pass: escaping, folding at 75 octets on whole characters, UTC
+  start, and the place only when shown.
+- The address tests pass: the round trip, and the same keys for the device and the
+  Keep.
+- `pnpm run lint`, `pnpm run typecheck` and `pnpm run test` pass (964 tests).
+- `pnpm --filter @gallants/web run build` passes, and `astryx doctor` passes on the
+  source and on `dist`.
+- No screenshot was taken yet; the evidence run is part 3.
+
