@@ -491,19 +491,6 @@ automatically.
   a Fellowship's name on the console or the Summons; deleting a lent roster from the
   device once the agreement ends (it is kept and no longer used).
 
-### TASK-066: The audit log and overview on the web
-- status: done
-- phase: r1
-- owner: Opus 5.5
-- depends: TASK-065
-- implements: ADR-028 decisions 7, 8, 12, 14 and 15, part of TASK-021
-- note: Two overview figures need Summons payloads a Steward cannot read, so the device
-  counts the others and says so; who counts those two is Q-038.
-- evidence: PROG-091
-- acceptance:
-  - [x] The audit log with delivery records, export, and overview counts with small cells hidden
-  - [x] The client offers view_audit_log by the same table as the Keep
-
 ### TASK-067: Circle administration on the web
 - status: done
 - phase: r1
@@ -567,7 +554,9 @@ automatically.
   report_new, summons, summons_expiring), push bodies, preferences, quiet hours and
   both clocks. The second criterion says each type; the other 10 are shown only by the
   protocol's tests (PROG-095). It stays open until the run raises them, or the owner
-  accepts the sample.
+  accepts the sample. Defect found in PROG-100's evidence runs: each preference card
+  saves the whole record from the view it was drawn with, so two quick changes can
+  lose one; `savePrefs` should apply a change to the record as stored.
 - evidence: PROG-097
 - acceptance:
   - [x] The notifications screen and badge, read marks and baseline in the store, preferences and quiet hours, web push registration and the service worker's fixed text per type
@@ -627,10 +616,12 @@ automatically.
 - owner: prez
 - depends: TASK-010
 - implements: REQ-056, REQ-057, RISK-04 of DOC-017
-- note: Needs the owner's choice of a second provider and its credentials. Recording
-  `last_backup` and the schedule need neither.
+- note: Needs the owner's choice of a second provider and its credentials. Old backups
+  are removed after `BACKUP_KEEP_DAYS` (30), built but not yet shown by a test. The
+  restore drill has not passed since the daily service was added (PROG-102).
+- evidence: PROG-102
 - acceptance:
-  - [ ] The backup job runs on a schedule and writes `last_backup`, shown in the Keep console
+  - [x] The backup job runs on a schedule and writes `last_backup`, shown in the Keep console
   - [ ] Each backup is copied to a second provider; old backups are removed after a stated period
   - [ ] Restore from the off-site copy alone passes TEST-010
 
@@ -653,10 +644,16 @@ automatically.
 - owner: unassigned
 - depends: TASK-024
 - implements: REQ-006, REQ-076, RISK-05 of DOC-017
+- note: The second criterion is not built. TASK-044 decided, with a test, that a refused
+  Report counts against no one; counting it could let a stranger use up an address
+  others share. The limit per address now brakes such a flood. The owner may drop
+  the criterion or overturn that rule. The single-machine load script will be
+  throttled unless `KEEP_REQUESTS_PER_ADDRESS` and `KEEP_SIGN_INS_PER_ADDRESS` are raised.
+- evidence: PROG-100
 - acceptance:
-  - [ ] Sign-in challenges are capped; `hello`, `pull`, `push`, `media` and bundle writes are limited per address and per session; open subscriptions are capped
+  - [x] Sign-in challenges are capped; `hello`, `pull`, `push`, `media` and bundle writes are limited per address and per session; open subscriptions are capped
   - [ ] Refused Reports count toward the intake limits
-  - [ ] A flood test shows a member's sync still completing while a stranger floods
+  - [x] A flood test shows a member's sync still completing while a stranger floods
 
 ### TASK-079: Logs carry no personal data and push endpoints are checked
 - status: in_progress
@@ -673,11 +670,12 @@ automatically.
   - [ ] Release mobile builds do not log plugin arguments
 
 ### TASK-080: The Keep checks what it stores as an image
-- status: in_progress
+- status: done
 - phase: r1
 - owner: unassigned
 - depends: TASK-057
 - implements: REQ-034, RISK-07 of DOC-017
+- evidence: PROG-101
 - acceptance:
-  - [ ] Bytes that are not one of the accepted image types are refused
-  - [ ] An image that still carries metadata segments is refused
+  - [x] Bytes that are not one of the accepted image types are refused
+  - [x] An image that still carries metadata segments is refused

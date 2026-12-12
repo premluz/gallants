@@ -14,92 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-085 (2026-12-12) An ended assist agreement reaches its Marshals again; TASK-062's evidence run finds Q-035
-
-Tasks: TASK-062, TASK-059 (a regression). Agent: Opus 5.5, by owner decision of 2026-12-12.
-
-The evidence run failed in the assist flow on every run: a Marshal's device never
-learned that an agreement had ended. `candidateScopes` (`apps/keep/src/listing.ts`)
-found a Chapter's assisting Fellowships by reading the stored agreement's payload. Since
-TASK-059 erases that payload, the Fellowship dropped out of `hello`, so the end was
-never pulled. TASK-059 never reran the evidence run. Now `listing.ts` reads the Keep's
-agreement note (`keep_agreements`) through a new storage call, `assistingFellowships`,
-on both SQLite and PostgreSQL. The unused `CHAPTER` field name is gone.
-
-`offlineFlows.ts` waited on the refused phrase's text, which the screen-reader
-announcement can briefly double. The wait now looks inside the Coat of arms tab only.
-
-The Quest evidence for TEST-018 and TEST-026 is written (`apps/web/scripts/quest*.ts`)
-but not committed. One run reached its checks. They found a real gap, Q-035: a member
-who gains a Muster place is never served a place set before they gained it. TASK-062
-stays open.
-
-Verified:
-- `assists.test.ts` now also checks that the Marshal is still listed the Fellowship
-  after the end. It fails with the old lookup and passes with the new one.
-- All 23 Keep test files pass (239 tests).
-- `test:postgres` exits 0.
-- Lint and typecheck pass.
-- In later evidence runs the assist flow passed.
-- The machine ran at load averages of 20 to 140, from other projects. Under that load
-  the roster and Circle flows failed now and then, in code this change does not touch.
-
-## PROG-086 (2026-12-12) TASK-062 done: TEST-018 and the Muster case of TEST-026 in the evidence run; ADR-027
-
-Tasks: TASK-062, TASK-020. Agent: Opus 5.5, by owner decision of 2026-12-12.
-
-The owner answered Q-035 with option (a) (FACT-057), recorded as ADR-027. When the Keep
-accepts the persona's own going answer, the device drops that scope's cursor
-(`restandOnSent` in `packages/store/src/standing.ts`, called from `outbox.ts`). A
-pulled answer or edit on a Muster where the persona's latest own answer is going
-restarts the pull, as ADR-023, decision 16 does.
-
-The evidence run (`apps/web/scripts/quest{Harness,Pages,Flows,Checks}.ts`, wired into
-`reportFlows.ts` and `reportChecks.ts`) plays this:
-- Bran seeds two Quests and a Muster with one place, at two distances and three dates.
-- A Gallant proposes a Quest with one place. It is shown waiting for a Steward.
-- A Steward publishes it and sets the Muster's place for attendees.
-- Two Squires join the Quest: the first holds the place and the second waits.
-- The device's grid and list order as `GET /quests` does, unfiltered and with
-  `#quests?kind=quest&places=yes` after a reload. The full Quest and the Muster drop
-  out, and the far Quest comes last.
-- Both Squires answer going to the Muster with no connection, and each device shows
-  itself holding the place. After sync, one holds it and the other waits on both
-  devices. The Steward's device shows "1 of 1 places taken · 1 waiting".
-- Only the holder reads the address, and only the holder's calendar file carries
-  `LOCATION`.
-- The screen was scanned in four appearances with no violations (`*-quests.png`).
-- Offline, all four listings read.
-- The Keep holds both joins, four publications, two answers and one place.
-
-`isGrantTo` and `topOf` are exported from `chronicleHarness.ts` and reused.
-
-TEST-018's radius is not built: ADR-026 orders by distance and has no radius filter
-(Q-036). TASK-020 stays open on Q-036 and behind TASK-015. TEST-018's roster search
-by craft runs in the same evidence run (TASK-053).
-
-Verified:
-- `packages/store/src/musterStanding.test.ts` (2 tests) fails without the change and
-  passes with it.
-- `pnpm run test`: 173 files, 966 tests passed.
-- Lint and typecheck pass. `pnpm --filter @gallants/web run build` passes.
-- `pnpm --filter @gallants/web run evidence` exits 0, run at load average 13.
-
-## PROG-087 (2026-12-12) Q-036 answered (no radius); ADR-028 proposed for TASK-021
-
-The owner answered Q-036: no radius (FACT-058). REQ-104 and TEST-018 now say nearest
-first, which is what ADR-026, decision 9 built and PROG-086's evidence run showed, so
-TASK-020's TEST-018 criterion is checked. TASK-020 has every criterion met and stays
-open behind TASK-015.
-
-At the owner's word (FACT-059), Opus 5.5 wrote ADR-028 (moderation, the audit log and
-the consoles), status proposed. It adds flags, Warden removal, sanctions and appeals
-as Circle events, serves Stewards the audit log as headers without payloads plus the
-Keep's first-delivery records, adds `GET /keep/status` for Seneschals and a use count
-on invites, and lists what r1 leaves out. Five points wait on the owner.
-
-Verified: no code changed. `python3 tools/gmem.py closeout` validates strictly.
-
 ## PROG-088 (2026-12-12) ADR-028 accepted; TASK-063: moderation in the protocol
 
 Tasks: TASK-021, TASK-063. Agent: Opus 5.5.
@@ -575,3 +489,103 @@ Verified:
 Open in TASK-079: the list of push services, and release mobile builds that do not
 log plugin arguments. The reason of a 500 is still written and could quote data from
 a storage error; TASK-023's log audit should read real logs for that.
+
+## PROG-100 (2026-12-12) TASK-078: the Keep limits what one client can ask
+
+Task: TASK-078. Agent: Fable 5.2.
+
+Built in `apps/keep/src`:
+- `requestLimits.ts`: a window counter per key, the limits and their defaults, and
+  the gate one server holds. Every request counts against its address (6,000 a
+  minute), every request with a session against the session (600), each sign-in
+  challenge asked against the address (1,200), bundle writes against the address
+  (10). A session holds at most 8 subscriptions and the Keep 5,000. The limits per
+  address are loose on purpose: a carrier puts many members behind one address.
+- `KEEP_REQUESTS_PER_ADDRESS` and `KEEP_SIGN_INS_PER_ADDRESS` set the two limits
+  per address; an unreadable value stops the Keep at start.
+- `Sessions` keeps at most 10,000 sign-in challenges and drops the oldest for a new one.
+- The bundle lookup limit now uses the same counter. `hello` and `pull` moved to
+  `syncRoutes.ts` for the size of `server.ts`.
+- A request with no forwarded address behind the proxy is counted under its socket
+  address. Without this the stack's health probe was refused and the Keep's container
+  never became healthy; the backup check on the stack found it (PROG-102).
+
+Verified:
+- `requestLimits.test.ts` (7 tests): the window; the host's settings; a full
+  challenge table drops its oldest and the newest still signs in; 300 requests from
+  a stranger's address are refused past the limit while a member's sync of 40 events
+  completes; sign-ins per address refuse and recover with the window; a third
+  subscription in a session is refused with 429 and a place comes back on close; an
+  in-stack caller is answered.
+- `pnpm run check` run alone exited 0: 215 files, 1145 tests.
+- The evidence run was started three times after these changes and failed each
+  time, at three places: the roster's offline Craft filter (the timeout PROG-093
+  records), a quiet wake shown loud, and a wake's notification never shown. The run
+  that reached its report listed that one problem only, and its Keep log was empty,
+  so no request of the run was refused by a limit. The last passing evidence run is
+  PROG-097's, before these changes.
+
+Not done, not verified:
+- TASK-078's second criterion (see the task's note).
+- The limits are not measured under the REQ-006 load; that is TASK-023's load check.
+- Counters are per process and in memory.
+
+## PROG-101 (2026-12-12) TASK-080: the Keep checks what it stores as an image
+
+Task: TASK-080. Agent: Fable 5.2.
+
+- `jpegRefusal` in `packages/protocol/src/chronicle/jpeg.ts` walks the bytes: a JPEG
+  from start to end with at least one scan, holding only picture segments (tables,
+  frames, scans, restart interval, the JFIF header, an ICC profile, the Adobe
+  transform). EXIF, XMP, IPTC, comments and any other segment are refused, and so are
+  bytes after the end.
+- `MediaShelf.upload` refuses with 400 what that rule refuses.
+- The device strips by the same rule (`stripMetadata`, was `stripApp1`). WebKit's
+  encoder writes a Photoshop block besides its EXIF block; the old strip left it in,
+  and the first run of the new check in WebKit refused the device's own output.
+
+Verified:
+- `jpeg.test.ts` (5 tests, in Node.js, Chromium and WebKit): a picture-only file is
+  taken; PNG bytes, text and an empty file are not a JPEG; EXIF, IPTC and a comment
+  are metadata; trailing bytes, a cut file, a file with no scan and an overlong
+  segment are malformed; stuffed bytes and restart markers pass.
+- `imageEncode.browser.test.ts` in Chromium and WebKit: what each engine encodes
+  from a small and from a large image passes the Keep's rule and still decodes; the
+  input with EXIF is refused.
+- `media.test.ts`: text and a JPEG with an EXIF segment are refused and not filed.
+- In the evidence run that reached its report, a photograph drawn and posted in
+  Chromium was filed and served by the Keep (PROG-100 says why that run failed).
+
+Not verified: Firefox's encoder (the browser project for this test runs Chromium
+and WebKit) and the web views of the mobile shells.
+
+## PROG-102 (2026-12-12) TASK-076: a daily backup that records its time
+
+Task: TASK-076, first criterion. Agent: Fable 5.2.
+
+- `infra/backup/backup.sh` records the time of a backup written whole in `keep_meta`
+  as `last_backup`, where the Keep's status reads it, and removes backups older than
+  `BACKUP_KEEP_DAYS` (30).
+- `infra/backup/nightly.sh` runs the backup once a day at `BACKUP_AT_UTC` (02:30). A
+  failed backup is reported and the next day's is still tried. The stack runs it as
+  the service `backup-nightly`; `up.sh` keeps both settings in `.env`.
+- `pnpm --filter @gallants/keep run test:backup` (`backup-check.ts`) is the check.
+
+Verified with `test:backup` on the Compose stack on the default Colima machine, from
+a checkout of the commit: the stack came up in 7.5 s with the daily time set six
+minutes ahead; no backup was recorded before it; at 21:33:00 UTC the service wrote
+one backup and recorded 1797111180000; a backup on demand moved the time to
+1797111207000; `GET /keep/status`, read by a Seneschal over the proxy, gave that
+same `lastBackup`. The first run of the check failed, and found that the Keep's
+health probe was refused by the new limit per address (PROG-100).
+
+Not verified:
+- EXP-005, the restore on a second host, was run once and failed before it reached
+  the backup: its second Colima machine still held volumes and a proxy container of
+  2026-12-06 with other secrets, so the Keep there could not sign in to its database.
+  `colima delete` keeps a machine's data. The drill's cleanup then failed too and hid
+  the first error. The stale data was left in place, the machine stopped, the Docker
+  context put back to `colima`. So restore with the daily service running is unshown.
+- Removal of old backups: no backup was old enough.
+- The console's screen was not opened; TASK-068 showed it renders the status.
+- The off-site copy and the restore from it need the owner's second provider.

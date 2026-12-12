@@ -1952,3 +1952,89 @@ Verified:
   source and on `dist`.
 - No screenshot was taken yet; the evidence run is part 3.
 
+## PROG-085 (2026-12-12) An ended assist agreement reaches its Marshals again; TASK-062's evidence run finds Q-035
+
+Tasks: TASK-062, TASK-059 (a regression). Agent: Opus 5.5, by owner decision of 2026-12-12.
+
+The evidence run failed in the assist flow on every run: a Marshal's device never
+learned that an agreement had ended. `candidateScopes` (`apps/keep/src/listing.ts`)
+found a Chapter's assisting Fellowships by reading the stored agreement's payload. Since
+TASK-059 erases that payload, the Fellowship dropped out of `hello`, so the end was
+never pulled. TASK-059 never reran the evidence run. Now `listing.ts` reads the Keep's
+agreement note (`keep_agreements`) through a new storage call, `assistingFellowships`,
+on both SQLite and PostgreSQL. The unused `CHAPTER` field name is gone.
+
+`offlineFlows.ts` waited on the refused phrase's text, which the screen-reader
+announcement can briefly double. The wait now looks inside the Coat of arms tab only.
+
+The Quest evidence for TEST-018 and TEST-026 is written (`apps/web/scripts/quest*.ts`)
+but not committed. One run reached its checks. They found a real gap, Q-035: a member
+who gains a Muster place is never served a place set before they gained it. TASK-062
+stays open.
+
+Verified:
+- `assists.test.ts` now also checks that the Marshal is still listed the Fellowship
+  after the end. It fails with the old lookup and passes with the new one.
+- All 23 Keep test files pass (239 tests).
+- `test:postgres` exits 0.
+- Lint and typecheck pass.
+- In later evidence runs the assist flow passed.
+- The machine ran at load averages of 20 to 140, from other projects. Under that load
+  the roster and Circle flows failed now and then, in code this change does not touch.
+
+## PROG-086 (2026-12-12) TASK-062 done: TEST-018 and the Muster case of TEST-026 in the evidence run; ADR-027
+
+Tasks: TASK-062, TASK-020. Agent: Opus 5.5, by owner decision of 2026-12-12.
+
+The owner answered Q-035 with option (a) (FACT-057), recorded as ADR-027. When the Keep
+accepts the persona's own going answer, the device drops that scope's cursor
+(`restandOnSent` in `packages/store/src/standing.ts`, called from `outbox.ts`). A
+pulled answer or edit on a Muster where the persona's latest own answer is going
+restarts the pull, as ADR-023, decision 16 does.
+
+The evidence run (`apps/web/scripts/quest{Harness,Pages,Flows,Checks}.ts`, wired into
+`reportFlows.ts` and `reportChecks.ts`) plays this:
+- Bran seeds two Quests and a Muster with one place, at two distances and three dates.
+- A Gallant proposes a Quest with one place. It is shown waiting for a Steward.
+- A Steward publishes it and sets the Muster's place for attendees.
+- Two Squires join the Quest: the first holds the place and the second waits.
+- The device's grid and list order as `GET /quests` does, unfiltered and with
+  `#quests?kind=quest&places=yes` after a reload. The full Quest and the Muster drop
+  out, and the far Quest comes last.
+- Both Squires answer going to the Muster with no connection, and each device shows
+  itself holding the place. After sync, one holds it and the other waits on both
+  devices. The Steward's device shows "1 of 1 places taken · 1 waiting".
+- Only the holder reads the address, and only the holder's calendar file carries
+  `LOCATION`.
+- The screen was scanned in four appearances with no violations (`*-quests.png`).
+- Offline, all four listings read.
+- The Keep holds both joins, four publications, two answers and one place.
+
+`isGrantTo` and `topOf` are exported from `chronicleHarness.ts` and reused.
+
+TEST-018's radius is not built: ADR-026 orders by distance and has no radius filter
+(Q-036). TASK-020 stays open on Q-036 and behind TASK-015. TEST-018's roster search
+by craft runs in the same evidence run (TASK-053).
+
+Verified:
+- `packages/store/src/musterStanding.test.ts` (2 tests) fails without the change and
+  passes with it.
+- `pnpm run test`: 173 files, 966 tests passed.
+- Lint and typecheck pass. `pnpm --filter @gallants/web run build` passes.
+- `pnpm --filter @gallants/web run evidence` exits 0, run at load average 13.
+
+## PROG-087 (2026-12-12) Q-036 answered (no radius); ADR-028 proposed for TASK-021
+
+The owner answered Q-036: no radius (FACT-058). REQ-104 and TEST-018 now say nearest
+first, which is what ADR-026, decision 9 built and PROG-086's evidence run showed, so
+TASK-020's TEST-018 criterion is checked. TASK-020 has every criterion met and stays
+open behind TASK-015.
+
+At the owner's word (FACT-059), Opus 5.5 wrote ADR-028 (moderation, the audit log and
+the consoles), status proposed. It adds flags, Warden removal, sanctions and appeals
+as Circle events, serves Stewards the audit log as headers without payloads plus the
+Keep's first-delivery records, adds `GET /keep/status` for Seneschals and a use count
+on invites, and lists what r1 leaves out. Five points wait on the owner.
+
+Verified: no code changed. `python3 tools/gmem.py closeout` validates strictly.
+

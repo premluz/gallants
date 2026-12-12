@@ -1,11 +1,14 @@
-import { ROOT } from "../testing/scenario.ts";
+import { ALDA } from "@gallants/protocol/testing";
+import { HttpTransport } from "@gallants/store";
+import { ROOT, seneschal } from "../testing/scenario.ts";
+import { fetchTrusting } from "./https-fetch.ts";
 import { operatorKeys } from "./operator.ts";
 import { StackHost } from "./stack-host.ts";
 
 /**
  * TASK-076 on one local host: the stack's daily backup runs at its set time without
- * anyone asking, records its time where the Keep's status reads it, and a backup on
- * demand moves that time on. Runs the committed stack, as an operator would check it
+ * anyone asking, a backup on demand moves its recorded time on, and the Keep's status
+ * shows that time to its console. Runs the committed stack, as an operator would check it
  * out. Usage: test:backup.
  */
 const PORT = 8443;
@@ -42,6 +45,21 @@ async function dailyBackup(host: StackHost, due: number, backupAt: string) {
   return { scheduled, stamps };
 }
 
+/** The time the Keep's status gives its console, read by a Seneschal the root names. */
+async function statusTime(host: StackHost): Promise<unknown> {
+  const fetcher = fetchTrusting([host.authority()]);
+  const [granted] = await new HttpTransport(host.url, ROOT, fetcher).push([
+    seneschal,
+  ]);
+  if (granted?.status !== "accepted") {
+    throw new Error(`the Seneschal's grant was ${JSON.stringify(granted)}`);
+  }
+  const status = await new HttpTransport(host.url, ALDA, fetcher).keepStatus();
+  return typeof status === "object" && status !== null
+    ? Reflect.get(status, "lastBackup")
+    : undefined;
+}
+
 async function main(): Promise<void> {
   const due = Math.ceil(Date.now() / MINUTE_MS + LEAD_MINUTES) * MINUTE_MS;
   const backupAt = new Date(due).toISOString().slice(HH_MM_START, HH_MM_END);
@@ -63,8 +81,12 @@ async function main(): Promise<void> {
     if (after === null || after <= scheduled) {
       throw new Error(`a backup on demand left the time at ${after}`);
     }
+    const shown = await statusTime(host);
+    if (shown !== after) {
+      throw new Error(`the Keep's status shows ${String(shown)}, not ${after}`);
+    }
     console.log(
-      `BACKUP-CHECK ${JSON.stringify({ upMs, backupAt, scheduled, stamps, asked, after })}`,
+      `BACKUP-CHECK ${JSON.stringify({ upMs, backupAt, scheduled, stamps, asked, after, shown })}`,
     );
   } finally {
     host.wipe();

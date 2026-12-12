@@ -434,3 +434,16 @@ Moved here by `tools/gmem.py archive`. IDs stay valid. Do not edit.
   - [x] Moderation: flagging, the queue grouped by target, dismissal, removal, sanctions and an appeal work and queue offline, pending until accepted
   - [x] The client offers handle_flags by the same table as the Keep
 
+### TASK-066: The audit log and overview on the web
+- status: done
+- phase: r1
+- owner: Opus 5.5
+- depends: TASK-065
+- implements: ADR-028 decisions 7, 8, 12, 14 and 15, part of TASK-021
+- note: Two overview figures need Summons payloads a Steward cannot read, so the device
+  counts the others and says so; who counts those two is Q-038.
+- evidence: PROG-091
+- acceptance:
+  - [x] The audit log with delivery records, export, and overview counts with small cells hidden
+  - [x] The client offers view_audit_log by the same table as the Keep
+
