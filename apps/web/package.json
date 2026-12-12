@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "evidence": "node scripts/evidence.ts"
+    "evidence": "node scripts/evidence.ts",
+    "evidence:notices": "node scripts/noticeOnly.ts"
   },
   "dependencies": {
     "@astryxdesign/core": "0.7.19",

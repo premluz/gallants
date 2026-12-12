@@ -14,45 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-089 (2026-12-12) TASK-064: the Keep moderates and keeps the audit log
-
-Tasks: TASK-064. Agent: Opus 5.5.
-
-The Keep now enforces ADR-028:
-- Sanctions are authority input. A Circle's checks also read the Order's sanction log,
-  so an Order-wide suspension holds there.
-- The Keep refuses a suspended member's event while its own clock is before the end,
-  so a forward-dated `created_at` gains nothing. It refuses a removal whose target it
-  does not hold (`no_target`), and the moderation skip reasons.
-- An accepted `content.removed` erases the payload bytes of its target and of the
-  edits and updates on the target's entity.
-- A pull records the first delivery of each `role:` or `participants` event of a
-  Circle to anyone but its author (`keep_deliveries`).
-- `GET /audit?scope=&cursor=` serves a holder of `view_audit_log` the Circle's headers
-  with payloads withheld, with their delivery records. `GET /keep/status` serves a
-  holder of `manage_order` the hosted Circles with recognition, events and bytes,
-  open sessions, refused pushes since start, the last backup (null when not recorded)
-  and the version. Anyone else gets 403.
-- Role reads use the Keep's clock (`scopeReaders` takes `now`), so a suspended Warden
-  is not served the queue.
-
-`keep.ts` and `server.ts` were at their line budget, so pulls page through the new
-`paging.ts` and the admin routes live in `auditRoutes.ts`. The matrix Keep setup moved
-to `testing/matrixKeep.ts`, and the HTTP session helper to `testing/httpSession.ts`,
-which `mediaRoutes.test.ts` now uses too. With every cell built, `NOT_BUILT` and its
-empty to-do suite are gone. The coverage test still demands every action. The backup
-job does not write `last_backup` yet, because only the exp005 stack run could verify
-that.
-
-Verified:
-- `pnpm run check` passes: lint, type check, 1033 tests. They include 16 new matrix cells
-  (handle_flags in `matrix.test.ts`, view_audit_log in `matrixAudit.test.ts` with the
-  Seneschal refused), `moderation.test.ts` and `auditRoutes.test.ts`. One earlier run
-  failed three timing tests while another project's Playwright run held about 400% CPU.
-  Rerun alone they passed, and the full gate passed on the rerun.
-- `apps/keep` `pnpm run test:postgres` passes, now with "POSTGRES moderation passed:
-  removal erased, suspension by clock, Order-wide, audit, status".
-
 ## PROG-090 (2026-12-12) TASK-065: moderation on the web
 
 Tasks: TASK-065, part of TASK-021. Agent: Opus 5.5.
@@ -582,3 +543,24 @@ Not verified: the evidence run. It was run once more after the preference fix an
 stopped at "a notification for summons never happened", the worker's second wake;
 it has not passed since PROG-097. The cause is not known. Its regenerated images were
 discarded each time.
+
+## PROG-104 (2026-12-12) The evidence run passes again; a dropped notification is redelivered
+
+Tasks: TASK-071. Agent: Fable 5.2.
+
+- The run stopped at "a notification for summons never happened" in two runs of three.
+  Traced in the worker: the wake arrived, `showNotification` resolved, no click and no
+  close followed, and the registration then listed no notification. Headless Chromium
+  drops a notification it has accepted, more often when the machine is busy. The
+  product's worker is unchanged.
+- The harness (`apps/web/scripts/noticeWorker.ts`) now delivers a wake again when no
+  notification is listed within 5 s, up to 4 deliveries, fails loudly after that, and
+  reports the count as `deliveries` in the run's output, so a redelivery is never
+  silent.
+- `pnpm --filter @gallants/web run evidence:notices` (new, `scripts/noticeOnly.ts`)
+  runs TEST-024 alone in about 45 s. It passed 6 times of 6 with ten processes
+  loading the processors.
+- Verified: the full evidence run exited 0 twice in a row, each with deliveries 1 and
+  2 for its two wakes; `pnpm run check` alone, 215 files and 1,146 tests passed.
+- Not verified: why the roster's offline Craft filter failed in earlier full runs
+  (PROG-093); it did not fail in these two.

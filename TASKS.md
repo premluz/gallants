@@ -541,9 +541,9 @@ automatically.
   both clocks. The second criterion says each type; the other 10 are shown only by the
   protocol's tests (PROG-095). It stays open until the run raises them, or the owner
   accepts the sample. A lost preference found in PROG-100's evidence runs is fixed
-  (PROG-103). The evidence run still stops where the worker should show the second
-  wake, "a notification for summons never happened", twice in the last three runs.
-- evidence: PROG-097
+  (PROG-103). Headless Chromium sometimes drops a notification it accepted; the run
+  delivers the wake again and reports the count (PROG-104).
+- evidence: PROG-097, PROG-104
 - acceptance:
   - [x] The notifications screen and badge, read marks and baseline in the store, preferences and quiet hours, web push registration and the service worker's fixed text per type
   - [ ] TEST-024 on the web in the evidence run: each type raised once, everything on open with push off, push bodies checked, preferences and quiet hours, reminders from both clocks
