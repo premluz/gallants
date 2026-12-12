@@ -59,7 +59,7 @@
     "DOC-003"
    ],
    "summary": "The next concrete action for whoever picks up the work, and what the last session left unfinished.",
-   "sha256": "a959bf681902c4daf10e229acd7975b8eae68f92fcc8d6b835f6314fcf3d43dd",
+   "sha256": "8a414609a68241fd1aebb0cb4629d81fd7852a0284bcaf818571d1573f663807",
    "defines": [
     "DOC-005"
    ]
@@ -122,7 +122,7 @@
     "SPEC-001"
    ],
    "summary": "Where Gallants is right now: phase, what exists, what is decided, what was accepted before the gate, risks and where to look next.",
-   "sha256": "82a0ca2840c4015741d4447642c9bbcd6b40ebef5afc80cd2afee9283390b442",
+   "sha256": "ba42e283b49b564715de75744e655f417c28a14cce3701b42f0bdaebfce06259",
    "defines": [
     "DOC-002"
    ]
@@ -170,7 +170,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "845a74c311ecaf936e86d32e84b9029095ebb77e112754cd82875f34fb5cebf4",
+   "sha256": "abe173c3f6b2a0d5ed717256b2fc7375b86304e348eb727954890f506f7bdb13",
    "defines": [
     "DOC-003",
     "TASK-001",
@@ -1328,7 +1328,7 @@
    ],
    "related": [],
    "summary": "Archived questions for 2026. Not loaded by default; search with --include-archive.",
-   "sha256": "8d6baf8167973315d7ae23f8332766c07626c6fb9042c0133300e84720792430",
+   "sha256": "51774868aa324213b53784704893339fcbc9899d308fe7ca690529f73c40427a",
    "defines": [
     "Q-001",
     "Q-002",
@@ -1349,6 +1349,7 @@
     "Q-022",
     "Q-023",
     "Q-025",
+    "Q-028",
     "Q-029"
    ]
   },
@@ -1499,7 +1500,7 @@
     "ADR-005"
    ],
    "summary": "Verified findings with source, retrieval date and confidence. Only facts with provenance belong here.",
-   "sha256": "14846e071e3132391873f13d5c181e8630bc6863b5a055f8181d1133366c21b3",
+   "sha256": "3e106ffe5e6b2fdb9f0fc2e3c4ccad225be997fc0f2cfeb5bf68296961cc3105",
    "defines": [
     "DOC-010",
     "FACT-001",
@@ -1558,7 +1559,8 @@
     "FACT-057",
     "FACT-058",
     "FACT-059",
-    "FACT-060"
+    "FACT-060",
+    "FACT-061"
    ]
   },
   {
@@ -1604,7 +1606,7 @@
     "DOC-002"
    ],
    "summary": "Open questions for the owner, each with the default agents take until it is answered.",
-   "sha256": "adec752ff379c1b16009b87d49e2561ad2cafaa01d4d382775a3b72d5f80fee1",
+   "sha256": "ad2c8cb6a52486cb964cdf82044d018135d414230acd8380a3714c323775724d",
    "defines": [
     "DOC-011",
     "Q-015",
@@ -1615,7 +1617,6 @@
     "Q-024",
     "Q-026",
     "Q-027",
-    "Q-028",
     "Q-030",
     "Q-031",
     "Q-032",
@@ -2260,7 +2261,7 @@
     "ADR-028"
    ],
    "summary": "Admin tools: Steward console for members, roles, Musters and settings; Seneschal console for the Keep; flags, sanctions and the audit log.",
-   "sha256": "a22c138a22918414999095c751179cc11d252e4cbb1f9bd353ce40b5728276c7",
+   "sha256": "d2ac20aece6bb3c6b4e0fef9fb1c8c4f52df92aa9a79b19c8fe064fed50d481b",
    "defines": [
     "REQ-125",
     "REQ-126",

@@ -87,7 +87,7 @@ See REQ-134.
 
 ## Choices made in TASK-063
 
-How ADR-028 is encoded where its wording leaves room. Q-037 asks the owner to confirm.
+How ADR-028 is encoded where its wording leaves room, confirmed by the owner (FACT-061).
 
 - An expulsion also stops the member's grants, as a suspension does, and a Steward's
   `membership.admitted` for an expelled persona is skipped as `expelled` until the

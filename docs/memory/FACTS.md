@@ -699,3 +699,11 @@ source only). Re-verify any fact older than 90 days before relying on it for a d
 - confidence: high
 - note: Accepted without changes, the five points as proposed. TASK-021 is split into
   TASK-063 to TASK-065. SPEC-012 and SPEC-014 note decision 16.
+
+### FACT-061: The owner confirms the moderation encodings (Q-037), 2026-12-12
+- status: current
+- source: Prez, "Q-037 yes, push and go ahead with TASK-065", in the agent session of
+  2026-12-12, after the four choices were set out
+- retrieved: 2026-12-12
+- confidence: high
+- note: The choices in SPEC-014 ("Choices made in TASK-063") stand as built.

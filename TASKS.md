@@ -296,8 +296,8 @@ automatically.
 - implements: SPEC-014
 - note: ADR-028 accepted (FACT-060). Split to session size into TASK-063 to TASK-065.
   TASK-015 is open only behind TASK-013, and TASK-016 to TASK-021 may start (FACT-047).
-  TASK-063 (protocol) and TASK-064 (the Keep) done; Q-037 asks to confirm the
-  encodings. TASK-065 (web) remains.
+  TASK-063 (protocol) and TASK-064 (the Keep) done; the owner confirmed the
+  encodings (FACT-061). TASK-065 (web) remains.
 - evidence: PROG-087 to PROG-089
 - acceptance:
   - [ ] TEST-021 passes
@@ -525,7 +525,7 @@ automatically.
 - owner: Opus 5.5
 - depends: TASK-039
 - implements: ADR-028 decisions 1 to 6, 11 and 14, part of TASK-021
-- note: Choices are in SPEC-014 ("Choices made in TASK-063"); Q-037 asks to confirm them.
+- note: Choices are in SPEC-014 ("Choices made in TASK-063"), confirmed by the owner (FACT-061).
 - evidence: PROG-088
 - acceptance:
   - [x] The six flag, removal and sanction event types have schemas; a reducer applies flags and their outcomes, sanctions, one appeal and its review by the authority of decisions 2, 4 and 6

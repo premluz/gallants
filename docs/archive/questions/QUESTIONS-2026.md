@@ -243,3 +243,19 @@ Moved here by `tools/gmem.py archive`. IDs stay valid. Do not edit.
 - default: none taken. The protocol is unchanged; TASK-054's console cannot be
   demonstrated for a Marshal who is no Warden until this is decided.
 
+### Q-028: How do Reports written before a Warden's grant reach that Warden?
+- status: answered
+- answered: 2026-12-10
+- resolution: ADR-023
+- asked: 2026-12-10
+- context: A device pulls a scope from a cursor it keeps per Keep and scope
+  (`packages/store/src/log.ts`). Events it could not read when it passed them are not
+  served again when it is later granted a role that may read them. Seen in the evidence
+  run (PROG-062): a member made a Warden was shown 3 waiting Reports where the Chapter
+  held 4; the one written before the grant was missing. The same holds for any role's
+  earlier events. Options include the device starting the scope over when its own
+  roles change, or the Keep serving a reader what became readable. It touches the sync
+  protocol, so it is for the architect, then the owner.
+- default: no change; a new Warden sees Reports written after the grant. Earlier
+  Reports stay with the Wardens who already held the role.
+
