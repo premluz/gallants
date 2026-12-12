@@ -6,6 +6,7 @@ import { escapeText, foldLine, musterCalendar, utcStamp } from "./calendar.ts";
 
 const MUSTER: QuestItem = {
   entity: "ab".repeat(16),
+  event: "cd".repeat(32),
   kind: "muster",
   scope: "circle:invented",
   title: "Harvest, then supper; all welcome",

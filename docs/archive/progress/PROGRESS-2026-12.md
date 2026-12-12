@@ -1646,3 +1646,25 @@ average 30 failed three timing-bound tests (TEST-003 at 83 s, TEST-015 in Firefo
 the intake stamp test seen flaky in PROG-071); all three passed on rerun. The image
 store (the second criterion) is next.
 
+## PROG-075 (2026-12-11) TASK-057 done: the Keep's image store
+
+Tasks: TASK-057. Agent: Opus 5.5.
+
+Keep: `media.ts` (`MediaShelf`) files base64 images under their SHA-256 up to
+`MAX_IMAGE_BYTES` (512 KiB, in `packages/protocol`), refuses a post or edit citing an
+image it lacks (`missing_media`), records citations on arrival with the citing event's
+author and scope, forgets them on that author's redaction in that scope and drops the
+image when nothing cites it, keeps an uncited upload 24 hours, and serves an image
+only to a persona `visible` lets read a citing event. Tables `keep_media` and
+`keep_citations` in SQLite and PostgreSQL. Routes `POST /media` and `GET /media` need a
+session (`mediaRoutes.ts`). `pushInputs.ts` takes `idOf` out of `keep.ts` for size.
+
+Verified: `apps/keep/src/media.test.ts` (5 tests: upload before citing, readers only,
+author's redaction drops and another's does not, grace period, base64 and size);
+`mediaRoutes.test.ts` over HTTP (401 without a session, upload, 200 for a reader, 404
+for an outsider); `pnpm --filter @gallants/keep run test:postgres` exit 0 with every
+scenario and the new `media` scenario passing (a first attempt failed on its first
+statement with "terminating connection due to administrator command", before any
+scenario, and passed when rerun). `pnpm run check` exit 0: 142 files, 845 passed,
+32 todo.
+

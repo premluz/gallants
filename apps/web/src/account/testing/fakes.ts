@@ -8,6 +8,7 @@ import { createRosterService } from "../../circles/rosterService.ts";
 import { createAssistService } from "../../dispatch/assistService.ts";
 import { createDispatchService } from "../../dispatch/dispatchService.ts";
 import { createIntakeService } from "../../intake/intakeService.ts";
+import { createModerationService } from "../../moderation/moderationService.ts";
 import type { RootSecretVault } from "../../platform/rootSecretVault.ts";
 import { createQuestService } from "../../quests/questService.ts";
 import { createMemberReports } from "../../reports/memberReports.ts";
@@ -62,8 +63,10 @@ export function service() {
   const assists = createAssistService(shared);
   const chronicle = createChronicleService({ ...shared, keepUrl: KEEP_URL });
   const quests = createQuestService({ ...shared, keepUrl: KEEP_URL });
+  const moderation = createModerationService(shared);
   return {
     quests,
+    moderation,
     assists,
     chronicle,
     accounts,
@@ -74,6 +77,7 @@ export function service() {
     roster,
     events: store.events,
     syncs: store.syncs,
+    accept: store.accept,
     opens: () => opens,
   };
 }

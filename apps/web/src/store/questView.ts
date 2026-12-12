@@ -52,6 +52,7 @@ function itemOf(
   const { persona } = rights;
   return {
     ...listingOf(rights.scope, entity, kind, item),
+    event: item.event,
     ends: item.fields.ends,
     zone: isMuster ? item.fields.zone : null,
     quest: isMuster ? item.quest : null,

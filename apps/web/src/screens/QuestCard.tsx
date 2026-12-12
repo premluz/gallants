@@ -13,6 +13,7 @@ import { QUEST_COPY } from "../quests/questCopy.ts";
 import type { QuestItem, QuestRights } from "../store/questMessages.ts";
 import type { Act } from "./ChronicleParts.tsx";
 import { isoOf } from "./ChronicleThread.tsx";
+import { FlagButton } from "./FlagButton.tsx";
 import { QuestActions } from "./QuestActions.tsx";
 import { QuestPlace } from "./QuestPlace.tsx";
 
@@ -83,6 +84,9 @@ export function QuestCard({ item, rights, list, act }: CardProps) {
           <QuestPlace item={item} rights={rights} act={act} />
         )}
         <QuestActions item={item} rights={rights} act={act} />
+        {!item.isOrganizer && (
+          <FlagButton at={rights} target={item.event} act={act} />
+        )}
       </VStack>
     </Card>
   );

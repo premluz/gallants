@@ -47,7 +47,7 @@ function tallies(
   }).filter((tally) => tally.count > 0);
 }
 
-function nameIn(state: ScopeState, author: Hex): string | null {
+export function nameIn(state: ScopeState, author: Hex): string | null {
   const fields = state.cards[author]?.fields;
   return fields?.[NAME_FIELD] ?? fields?.[ALIAS_FIELD] ?? null;
 }

@@ -4,18 +4,15 @@ import {
   type Hex,
   isHex128,
   isHex256,
-  type KeyPair,
   parseEvent,
   type ScopeState,
   type SignedEvent,
 } from "@gallants/protocol";
 import type { EntityHead } from "@gallants/store";
-import {
-  type ImageCall,
-  parseIdentity,
-  parseImageCall,
-} from "./imageMessages.ts";
+import { type ImageCall, parseImageCall } from "./imageMessages.ts";
+import { type ModerationCall, parseModerationCall } from "./moderationCalls.ts";
 import { parseQuestCall, type QuestCall } from "./questCalls.ts";
+import { parseSyncCall, type SyncCall } from "./syncCall.ts";
 
 export type ProfileView = ScopeState["profiles"][string];
 
@@ -30,20 +27,10 @@ type Call =
   | { kind: "summoned"; persona: Hex }
   | { kind: "chronicle"; personas: Hex[] }
   | { kind: "circle"; scope: string }
-  | {
-      kind: "sync";
-      keep: string;
-      identity: KeyPair;
-      scopes: string[];
-      /** Pushed to; pulled only where the Keep's hello lists them (ADR-020). */
-      circles: string[];
-      /** Those of `circles` the persona left: the Keep refuses a pull once it knows. */
-      left: string[];
-      /** Send postponed events now: the member asked, or the network came back. */
-      isRetry: boolean;
-    }
+  | SyncCall
   | ImageCall
   | QuestCall
+  | ModerationCall
   | { kind: "close" };
 
 export type StoreCall = Call;
@@ -67,24 +54,6 @@ export type SyncSummary = {
   failed: string | null;
 };
 
-function textsOf(value: unknown): string[] | null {
-  if (!Array.isArray(value)) return null;
-  const texts = value.filter((item) => typeof item === "string");
-  return texts.length === value.length ? texts : null;
-}
-
-function parseSync(input: Record<string, unknown>): Call | null {
-  const { keep, isRetry } = input;
-  const identity = parseIdentity(input.identity);
-  if (typeof keep !== "string" || identity === null) return null;
-  if (typeof isRetry !== "boolean") return null;
-  const scopes = textsOf(input.scopes);
-  const circles = textsOf(input.circles);
-  const left = textsOf(input.left);
-  if (scopes === null || circles === null || left === null) return null;
-  return { kind: "sync", keep, identity, scopes, circles, left, isRetry };
-}
-
 function parseCall(input: Record<string, unknown>): Call {
   const { kind, filename, root, event, scope, persona } = input;
   if (kind === "close" || kind === "skills") return { kind };
@@ -106,16 +75,16 @@ function parseCall(input: Record<string, unknown>): Call {
       return { kind, scope, type: input.type, author: input.author };
     }
   }
-  if (kind === "sync") {
-    const call = parseSync(input);
-    if (call !== null) return call;
-  }
   if (kind === "record") {
     const parsed = parseEvent(event);
     if (parsed !== null) return { kind, event: parsed };
   }
-  const image = parseImageCall(input) ?? parseQuestCall(input);
-  if (image !== null) return image;
+  const other =
+    parseSyncCall(input) ??
+    parseImageCall(input) ??
+    parseQuestCall(input) ??
+    parseModerationCall(input);
+  if (other !== null) return other;
   throw new Error(`store worker: malformed "${String(kind)}" request`);
 }
 

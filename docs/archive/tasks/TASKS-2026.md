@@ -357,3 +357,15 @@ Moved here by `tools/gmem.py archive`. IDs stay valid. Do not edit.
 - evidence: PROG-079
 - note: Backups (TEST-025's "next backup cycle") and erasing on account deletion are not covered; they belong to TASK-023.
 
+### TASK-060: Quests and Musters in the protocol
+- status: done
+- phase: r1
+- owner: Opus 5.5
+- depends: TASK-039
+- implements: ADR-026 decisions 1 to 9, part of TASK-020
+- acceptance:
+  - [x] The thirteen Quest and Muster event types have schemas; a reducer applies proposing, publishing (with the Charter's `quests_direct`), organizers, per-field edits, updates, closing and cancelling by the authority of decisions 2, 5 and 8
+  - [x] Places and the waiting list follow decision 6 in protocol order; property tests show the state independent of event order, two members taking the last place included
+  - [x] The `attendees` audience reads as decision 7 says; the ranking function of decision 9 is pure and shared; vectors regenerated
+- evidence: PROG-081
+

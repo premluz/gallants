@@ -16,6 +16,8 @@ export type Seat = "place" | "waiting" | null;
 
 /** A Quest or Muster as a device shows it; an unpublished one only to who acts on it. */
 export type QuestItem = Listing & {
+  /** The proposal, which a flag or a Warden's removal names (ADR-028). */
+  event: Hex;
   ends: number | null;
   /** The Muster's IANA zone; null for a Quest. */
   zone: string | null;
@@ -58,21 +60,22 @@ export type QuestRights = {
 
 export type QuestsView = { items: QuestItem[]; scopes: QuestRights[] };
 
-function fail(what: string): never {
+export function fail(what: string): never {
   throw new Error(`store client: the worker sent a malformed ${what}`);
 }
 
-const flag = (value: unknown, what: string): boolean =>
+export const flag = (value: unknown, what: string): boolean =>
   typeof value === "boolean" ? value : fail(what);
-const num = (value: unknown, what: string): number =>
+export const num = (value: unknown, what: string): number =>
   typeof value === "number" ? value : fail(what);
-const str = (value: unknown, what: string): string =>
+export const str = (value: unknown, what: string): string =>
   typeof value === "string" ? value : fail(what);
-const list = (value: unknown, what: string): unknown[] =>
+export const list = (value: unknown, what: string): unknown[] =>
   Array.isArray(value) ? value : fail(what);
-const orNull = <T>(value: unknown, read: (v: unknown) => T): T | null =>
+export const orNull = <T>(value: unknown, read: (v: unknown) => T): T | null =>
   value === null ? null : read(value);
-const hex = (value: unknown): Hex => (isHex256(value) ? value : fail("key"));
+export const hex = (value: unknown): Hex =>
+  isHex256(value) ? value : fail("key");
 
 /** A listing from the worker or from the Keep's `GET /quests`. */
 export function parseListing(value: unknown): Listing {
@@ -112,6 +115,7 @@ function parseItem(value: unknown): QuestItem {
   if (answer !== null && !isMusterAnswer(answer)) fail("answer");
   return {
     ...parseListing(value),
+    event: isHex256(value.event) ? value.event : fail("Quest event"),
     ends: orNull(value.ends, (v) => num(v, "end")),
     zone: orNull(value.zone, (v) => str(v, "zone")),
     quest: orNull(value.quest, (v) => (isHex128(v) ? v : fail("Quest id"))),

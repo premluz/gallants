@@ -20,6 +20,8 @@ import {
   type SyncSummary,
   UNADDRESSED,
 } from "./messages.ts";
+import type { ModerationView } from "./moderationMessages.ts";
+import { parseModeration } from "./moderationParse.ts";
 import {
   parseListings,
   parseQuests,
@@ -45,6 +47,8 @@ export interface StoreClient {
   chronicle(personas: readonly Hex[]): Promise<ChronicleView>;
   /** Quests and Musters in these personas' Circles (ADR-026). */
   quests(personas: readonly Hex[]): Promise<QuestsView>;
+  /** The queue, sanctions and removals in these personas' Circles (ADR-028). */
+  moderation(personas: readonly Hex[]): Promise<ModerationView>;
   /** The Keep's `GET /quests` as `identity`, with the address's filters. */
   searchKeep(
     keep: string,
@@ -143,6 +147,10 @@ export async function openStoreClient(
       return parseQuests(
         await send({ kind: "quests", personas: [...personas] }),
       );
+    },
+    async moderation(personas) {
+      const value = await send({ kind: "moderation", personas: [...personas] });
+      return parseModeration(value);
     },
     async searchKeep(keep, identity, query) {
       const call = {

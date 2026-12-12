@@ -17,6 +17,7 @@ import {
   circleView,
   summonedElsewhere,
 } from "../../store/circleView.ts";
+import { moderationView } from "../../store/moderationView.ts";
 import { questsView } from "../../store/questView.ts";
 import type { StoreClient } from "../../store/storeClient.ts";
 
@@ -61,9 +62,12 @@ export function memoryStore() {
   const events: SignedEvent[] = [];
   const syncs: SyncCall[] = [];
   const images = new Map<string, string>();
+  /** Recorded here and not yet accepted by a Keep, as the outbox holds them. */
+  const pending = new Set<string>();
   const client: StoreClient = {
     record: async (event) => {
       events.push(event);
+      pending.add(event.id);
     },
     profile: async (scope, persona) =>
       reduceEvents(
@@ -107,6 +111,11 @@ export function memoryStore() {
         membersOf(source, personas, (p) => joinedBy(events, p)),
       );
     },
+    moderation: async (personas) => {
+      const source = sourceOf(events);
+      const joined = membersOf(source, personas, (p) => joinedBy(events, p));
+      return moderationView(source, joined, personas, (id) => pending.has(id));
+    },
     searchKeep: async () => {
       throw new Error("fake store: there is no Keep to search");
     },
@@ -127,5 +136,7 @@ export function memoryStore() {
     },
     close: async () => {},
   };
-  return { client, events, syncs };
+  /** A Keep accepted everything this device recorded. */
+  const accept = () => pending.clear();
+  return { client, events, syncs, accept };
 }

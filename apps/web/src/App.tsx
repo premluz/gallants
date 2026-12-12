@@ -10,6 +10,7 @@ import { type ReactNode, useState } from "react";
 import { AppearanceControls, type ColorMode } from "./AppearanceControls.tsx";
 import { CIRCLE_COPY } from "./circles/circleCopy.ts";
 import { COPY } from "./copy.ts";
+import { MODERATION_COPY } from "./moderation/moderationCopy.ts";
 import { QUEST_COPY } from "./quests/questCopy.ts";
 import { isQuestRoute } from "./quests/questRoute.ts";
 import { REPORT_COPY } from "./reports/reportCopy.ts";
@@ -18,6 +19,7 @@ import { useHash } from "./reports/useHash.ts";
 import { CallsScreen } from "./screens/CallsScreen.tsx";
 import { ChronicleScreen } from "./screens/ChronicleScreen.tsx";
 import { CirclesScreen } from "./screens/CirclesScreen.tsx";
+import { ModerationScreen } from "./screens/ModerationScreen.tsx";
 import { ProfileScreen } from "./screens/ProfileScreen.tsx";
 import { QuestsScreen } from "./screens/QuestsScreen.tsx";
 import { ReportRoute } from "./screens/ReportRoute.tsx";
@@ -29,6 +31,7 @@ const SCREEN_IDS = [
   "profile",
   "circles",
   "calls",
+  "moderation",
 ] as const;
 type ScreenId = (typeof SCREEN_IDS)[number];
 const SCREENS: Record<ScreenId, () => ReactNode> = {
@@ -37,11 +40,13 @@ const SCREENS: Record<ScreenId, () => ReactNode> = {
   profile: ProfileScreen,
   circles: CirclesScreen,
   calls: CallsScreen,
+  moderation: ModerationScreen,
 };
 const SCREEN_LABELS: Record<ScreenId, string> = {
   ...COPY.screens,
   circles: CIRCLE_COPY.tab,
   quests: QUEST_COPY.tab,
+  moderation: MODERATION_COPY.tab,
 };
 
 const READABLE_WIDTH = 720;

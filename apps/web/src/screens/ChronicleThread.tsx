@@ -14,6 +14,7 @@ import type {
   ScopeRights,
 } from "../store/chronicleMessages.ts";
 import { type Act, Reactions, Words } from "./ChronicleParts.tsx";
+import { FlagButton } from "./FlagButton.tsx";
 
 const copy = CHRONICLE_COPY;
 
@@ -58,6 +59,9 @@ function Comment({ post, comment, rights, act }: CommentProps) {
             void act(() => service.react(post, rights, reaction, comment))
           }
         />
+      )}
+      {rights !== undefined && !comment.isMine && !comment.deleted && (
+        <FlagButton at={rights} target={comment.id} act={act} />
       )}
     </VStack>
   );

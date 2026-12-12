@@ -297,8 +297,8 @@ automatically.
 - note: ADR-028 accepted (FACT-060). Split to session size into TASK-063 to TASK-065.
   TASK-015 is open only behind TASK-013, and TASK-016 to TASK-021 may start (FACT-047).
   TASK-063 (protocol) and TASK-064 (the Keep) done; the owner confirmed the
-  encodings (FACT-061). TASK-065 (web) remains.
-- evidence: PROG-087 to PROG-089
+  encodings (FACT-061). The web part is split into TASK-065 to TASK-067; TASK-065 done.
+- evidence: PROG-087 to PROG-090
 - acceptance:
   - [ ] TEST-021 passes
   - [ ] TEST-020 cells for handle_flags, view_audit_log pass in `apps/keep/src/matrix.test.ts` and the client (FACT-047)
@@ -483,18 +483,6 @@ automatically.
   a Fellowship's name on the console or the Summons; deleting a lent roster from the
   device once the agreement ends (it is kept and no longer used).
 
-### TASK-060: Quests and Musters in the protocol
-- status: done
-- phase: r1
-- owner: Opus 5.5
-- depends: TASK-039
-- implements: ADR-026 decisions 1 to 9, part of TASK-020
-- acceptance:
-  - [x] The thirteen Quest and Muster event types have schemas; a reducer applies proposing, publishing (with the Charter's `quests_direct`), organizers, per-field edits, updates, closing and cancelling by the authority of decisions 2, 5 and 8
-  - [x] Places and the waiting list follow decision 6 in protocol order; property tests show the state independent of event order, two members taking the last place included
-  - [x] The `attendees` audience reads as decision 7 says; the ranking function of decision 9 is pure and shared; vectors regenerated
-- evidence: PROG-081
-
 ### TASK-061: The Keep holds Quests and Musters
 - status: done
 - phase: r1
@@ -545,13 +533,38 @@ automatically.
   - [x] `GET /audit` serves headers without payloads and first-delivery records to holders of `view_audit_log` only; `GET /keep/status` serves operational data to `manage_order` with no persona key or payload
   - [x] TEST-020 cells for handle_flags and view_audit_log pass in `apps/keep/src/matrix.test.ts`, a Seneschal refused `GET /audit` for a Circle it does not steward included
 
-### TASK-065: The consoles on the web
-- status: todo
+### TASK-065: Moderation on the web
+- status: done
 - phase: r1
 - owner: Opus 5.5
 - depends: TASK-064
-- implements: ADR-028 decisions 1 to 15, part of TASK-021
+- implements: ADR-028 decisions 1 to 6 and 15, part of TASK-021
+- note: Split to session size on 2026-12-12; the audit log and overview went to TASK-066,
+  Circle administration and the Keep console to TASK-067. The queue covers the Circles a
+  persona joined; the Order's queue and Order-wide sanctions moved to TASK-067. A removal's
+  reason shows on the Moderation tab, not inline on the Chronicle's tombstone.
+- evidence: PROG-090
 - acceptance:
-  - [ ] Moderation: flagging, the queue grouped by target, dismissal, removal, sanctions and an appeal work and queue offline, pending until accepted
-  - [ ] Circle administration, settings, bulk invites with `uses`, export, the audit log with delivery records, the Keep console and overview counts with small cells hidden
-  - [ ] The client offers handle_flags and view_audit_log by the same table; TEST-021 passes in the evidence run
+  - [x] Moderation: flagging, the queue grouped by target, dismissal, removal, sanctions and an appeal work and queue offline, pending until accepted
+  - [x] The client offers handle_flags by the same table as the Keep
+
+### TASK-066: The audit log and overview on the web
+- status: todo
+- phase: r1
+- owner: Opus 5.5
+- depends: TASK-065
+- implements: ADR-028 decisions 7, 8, 12, 14 and 15, part of TASK-021
+- acceptance:
+  - [ ] The audit log with delivery records, export, and overview counts with small cells hidden
+  - [ ] The client offers view_audit_log by the same table as the Keep
+
+### TASK-067: Circle administration and the Keep console on the web
+- status: todo
+- phase: r1
+- owner: Opus 5.5
+- depends: TASK-066
+- implements: ADR-028 decisions 9, 10, 11, 13 and 15, part of TASK-021
+- acceptance:
+  - [ ] Circle administration, settings, bulk invites with `uses` and the Keep console
+  - [ ] The Order's moderation queue and Order-wide sanctions for those granted in the `order` scope
+  - [ ] TEST-021 passes in the evidence run

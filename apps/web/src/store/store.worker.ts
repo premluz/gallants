@@ -18,6 +18,7 @@ import {
   type StoreReply,
   type SyncSummary,
 } from "./messages.ts";
+import { moderationView } from "./moderationView.ts";
 import { questsView } from "./questView.ts";
 
 type WorkerPort = {
@@ -136,6 +137,13 @@ async function answer(call: StoreCall): Promise<unknown> {
       return questsView(
         source(),
         membersOf(source(), call.personas, (p) => store().circlesJoinedBy(p)),
+      );
+    case "moderation":
+      return moderationView(
+        source(),
+        membersOf(source(), call.personas, (p) => store().circlesJoinedBy(p)),
+        call.personas,
+        (id) => store().isPending(id),
       );
     case "keepQuests":
       return new HttpTransport(call.keep, call.identity).searchQuests(

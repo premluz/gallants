@@ -15,6 +15,7 @@ import { scopeLabel } from "./ChronicleComposer.tsx";
 import { PostPhotos } from "./ChronicleImages.tsx";
 import { type Act, Reactions, Words } from "./ChronicleParts.tsx";
 import { ChronicleThread, isoOf } from "./ChronicleThread.tsx";
+import { FlagButton } from "./FlagButton.tsx";
 
 const copy = CHRONICLE_COPY;
 
@@ -116,6 +117,9 @@ export function ChroniclePost({ post, rights, where, act }: PostProps) {
           />
         )}
         <PinActions post={post} rights={rights} act={act} />
+        {rights !== undefined && !post.isMine && !post.deleted && (
+          <FlagButton at={rights} target={post.event} act={act} />
+        )}
         <ChronicleThread post={post} rights={rights} act={act} />
       </VStack>
     </Card>

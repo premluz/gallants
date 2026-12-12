@@ -27,6 +27,10 @@ import {
   createIntakeService,
   type IntakeService,
 } from "../intake/intakeService.ts";
+import {
+  createModerationService,
+  type ModerationService,
+} from "../moderation/moderationService.ts";
 import { keepUrl, ORDER_ROOT_KEY, STORE_FILENAME } from "../order.ts";
 import {
   createSealedRecord,
@@ -54,6 +58,7 @@ let assists: AssistService | null = null;
 let chronicle: ChronicleService | null = null;
 let dispatch: DispatchService | null = null;
 let quests: QuestService | null = null;
+let moderation: ModerationService | null = null;
 let store: Promise<StoreClient> | null = null;
 let bundles: RecoveryBundles | null = null;
 let vault: RootSecretVault | null = null;
@@ -142,6 +147,15 @@ export function questService(): QuestService {
     keepUrl: keepUrl(),
   });
   return quests;
+}
+
+export function moderationService(): ModerationService {
+  moderation ??= createModerationService({
+    vault: webVault(),
+    store: sharedStore,
+    now: Date.now,
+  });
+  return moderation;
 }
 
 export function assistService(): AssistService {
