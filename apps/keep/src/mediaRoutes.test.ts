@@ -2,12 +2,7 @@
 // a persona may not read answers as if it did not exist. The bytes are invented.
 import { once } from "node:events";
 import type { Server } from "node:http";
-import {
-  EVENT,
-  type KeyPair,
-  sha256HexOfBytes,
-  signHello,
-} from "@gallants/protocol";
+import { EVENT, type KeyPair, sha256HexOfBytes } from "@gallants/protocol";
 import {
   CATO,
   DARA,
@@ -23,6 +18,7 @@ import { Keep } from "./keep.ts";
 import { createKeepServer } from "./server.ts";
 import { sqliteStorage } from "./storage/sqlite-storage.ts";
 import { found } from "./testing/harness.ts";
+import { bearer, json, session as openSession } from "./testing/httpSession.ts";
 
 const IMAGE = Buffer.from("Invented image bytes").toString("base64");
 const LOOPBACK = "127.0.0.1";
@@ -51,31 +47,7 @@ afterEach(() => {
   server.closeAllConnections();
 });
 
-async function json(response: Response): Promise<Record<string, unknown>> {
-  const body: unknown = await response.json();
-  if (typeof body !== "object" || body === null) {
-    throw new Error(`the Keep answered ${String(body)}`);
-  }
-  return Object.fromEntries(Object.entries(body));
-}
-
-async function session(keys: KeyPair): Promise<string> {
-  const { challenge } = await json(await fetch(`${base}/hello`));
-  if (typeof challenge !== "string") throw new Error("no challenge");
-  const opened = await fetch(`${base}/hello`, {
-    method: "POST",
-    body: JSON.stringify({
-      persona: keys.publicKey,
-      challenge,
-      signature: signHello(challenge, keys.secretKey),
-    }),
-  });
-  const { token } = await json(opened);
-  if (typeof token !== "string") throw new Error("no session token");
-  return token;
-}
-
-const bearer = (token: string) => ({ authorization: `Bearer ${token}` });
+const session = (keys: KeyPair) => openSession(base, keys);
 
 test("an image is uploaded and read under a session, by readers only", async () => {
   const anonymous = await fetch(`${base}/media`, {

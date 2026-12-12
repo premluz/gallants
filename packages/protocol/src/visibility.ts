@@ -60,12 +60,17 @@ function known(events: readonly SignedEvent[]): SignedEvent[] {
   );
 }
 
-/** `events` must hold the scope's grants, revocations, redactions and membership log. */
+/**
+ * `events` must hold the scope's grants, revocations, redactions, sanctions and
+ * membership log. With `now`, a suspended role holder reads as a member only
+ * (ADR-028, decision 5); reducers have no clock, the Keep passes its own.
+ */
 export function scopeReaders(
   events: readonly SignedEvent[],
   scope: string,
   orderRoot: Hex,
   orderMembers: OrderMembers = NO_ORDER_MEMBERS,
+  now?: number,
 ): Readers {
   const ordered = known(events);
   const authority = buildAuthority(ordered, orderRoot);
@@ -73,7 +78,7 @@ export function scopeReaders(
   const { memberships } = reduceCircleLog(ordered, authority, () => undefined);
   return {
     isMember: (persona) => memberships[persona]?.status === "member",
-    holds: (persona, role) => authority.holds(scope, persona, role),
+    holds: (persona, role) => authority.holds(scope, persona, role, now),
     isOrderMember: orderMembers,
   };
 }

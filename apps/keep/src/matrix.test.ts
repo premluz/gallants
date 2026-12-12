@@ -9,15 +9,10 @@ import {
   PERMISSIONS,
   parseEvent,
 } from "@gallants/protocol";
-import { openMemoryDriver } from "@gallants/store/wasm";
 import { beforeAll, describe, expect, test } from "vitest";
-import { Keep } from "./keep.ts";
-import { sqliteStorage } from "./storage/sqlite-storage.ts";
-import { found } from "./testing/harness.ts";
+import type { Keep } from "./keep.ts";
 import {
   HOLDERS,
-  matrixSetup,
-  NOT_BUILT,
   CELLS as PLAIN_CELLS,
   probe,
   READS,
@@ -27,13 +22,11 @@ import {
   ORDER_READS,
   orderProbe,
 } from "./testing/matrixChronicle.ts";
-import {
-  DISPATCH_CELLS,
-  dispatchSetup,
-  summonsTo,
-} from "./testing/matrixDispatch.ts";
-import { QUEST_CELLS, questSetup } from "./testing/matrixQuests.ts";
-import { CIRCLE, ROOT } from "./testing/scenario.ts";
+import { DISPATCH_CELLS, summonsTo } from "./testing/matrixDispatch.ts";
+import { openMatrixKeep } from "./testing/matrixKeep.ts";
+import { AUDITED, MODERATION_CELLS } from "./testing/matrixModeration.ts";
+import { QUEST_CELLS } from "./testing/matrixQuests.ts";
+import { CIRCLE } from "./testing/scenario.ts";
 import { specAllowance, specMatrix } from "./testing/specMatrix.ts";
 
 const CELLS = {
@@ -41,6 +34,7 @@ const CELLS = {
   ...DISPATCH_CELLS,
   ...CHRONICLE_CELLS,
   ...QUEST_CELLS,
+  ...MODERATION_CELLS,
 };
 // Decided by who a Summons names and by the Call's sensitivity, in its own tests.
 const NAMED: Action = "be_summoned";
@@ -52,43 +46,21 @@ let keep: Keep;
 // which is not the reading of Circle content this table speaks of.
 let readKeep: Keep;
 
-async function openMatrixKeep(): Promise<Keep> {
-  const opened = await Keep.open(
-    sqliteStorage(await openMemoryDriver()),
-    ROOT.publicKey,
-  );
-  await found(opened);
-  const events = [
-    ...matrixSetup(),
-    ...dispatchSetup(),
-    ...questSetup(),
-    ...Object.values(READS).map((visibility) => probe(visibility)),
-    orderProbe(),
-  ];
-  const outcomes = await opened.push(events);
-  expect(outcomes.filter((o) => o.status !== "accepted")).toEqual([]);
-  return opened;
-}
-
 beforeAll(async () => {
   keep = await openMatrixKeep();
   readKeep = await openMatrixKeep();
 });
 
-test("every action of the table is tested, or named as not built yet", () => {
+test("every action of the table is tested", () => {
   const covered = ACTIONS.filter(
     (action) =>
       CELLS[action] !== undefined ||
       READS[action] !== undefined ||
       ORDER_READS[action] !== undefined ||
       action === NAMED ||
-      NOT_BUILT[action] !== undefined,
+      action === AUDITED,
   );
   expect(covered).toEqual(ACTIONS);
-  const waiting = ACTIONS.filter((action) => NOT_BUILT[action] !== undefined);
-  for (const action of waiting) {
-    expect(CELLS[action] ?? READS[action]).toBeUndefined();
-  }
 });
 
 test("the protocol's table is the spec's table", () => {
@@ -188,12 +160,4 @@ describe("the Keep serves the Order's news to members of the Order (TEST-020)", 
       expect(ids.includes(orderProbe().id)).toBe(isAdmitted);
     },
   );
-});
-
-describe("cells waiting for their feature", () => {
-  for (const [action, feature] of Object.entries(NOT_BUILT)) {
-    for (const holder of HOLDERS) {
-      test.todo(`${action} by ${holder.role}: ${feature}`);
-    }
-  }
 });

@@ -13,6 +13,7 @@ import {
 } from "@gallants/protocol";
 import { AssistRules } from "./assistRules.ts";
 import { isTransferOf, originOf } from "./intake/transfers.ts";
+import { ModerationRules } from "./moderationRules.ts";
 import { OrderRules } from "./orderRules.ts";
 import { QuestRules } from "./questRules.ts";
 import {
@@ -39,9 +40,10 @@ export class CircleRules {
   private readonly assists: AssistRules;
   private readonly order: OrderRules;
   readonly quests: QuestRules;
+  readonly moderation: ModerationRules;
   private readonly serving: Serving;
 
-  constructor(storage: KeepStorage, root: Hex) {
+  constructor(storage: KeepStorage, root: Hex, now: () => number) {
     this.storage = storage;
     this.root = root;
     this.assists = new AssistRules(
@@ -61,7 +63,11 @@ export class CircleRules {
       (rules) => (scope: string, persona: Hex) => rules.lent(scope, persona),
     );
     const attendees = (scope: string) => this.quests.attendees(scope);
-    this.serving = { load, root, isOrderMember, lenders, attendees };
+    this.moderation = new ModerationRules(load, storage, root, now);
+    const orderLog = (scope: string) => this.moderation.orderSanctions(scope);
+    const deliver = storage.noteDeliveries.bind(storage);
+    const at = { orderLog, deliver, now };
+    this.serving = { load, root, isOrderMember, lenders, attendees, ...at };
   }
 
   private async load(
@@ -109,8 +115,13 @@ export class CircleRules {
       );
       if (followUps.length >= FOLLOW_UP_CAP) return "too_many_follow_ups";
     }
+    const target = await this.moderation.removalTarget(event);
+    const orderLog = await this.moderation.orderSanctions(scope);
+    const log = [...relevant, ...orderLog, ...target];
+    const held = this.moderation.refusal(event, log, target);
+    if (held !== null) return held;
     const fellows = await this.assists.fellowsFor(event);
-    const state = reduceEvents([...relevant, event], this.root, fellows);
+    const state = reduceEvents([...log, event], this.root, fellows);
     const reason = state.skipped[event.id];
     if (reason !== undefined && REFUSED.has(reason)) return reason;
     return missingOf(event, relevant);

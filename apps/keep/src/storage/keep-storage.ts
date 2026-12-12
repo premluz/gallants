@@ -87,8 +87,28 @@ export interface KeepStorage {
   agreedChapters(fellowship: string): Promise<string[]>;
   /** Every Fellowship whose agreement ever named the Chapter, ended ones included. */
   assistingFellowships(chapter: string): Promise<string[]>;
+  /** Records the first time each event was served to the persona (ADR-028, 8). */
+  noteDeliveries(
+    persona: string,
+    events: readonly string[],
+    at: number,
+  ): Promise<void>;
+  /** First deliveries of these events, by event then time. */
+  deliveriesOf(events: readonly string[]): Promise<Delivery[]>;
+  /** Per scope, how many events are filed and how many bytes they take. */
+  scopeTotals(): Promise<ScopeTotal[]>;
+  /** When the host's backup job last recorded a backup; null if it never did. */
+  lastBackup(): Promise<number | null>;
   close(): Promise<void>;
 }
+
+/** When the Keep first served an event to a persona: operational data, not an event. */
+export type Delivery = { event: string; persona: string; at: number };
+
+export type ScopeTotal = { scope: string; events: number; bytes: number };
+
+/** The `keep_meta` key the backup job writes, in UTC milliseconds. */
+export const LAST_BACKUP_KEY = "last_backup";
 
 /** Who signed an event, and where: what decides whether a redaction counts. */
 export type Signer = { id: string; author: string; scope: string };

@@ -8,6 +8,7 @@ import type {
   Signer,
   StoredEvent,
 } from "./keep-storage.ts";
+import { DELIVERY_SCHEMA, postgresAudit } from "./postgres-audit.ts";
 import {
   AGREEMENT_SCHEMA,
   ERASURE_SCHEMA,
@@ -37,6 +38,7 @@ const SCHEMA: readonly string[] = [
    )`,
   ERASURE_SCHEMA,
   AGREEMENT_SCHEMA,
+  DELIVERY_SCHEMA,
 ];
 
 /**
@@ -55,6 +57,7 @@ export function postgresStorage(url: string): KeepStorage {
   const sql = postgres(url, { onnotice: false });
   return {
     ...postgresErasures(sql),
+    ...postgresAudit(sql),
     migrate: async () => {
       await sql.begin(async (tx) => {
         for (const statement of SCHEMA) await tx.unsafe(statement);

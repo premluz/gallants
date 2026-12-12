@@ -7,6 +7,7 @@ import type {
   Signer,
   StoredEvent,
 } from "./keep-storage.ts";
+import { sqliteAudit } from "./sqlite-audit.ts";
 import { sqliteErasures } from "./sqlite-erasures.ts";
 import { SCHEMA } from "./sqlite-schema.ts";
 
@@ -14,6 +15,7 @@ import { SCHEMA } from "./sqlite-schema.ts";
 export function sqliteStorage(db: SqlDriver): KeepStorage {
   return {
     ...sqliteErasures(db),
+    ...sqliteAudit(db),
     migrate: async () => {
       db.transaction(() => {
         for (const statement of SCHEMA) db.run(statement);

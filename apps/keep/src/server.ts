@@ -1,4 +1,5 @@
 import { createServer, type IncomingMessage, type Server } from "node:http";
+import { ADMIN_ROUTES, type AdminContext, adminRoute } from "./auditRoutes.ts";
 import {
   BUNDLE_ROUTES,
   type BundleContext,
@@ -32,7 +33,8 @@ type Context = {
   keep: Keep;
   sessions: Sessions;
   now: () => number;
-} & BundleContext &
+} & AdminContext &
+  BundleContext &
   IntakeContext;
 
 function sessionOf(context: Context, request: IncomingMessage): Session {
@@ -111,6 +113,10 @@ async function route(
   if (where === QUEST_ROUTE) {
     return questRoute(context.keep, url, sessionOf(context, request).persona);
   }
+  if (ADMIN_ROUTES.has(where)) {
+    const { persona } = sessionOf(context, request);
+    return adminRoute(context, where, url, persona);
+  }
   if (BUNDLE_ROUTES.has(where))
     return bundleRoute(context, request, where, url);
   if (INTAKE_ROUTES.has(where)) {
@@ -122,7 +128,10 @@ async function route(
     const body = await readJson(request);
     if (!Array.isArray(body))
       throw new HttpError(STATUS.badRequest, "push takes a list");
-    return context.keep.push(body);
+    const outcomes = await context.keep.push(body);
+    const refused = outcomes.filter((o) => o.status === "rejected").length;
+    context.refusals.count += refused;
+    return outcomes;
   }
   throw new HttpError(STATUS.notFound, `no route ${where}`);
 }
@@ -134,6 +143,8 @@ export interface KeepServerOptions {
   trustProxy?: boolean;
   /** Admission gates for Reports from non-members; defaults to DEFAULT_INTAKE. */
   intake?: IntakeConfig;
+  /** The software version the Keep's status shows (ADR-028, decision 13). */
+  version?: string;
 }
 
 /**
@@ -148,6 +159,8 @@ export function createKeepServer(
     keep,
     sessions: new Sessions(options.now),
     now: options.now,
+    refusals: { count: 0 },
+    version: options.version ?? null,
     bundles: keep.bundles,
     lookups: new LookupLimit(options.now),
     trustProxy: options.trustProxy ?? false,

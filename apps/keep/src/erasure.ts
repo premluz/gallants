@@ -4,6 +4,7 @@
 // may arrive first, so a redaction is noted and a later target is filed erased.
 import {
   EVENT,
+  erasedByRemoval,
   erasureOf,
   mayErase,
   parseEvent,
@@ -32,20 +33,51 @@ export async function asFiled(
   return isErased ? withoutPayload(event) : event;
 }
 
+function readHeld(id: string, body: string): SignedEvent {
+  const held = parseEvent(JSON.parse(body));
+  if (held === null) {
+    throw new Error(`the Keep holds ${id} in a form it cannot read`);
+  }
+  return held;
+}
+
 /** After a redaction is filed: notes it, and erases its target if held. */
 export async function honorErasure(
   storage: KeepStorage,
   event: SignedEvent,
 ): Promise<void> {
+  if (event.header.type === EVENT.contentRemoved) {
+    await honorRemoval(storage, event);
+    return;
+  }
   const erasure = erasureOf(event);
   if (erasure === null) return;
   await storage.noteErasure(erasure);
   const target = await storage.stored(erasure.target);
   if (target === null || !mayErase(target, erasure)) return;
-  const body: unknown = JSON.parse(target.body);
-  const held = parseEvent(body);
-  if (held === null) {
-    throw new Error(`the Keep holds ${target.id} in a form it cannot read`);
-  }
+  const held = readHeld(target.id, target.body);
   await storage.rewrite(target.id, JSON.stringify(withoutPayload(held)));
+}
+
+/**
+ * After a Warden's removal is accepted (ADR-028, decision 3): erases its target and the
+ * events on the target's entity that repeat its words. The Keep refused the removal if
+ * the target was not held, and refuses later edits of a removed item, so nothing
+ * arrives afterwards that it should have erased.
+ */
+async function honorRemoval(
+  storage: KeepStorage,
+  removal: SignedEvent,
+): Promise<void> {
+  const target = removal.payload?.target;
+  if (typeof target !== "string") return;
+  const stored = await storage.stored(target);
+  if (stored === null) return;
+  const bodies = await storage.relevant(stored.scope, stored.entity, []);
+  const candidates = bodies.map((body) => readHeld(target, body));
+  for (const id of erasedByRemoval(removal, candidates)) {
+    const held = candidates.find((candidate) => candidate.id === id);
+    if (held === undefined) continue;
+    await storage.rewrite(id, JSON.stringify(withoutPayload(held)));
+  }
 }

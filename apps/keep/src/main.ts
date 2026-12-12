@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import {
   DEFAULT_INTAKE,
@@ -57,6 +58,18 @@ function intake(): IntakeConfig {
   };
 }
 
+/** The Keep's own package version, for its status (ADR-028, decision 13). */
+function version(): string {
+  const file = new URL("../package.json", import.meta.url);
+  const parsed: unknown = JSON.parse(readFileSync(file, "utf8"));
+  const found =
+    typeof parsed === "object" && parsed !== null && "version" in parsed
+      ? parsed.version
+      : undefined;
+  if (typeof found !== "string") throw new Error(`${file} names no version`);
+  return found;
+}
+
 const verifier = new VerifierPool(verifyThreads(), (error) => {
   // The container's restart policy brings the Keep back with fresh threads.
   console.error(`a verifier thread failed: ${error.message}`);
@@ -69,5 +82,6 @@ const server = createKeepServer(keep, {
   // Set by the Compose stack, where Caddy is the only way in.
   trustProxy: process.env.KEEP_TRUST_PROXY === "1",
   intake: intake(),
+  version: version(),
 });
 server.listen(port, () => console.error(`Keep listening on port ${port}`));

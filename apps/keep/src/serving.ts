@@ -3,7 +3,9 @@
 // (ADR-023, decision 15; ADR-026, decision 4). Unseen events go, headers too.
 import {
   canRead,
+  foundingKeyOf,
   type Hex,
+  namesParticipants,
   ORDER_SCOPE,
   parseEvent,
   type SignedEvent,
@@ -32,7 +34,20 @@ export type Serving = {
   attendees(
     scope: string,
   ): (event: SignedEvent) => Promise<ReadonlySet<string>>;
+  /** The Order's sanction log, which holds in every Circle (ADR-028, decision 4). */
+  orderLog(scope: string): Promise<SignedEvent[]>;
+  /** Records first deliveries for the audit log (ADR-028, decision 8). */
+  deliver(persona: Hex, events: readonly string[], at: number): Promise<void>;
+  now(): number;
 };
+
+/** A restricted event of a Circle served to someone other than its author. */
+function isAudited(event: SignedEvent, reader: Hex): boolean {
+  const { scope, visibility, author } = event.header;
+  if (foundingKeyOf(scope) === null || author === reader) return false;
+  const byRole = visibility.split("+").some((a) => a.startsWith("role:"));
+  return byRole || namesParticipants(visibility);
+}
 
 export function parseStored(body: string): SignedEvent {
   const event = parseEvent(JSON.parse(body));
@@ -60,13 +75,22 @@ export async function visibleTo(
   // Only the reader's own membership of the Order is asked (ADR-025, decision 1).
   const inOrder = scope === ORDER_SCOPE && (await by.isOrderMember(persona));
   const isOrderMember = (reader: Hex) => inOrder && reader === persona;
-  const readers = scopeReaders(log, scope, by.root, isOrderMember);
+  const now = by.now();
+  const orderLog = await by.orderLog(scope);
+  const readers = scopeReaders(
+    [...log, ...orderLog],
+    scope,
+    by.root,
+    isOrderMember,
+    now,
+  );
   const lent = readers.isMember(persona)
     ? null
     : await lentTo(by, scope, persona);
   const participants = participantCache(by.load, scope);
   const attendees = by.attendees(scope);
   const shown: unknown[] = [];
+  const delivered: string[] = [];
   for (const body of bodies) {
     const event = parseStored(body);
     const named = await participants(event);
@@ -74,6 +98,8 @@ export async function visibleTo(
       canRead(event, persona, readers, named, await attendees(event)) ||
       lent?.(event) === true;
     if (reads) shown.push(JSON.parse(body));
+    if (reads && isAudited(event, persona)) delivered.push(event.id);
   }
+  await by.deliver(persona, delivered, now);
   return shown;
 }

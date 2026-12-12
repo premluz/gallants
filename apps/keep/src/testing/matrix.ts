@@ -158,12 +158,3 @@ export const READS: Partial<Record<Action, string>> = {
   qualify_reports: "role:warden",
   dispatch_calls: "role:marshal",
 };
-
-/**
- * Actions with no event or read yet: their features are not built, so their cells wait.
- * A new action must land in CELLS, READS or here, or the coverage test fails.
- */
-export const NOT_BUILT: Partial<Record<Action, string>> = {
-  handle_flags: "flags and sanctions",
-  view_audit_log: "the audit log",
-};

@@ -296,8 +296,9 @@ automatically.
 - implements: SPEC-014
 - note: ADR-028 accepted (FACT-060). Split to session size into TASK-063 to TASK-065.
   TASK-015 is open only behind TASK-013, and TASK-016 to TASK-021 may start (FACT-047).
-  TASK-063 (protocol) done; Q-037 asks to confirm its encodings.
-- evidence: PROG-087, PROG-088
+  TASK-063 (protocol) and TASK-064 (the Keep) done; Q-037 asks to confirm the
+  encodings. TASK-065 (web) remains.
+- evidence: PROG-087 to PROG-089
 - acceptance:
   - [ ] TEST-021 passes
   - [ ] TEST-020 cells for handle_flags, view_audit_log pass in `apps/keep/src/matrix.test.ts` and the client (FACT-047)
@@ -482,19 +483,6 @@ automatically.
   a Fellowship's name on the console or the Summons; deleting a lent roster from the
   device once the agreement ends (it is kept and no longer used).
 
-### TASK-059: Redaction erases payload bytes on the Keep and the device
-- status: done
-- phase: r1
-- owner: Opus 5.5, by owner decision of 2026-12-11
-- depends: TASK-057
-- implements: ADR-009, REQ-024, part of TEST-002 and TEST-025
-- acceptance:
-  - [x] A redaction by an event's author in its scope deletes that event's payload bytes from the Keep's storage, SQLite and PostgreSQL, whichever of the two arrives first; the header and signature stay and still verify
-  - [x] The device store does the same for the events it records and pulls, and serves the tombstone to its reducers
-  - [x] A redaction by anyone else, or of a redaction, erases nothing
-- evidence: PROG-079
-- note: Backups (TEST-025's "next backup cycle") and erasing on account deletion are not covered; they belong to TASK-023.
-
 ### TASK-060: Quests and Musters in the protocol
 - status: done
 - phase: r1
@@ -545,15 +533,17 @@ automatically.
   - [x] The invite's `uses` admits as decision 11 says; the count-suppression function of decision 14 is pure and shared; vectors regenerated
 
 ### TASK-064: The Keep moderates and keeps the audit log
-- status: in_progress
+- status: done
 - phase: r1
 - owner: Opus 5.5
 - depends: TASK-063
 - implements: ADR-028 decisions 3, 5, 7, 8 and 13, part of TASK-021
+- note: The backup job does not yet write `last_backup` to `keep_meta`, so the status reads it as unknown; that needs the exp005 stack run to verify. Overview figures (decision 14) go with TASK-065.
+- evidence: PROG-089
 - acceptance:
-  - [ ] The Keep refuses events of a suspended member by its own clock and deletes payload bytes on `content.removed`, on SQLite and PostgreSQL
-  - [ ] `GET /audit` serves headers without payloads and first-delivery records to holders of `view_audit_log` only; `GET /keep/status` serves operational data to `manage_order` with no persona key or payload
-  - [ ] TEST-020 cells for handle_flags and view_audit_log pass in `apps/keep/src/matrix.test.ts`, a Seneschal refused `GET /audit` for a Circle it does not steward included
+  - [x] The Keep refuses events of a suspended member by its own clock and deletes payload bytes on `content.removed`, on SQLite and PostgreSQL
+  - [x] `GET /audit` serves headers without payloads and first-delivery records to holders of `view_audit_log` only; `GET /keep/status` serves operational data to `manage_order` with no persona key or payload
+  - [x] TEST-020 cells for handle_flags and view_audit_log pass in `apps/keep/src/matrix.test.ts`, a Seneschal refused `GET /audit` for a Circle it does not steward included
 
 ### TASK-065: The consoles on the web
 - status: todo

@@ -4,6 +4,7 @@ import { Keep } from "../keep.ts";
 import { createKeepServer } from "../server.ts";
 import { erasureScenario } from "../testing/erasure-scenario.ts";
 import { mediaScenario } from "../testing/media-scenario.ts";
+import { moderationScenario } from "../testing/moderation-scenario.ts";
 import { questScenario } from "../testing/quest-scenario.ts";
 import { ROOT } from "../testing/scenario.ts";
 import { SCENARIOS } from "../testing/sync-scenarios.ts";
@@ -11,7 +12,8 @@ import { postgresStorage } from "./postgres-storage.ts";
 
 /**
  * EXP-005: TEST-007 to TEST-009 against a Keep whose storage is PostgreSQL, one fresh
- * database per scenario, then the image store of ADR-025, erasure and Quests (ADR-026).
+ * database per scenario, then the image store of ADR-025, erasure, Quests (ADR-026)
+ * and moderation (ADR-028).
  * Usage: test:postgres.
  */
 const LOOPBACK = "127.0.0.1";
@@ -80,6 +82,21 @@ try {
     console.log(`POSTGRES quests passed: ${await questScenario(questKeep)}`);
   } finally {
     await questKeep.close();
+  }
+  postgis.sql("create database moderation");
+  const moderating = postgresStorage(`${base}/moderation`);
+  const clock = { now: 0 };
+  const moderationKeep = await Keep.open(
+    moderating,
+    ROOT.publicKey,
+    undefined,
+    () => clock.now,
+  );
+  try {
+    const result = await moderationScenario(moderationKeep, moderating, clock);
+    console.log(`POSTGRES moderation passed: ${result}`);
+  } finally {
+    await moderationKeep.close();
   }
 } finally {
   postgis.stop();

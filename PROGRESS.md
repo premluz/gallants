@@ -14,29 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-074 (2026-12-11) TASK-057, first part: the Keep's Chronicle rules
-
-Tasks: TASK-057 (two of three criteria). Agent: Opus 5.5.
-
-Keep: `orderRules.ts` decides who is a member of the Order (a standing Order grant of a
-role that may `read_order_content`, or membership of a recognized Circle the persona
-wrote to or was granted in); `visible` serves `members` by the reader's own
-membership; `refusal` refuses Order comments and reactions by non-members
-(`not_order_member`); the Chronicle's skip reasons join `REFUSED`, under names no other
-reducer uses (the protocol's `superseded` and `not_circle` became `post_exists`,
-`notice_exists` and `member_post_in_order`). `participants.ts` holds the participant
-cache `visible` used. Protocol: `verify.ts` admits the `members` audience, which
-TASK-056 had missed because its tests reduce without verifying.
-
-Verified: `apps/keep/src/matrix.test.ts` now runs read_order_content, post_in_circle and
-publish_circle_news for all eight roles (121 passed with verify.test.ts, 32 todo left);
-`apps/keep/src/chronicle.test.ts` (a Squire posts once `squires_post` is yes; Order news
-refused under `order`, accepted under `members`, served to a Circle member and not to
-a persona with no standing; a non-member's comment refused). `pnpm run check` under load
-average 30 failed three timing-bound tests (TEST-003 at 83 s, TEST-015 in Firefox, and
-the intake stamp test seen flaky in PROG-071); all three passed on rerun. The image
-store (the second criterion) is next.
-
 ## PROG-075 (2026-12-11) TASK-057 done: the Keep's image store
 
 Tasks: TASK-057. Agent: Opus 5.5.
@@ -465,3 +442,42 @@ Verified:
   `circles/invite.test.ts`, including a 60-run shuffle property.
 - `apps/keep` `pnpm run test:postgres` passes.
 - Vectors regenerated: an empty `moderation` state.
+
+## PROG-089 (2026-12-12) TASK-064: the Keep moderates and keeps the audit log
+
+Tasks: TASK-064. Agent: Opus 5.5.
+
+The Keep now enforces ADR-028:
+- Sanctions are authority input. A Circle's checks also read the Order's sanction log,
+  so an Order-wide suspension holds there.
+- The Keep refuses a suspended member's event while its own clock is before the end,
+  so a forward-dated `created_at` gains nothing. It refuses a removal whose target it
+  does not hold (`no_target`), and the moderation skip reasons.
+- An accepted `content.removed` erases the payload bytes of its target and of the
+  edits and updates on the target's entity.
+- A pull records the first delivery of each `role:` or `participants` event of a
+  Circle to anyone but its author (`keep_deliveries`).
+- `GET /audit?scope=&cursor=` serves a holder of `view_audit_log` the Circle's headers
+  with payloads withheld, with their delivery records. `GET /keep/status` serves a
+  holder of `manage_order` the hosted Circles with recognition, events and bytes,
+  open sessions, refused pushes since start, the last backup (null when not recorded)
+  and the version. Anyone else gets 403.
+- Role reads use the Keep's clock (`scopeReaders` takes `now`), so a suspended Warden
+  is not served the queue.
+
+`keep.ts` and `server.ts` were at their line budget, so pulls page through the new
+`paging.ts` and the admin routes live in `auditRoutes.ts`. The matrix Keep setup moved
+to `testing/matrixKeep.ts`, and the HTTP session helper to `testing/httpSession.ts`,
+which `mediaRoutes.test.ts` now uses too. With every cell built, `NOT_BUILT` and its
+empty to-do suite are gone. The coverage test still demands every action. The backup
+job does not write `last_backup` yet, because only the exp005 stack run could verify
+that.
+
+Verified:
+- `pnpm run check` passes: lint, type check, 1033 tests. They include 16 new matrix cells
+  (handle_flags in `matrix.test.ts`, view_audit_log in `matrixAudit.test.ts` with the
+  Seneschal refused), `moderation.test.ts` and `auditRoutes.test.ts`. One earlier run
+  failed three timing tests while another project's Playwright run held about 400% CPU.
+  Rerun alone they passed, and the full gate passed on the rerun.
+- `apps/keep` `pnpm run test:postgres` passes, now with "POSTGRES moderation passed:
+  removal erased, suspension by clock, Order-wide, audit, status".

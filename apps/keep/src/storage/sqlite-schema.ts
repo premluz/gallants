@@ -1,4 +1,5 @@
 // The SQLite Keep tables, apart from the storage for the file's size.
+import { DELIVERY_SCHEMA } from "./sqlite-audit.ts";
 import { AGREEMENT_SCHEMA, ERASURE_SCHEMA } from "./sqlite-erasures.ts";
 
 export const SCHEMA: readonly string[] = [
@@ -24,4 +25,5 @@ export const SCHEMA: readonly string[] = [
    )`,
   ERASURE_SCHEMA,
   AGREEMENT_SCHEMA,
+  DELIVERY_SCHEMA,
 ];

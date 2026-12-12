@@ -6,16 +6,17 @@ import {
   type Verifier,
 } from "@gallants/protocol";
 import type { PullPage, PushOutcome } from "@gallants/store";
+import { AuditDesk } from "./audit.ts";
 import { BundleShelf } from "./bundles.ts";
 import { CircleRules } from "./circleRules.ts";
 import { asFiled, honorErasure } from "./erasure.ts";
 import { Chapters } from "./intake/chapters.ts";
 import { candidateScopes } from "./listing.ts";
 import { MediaShelf } from "./media.ts";
+import { pageAt } from "./paging.ts";
 import { idOf } from "./pushInputs.ts";
 import type { KeepStorage } from "./storage/keep-storage.ts";
 
-export const PAGE_SIZE = 500;
 const NO_STAMPS: ReadonlySet<string> = new Set();
 
 /** A scope gained events; `cursor` is its newest position (SPEC-005 `subscribe`). */
@@ -40,20 +41,24 @@ export class Keep {
   readonly bundles: BundleShelf;
   /** The Chronicle's images (ADR-025, decision 9), filed beside the events citing them. */
   readonly media: MediaShelf;
+  /** The audit log and the Keep's status (ADR-028, decisions 7, 8 and 13). */
+  readonly audit: AuditDesk;
 
   private constructor(
     storage: KeepStorage,
     root: Hex,
     lineage: string,
     verifier: Verifier,
+    now: () => number,
   ) {
     this.storage = storage;
-    this.rules = new CircleRules(storage, root);
+    this.rules = new CircleRules(storage, root, now);
     this.chapters = new Chapters(storage, root);
     this.lineage = lineage;
     this.verifier = verifier;
     this.bundles = new BundleShelf(storage);
     this.media = new MediaShelf(storage);
+    this.audit = new AuditDesk(storage, this.rules.moderation, root);
   }
 
   /** `verifier` defaults to the calling thread; main.ts passes a VerifierPool. */
@@ -61,9 +66,11 @@ export class Keep {
     storage: KeepStorage,
     root: Hex,
     verifier: Verifier = inlineVerifier(),
+    now: () => number = Date.now,
   ): Promise<Keep> {
     await storage.migrate();
-    return new Keep(storage, root, await storage.lineage(), verifier);
+    const lineage = await storage.lineage();
+    return new Keep(storage, root, lineage, verifier, now);
   }
 
   async close(): Promise<void> {
@@ -117,20 +124,13 @@ export class Keep {
     cursor: string | null,
     reader: Hex,
   ): Promise<PullPage> {
-    const after = cursor === null ? 0 : Number(cursor);
-    if (!Number.isSafeInteger(after) || after < 0) {
-      throw new Error(`cursor ${cursor} is not a position in this Keep`);
-    }
-    const rows = await this.storage.page(scope, after, PAGE_SIZE + 1);
-    const page = rows.slice(0, PAGE_SIZE);
+    const page = await pageAt(this.storage, scope, cursor);
+    const bodies = page.rows.map((row) => row.body);
+    const events = await this.rules.visible(scope, reader, bodies);
     return {
-      events: await this.rules.visible(
-        scope,
-        reader,
-        page.map((row) => row.body),
-      ),
-      cursor: String(page.at(-1)?.seq ?? after),
-      more: rows.length > PAGE_SIZE,
+      events,
+      cursor: page.cursor,
+      more: page.more,
       lineage: this.lineage,
     };
   }

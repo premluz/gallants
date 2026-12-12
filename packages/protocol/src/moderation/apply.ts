@@ -1,7 +1,11 @@
 // How moderation shapes what the other reducers see (ADR-028, decisions 3 and 5).
+import type { Hex } from "../crypto.ts";
 import type { SignedEvent } from "../envelope.ts";
 import { EVENT } from "../events.ts";
-import type { Authority } from "../reducers/authority.ts";
+import { orderedUnique } from "../order.ts";
+import { honorRedactions } from "../redaction.ts";
+import { type Authority, buildAuthority } from "../reducers/authority.ts";
+import { isKnownType } from "../schemas.ts";
 import { REMOVAL_AUDIENCE } from "./forms.ts";
 import { honorRemovals } from "./removal.ts";
 
@@ -38,4 +42,24 @@ export function moderated(
     return !held;
   });
   return honorRemovals(kept, removalStands(authority));
+}
+
+/**
+ * Whether a suspension holds `event` back at the Keep's own clock `now`, so a device
+ * cannot date its way past the end (decision 5). `events` holds the scope's authority
+ * and sanction log.
+ */
+export function heldBackAt(
+  events: readonly SignedEvent[],
+  orderRoot: Hex,
+  event: SignedEvent,
+  now: number,
+): boolean {
+  if (OPEN_TO_SUSPENDED.has(event.header.type)) return false;
+  const ordered = honorRedactions(orderedUnique([...events, event])).filter(
+    (known) => isKnownType(known.header.type),
+  );
+  const { scope, author, lamport } = event.header;
+  const { sanctions } = buildAuthority(ordered, orderRoot);
+  return sanctions.suspendedAt(scope, author, lamport, now);
 }

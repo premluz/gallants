@@ -344,3 +344,16 @@ Moved here by `tools/gmem.py archive`. IDs stay valid. Do not edit.
   - [x] The client hides the actions of the three TEST-020 cells by the same table; TEST-017 passes in the evidence run
 - evidence: PROG-076, PROG-077, PROG-078
 
+### TASK-059: Redaction erases payload bytes on the Keep and the device
+- status: done
+- phase: r1
+- owner: Opus 5.5, by owner decision of 2026-12-11
+- depends: TASK-057
+- implements: ADR-009, REQ-024, part of TEST-002 and TEST-025
+- acceptance:
+  - [x] A redaction by an event's author in its scope deletes that event's payload bytes from the Keep's storage, SQLite and PostgreSQL, whichever of the two arrives first; the header and signature stay and still verify
+  - [x] The device store does the same for the events it records and pulls, and serves the tombstone to its reducers
+  - [x] A redaction by anyone else, or of a redaction, erases nothing
+- evidence: PROG-079
+- note: Backups (TEST-025's "next backup cycle") and erasing on account deletion are not covered; they belong to TASK-023.
+

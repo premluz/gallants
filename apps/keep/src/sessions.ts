@@ -58,6 +58,12 @@ export class Sessions {
     return { token, session };
   }
 
+  /** Sessions still open, for the Keep's status (ADR-028, decision 13). */
+  count(): number {
+    this.prune();
+    return this.sessions.size;
+  }
+
   check(token: string): Session | null {
     this.prune();
     return this.sessions.get(token) ?? null;

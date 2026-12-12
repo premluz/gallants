@@ -1623,3 +1623,26 @@ Verified: 9 Chronicle tests and a visibility test; TEST-003 reaches posts 293, c
 load average 25 timed out in TEST-003 (81 s), the matrix hook and EXP-006's timing; all
 passed on rerun. TEST-003 alone takes 15.9 s against 14.1 s on the previous commit.
 
+## PROG-074 (2026-12-11) TASK-057, first part: the Keep's Chronicle rules
+
+Tasks: TASK-057 (two of three criteria). Agent: Opus 5.5.
+
+Keep: `orderRules.ts` decides who is a member of the Order (a standing Order grant of a
+role that may `read_order_content`, or membership of a recognized Circle the persona
+wrote to or was granted in); `visible` serves `members` by the reader's own
+membership; `refusal` refuses Order comments and reactions by non-members
+(`not_order_member`); the Chronicle's skip reasons join `REFUSED`, under names no other
+reducer uses (the protocol's `superseded` and `not_circle` became `post_exists`,
+`notice_exists` and `member_post_in_order`). `participants.ts` holds the participant
+cache `visible` used. Protocol: `verify.ts` admits the `members` audience, which
+TASK-056 had missed because its tests reduce without verifying.
+
+Verified: `apps/keep/src/matrix.test.ts` now runs read_order_content, post_in_circle and
+publish_circle_news for all eight roles (121 passed with verify.test.ts, 32 todo left);
+`apps/keep/src/chronicle.test.ts` (a Squire posts once `squires_post` is yes; Order news
+refused under `order`, accepted under `members`, served to a Circle member and not to
+a persona with no standing; a non-member's comment refused). `pnpm run check` under load
+average 30 failed three timing-bound tests (TEST-003 at 83 s, TEST-015 in Firefox, and
+the intake stamp test seen flaky in PROG-071); all three passed on rerun. The image
+store (the second criterion) is next.
+

@@ -2,6 +2,13 @@
 // which of the protocol's skip reasons mean the event is refused (TEST-009).
 import { EVENT, type SignedEvent } from "@gallants/protocol";
 
+/** A sanction stops its member's grants and joins (ADR-028, decision 5). */
+export const SANCTION_TYPES: readonly string[] = [
+  EVENT.sanctionImposed,
+  EVENT.sanctionAppealed,
+  EVENT.sanctionReviewed,
+];
+
 /**
  * Events that decide who holds which role; every authorization check needs them. In a
  * Circle a role also needs its holder's visor and vouches, and a join the Charter's
@@ -14,6 +21,7 @@ export const AUTHORITY_TYPES = [
   EVENT.membershipJoined,
   EVENT.vouchGiven,
   EVENT.charterSet,
+  ...SANCTION_TYPES,
 ];
 
 /** Who is a member also turns on admissions, departures and removals. */
@@ -66,6 +74,17 @@ export const REFUSED = new Set([
   "already_published",
   "not_published",
   "proposer",
+  // Moderation (ADR-028), by the reducer's own names; `suspended` is also refused by
+  // the Keep's own clock.
+  "suspended",
+  "expelled",
+  "self_sanction",
+  "missing_until",
+  "unknown_sanction",
+  "own_sanction",
+  "no_appeal",
+  "not_removable",
+  "no_target",
 ]);
 
 /** Every Quest and Muster event (ADR-026), which `QuestRules` reduces per scope. */
