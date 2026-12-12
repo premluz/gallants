@@ -4,6 +4,7 @@ import { parseAudit } from "./auditMessages.ts";
 import { parseChronicle } from "./chronicleMessages.ts";
 import { parseCircle, parseCircles } from "./circleMessages.ts";
 import { parseImage } from "./imageMessages.ts";
+import { parseKeepConsole, parseKeepStatus } from "./keepMessages.ts";
 import {
   parseHead,
   parseProfile,
@@ -116,6 +117,15 @@ export async function openStoreClient(
       const lines = await send({ kind: "export", scope });
       if (typeof lines !== "string") throw new Error("malformed export");
       return lines;
+    },
+    async keepConsole(personas) {
+      const call = { kind: "keepConsole" as const, personas: [...personas] };
+      return parseKeepConsole(await send(call));
+    },
+    async keepStatus(keep, identity) {
+      return parseKeepStatus(
+        await send({ kind: "keepStatus", keep, identity }),
+      );
     },
     async searchKeep(keep, identity, query) {
       const call = {

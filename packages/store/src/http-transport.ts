@@ -152,6 +152,11 @@ export class HttpTransport implements KeepTransport {
     return this.request(`/audit?${query}`, {});
   }
 
+  /** `GET /keep/status` (ADR-028, decision 13), for the caller to check. */
+  async keepStatus(): Promise<unknown> {
+    return this.request("/keep/status", {});
+  }
+
   private async hello(): Promise<HelloSession> {
     if (this.session !== null) return this.session;
     const signal = AbortSignal.timeout(REQUEST_TIMEOUT_MS);

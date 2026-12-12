@@ -11,6 +11,7 @@ import {
 import type { EntityHead } from "@gallants/store";
 import { type AuditCall, parseAuditCall } from "./auditCalls.ts";
 import { type ImageCall, parseImageCall } from "./imageMessages.ts";
+import { type KeepCall, parseKeepCall } from "./keepMessages.ts";
 import { type ModerationCall, parseModerationCall } from "./moderationCalls.ts";
 import { parseQuestCall, type QuestCall } from "./questCalls.ts";
 import { parseSyncCall, type SyncCall } from "./syncCall.ts";
@@ -33,6 +34,7 @@ type Call =
   | QuestCall
   | ModerationCall
   | AuditCall
+  | KeepCall
   | { kind: "close" };
 
 export type StoreCall = Call;
@@ -86,7 +88,8 @@ function parseCall(input: Record<string, unknown>): Call {
     parseImageCall(input) ??
     parseQuestCall(input) ??
     parseModerationCall(input) ??
-    parseAuditCall(input);
+    parseAuditCall(input) ??
+    parseKeepCall(input);
   if (other !== null) return other;
   throw new Error(`store worker: malformed "${String(kind)}" request`);
 }

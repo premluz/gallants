@@ -147,6 +147,7 @@ export type { CallState } from "./reducers/calls.ts";
 export { type CardState, cardEntity } from "./reducers/cards.ts";
 export type { DeedState } from "./reducers/dispatch.ts";
 export { personaScopeOf } from "./reducers/profile.ts";
+export { isSkillKey } from "./reducers/skillKey.ts";
 export { ORDER_SCOPE, type SkillState } from "./reducers/skills.ts";
 export type {
   SummonsNote,

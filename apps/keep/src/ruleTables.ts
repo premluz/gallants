@@ -129,8 +129,9 @@ export const CREATOR_STEPS: ReadonlySet<string> = new Set([
 export const FOLLOW_UP_CAP = 20;
 
 /** Payload fields that name another entity of the scope a rule must read. A Muster
- * names its Quest, whose organizers act on it too (ADR-026). */
-const REFERENCES = ["call", "report", "summons", "quest"] as const;
+ * names its Quest, whose organizers act on it too (ADR-026); a merge names the Report
+ * it goes into, which must still stand. */
+const REFERENCES = ["call", "report", "summons", "quest", "into"] as const;
 /** A Deed names a Summons, which names a Call, which names a Report. */
 export const REFERENCE_HOPS = 3;
 

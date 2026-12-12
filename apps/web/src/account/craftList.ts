@@ -25,13 +25,13 @@ export interface CraftList {
 }
 
 // Field names of a `skill.set` entry (SPEC-007). An entry without a group is a group.
-const FIELD = {
+export const FIELD = {
   label: "label",
   group: "group",
   regulated: "regulated",
   retired: "retired",
 } as const;
-const YES = "yes";
+export const YES = "yes";
 
 type Fields = { readonly [name: string]: string };
 

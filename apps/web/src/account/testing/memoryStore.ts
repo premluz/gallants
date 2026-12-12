@@ -19,6 +19,7 @@ import {
   circleView,
   summonedElsewhere,
 } from "../../store/circleView.ts";
+import { keepConsoleView } from "../../store/keepConsoleView.ts";
 import { moderationView } from "../../store/moderationView.ts";
 import { questsView } from "../../store/questView.ts";
 import type { StoreClient } from "../../store/storeClient.ts";
@@ -136,6 +137,11 @@ export function memoryStore(now: () => number) {
         (e) => e.header.scope === scope && e.payload !== null,
       );
       return exportLines(held.sort(compareEvents), logOf(scope).headers);
+    },
+    keepConsole: async (personas) =>
+      keepConsoleView(sourceOf(events), personas, pending.size),
+    keepStatus: async () => {
+      throw new Error("fake store: there is no Keep to read the status of");
     },
     searchKeep: async () => {
       throw new Error("fake store: there is no Keep to search");

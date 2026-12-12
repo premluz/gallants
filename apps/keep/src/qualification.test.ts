@@ -134,6 +134,27 @@ test("the Keep takes no Call whose qualification does not stand (ADR-024)", asyn
   expect(told).toEqual(["unqualified", "accepted", "unqualified", "accepted"]);
 });
 
+test("a merge is taken into a standing Report and refused without one", async () => {
+  if (WARDEN === undefined) throw new Error("the matrix has no Warden");
+  const into = inReview("merge-into");
+  const repeat = inReview("merge-repeat");
+  const target = into[0]?.header.entity ?? "";
+  const entity = repeat[0]?.header.entity ?? "";
+  const merge = (to: string) =>
+    by(WARDEN, EVENT.reportMerged, entity, { into: to });
+  const steps = [
+    ...into,
+    ...repeat,
+    merge(entityId("never-reported")),
+    merge(target),
+  ];
+  const outcomes = await keep.push(steps, new Set(steps.map((e) => e.id)));
+  const told = outcomes
+    .slice(into.length + repeat.length)
+    .map((o) => (o.status === "rejected" ? o.reason : o.status));
+  expect(told).toEqual(["no_target", "accepted"]);
+});
+
 test("the Keep takes no Call in the Order's scope (ADR-022, decision 9)", async () => {
   if (WARDEN === undefined) throw new Error("the matrix has no Warden");
   const setup = inReview("order-queue", ORDER);

@@ -10,6 +10,7 @@ import { createRosterService } from "../../circles/rosterService.ts";
 import { createAssistService } from "../../dispatch/assistService.ts";
 import { createDispatchService } from "../../dispatch/dispatchService.ts";
 import { createIntakeService } from "../../intake/intakeService.ts";
+import { createKeepService } from "../../keep/keepService.ts";
 import { createModerationService } from "../../moderation/moderationService.ts";
 import type { RootSecretVault } from "../../platform/rootSecretVault.ts";
 import { createQuestService } from "../../quests/questService.ts";
@@ -68,8 +69,10 @@ export function service() {
   const moderation = createModerationService(shared);
   const audit = createAuditService({ ...shared, keepUrl: KEEP_URL });
   const admin = createAdminService(shared);
+  const keep = createKeepService({ ...shared, keepUrl: KEEP_URL });
   return {
     admin,
+    keep,
     audit,
     quests,
     moderation,

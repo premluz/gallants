@@ -7,6 +7,7 @@ import {
   encodeCell,
   type Hex,
   INVITE_VALIDITY_MS,
+  type KeyPair,
   membershipEntity,
   ORDER_SCOPE,
   parseEvent,
@@ -109,11 +110,20 @@ export async function foundReportChapter(keep: string): Promise<Founded> {
   };
 }
 
-export async function wardenReads(keep: string): Promise<SignedEvent[]> {
-  const transport = new HttpTransport(keep, BRAN);
+export function wardenReads(keep: string): Promise<SignedEvent[]> {
+  return readsOf(keep, BRAN, SCOPE);
+}
+
+/** Every event of `scope` the Keep serves `by`, page by page. */
+export async function readsOf(
+  keep: string,
+  by: KeyPair,
+  scope: string,
+): Promise<SignedEvent[]> {
+  const transport = new HttpTransport(keep, by);
   const events: SignedEvent[] = [];
   for (let cursor: string | null = null; ; ) {
-    const page = await transport.pull(SCOPE, cursor);
+    const page = await transport.pull(scope, cursor);
     for (const input of page.events) {
       const event = parseEvent(input);
       if (event === null) throw new Error("the Keep served a malformed event");

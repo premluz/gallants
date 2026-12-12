@@ -112,4 +112,9 @@ test("the status answers a Seneschal with sessions, refusals and version", async
   expect(body.version).toBe(VERSION);
   expect(body.sync).toEqual({ sessions: 2, refusals: 1 });
   expect(body.lastBackup).toBeNull();
+  const status = await new HttpTransport(base, ALDA).keepStatus();
+  expect(status).toMatchObject({ version: VERSION, lastBackup: null });
+  await expect(new HttpTransport(base, EDDA).keepStatus()).rejects.toThrow(
+    "403",
+  );
 });

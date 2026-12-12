@@ -5,6 +5,7 @@ import type { EntityHead } from "@gallants/store";
 import type { AuditView } from "./auditMessages.ts";
 import type { ChronicleView } from "./chronicleMessages.ts";
 import type { CircleSummary, CircleView } from "./circleMessages.ts";
+import type { KeepConsoleView, KeepStatus } from "./keepMessages.ts";
 import type { ProfileView, StoreCall, SyncSummary } from "./messages.ts";
 import type { ModerationView } from "./moderationMessages.ts";
 import type { QuestsView } from "./questMessages.ts";
@@ -36,6 +37,10 @@ export interface StoreClient {
   syncAudit(keep: string, identity: KeyPair, scope: string): Promise<number>;
   /** The Circle as newline-delimited JSON (ADR-028, decision 12). */
   exportCircle(scope: string): Promise<string>;
+  /** The Order as a holder of `manage_order` among these personas sees it (ADR-028). */
+  keepConsole(personas: readonly Hex[]): Promise<KeepConsoleView>;
+  /** The Keep's `GET /keep/status` as `identity`, which must hold `manage_order`. */
+  keepStatus(keep: string, identity: KeyPair): Promise<KeepStatus>;
   /** The Keep's `GET /quests` as `identity`, with the address's filters. */
   searchKeep(
     keep: string,

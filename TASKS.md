@@ -297,11 +297,13 @@ automatically.
 - note: ADR-028 accepted (FACT-060). Split to session size into TASK-063 to TASK-065.
   TASK-015 is open only behind TASK-013, and TASK-016 to TASK-021 may start (FACT-047).
   TASK-063 (protocol) and TASK-064 (the Keep) done; the owner confirmed the
-  encodings (FACT-061). The web part is split into TASK-065 to TASK-068; TASK-065 to TASK-067 done.
-- evidence: PROG-087 to PROG-092
+  encodings (FACT-061). The web part is split into TASK-065 to TASK-068, all done.
+  Every criterion met, open until TASK-015 closes; the Keep's cells moved to
+  `matrixAudit.test.ts`. Q-038 asks who counts two overview figures.
+- evidence: PROG-087 to PROG-093
 - acceptance:
-  - [ ] TEST-021 passes
-  - [ ] TEST-020 cells for handle_flags, view_audit_log pass in `apps/keep/src/matrix.test.ts` and the client (FACT-047)
+  - [x] TEST-021 passes
+  - [x] TEST-020 cells for handle_flags, view_audit_log pass in `apps/keep/src/matrix.test.ts` and the client (FACT-047)
 
 ### TASK-022: Notifications
 - status: todo
@@ -483,19 +485,6 @@ automatically.
   a Fellowship's name on the console or the Summons; deleting a lent roster from the
   device once the agreement ends (it is kept and no longer used).
 
-### TASK-063: Moderation and the audit log in the protocol
-- status: done
-- phase: r1
-- owner: Opus 5.5
-- depends: TASK-039
-- implements: ADR-028 decisions 1 to 6, 11 and 14, part of TASK-021
-- note: Choices are in SPEC-014 ("Choices made in TASK-063"), confirmed by the owner (FACT-061).
-- evidence: PROG-088
-- acceptance:
-  - [x] The six flag, removal and sanction event types have schemas; a reducer applies flags and their outcomes, sanctions, one appeal and its review by the authority of decisions 2, 4 and 6
-  - [x] Suspensions and expulsions act on membership, authority and matching as decision 5 says; removal is accepted only for the targets of decision 3; property tests show the state independent of event order
-  - [x] The invite's `uses` admits as decision 11 says; the count-suppression function of decision 14 is pure and shared; vectors regenerated
-
 ### TASK-064: The Keep moderates and keeps the audit log
 - status: done
 - phase: r1
@@ -552,11 +541,15 @@ automatically.
   - [x] The Order's moderation queue and Order-wide sanctions for those granted in the `order` scope
 
 ### TASK-068: The Keep console and TEST-021 on the web
-- status: todo
+- status: done
 - phase: r1
 - owner: Opus 5.5
 - depends: TASK-067
 - implements: ADR-028 decisions 13 and 15, part of TASK-021
+- note: The evidence run found the Keep refusing every Report merge since TASK-064, fixed
+  here. The roster's offline filter step fails in some full runs and not alone; see
+  PROG-093. The Order-wide overview figures on `/keep/status` (decision 14) wait on Q-038.
+- evidence: PROG-093
 - acceptance:
-  - [ ] The Keep console: `GET /keep/status`, founding approvals and the skill list, for holders of `manage_order`
-  - [ ] TEST-021 passes in the evidence run
+  - [x] The Keep console: `GET /keep/status`, founding approvals and the skill list, for holders of `manage_order`
+  - [x] TEST-021 passes in the evidence run

@@ -393,3 +393,16 @@ Moved here by `tools/gmem.py archive`. IDs stay valid. Do not edit.
   - [x] The client offers join_quests and propose_quest by the same table; TEST-018 and the Muster case of TEST-026 pass in the evidence run
 - evidence: PROG-083 to PROG-086
 
+### TASK-063: Moderation and the audit log in the protocol
+- status: done
+- phase: r1
+- owner: Opus 5.5
+- depends: TASK-039
+- implements: ADR-028 decisions 1 to 6, 11 and 14, part of TASK-021
+- note: Choices are in SPEC-014 ("Choices made in TASK-063"), confirmed by the owner (FACT-061).
+- evidence: PROG-088
+- acceptance:
+  - [x] The six flag, removal and sanction event types have schemas; a reducer applies flags and their outcomes, sanctions, one appeal and its review by the authority of decisions 2, 4 and 6
+  - [x] Suspensions and expulsions act on membership, authority and matching as decision 5 says; removal is accepted only for the targets of decision 3; property tests show the state independent of event order
+  - [x] The invite's `uses` admits as decision 11 says; the count-suppression function of decision 14 is pure and shared; vectors regenerated
+

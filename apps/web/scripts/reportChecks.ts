@@ -1,5 +1,6 @@
 // What the Report evidence must show (TEST-013, and TEST-007's Report step); each
 // list is empty when the run passed.
+import { adminProblems } from "./adminChecks.ts";
 import { chronicleProblems } from "./chronicleChecks.ts";
 import { dispatchProblems } from "./dispatchEvidence.ts";
 import { intakeProblems } from "./intakeChecks.ts";
@@ -86,5 +87,6 @@ export function reportProblems(report: ReportEvidence): string[] {
     ...dispatchProblems(report.dispatch),
     ...chronicleProblems(report.chronicle),
     ...questProblems(report.quests),
+    ...adminProblems(report.admin),
   ];
 }

@@ -12,6 +12,7 @@ import {
   summonedElsewhere,
 } from "./circleView.ts";
 import { answerImage } from "./imageWorker.ts";
+import { keepConsoleView } from "./keepConsoleView.ts";
 import {
   parseRequest,
   requestIdOf,
@@ -117,6 +118,10 @@ async function answer(call: StoreCall): Promise<unknown> {
         },
         call,
       );
+    case "keepConsole":
+      return keepConsoleView(source(), call.personas, store().status().waiting);
+    case "keepStatus":
+      return new HttpTransport(call.keep, call.identity).keepStatus();
     case "keepImage":
     case "image":
       return answerImage(

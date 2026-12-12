@@ -11,6 +11,7 @@ import { AppearanceControls, type ColorMode } from "./AppearanceControls.tsx";
 import { AUDIT_COPY } from "./audit/auditCopy.ts";
 import { CIRCLE_COPY } from "./circles/circleCopy.ts";
 import { COPY } from "./copy.ts";
+import { KEEP_COPY } from "./keep/keepCopy.ts";
 import { MODERATION_COPY } from "./moderation/moderationCopy.ts";
 import { QUEST_COPY } from "./quests/questCopy.ts";
 import { isQuestRoute } from "./quests/questRoute.ts";
@@ -21,6 +22,7 @@ import { AuditScreen } from "./screens/AuditScreen.tsx";
 import { CallsScreen } from "./screens/CallsScreen.tsx";
 import { ChronicleScreen } from "./screens/ChronicleScreen.tsx";
 import { CirclesScreen } from "./screens/CirclesScreen.tsx";
+import { KeepScreen } from "./screens/KeepScreen.tsx";
 import { ModerationScreen } from "./screens/ModerationScreen.tsx";
 import { ProfileScreen } from "./screens/ProfileScreen.tsx";
 import { QuestsScreen } from "./screens/QuestsScreen.tsx";
@@ -35,6 +37,7 @@ const SCREEN_IDS = [
   "calls",
   "moderation",
   "audit",
+  "keep",
 ] as const;
 type ScreenId = (typeof SCREEN_IDS)[number];
 const SCREENS: Record<ScreenId, () => ReactNode> = {
@@ -45,6 +48,7 @@ const SCREENS: Record<ScreenId, () => ReactNode> = {
   calls: CallsScreen,
   moderation: ModerationScreen,
   audit: AuditScreen,
+  keep: KeepScreen,
 };
 const SCREEN_LABELS: Record<ScreenId, string> = {
   ...COPY.screens,
@@ -52,6 +56,7 @@ const SCREEN_LABELS: Record<ScreenId, string> = {
   quests: QUEST_COPY.tab,
   moderation: MODERATION_COPY.tab,
   audit: AUDIT_COPY.tab,
+  keep: KEEP_COPY.tab,
 };
 
 const READABLE_WIDTH = 720;
