@@ -4,6 +4,7 @@ import { adminProblems } from "./adminChecks.ts";
 import { chronicleProblems } from "./chronicleChecks.ts";
 import { dispatchProblems } from "./dispatchEvidence.ts";
 import { intakeProblems } from "./intakeChecks.ts";
+import { noticeProblems } from "./noticeChecks.ts";
 import { questProblems } from "./questChecks.ts";
 import { MISSING_ANSWERS, type reportEvidence } from "./reportFlows.ts";
 import { rosterProblems } from "./rosterFlows.ts";
@@ -88,5 +89,6 @@ export function reportProblems(report: ReportEvidence): string[] {
     ...chronicleProblems(report.chronicle),
     ...questProblems(report.quests),
     ...adminProblems(report.admin),
+    ...noticeProblems(report.noticeRun),
   ];
 }

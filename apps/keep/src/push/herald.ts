@@ -139,12 +139,13 @@ export class Herald {
 /** A herald on the Keep with the configured senders; the result stops it. */
 export function heraldOn(
   keep: Keep,
-  senders: readonly Sender[],
-  now: () => number,
-  log: (line: string) => void,
+  setup: Pick<HeraldSetup, "senders" | "now" | "log"> & {
+    onHerald?: (herald: Herald) => void;
+  },
 ): () => void {
-  const desk = keep.wakes;
+  const { senders, now, log } = setup;
   const scopesFor = (persona: Hex) => keep.scopesFor(persona);
-  const herald = new Herald({ desk, senders, now, log, scopesFor });
+  const herald = new Herald({ desk: keep.wakes, senders, now, log, scopesFor });
+  setup.onHerald?.(herald);
   return herald.start((listener) => keep.onArrival(listener));
 }

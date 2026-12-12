@@ -14,7 +14,7 @@ import {
   sendPreflight,
   stringField,
 } from "./http-util.ts";
-import { DEFAULT_INTAKE, Intake, type IntakeConfig } from "./intake/intake.ts";
+import { DEFAULT_INTAKE, Intake } from "./intake/intake.ts";
 import {
   INTAKE_ROUTES,
   type IntakeContext,
@@ -29,7 +29,10 @@ import {
   EVENT_ROUTE,
   eventPush,
 } from "./push/pushRoutes.ts";
-import type { Sender } from "./push/senders.ts";
+import type { KeepServerOptions } from "./serverOptions.ts";
+
+export type { KeepServerOptions };
+
 import { QUEST_ROUTE, questRoute } from "./questRoutes.ts";
 import { type Session, Sessions } from "./sessions.ts";
 import { attachSubscriptions } from "./subscribe.ts";
@@ -142,19 +145,6 @@ async function route(
   throw new HttpError(STATUS.notFound, `no route ${where}`);
 }
 
-export interface KeepServerOptions {
-  log: (line: string) => void;
-  now: () => number;
-  /** True only behind a proxy that sets X-Forwarded-For (the Compose stack). */
-  trustProxy?: boolean;
-  /** Admission gates for Reports from non-members; defaults to DEFAULT_INTAKE. */
-  intake?: IntakeConfig;
-  /** The software version the Keep's status shows (ADR-028, decision 13). */
-  version?: string;
-  /** The push channels the host configured (ADR-029, decision 8); none by default. */
-  senders?: readonly Sender[];
-}
-
 /**
  * The SPEC-005 endpoints: hello, push and pull over HTTP, subscribe over WebSocket;
  * and the recovery bundles of ADR-018, which need no session.
@@ -194,7 +184,8 @@ export function createKeepServer(
     );
   });
   attachSubscriptions(server, context, options.log);
-  const { senders = [], now, log } = options;
-  if (senders.length > 0) server.on("close", heraldOn(keep, senders, now, log));
+  const { senders = [] } = options;
+  if (senders.length > 0)
+    server.on("close", heraldOn(keep, { ...options, senders }));
   return server;
 }

@@ -1,6 +1,8 @@
 // TEST-013 in a browser (TASK-045): a Visitor with no account reports through the
 // public form, follows the private link, answers a Warden, withdraws; then a script
 // floods the Keep. Against a local Keep whose stamp is the real default.
+
+import type { LocalPush } from "@gallants/keep/testing";
 import type { SignedEvent } from "@gallants/protocol";
 import type { Browser, Page } from "playwright";
 import { adminEvidence } from "./adminFlows.ts";
@@ -8,6 +10,7 @@ import { chronicleEvidence } from "./chronicleFlows.ts";
 import { dispatchEvidence } from "./dispatchEvidence.ts";
 import { intakeEvidence } from "./intakeFlows.ts";
 import { memberReportEvidence } from "./memberReportFlows.ts";
+import { noticeEvidence } from "./noticeFlows.ts";
 import { violations } from "./offlineFlows.ts";
 import { questEvidence } from "./questFlows.ts";
 import { flood } from "./reportFlood.ts";
@@ -138,6 +141,7 @@ export async function reportEvidence(
   url: string,
   keep: string,
   options: Options,
+  push: LocalPush,
 ) {
   const { warden, invite, wardenInvite } = await foundReportChapter(keep);
   const context = await browser.newContext({ viewport: options.viewport });
@@ -162,6 +166,7 @@ export async function reportEvidence(
   const chronicle = await chronicleEvidence(browser, wardenAt, options);
   const quests = await questEvidence(browser, wardenAt, options);
   const admin = await adminEvidence(browser, wardenAt, options);
+  const notices = await noticeEvidence(wardenAt, options, push);
   const outcomes = await flood(keep, FLOOD);
   return {
     notices: sent.notices,
@@ -178,6 +183,7 @@ export async function reportEvidence(
     chronicle,
     quests,
     admin,
+    noticeRun: notices,
     flood: {
       sent: FLOOD,
       accepted: outcomes.filter((outcome) => outcome === "accepted").length,

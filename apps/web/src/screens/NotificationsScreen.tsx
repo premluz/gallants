@@ -13,6 +13,7 @@ import { accountService } from "../account/service.ts";
 import { useDeviceView } from "../account/useDeviceView.ts";
 import { NOTICE_COPY } from "../notices/noticeCopy.ts";
 import type { NoticesScreenView } from "../notices/noticeService.ts";
+import { tellUnread } from "../notices/useUnread.ts";
 import type { Act } from "./ChronicleParts.tsx";
 import { NoticeList } from "./NoticeList.tsx";
 import { NoticePrefsCard } from "./NoticePrefsCard.tsx";
@@ -70,6 +71,10 @@ export function NotificationsScreen() {
   useEffect(() => {
     if (isReady) void run(syncNow);
   }, [isReady, run]);
+  const unread = state.status === "ready" ? state.view.unread : null;
+  useEffect(() => {
+    if (unread !== null) tellUnread(unread);
+  }, [unread]);
   return (
     <VStack gap={4}>
       <Heading level={2}>{copy.heading}</Heading>
