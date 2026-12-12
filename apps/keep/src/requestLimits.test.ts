@@ -109,6 +109,12 @@ describe("the Keep over HTTP, behind its proxy", () => {
     expect(keepIds.length).toBe(mine.length + FOUNDING_IN_CIRCLE);
   });
 
+  test("a caller inside the stack, with no forwarded address, is answered", async () => {
+    const { transport } = await fixture();
+    // The stack's health probe asks the Keep directly, past the proxy.
+    expect((await fetch(`${transport.keep}/hello`)).status).toBe(200);
+  });
+
   test("one address asks for only so many sign-ins in a window", async () => {
     const { transport, keepClock } = await fixture();
     const ask = async () =>

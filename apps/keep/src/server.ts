@@ -7,7 +7,7 @@ import {
   lookupLimit,
 } from "./bundleRoutes.ts";
 import {
-  addressOf,
+  callerOf,
   failureLine,
   HttpError,
   STATUS,
@@ -71,7 +71,7 @@ async function route(
   const url = new URL(request.url ?? "/", "http://keep.invalid");
   const where = `${request.method} ${url.pathname}`;
   if (where === "GET /hello") {
-    context.gate.hello(addressOf(request, context.trustProxy));
+    context.gate.hello(callerOf(request, context.trustProxy));
     return { challenge: context.sessions.challenge() };
   }
   if (where === "POST /hello") return hello(context, request);
@@ -112,7 +112,7 @@ async function admitted(
   context: Context,
   request: IncomingMessage,
 ): Promise<unknown> {
-  context.gate.request(addressOf(request, context.trustProxy));
+  context.gate.request(callerOf(request, context.trustProxy));
   return route(context, request);
 }
 

@@ -133,3 +133,16 @@ export function addressOf(
   }
   return address;
 }
+
+/**
+ * The address a request is counted under (TASK-078). Behind the proxy a request with
+ * no forwarded address came from inside the stack, as the health probe does, and is
+ * counted under its socket's address; `addressOf` would refuse it.
+ */
+export function callerOf(
+  request: IncomingMessage,
+  trustProxy: boolean,
+): string {
+  const isForwarded = typeof request.headers["x-forwarded-for"] === "string";
+  return addressOf(request, trustProxy && isForwarded);
+}
