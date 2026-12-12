@@ -99,6 +99,11 @@ export interface KeepStorage {
   scopeTotals(): Promise<ScopeTotal[]>;
   /** When the host's backup job last recorded a backup; null if it never did. */
   lastBackup(): Promise<number | null>;
+  /** Files a device's push registration for the persona, replacing one held. */
+  putPushDevice(device: string, persona: string, body: string): Promise<void>;
+  removePushDevice(device: string, persona: string): Promise<void>;
+  /** Every push registration, oldest device first (ADR-029, decision 5). */
+  pushDevices(): Promise<StoredPushDevice[]>;
   close(): Promise<void>;
 }
 
@@ -106,6 +111,13 @@ export interface KeepStorage {
 export type Delivery = { event: string; persona: string; at: number };
 
 export type ScopeTotal = { scope: string; events: number; bytes: number };
+
+/** A push registration as filed; `body` is its JSON, checked when it is read. */
+export type StoredPushDevice = {
+  device: string;
+  persona: string;
+  body: string;
+};
 
 /** The `keep_meta` key the backup job writes, in UTC milliseconds. */
 export const LAST_BACKUP_KEY = "last_backup";

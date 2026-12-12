@@ -6,6 +6,7 @@ import {
   type Verifier,
 } from "@gallants/protocol";
 import type { PullPage, PushOutcome } from "@gallants/store";
+import { type Arrival, Arrivals } from "./arrivals.ts";
 import { AuditDesk } from "./audit.ts";
 import { BundleShelf } from "./bundles.ts";
 import { CircleRules } from "./circleRules.ts";
@@ -14,13 +15,11 @@ import { Chapters } from "./intake/chapters.ts";
 import { candidateScopes } from "./listing.ts";
 import { MediaShelf } from "./media.ts";
 import { pageAt } from "./paging.ts";
+import { WakeDesk } from "./push/wakeDesk.ts";
 import { idOf } from "./pushInputs.ts";
 import type { KeepStorage } from "./storage/keep-storage.ts";
 
 const NO_STAMPS: ReadonlySet<string> = new Set();
-
-/** A scope gained events; `cursor` is its newest position (SPEC-005 `subscribe`). */
-export type Arrival = { scope: string; cursor: string };
 
 /**
  * A minimal Keep for EXP-004 and EXP-005: verifies, de-duplicates and authorizes pushed
@@ -43,6 +42,8 @@ export class Keep {
   readonly media: MediaShelf;
   /** The audit log and the Keep's status (ADR-028, decisions 7, 8 and 13). */
   readonly audit: AuditDesk;
+  /** Push registrations and whom to wake (ADR-029, decision 5). */
+  readonly wakes: WakeDesk;
 
   private constructor(
     storage: KeepStorage,
@@ -59,6 +60,7 @@ export class Keep {
     this.bundles = new BundleShelf(storage);
     this.media = new MediaShelf(storage);
     this.audit = new AuditDesk(storage, this.rules.moderation, root);
+    this.wakes = new WakeDesk(storage, this.rules, root);
   }
 
   /** `verifier` defaults to the calling thread; main.ts passes a VerifierPool. */
@@ -145,23 +147,21 @@ export class Keep {
         `${verdicts.length} verdicts for ${inputs.length} events`,
       );
     }
-    const arrivals = new Map<string, string>();
+    const arrivals = new Arrivals();
     const outcomes: PushOutcome[] = [];
     for (const [n, input] of inputs.entries()) {
       const checked = verdicts[n];
       if (checked === undefined) throw new Error(`no verdict for event ${n}`);
       outcomes.push(await this.pushOne(input, checked, arrivals, stamped));
     }
-    for (const [scope, cursor] of arrivals) {
-      for (const listener of this.listeners) listener({ scope, cursor });
-    }
+    arrivals.announce(this.listeners);
     return outcomes;
   }
 
   private async pushOne(
     input: unknown,
     checked: Checked,
-    arrivals: Map<string, string>,
+    arrivals: Arrivals,
     stamped: ReadonlySet<string>,
   ): Promise<PushOutcome> {
     if (checked.kind === "rejected") {
@@ -194,7 +194,7 @@ export class Keep {
     });
     await honorErasure(this.storage, event);
     await this.media.filed(event);
-    arrivals.set(event.header.scope, String(seq));
+    arrivals.note(event, seq);
     return { id: event.id, status: "accepted" };
   }
 }

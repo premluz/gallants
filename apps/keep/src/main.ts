@@ -7,6 +7,7 @@ import {
 } from "./intake/intake.ts";
 import { Keep } from "./keep.ts";
 import { openNodeDriver } from "./node-driver.ts";
+import { type Sender, WebPushSender } from "./push/senders.ts";
 import { createKeepServer } from "./server.ts";
 import type { KeepStorage } from "./storage/keep-storage.ts";
 import { postgresStorage } from "./storage/postgres-storage.ts";
@@ -70,6 +71,21 @@ function version(): string {
   return found;
 }
 
+const VAPID = ["KEEP_VAPID_PUBLIC", "KEEP_VAPID_PRIVATE", "KEEP_VAPID_SUBJECT"];
+
+/** Web push is on when the host set all three VAPID settings (ADR-029, decision 8). */
+function senders(): Sender[] {
+  const [publicKey = "", privateKey = "", subject = ""] = VAPID.map(
+    (name) => process.env[name] ?? "",
+  );
+  const given = [publicKey, privateKey, subject].filter((v) => v !== "");
+  if (given.length === 0) return [];
+  if (given.length < VAPID.length) {
+    throw new Error(`set all of ${VAPID.join(", ")} for web push, or none`);
+  }
+  return [new WebPushSender({ subject, publicKey, privateKey })];
+}
+
 const verifier = new VerifierPool(verifyThreads(), (error) => {
   // The container's restart policy brings the Keep back with fresh threads.
   console.error(`a verifier thread failed: ${error.message}`);
@@ -83,5 +99,6 @@ const server = createKeepServer(keep, {
   trustProxy: process.env.KEEP_TRUST_PROXY === "1",
   intake: intake(),
   version: version(),
+  senders: senders(),
 });
 server.listen(port, () => console.error(`Keep listening on port ${port}`));

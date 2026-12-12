@@ -728,3 +728,33 @@ source only). Re-verify any fact older than 90 days before relying on it for a d
 - confidence: medium
 - note: Read as acceptance of ADR-029 with the five points as proposed; the agent stated
   that reading in its reply. If the owner meant otherwise, ADR-029 goes back to proposed.
+
+### FACT-064: web-push 4.0.0 is ESM, has no types, and sends RFC 8291 pushes with VAPID
+- status: current
+- source: the npm registry (`npm view web-push`) and the 4.0.0 tarball's README.md and
+  src/ (index.js, web-push-lib.js, web-push-error.js, vapid-helper.js)
+- retrieved: 2026-12-12
+- confidence: high
+- note:
+  - 4.0.0 was published 2026-11-06, after 3.6.7 (2024-01-16). It is `type: module`,
+    MPL-2.0 and needs Node 16 or later. It depends on jws, asn1.js, http_ece 1.2.1 and
+    https-proxy-agent.
+  - Its named exports include `sendNotification(subscription, payload, options)`,
+    `generateVAPIDKeys()` and `WebPushError`, which carries `statusCode`, `body` and
+    `endpoint`.
+  - Options used by the Keep: `vapidDetails`, `TTL` in seconds, `urgency`, `timeout`
+    in milliseconds, and `topic`. A topic is at most 32 URL-safe base64 characters.
+    The default content encoding is aes128gcm.
+  - The package ships no declarations. @types/web-push (3.6.4) describes 3.x, so the
+    Keep declares the calls it makes in `apps/keep/src/push/web-push.d.ts`.
+  - The README notes that Safari rejects a VAPID subject of `https://localhost`.
+
+### FACT-065: The owner approves the web push dependency, 2026-12-12
+- status: current
+- source: Prez, "go ahead", in the agent session of 2026-12-12, answering the request to
+  approve a web push library (the `web-push` npm package) for TASK-070
+- retrieved: 2026-12-12
+- confidence: medium
+- note: Read as approval of `web-push`, pinned exactly at 4.0.0 in the Keep only. The
+  agent's message also offered TASK-071's device side as the alternative, so the reply
+  could be read either way; the agent stated its reading in its report.

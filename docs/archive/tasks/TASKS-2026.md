@@ -419,3 +419,18 @@ Moved here by `tools/gmem.py archive`. IDs stay valid. Do not edit.
   - [x] `GET /audit` serves headers without payloads and first-delivery records to holders of `view_audit_log` only; `GET /keep/status` serves operational data to `manage_order` with no persona key or payload
   - [x] TEST-020 cells for handle_flags and view_audit_log pass in `apps/keep/src/matrix.test.ts`, a Seneschal refused `GET /audit` for a Circle it does not steward included
 
+### TASK-065: Moderation on the web
+- status: done
+- phase: r1
+- owner: Opus 5.5
+- depends: TASK-064
+- implements: ADR-028 decisions 1 to 6 and 15, part of TASK-021
+- note: Split to session size on 2026-12-12; the audit log and overview went to TASK-066,
+  Circle administration and the Keep console to TASK-067. The queue covers the Circles a
+  persona joined; the Order's queue and Order-wide sanctions moved to TASK-067. A removal's
+  reason shows on the Moderation tab, not inline on the Chronicle's tombstone.
+- evidence: PROG-090
+- acceptance:
+  - [x] Moderation: flagging, the queue grouped by target, dismissal, removal, sanctions and an appeal work and queue offline, pending until accepted
+  - [x] The client offers handle_flags by the same table as the Keep
+

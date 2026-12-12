@@ -25,7 +25,7 @@ const PREFLIGHT_MAX_AGE_SECONDS = 600;
  */
 export const CORS_HEADERS = {
   "access-control-allow-origin": "*",
-  "access-control-allow-methods": "GET, POST",
+  "access-control-allow-methods": "GET, POST, PUT, DELETE",
   "access-control-allow-headers": "authorization, content-type",
   "access-control-max-age": String(PREFLIGHT_MAX_AGE_SECONDS),
 } as const;

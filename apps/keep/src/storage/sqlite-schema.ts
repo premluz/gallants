@@ -1,6 +1,7 @@
 // The SQLite Keep tables, apart from the storage for the file's size.
 import { DELIVERY_SCHEMA } from "./sqlite-audit.ts";
 import { AGREEMENT_SCHEMA, ERASURE_SCHEMA } from "./sqlite-erasures.ts";
+import { PUSH_SCHEMA } from "./sqlite-push.ts";
 
 export const SCHEMA: readonly string[] = [
   `create table if not exists keep_events (
@@ -26,4 +27,5 @@ export const SCHEMA: readonly string[] = [
   ERASURE_SCHEMA,
   AGREEMENT_SCHEMA,
   DELIVERY_SCHEMA,
+  PUSH_SCHEMA,
 ];

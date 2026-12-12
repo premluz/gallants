@@ -14,37 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-081 (2026-12-11) TASK-060: Quests and Musters in the protocol
-
-Tasks: TASK-060. Agent: Opus 5.5.
-
-ADR-026 is encoded in `packages/protocol/src/quests/`:
-- Schemas for the thirteen event types.
-- A reducer in protocol order: proposing; publishing, including the Charter's
-  `quests_direct` and a Muster published with its Quest; organizers; edits field by
-  field; updates; closing and cancelling.
-- Places and the waiting list, ordered by the event that made a member joined or
-  going.
-- `attendeesOf` and the `attendees` audience in `canRead`. Its new last argument is
-  optional, so the Keep and the web are unchanged until TASK-061.
-- `listingsOf` and `searchListings`, the shared ranking.
-
-The Charter and membership pass that the Chronicle used is now one helper,
-`circleStanding`. The example of an unknown type in the vectors and in the REQ-022 test
-was `quest.proposed`, which is now a real type, so both now use `future.event`. Choices
-the ADR leaves open are listed in SPEC-011 ("Choices made in TASK-060"), and Q-034 asks
-the owner to confirm them.
-
-Verified:
-- `pnpm run lint` and `pnpm run typecheck` pass.
-- `pnpm exec vitest run packages/protocol` passes 435 tests on node, chromium and
-  webkit, including the property test that places are independent of arrival order
-  and the test of two members taking the last place.
-- `pnpm run test` passes 925 tests with 1 failure, Firefox's OPFS probe
-  (SQLITE_CANTOPEN), which passes when rerun alone.
-- `apps/keep` `pnpm run test:postgres` passes.
-- Vectors regenerated: an empty `quests` state and the renamed unknown example.
-
 ## PROG-082 (2026-12-11) TASK-061: the Keep holds Quests and Musters
 
 Tasks: TASK-061. Agent: Opus 5.5.
@@ -560,3 +529,69 @@ Verified:
 - `clocked.test.ts` (3 tests) checks the boundary of each clocked type.
 - `pnpm run check` passes: lint, type check, 1104 tests.
 - No event changed, so the vectors are unchanged.
+
+## PROG-096 (2026-12-12) TASK-070: the Keep wakes registered devices
+
+Task: TASK-070. Agent: Opus 5.5.
+
+The owner approved the web push dependency (FACT-065). `web-push` 4.0.0 was checked
+against its tarball (FACT-064) and pinned exactly in `apps/keep`.
+
+What was built:
+- `apps/keep/src/push/`:
+  - `devices.ts` parses a registration: device id, platform, endpoint or token, web
+    keys, and types.
+  - `pushRoutes.ts` serves `PUT` and `DELETE /push` for the session's persona.
+    `POST /push`, the event push, moved there for `server.ts`'s size.
+  - `wakeDesk.ts` decides whom to wake for accepted events. A registered persona is
+    woken when it listed the type, did not author the event, is its audience
+    (`isAddressedTo` on the whole scope reduced, `scopeView.ts`), and may read the event
+    under the serving rules. That last check is `visible` with `record` false, so it
+    notes no delivery. The desk also finds the clocked wakes due at a time, in the
+    Circles each persona may pull.
+  - `herald.ts` sends at once for each push the Keep accepts, and on a minute clock.
+    - One wake per device per 30 s. The wake held to the window's end is the newest
+      high-urgency one, else the newest.
+    - A clocked notification wakes once while it stays due.
+    - A device a platform answers 404 or 410 for loses its registrations, with a log
+      line. A failed send is logged.
+  - `senders.ts` holds the `Sender` interface and `WebPushSender`. A wake is
+    `{t, n}`, with a 128-bit nonce. The web push topic is the type.
+  - `vapid-keys.ts` prints a key pair and subject. It runs as
+    `pnpm --filter @gallants/keep run vapid <https URL>`.
+- `keep_push_devices` exists in SQLite and PostgreSQL.
+- Arrivals now carry the accepted events (`arrivals.ts`).
+- `/keep/status` gains `push`, the configured platforms.
+- `main.ts` turns web push on when all of `KEEP_VAPID_PUBLIC`, `KEEP_VAPID_PRIVATE`
+  and `KEEP_VAPID_SUBJECT` are set, and fails to start on a partial set. Compose passes
+  them through, empty by default.
+- `CapturingSender` keeps each wake's exact body for tests.
+
+Verified:
+- `push.test.ts` (5 tests):
+  - Registration needs a session. An unknown type or a non-https endpoint gets 400.
+  - Register, then delete; the status shows `["web"]`.
+  - A Summons wakes only its Gallant, not a reader without access, not its author,
+    and not a device that did not list the type. The body's keys are exactly `n` and
+    `t`, and `n` is 32 hex digits.
+  - A role grant every member reads wakes only the grantee. This test fails with the
+    audience check removed; checked by mutation.
+  - A gone device is unregistered.
+  - The storage scenario passes.
+- `herald.test.ts` (2 tests):
+  - Under fake timers, the second and third wakes to one device wait the full 30 s,
+    and the Summons is the one sent.
+  - A waiting Call wakes its Marshal once over two ticks, and not a non-Marshal.
+- `pnpm run test:postgres`: every scenario passed, `POSTGRES push passed` included.
+- `main.ts` was started with no VAPID settings (listening), a partial set (refused
+  with the message) and a full set (listening).
+- `pnpm run check` exited 0: lint, type check, 208 files, 1111 tests.
+
+Open:
+- The device needs the VAPID public key to subscribe. There is no route for it yet;
+  TASK-071 adds one.
+- The herald reduces each touched scope whole, per accepted batch and per tick. That
+  is fine at r1 sizes; it needs measuring before large Circles.
+- A Keep restart wakes clocked notifications that are still due once more.
+- No real push service was called. The sender is shown only through its interface and
+  the library's documented contract.

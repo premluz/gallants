@@ -11,6 +11,7 @@
     "@gallants/protocol": "workspace:*",
     "@gallants/store": "workspace:*",
     "postgres": "4.2.0",
+    "web-push": "4.0.0",
     "ws": "8.23.1"
   },
   "devDependencies": {
@@ -25,6 +26,7 @@
     "exp005": "node src/portability/exp005.ts",
     "load": "node src/portability/load.ts",
     "test:safari": "node src/probe/safari-probe.ts",
-    "phone:serve": "node src/probe/phone-serve.ts"
+    "phone:serve": "node src/probe/phone-serve.ts",
+    "vapid": "node src/push/vapid-keys.ts"
   }
 }

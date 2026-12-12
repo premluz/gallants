@@ -116,6 +116,7 @@ export {
 } from "./intake/stamp.ts";
 export * from "./moderation/index.ts";
 export { type Addressee, isAddressedTo } from "./notifications/audience.ts";
+export { clockedFor } from "./notifications/clocked.ts";
 export {
   type DeriveInput,
   type Notification,

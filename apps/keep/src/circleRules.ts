@@ -185,12 +185,13 @@ export class CircleRules {
     );
   }
 
-  /** The bodies `persona` may read, in order; the rest are left out, headers too. */
+  /** The bodies `persona` may read; `record` as `visibleTo` takes it. */
   visible(
     scope: string,
     persona: Hex,
     bodies: readonly string[],
+    record = true,
   ): Promise<unknown[]> {
-    return visibleTo(this.serving, scope, persona, bodies);
+    return visibleTo(this.serving, scope, persona, bodies, record);
   }
 }

@@ -30,7 +30,7 @@ import { type Clock, found } from "./harness.ts";
 import { member, seneschal } from "./scenario.ts";
 
 const UNTIL = 10_000;
-const NO_OPERATIONS = { sessions: 0, refusals: 0, version: null };
+const NO_OPERATIONS = { sessions: 0, refusals: 0, version: null, senders: [] };
 
 function ensure(condition: boolean, message: string): void {
   if (!condition) throw new Error(`moderation scenario: ${message}`);

@@ -37,6 +37,8 @@ export type Operations = {
   refusals: number;
   /** Null when the process was started without one, as tests are. */
   version: string | null;
+  /** The push channels the host configured; empty when push is off. */
+  senders: readonly string[];
 };
 
 export type HostedCircle = {
@@ -53,6 +55,8 @@ export type KeepStatus = {
   /** When the host's backup job last recorded a backup; null reads as unknown. */
   lastBackup: number | null;
   version: string | null;
+  /** The push channels configured, by platform (ADR-029, decision 8). */
+  push: readonly string[];
 };
 
 /** Refused by the table, which the route answers with 403. */
@@ -112,6 +116,7 @@ export class AuditDesk {
       sync: { sessions: operations.sessions, refusals: operations.refusals },
       lastBackup: await this.storage.lastBackup(),
       version: operations.version,
+      push: operations.senders,
     };
   }
 

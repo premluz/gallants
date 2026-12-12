@@ -487,21 +487,6 @@ automatically.
   a Fellowship's name on the console or the Summons; deleting a lent roster from the
   device once the agreement ends (it is kept and no longer used).
 
-### TASK-065: Moderation on the web
-- status: done
-- phase: r1
-- owner: Opus 5.5
-- depends: TASK-064
-- implements: ADR-028 decisions 1 to 6 and 15, part of TASK-021
-- note: Split to session size on 2026-12-12; the audit log and overview went to TASK-066,
-  Circle administration and the Keep console to TASK-067. The queue covers the Circles a
-  persona joined; the Order's queue and Order-wide sanctions moved to TASK-067. A removal's
-  reason shows on the Moderation tab, not inline on the Chronicle's tombstone.
-- evidence: PROG-090
-- acceptance:
-  - [x] Moderation: flagging, the queue grouped by target, dismissal, removal, sanctions and an appeal work and queue offline, pending until accepted
-  - [x] The client offers handle_flags by the same table as the Keep
-
 ### TASK-066: The audit log and overview on the web
 - status: done
 - phase: r1
@@ -555,16 +540,18 @@ automatically.
   - [x] A pure function derives a persona's notifications from state, a clock and a first-pull baseline, once per type and entity, never for the persona's own events, with the first-pull exceptions of decision 3
 
 ### TASK-070: The Keep wakes registered devices
-- status: todo
+- status: done
 - phase: r1
-- owner: unassigned
+- owner: Opus 5.5
 - depends: TASK-069
 - implements: ADR-029 decisions 5, 6, 8 and 10, part of TASK-022
-- note: Needs a web push library (VAPID, RFC 8291); the dependency is to be approved by
-  the owner first, with its current documentation checked.
+- evidence: PROG-096
+- note: Uses `web-push` 4.0.0, approved by the owner (FACT-065) and checked (FACT-064).
+  The table is `keep_push_devices`. TASK-071 still needs a route that gives the device
+  the VAPID public key.
 - acceptance:
-  - [ ] `PUT` and `DELETE /push` per persona session; `push_devices` in SQLite and PostgreSQL
-  - [ ] Wakes on accepted events to registered readers who did not author them and listed the type, and from a minute clock for the clocked types; coalesced per device; senders behind one interface, a test sender capturing bodies of a type and a nonce only; configured senders in `/keep/status`
+  - [x] `PUT` and `DELETE /push` per persona session; `push_devices` in SQLite and PostgreSQL
+  - [x] Wakes on accepted events to registered readers who did not author them and listed the type, and from a minute clock for the clocked types; coalesced per device; senders behind one interface, a test sender capturing bodies of a type and a nonce only; configured senders in `/keep/status`
 
 ### TASK-071: Notifications on the web and TEST-024 in the evidence run
 - status: todo

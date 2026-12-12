@@ -22,6 +22,14 @@ import {
 } from "./intakeRoutes.ts";
 import type { Keep } from "./keep.ts";
 import { MEDIA_ROUTES, mediaRoute } from "./mediaRoutes.ts";
+import { heraldOn } from "./push/herald.ts";
+import {
+  DEVICE_ROUTES,
+  deviceRoute,
+  EVENT_ROUTE,
+  eventPush,
+} from "./push/pushRoutes.ts";
+import type { Sender } from "./push/senders.ts";
 import { QUEST_ROUTE, questRoute } from "./questRoutes.ts";
 import { type Session, Sessions } from "./sessions.ts";
 import { attachSubscriptions } from "./subscribe.ts";
@@ -123,15 +131,13 @@ async function route(
     if (request.method === "POST") sessionOf(context, request);
     return intakeRoute(context, request, where, url);
   }
-  if (where === "POST /push") {
+  if (DEVICE_ROUTES.has(where)) {
+    const { persona } = sessionOf(context, request);
+    return deviceRoute(context.keep.wakes, request, where, url, persona);
+  }
+  if (where === EVENT_ROUTE) {
     sessionOf(context, request);
-    const body = await readJson(request);
-    if (!Array.isArray(body))
-      throw new HttpError(STATUS.badRequest, "push takes a list");
-    const outcomes = await context.keep.push(body);
-    const refused = outcomes.filter((o) => o.status === "rejected").length;
-    context.refusals.count += refused;
-    return outcomes;
+    return eventPush(context.keep, request, context.refusals);
   }
   throw new HttpError(STATUS.notFound, `no route ${where}`);
 }
@@ -145,6 +151,8 @@ export interface KeepServerOptions {
   intake?: IntakeConfig;
   /** The software version the Keep's status shows (ADR-028, decision 13). */
   version?: string;
+  /** The push channels the host configured (ADR-029, decision 8); none by default. */
+  senders?: readonly Sender[];
 }
 
 /**
@@ -161,6 +169,7 @@ export function createKeepServer(
     now: options.now,
     refusals: { count: 0 },
     version: options.version ?? null,
+    senders: (options.senders ?? []).map((sender) => sender.platform),
     bundles: keep.bundles,
     lookups: new LookupLimit(options.now),
     trustProxy: options.trustProxy ?? false,
@@ -185,5 +194,7 @@ export function createKeepServer(
     );
   });
   attachSubscriptions(server, context, options.log);
+  const { senders = [], now, log } = options;
+  if (senders.length > 0) server.on("close", heraldOn(keep, senders, now, log));
   return server;
 }

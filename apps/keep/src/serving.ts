@@ -64,12 +64,16 @@ async function lentTo(by: Serving, scope: string, persona: Hex) {
   return (event: SignedEvent) => found.some((reads) => reads(event));
 }
 
-/** The bodies `persona` may read, in order; the rest are left out, headers too. */
+/**
+ * The bodies `persona` may read, in order; the rest are left out, headers too.
+ * `record` is false only when asking whom to wake: nothing is served then.
+ */
 export async function visibleTo(
   by: Serving,
   scope: string,
   persona: Hex,
   bodies: readonly string[],
+  record = true,
 ): Promise<unknown[]> {
   const log = await by.load(scope, NO_ENTITY, READER_TYPES);
   // Only the reader's own membership of the Order is asked (ADR-025, decision 1).
@@ -100,6 +104,6 @@ export async function visibleTo(
     if (reads) shown.push(JSON.parse(body));
     if (reads && isAudited(event, persona)) delivered.push(event.id);
   }
-  await by.deliver(persona, delivered, now);
+  if (record) await by.deliver(persona, delivered, now);
   return shown;
 }

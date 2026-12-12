@@ -18,6 +18,8 @@ export type AdminContext = {
   /** Pushed events refused since the process started. */
   refusals: { count: number };
   version: string | null;
+  /** The push channels configured, by platform (ADR-029, decision 8). */
+  senders: readonly string[];
 };
 
 const CURSOR = /^\d+$/;
@@ -51,12 +53,13 @@ export function adminRoute(
   url: URL,
   persona: Hex,
 ): Promise<unknown> {
-  const { keep, sessions, refusals, version } = context;
+  const { keep, sessions, refusals, version, senders } = context;
   if (where === AUDIT_ROUTE) return auditPage(keep, url, persona);
   const operations = {
     sessions: sessions.count(),
     refusals: refusals.count,
     version,
+    senders,
   };
   return refusedAs403(() => keep.audit.status(persona, operations));
 }

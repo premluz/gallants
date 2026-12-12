@@ -1,7 +1,8 @@
 import type { IncomingMessage, Server } from "node:http";
 import type { Duplex } from "node:stream";
 import { type WebSocket, WebSocketServer } from "ws";
-import type { Arrival, Keep } from "./keep.ts";
+import type { Arrival } from "./arrivals.ts";
+import type { Keep } from "./keep.ts";
 import type { Sessions } from "./sessions.ts";
 
 /**

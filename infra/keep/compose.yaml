@@ -30,6 +30,11 @@ services:
       KEEP_DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@db:5432/keep
       # Bundle lookups are limited per client address, which only the proxy knows.
       KEEP_TRUST_PROXY: "1"
+      # Web push is off until the host adds all three to .env (ADR-029, decision 8):
+      # pnpm --filter @gallants/keep run vapid https://<KEEP_SITE> >> infra/keep/.env
+      KEEP_VAPID_PUBLIC: ${KEEP_VAPID_PUBLIC:-}
+      KEEP_VAPID_PRIVATE: ${KEEP_VAPID_PRIVATE:-}
+      KEEP_VAPID_SUBJECT: ${KEEP_VAPID_SUBJECT:-}
     depends_on:
       db:
         condition: service_healthy
