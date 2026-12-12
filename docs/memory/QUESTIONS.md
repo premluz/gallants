@@ -97,6 +97,15 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
 - default: no change; the evidence run joins by invite. Open Circles joined by code
   need a Steward's admission when the join sorts first.
 
+### Q-037: Are the moderation encodings the ones intended?
+- status: open
+- asked: 2026-12-12
+- context: TASK-063 encoded ADR-028 where its wording leaves room (SPEC-014, "Choices
+  made in TASK-063"): an expulsion stops grants and blocks admission until lifted, a
+  role read ignores a suspension unless the caller gives a time, removal also erases
+  edits and updates, and a review counts only after the appeal. For the owner.
+- default: built as described; TASK-064 and TASK-065 build on it.
+
 ### Q-036: Does a Quest search need a radius?
 - status: answered
 - answered: 2026-12-12

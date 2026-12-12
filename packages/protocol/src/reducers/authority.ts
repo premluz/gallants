@@ -2,6 +2,8 @@ import { indexDeclarations } from "../circles/declarations.ts";
 import { foundingKeyOf, rootOfScope } from "../circles/scope.ts";
 import type { Hex } from "../crypto.ts";
 import type { SignedEvent } from "../envelope.ts";
+import { sanctionRules } from "../moderation/rules.ts";
+import { indexSanctions, type Sanctions } from "../moderation/sanctions.ts";
 import type { Action, Role } from "../permissions.ts";
 import { roleAllows } from "../permissions.ts";
 import { EVENT } from "../schemas.ts";
@@ -24,21 +26,24 @@ export type Authority = {
   isRevoked(grant: SignedEvent): boolean;
   /** An authorized grantor and, for a Circle's `gallant` grant, two vouches before it. */
   stands(grant: SignedEvent): boolean;
-  /** Whether `persona` could act for `action` in `scope` at `lamport` through a grant. */
+  /** Whether `persona` could act for `action` in `scope` at `lamport`, at time `at`. */
   canActThrough(
     grantId: Hex,
     scope: string,
     persona: Hex,
     lamport: number,
     action: Action,
+    at: number,
   ): boolean;
-  /** Whether `persona` holds `role` in `scope` now, as reads need (ADR-020, decision 9). */
-  holds(
-    scope: string,
-    persona: Hex,
-    role: Role,
-  ): boolean /** Gallant status and the named visor just below `lamport` (REQ-039). */;
+  /**
+   * Whether `persona` holds `role` in `scope` now, as reads need (ADR-020, decision 9).
+   * Reducers have no clock: a suspension counts only when the caller passes `now`.
+   */
+  holds(scope: string, persona: Hex, role: Role, now?: number): boolean;
+  /** Gallant status and the named visor just below `lamport` (REQ-039). */
   isNamedGallantAt(scope: string, persona: Hex, lamport: number): boolean;
+  /** Sanctions in force, which also stop a member's grants (ADR-028, decision 5). */
+  sanctions: Sanctions;
 };
 
 const isCircle = (scope: string) => foundingKeyOf(scope) !== null;
@@ -68,6 +73,7 @@ export function buildAuthority(
   const memo = new Map<string, boolean>();
   const standing = new Map<string, boolean>();
   const rootOf = (scope: string) => rootOfScope(scope, orderRoot);
+  const sanctions = indexSanctions(events, sanctionRules(allows));
 
   // The lamport test comes first: it is what keeps the recursion moving downwards.
   const revokedBefore = (grant: SignedEvent, lamport: number): boolean =>
@@ -127,6 +133,7 @@ export function buildAuthority(
     persona: string,
     lamport: number,
     action: Action,
+    at: number,
   ): boolean {
     const role = roleOf(grant);
     return (
@@ -137,16 +144,17 @@ export function buildAuthority(
       grant.header.lamport < lamport &&
       stands(grant) &&
       !revokedBefore(grant, lamport) &&
-      isQualified(grant, persona, lamport)
+      isQualified(grant, persona, lamport) &&
+      !sanctions.barredAt(grant.header.scope, persona, lamport, at)
     );
   }
 
   const decide = (event: SignedEvent, action: Action): boolean => {
-    const { scope, author, lamport, auth } = event.header;
+    const { scope, author, lamport, auth, created_at } = event.header;
     if (author === rootOf(scope) && action === GRANTING_ACTION) return true;
     const grant = auth === null ? undefined : grants.get(auth);
     if (grant === undefined || grant.header.scope !== scope) return false;
-    return usable(grant, author, lamport, action);
+    return usable(grant, author, lamport, action, created_at);
   };
 
   function allows(event: SignedEvent, action: Action): boolean {
@@ -162,15 +170,17 @@ export function buildAuthority(
     allows,
     isRevoked: (grant) => revokedBefore(grant, Number.POSITIVE_INFINITY),
     stands,
-    canActThrough(grantId, scope, persona, lamport, action) {
+    canActThrough(grantId, scope, persona, lamport, action, at) {
       const grant = grants.get(grantId);
       if (grant === undefined || grant.header.scope !== scope) return false;
-      return usable(grant, persona, lamport, action);
+      return usable(grant, persona, lamport, action, at);
     },
     isNamedGallantAt: (scope, persona, lamport) =>
       declarations.isNamedBefore(scope, persona, lamport) &&
       isGallantBefore(scope, persona, lamport),
-    holds: (scope, persona, role) =>
+    sanctions,
+    holds: (scope, persona, role, now) =>
+      sanctions.clearNow(scope, persona, now) &&
       (grantsHeld.get(`${scope}|${persona}`) ?? []).some(
         (grant) =>
           roleOf(grant) === role &&

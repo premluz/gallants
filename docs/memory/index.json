@@ -59,7 +59,7 @@
     "DOC-003"
    ],
    "summary": "The next concrete action for whoever picks up the work, and what the last session left unfinished.",
-   "sha256": "05c9ab1e9aa5e721a640f8d9ba198284b494730b9733a044f8976d929303c515",
+   "sha256": "65ffb795bc1bca567d8903b03927ccccca57d002b5b29a373ccb1f3f52a60235",
    "defines": [
     "DOC-005"
    ]
@@ -81,10 +81,9 @@
     "DOC-008"
    ],
    "summary": "Append-only log of what was done and what was verified. Newest last. Older entries are archived automatically.",
-   "sha256": "32710387850a164864ced2470956c4c40dd659e8f58680b8e62248de1e07a17d",
+   "sha256": "faa2c77b93e75586562c453e40bb4c1ed00876f6e05c4b07eeceac30f44ea443",
    "defines": [
     "DOC-004",
-    "PROG-073",
     "PROG-074",
     "PROG-075",
     "PROG-076",
@@ -98,7 +97,8 @@
     "PROG-084",
     "PROG-085",
     "PROG-086",
-    "PROG-087"
+    "PROG-087",
+    "PROG-088"
    ]
   },
   {
@@ -122,7 +122,7 @@
     "SPEC-001"
    ],
    "summary": "Where Gallants is right now: phase, what exists, what is decided, what was accepted before the gate, risks and where to look next.",
-   "sha256": "b7cda5966083851ca998efb25e04600810c5b6f3b4f918cddd1ab811ac2604b1",
+   "sha256": "6fbeb87e3fd1774edea47c9d7a2d71512df04ceb587601e30658539bd67b2b83",
    "defines": [
     "DOC-002"
    ]
@@ -170,7 +170,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "7f0076e2b8b24e528fecd3ebad7a2f049b3394158108eb01b96daae6482b4469",
+   "sha256": "9ff00b602a61aae382e1e404c2dccaee4e925a87385d6665fb594abf65d2c4c6",
    "defines": [
     "DOC-003",
     "TASK-001",
@@ -207,11 +207,13 @@
     "TASK-048",
     "TASK-054",
     "TASK-055",
-    "TASK-058",
     "TASK-059",
     "TASK-060",
     "TASK-061",
-    "TASK-062"
+    "TASK-062",
+    "TASK-063",
+    "TASK-064",
+    "TASK-065"
    ]
   },
   {
@@ -1127,7 +1129,7 @@
    "id": "ADR-028",
    "title": "ADR-028: Moderation, the audit log and the consoles",
    "type": "adr",
-   "status": "proposed",
+   "status": "accepted",
    "owner": "architect",
    "date": "2026-12-12",
    "updated": "",
@@ -1170,10 +1172,11 @@
     "TASK-021",
     "TEST-020",
     "TEST-021",
-    "FACT-059"
+    "FACT-059",
+    "FACT-060"
    ],
    "summary": "Flags, removal, sanctions and appeals as Circle events; a Steward's audit log of headers without payloads and Keep delivery records; a Seneschal status route; multi-use invites.",
-   "sha256": "574e090e9ddd6faba62b9d37ab6bae556e8f7fd1393be4d52b7056e77f7ddb84",
+   "sha256": "6f4bd4f272a7ec2bf3cc4b3093f5d3fe72d29f98a6da6c2556fc35cbffe5cfc7",
    "defines": [
     "ADR-028"
    ]
@@ -1234,7 +1237,7 @@
    ],
    "related": [],
    "summary": "Archived progress for 2026-12. Not loaded by default; search with --include-archive.",
-   "sha256": "347225883265a7c300f0f4a8481c15f74fc6e0225a1e300c3b8efaf3380d15cb",
+   "sha256": "8fcc28259ecac97032a2d98c2eb60f03a70e964387593caa1173b0040c33a01d",
    "defines": [
     "PROG-001",
     "PROG-002",
@@ -1307,7 +1310,8 @@
     "PROG-069",
     "PROG-070",
     "PROG-071",
-    "PROG-072"
+    "PROG-072",
+    "PROG-073"
    ]
   },
   {
@@ -1362,7 +1366,7 @@
    ],
    "related": [],
    "summary": "Archived tasks for 2026. Not loaded by default; search with --include-archive.",
-   "sha256": "f74b51715678b11b003a393b70c689d96e807d98b1f0f469b2c7c54bea73659d",
+   "sha256": "5a0b7fa9cb3c9e9dac70ffee1d73632a7595e002ce3e66467164e2c84a7b9f90",
    "defines": [
     "TASK-027",
     "TASK-028",
@@ -1386,7 +1390,8 @@
     "TASK-052",
     "TASK-053",
     "TASK-056",
-    "TASK-057"
+    "TASK-057",
+    "TASK-058"
    ]
   },
   {
@@ -1493,7 +1498,7 @@
     "ADR-005"
    ],
    "summary": "Verified findings with source, retrieval date and confidence. Only facts with provenance belong here.",
-   "sha256": "f8d06025e714b850fc526d28e8cd28f5118deff22da860474843fb1da7282d87",
+   "sha256": "14846e071e3132391873f13d5c181e8630bc6863b5a055f8181d1133366c21b3",
    "defines": [
     "DOC-010",
     "FACT-001",
@@ -1551,7 +1556,8 @@
     "FACT-056",
     "FACT-057",
     "FACT-058",
-    "FACT-059"
+    "FACT-059",
+    "FACT-060"
    ]
   },
   {
@@ -1597,7 +1603,7 @@
     "DOC-002"
    ],
    "summary": "Open questions for the owner, each with the default agents take until it is answered.",
-   "sha256": "d41e644a188f13f3e70f8d1ab8ce395ca82a99931831c40651345829f0510efb",
+   "sha256": "adec752ff379c1b16009b87d49e2561ad2cafaa01d4d382775a3b72d5f80fee1",
    "defines": [
     "DOC-011",
     "Q-015",
@@ -1615,7 +1621,8 @@
     "Q-033",
     "Q-034",
     "Q-035",
-    "Q-036"
+    "Q-036",
+    "Q-037"
    ]
   },
   {
@@ -2179,10 +2186,11 @@
     "DOC-007",
     "ADR-020",
     "ADR-022",
-    "ADR-023"
+    "ADR-023",
+    "ADR-028"
    ],
    "summary": "Circles: Chapters (local groups) and Fellowships (tribes), their Charter, membership, areas and autonomy.",
-   "sha256": "d6eff67e19a829faf4658c18fdfcf7a1bfbb56cf1e97e7b93e03167861ccfb3d",
+   "sha256": "f77f1b248d4956bc864061b95b6f110aeb07cd0267efa24ba6bb6347d4bfcd7c",
    "defines": [
     "REQ-111",
     "REQ-112",
@@ -2247,10 +2255,11 @@
     "SPEC-009",
     "SPEC-012",
     "SPEC-013",
-    "SPEC-006"
+    "SPEC-006",
+    "ADR-028"
    ],
    "summary": "Admin tools: Steward console for members, roles, Musters and settings; Seneschal console for the Keep; flags, sanctions and the audit log.",
-   "sha256": "c63546a1a8cdcfade8c91b4b4623ac3b89b4d1ca3983e66d0695f9d05ce292b4",
+   "sha256": "a22c138a22918414999095c751179cc11d252e4cbb1f9bd353ce40b5728276c7",
    "defines": [
     "REQ-125",
     "REQ-126",

@@ -8,7 +8,10 @@ import { EVENT, readText } from "../schemas.ts";
 import { type Assists, reduceAssists } from "./assists.ts";
 import { applyCharter, type CharterFields, isCharterEvent } from "./charter.ts";
 import {
+  applyExpulsion,
   applyMembership,
+  emptyMembershipLog,
+  isExpulsion,
   isMembershipEvent,
   type MembershipLog,
   type MembershipState,
@@ -35,13 +38,14 @@ export function reduceCircleLog(
   skip: Skip,
 ): CircleState {
   const charter: CharterFields = {};
-  const log: MembershipLog = { memberships: new Map(), usedNonces: new Set() };
+  const log: MembershipLog = emptyMembershipLog();
   for (const event of ordered) {
     let reason: string | null = null;
     if (isCharterEvent(event)) reason = applyCharter(event, authority, charter);
     if (isMembershipEvent(event)) {
       reason = applyMembership(event, authority, log, charter);
     }
+    if (isExpulsion(event)) applyExpulsion(event, authority, log);
     if (reason !== null) skip(event, reason);
   }
   return {

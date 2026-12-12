@@ -6,7 +6,7 @@ owner: architect
 date: 2026-12-05
 summary: Admin tools: Steward console for members, roles, Musters and settings; Seneschal console for the Keep; flags, sanctions and the audit log.
 tags: [area/admin, area/moderation, area/roles, phase/r1]
-related: [SPEC-008, SPEC-009, SPEC-012, SPEC-013, SPEC-006]
+related: [SPEC-008, SPEC-009, SPEC-012, SPEC-013, SPEC-006, ADR-028]
 ---
 
 # SPEC-014: Admin and moderation tools
@@ -41,6 +41,7 @@ Must. Verified by TEST-019.
 ### REQ-127: Creating Musters and Quests
 A Steward can create, approve, edit, cancel and feature Musters and Quests for the Circle,
 including recurring Musters. Phase r1. Must. Verified by TEST-018.
+Recurring Musters wait for TEST-018's next revision (ADR-028, decision 16).
 
 ### REQ-128: Flags and sanctions
 A flag on content or on a member goes to the Circle's Wardens. Outcomes: dismiss, remove
@@ -59,6 +60,7 @@ A Seneschal can see hosted Circles, storage use, sync and backup status and soft
 version, edit the Keep descriptor and Keep list, manage the skill list, configure the
 public Report form, and approve the founding of Circles. Phase r1. Must. Verified by
 TEST-021.
+Editing the Keep descriptor and Keep list waits for r2 (ADR-028, decision 16).
 
 ### REQ-131: Keep administrators do not read Circle content through the app
 The Keep console shows operational data only. In D0 the operator can technically reach the
@@ -72,6 +74,7 @@ Verified by TEST-021.
 ### REQ-133: Bulk and setup tools
 Stewards can invite members in bulk with signed invite codes, import a list of Musters,
 and export the Circle (REQ-029). Phase r1. Should. Verified by TEST-021.
+Importing a list of Musters waits for TEST-018's next revision (ADR-028, decision 16).
 
 ### REQ-134: Admin actions work offline where safe
 Reviewing queues and preparing decisions works offline. Role grants, sanctions and
@@ -81,3 +84,26 @@ Verified by TEST-009.
 ## Offline
 
 See REQ-134.
+
+## Choices made in TASK-063
+
+How ADR-028 is encoded where its wording leaves room. Q-037 asks the owner to confirm.
+
+- An expulsion also stops the member's grants, as a suspension does, and a Steward's
+  `membership.admitted` for an expelled persona is skipped as `expelled` until the
+  expulsion is lifted on appeal.
+- Reducers have no clock, so a role read (`holds`) ignores a suspension unless the
+  caller passes its own time; the Keep passes its clock (TASK-064). Expulsions always
+  count.
+- A suspended member's events are skipped as `suspended`, except an appeal, leaving and
+  redacting their own events.
+- Removing a post, Quest or Muster also erases its edits, its Quest updates and the
+  Muster's place; removing a comment erases its edits. Only those types are removable.
+- A dismissal carries the flags' audience; a review carries the sanction's. An appeal
+  and a review sit on the sanction's entity, so the member reads them as a participant.
+  A review counts only after the counted appeal in protocol order, and the first that
+  counts decides, upheld or not. A flag's `target` is not a participant key. An outcome
+  names at most 100 flags.
+- An Order-wide sanction holds in a Circle's reduction when the caller passes the
+  Order's sanction events and the grants behind them, as the Keep will.
+- Overview counts hide zero with the other counts below five.

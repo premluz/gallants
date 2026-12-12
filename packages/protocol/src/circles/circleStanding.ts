@@ -6,7 +6,10 @@ import { EVENT } from "../events.ts";
 import type { Authority } from "../reducers/authority.ts";
 import { applyCharter, type CharterFields } from "./charter.ts";
 import {
+  applyExpulsion,
   applyMembership,
+  emptyMembershipLog,
+  isExpulsion,
   isMembershipEvent,
   type MembershipLog,
 } from "./membership.ts";
@@ -21,7 +24,7 @@ export type CircleStanding = {
 
 export function circleStanding(authority: Authority): CircleStanding {
   const charter: CharterFields = {};
-  const log: MembershipLog = { memberships: new Map(), usedNonces: new Set() };
+  const log: MembershipLog = emptyMembershipLog();
   return {
     pass(event) {
       // Skip reasons for these are recorded by the Circle log's own pass.
@@ -29,6 +32,8 @@ export function circleStanding(authority: Authority): CircleStanding {
         applyCharter(event, authority, charter);
       } else if (isMembershipEvent(event)) {
         applyMembership(event, authority, log, charter);
+      } else if (isExpulsion(event)) {
+        applyExpulsion(event, authority, log);
       }
     },
     charterField: (name) => charter[name],

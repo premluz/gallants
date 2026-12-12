@@ -289,14 +289,15 @@ automatically.
   - [x] TEST-020 cells for join_quests, propose_quest pass in `apps/keep/src/matrix.test.ts` and the client (FACT-047)
 
 ### TASK-021: Admin and moderation consoles
-- status: todo
+- status: in_progress
 - phase: r1
-- owner: unassigned
+- owner: Opus 5.5
 - depends: TASK-015
 - implements: SPEC-014
-- note: ADR-028 proposed by Opus 5.5 at the owner's word (FACT-059), awaiting
-  acceptance. Feature work waits for it (AGENTS.md section 3) and for TASK-015.
-- evidence: PROG-087
+- note: ADR-028 accepted (FACT-060). Split to session size into TASK-063 to TASK-065.
+  TASK-015 is open only behind TASK-013, and TASK-016 to TASK-021 may start (FACT-047).
+  TASK-063 (protocol) done; Q-037 asks to confirm its encodings.
+- evidence: PROG-087, PROG-088
 - acceptance:
   - [ ] TEST-021 passes
   - [ ] TEST-020 cells for handle_flags, view_audit_log pass in `apps/keep/src/matrix.test.ts` and the client (FACT-047)
@@ -481,18 +482,6 @@ automatically.
   a Fellowship's name on the console or the Summons; deleting a lent roster from the
   device once the agreement ends (it is kept and no longer used).
 
-### TASK-058: The Chronicle on the web
-- status: done
-- phase: r1
-- owner: Opus 5.5
-- depends: TASK-057
-- implements: ADR-025 decisions 9 to 11, SPEC-010, part of TASK-019
-- acceptance:
-  - [x] The feed merges the Order and the member's Circles, pinned first, with filters by Circle and kind; posting, editing, deleting, commenting and reacting work and queue offline
-  - [x] Images are re-encoded on the device with no location metadata; the composer warns on a phone number or address
-  - [x] The client hides the actions of the three TEST-020 cells by the same table; TEST-017 passes in the evidence run
-- evidence: PROG-076, PROG-077, PROG-078
-
 ### TASK-059: Redaction erases payload bytes on the Keep and the device
 - status: done
 - phase: r1
@@ -541,3 +530,38 @@ automatically.
   - [x] A Muster's calendar file; its exact place shown only to attendees
   - [x] The client offers join_quests and propose_quest by the same table; TEST-018 and the Muster case of TEST-026 pass in the evidence run
 - evidence: PROG-083 to PROG-086
+
+### TASK-063: Moderation and the audit log in the protocol
+- status: done
+- phase: r1
+- owner: Opus 5.5
+- depends: TASK-039
+- implements: ADR-028 decisions 1 to 6, 11 and 14, part of TASK-021
+- note: Choices are in SPEC-014 ("Choices made in TASK-063"); Q-037 asks to confirm them.
+- evidence: PROG-088
+- acceptance:
+  - [x] The six flag, removal and sanction event types have schemas; a reducer applies flags and their outcomes, sanctions, one appeal and its review by the authority of decisions 2, 4 and 6
+  - [x] Suspensions and expulsions act on membership, authority and matching as decision 5 says; removal is accepted only for the targets of decision 3; property tests show the state independent of event order
+  - [x] The invite's `uses` admits as decision 11 says; the count-suppression function of decision 14 is pure and shared; vectors regenerated
+
+### TASK-064: The Keep moderates and keeps the audit log
+- status: in_progress
+- phase: r1
+- owner: Opus 5.5
+- depends: TASK-063
+- implements: ADR-028 decisions 3, 5, 7, 8 and 13, part of TASK-021
+- acceptance:
+  - [ ] The Keep refuses events of a suspended member by its own clock and deletes payload bytes on `content.removed`, on SQLite and PostgreSQL
+  - [ ] `GET /audit` serves headers without payloads and first-delivery records to holders of `view_audit_log` only; `GET /keep/status` serves operational data to `manage_order` with no persona key or payload
+  - [ ] TEST-020 cells for handle_flags and view_audit_log pass in `apps/keep/src/matrix.test.ts`, a Seneschal refused `GET /audit` for a Circle it does not steward included
+
+### TASK-065: The consoles on the web
+- status: todo
+- phase: r1
+- owner: Opus 5.5
+- depends: TASK-064
+- implements: ADR-028 decisions 1 to 15, part of TASK-021
+- acceptance:
+  - [ ] Moderation: flagging, the queue grouped by target, dismissal, removal, sanctions and an appeal work and queue offline, pending until accepted
+  - [ ] Circle administration, settings, bulk invites with `uses`, export, the audit log with delivery records, the Keep console and overview counts with small cells hidden
+  - [ ] The client offers handle_flags and view_audit_log by the same table; TEST-021 passes in the evidence run

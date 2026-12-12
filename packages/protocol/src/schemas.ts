@@ -10,6 +10,12 @@ import {
   isTime,
 } from "./dispatch/forms.ts";
 import { EVENT } from "./events.ts";
+import {
+  MODERATION_CHECKS,
+  MODERATION_OPTIONAL,
+  MODERATION_SCHEMAS,
+  type ModerationKind,
+} from "./moderation/forms.ts";
 import { isRole } from "./permissions.ts";
 import {
   QUEST_CHECKS,
@@ -40,7 +46,8 @@ type Kind =
   | "circle_kind"
   | "visor"
   | ChronicleKind
-  | QuestKind;
+  | QuestKind
+  | ModerationKind;
 type Schema = Readonly<Record<string, Kind>>;
 
 const CHECKS: Readonly<Record<Kind, (value: unknown) => boolean>> = {
@@ -61,6 +68,7 @@ const CHECKS: Readonly<Record<Kind, (value: unknown) => boolean>> = {
   time: isTime,
   ...CHRONICLE_CHECKS,
   ...QUEST_CHECKS,
+  ...MODERATION_CHECKS,
   text_map: (value) =>
     isRecord(value) &&
     Object.values(value).every((item) => typeof item === "string"),
@@ -127,6 +135,7 @@ const SCHEMAS: Readonly<Record<string, Schema>> = {
     count: "count",
   },
   ...QUEST_SCHEMAS,
+  ...MODERATION_SCHEMAS,
   [EVENT.redacted]: { target: "event_id", reason: "text" },
 };
 
@@ -145,6 +154,7 @@ const OPTIONAL: Readonly<Record<string, Schema>> = {
   // A reaction to a comment names it; without one it is to the post.
   [EVENT.reactionSet]: { comment: "event_id" },
   ...QUEST_OPTIONAL,
+  ...MODERATION_OPTIONAL,
 };
 
 export function isKnownType(type: string): boolean {

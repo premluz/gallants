@@ -6,7 +6,7 @@ owner: architect
 date: 2026-12-05
 summary: Circles: Chapters (local groups) and Fellowships (tribes), their Charter, membership, areas and autonomy.
 tags: [area/circles, area/roles, phase/r1, phase/r2]
-related: [SPEC-003, SPEC-006, SPEC-013, SPEC-014, DOC-007, ADR-020, ADR-022, ADR-023]
+related: [SPEC-003, SPEC-006, SPEC-013, SPEC-014, DOC-007, ADR-020, ADR-022, ADR-023, ADR-028]
 ---
 
 # SPEC-012: Circles
@@ -50,6 +50,8 @@ members) and the list of role holders. Phase r1. Must. Verified by TEST-019.
 ### REQ-116: Circle settings
 Stewards set: join mode, who may post, whether Deed notices appear, retention period for
 closed Calls, matching weights and Summons timings. Phase r1. Must. Verified by TEST-021.
+In r1 the retention period waits for TEST-025, and matching weights and Summons timings
+stay constants (ADR-028, decision 16).
 
 ### REQ-117: Fellowships can assist Chapters
 A Marshal can include members of a Fellowship in matching when the Fellowship's Steward

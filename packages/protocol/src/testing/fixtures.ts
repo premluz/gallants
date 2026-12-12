@@ -105,6 +105,8 @@ export type EventSpec = {
   fields?: JsonObject;
   /** Defaults to `circle`. */
   visibility?: string;
+  /** Defaults to 0. */
+  createdAt?: number;
 };
 
 /** A spec whose entity a test fills in once. */
@@ -114,6 +116,7 @@ export type KeyedSpec = Omit<EventSpec, "entity">;
 export function makeEvent(spec: EventSpec): SignedEvent {
   const fields = spec.fields ?? {};
   const label = [spec.type, spec.entity, spec.lamport, JSON.stringify(fields)];
+  if (spec.createdAt !== undefined) label.push(spec.createdAt);
   return createEvent(
     {
       type: spec.type,
@@ -122,7 +125,7 @@ export function makeEvent(spec: EventSpec): SignedEvent {
       auth: spec.auth?.id ?? null,
       lamport: spec.lamport,
       parents: [],
-      created_at: 0,
+      created_at: spec.createdAt ?? 0,
       visibility: spec.visibility ?? "circle",
       payload: { ...fields, salt: saltFor(label.join("|")) },
     },

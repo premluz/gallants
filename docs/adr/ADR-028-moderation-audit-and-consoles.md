@@ -1,12 +1,12 @@
 ---
 id: ADR-028
 type: adr
-status: proposed
+status: accepted
 owner: architect
 date: 2026-12-12
 summary: Flags, removal, sanctions and appeals as Circle events; a Steward's audit log of headers without payloads and Keep delivery records; a Seneschal status route; multi-use invites.
 tags: [area/admin, area/moderation, area/roles, area/privacy, area/data-model, phase/r1]
-related: [ADR-009, ADR-011, ADR-020, ADR-021, ADR-022, ADR-023, ADR-025, ADR-026, SPEC-003, SPEC-009, SPEC-010, SPEC-012, SPEC-013, SPEC-014, REQ-029, REQ-034, REQ-093, REQ-101, REQ-116, REQ-125, REQ-128, REQ-129, REQ-130, REQ-131, REQ-132, REQ-133, REQ-134, TASK-021, TEST-020, TEST-021, FACT-059]
+related: [ADR-009, ADR-011, ADR-020, ADR-021, ADR-022, ADR-023, ADR-025, ADR-026, SPEC-003, SPEC-009, SPEC-010, SPEC-012, SPEC-013, SPEC-014, REQ-029, REQ-034, REQ-093, REQ-101, REQ-116, REQ-125, REQ-128, REQ-129, REQ-130, REQ-131, REQ-132, REQ-133, REQ-134, TASK-021, TEST-020, TEST-021, FACT-059, FACT-060]
 ---
 
 # ADR-028: Moderation, the audit log and the consoles
@@ -14,7 +14,8 @@ related: [ADR-009, ADR-011, ADR-020, ADR-021, ADR-022, ADR-023, ADR-025, ADR-026
 ## Status
 
 Proposed on 2026-12-12 by Opus 5.5 at the owner's instruction (FACT-059), in place of
-the architect of FACT-008. Awaiting the owner, with the points listed below.
+the architect of FACT-008, and accepted by the owner the same day, with the five points
+below as proposed (FACT-060).
 
 ## Context
 

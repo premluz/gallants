@@ -14,30 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-073 (2026-12-11) TASK-056: the Chronicle in the protocol
-
-Tasks: TASK-056. Agent: Opus 5.5.
-
-ADR-025 accepted (FACT-054); TASK-019 split into TASK-056 to TASK-058. Protocol
-(`packages/protocol/src/chronicle/`): schemas for `post.published`, `post.edited`,
-`post.pinned`, `comment.added`, `comment.edited`, `reaction.set`, `notice.posted`; a
-Chronicle reducer in `reduceEvents` that judges each event by the grants, Charter and
-memberships of its point in protocol order (news by `publish_circle_news`; member posts
-and comments by `post_in_circle` or a Squire under `squires_post`; notices by
-`dispatch_calls`, Deed notices only under `deed_notices`; visibility `circle` in a Circle
-and `members` in `order`, else skipped). Tombstones for redacted posts and comments,
-author-only edits, last pin and last reaction per member in protocol order. The
-`members` audience in `visibility.ts`, read in the Order's scope by whoever the caller's
-`OrderMembers` admits (none on a device). `EVENT` moved to `events.ts`;
-`testing/arbitraries.ts` split into `plan.ts` and `founding.ts`; the skill-key check
-shared in `reducers/skillKey.ts`. Encoding choices in SPEC-010; Q-032.
-
-Verified: 9 Chronicle tests and a visibility test; TEST-003 reaches posts 293, comments
-150, reactions 200 times and holds; vectors regenerated (state gains an empty
-`chronicle`). `pnpm run check` exit 0: 139 files, 813 passed, 56 todo. A first run under
-load average 25 timed out in TEST-003 (81 s), the matrix hook and EXP-006's timing; all
-passed on rerun. TEST-003 alone takes 15.9 s against 14.1 s on the previous commit.
-
 ## PROG-074 (2026-12-11) TASK-057, first part: the Keep's Chronicle rules
 
 Tasks: TASK-057 (two of three criteria). Agent: Opus 5.5.
@@ -452,3 +428,40 @@ Keep's first-delivery records, adds `GET /keep/status` for Seneschals and a use 
 on invites, and lists what r1 leaves out. Five points wait on the owner.
 
 Verified: no code changed. `python3 tools/gmem.py closeout` validates strictly.
+
+## PROG-088 (2026-12-12) ADR-028 accepted; TASK-063: moderation in the protocol
+
+Tasks: TASK-021, TASK-063. Agent: Opus 5.5.
+
+The owner accepted ADR-028 with its five points as proposed (FACT-060). `main` was
+pushed. TASK-021 is split into TASK-063 (protocol), TASK-064 (the Keep) and TASK-065
+(web). SPEC-012 and SPEC-014 now say what decision 16 keeps out of r1.
+
+ADR-028 is encoded in `packages/protocol/src/moderation/`:
+- Schemas and audiences for `flag.raised`, `flag.dismissed`, `content.removed`,
+  `sanction.imposed`, `sanction.appealed` and `sanction.reviewed`.
+- A sanction index inside the authority: a suspension or expulsion stops the member's
+  grants from its lamport on, a lifted one from the review's. A review counts only
+  after the member's first appeal and never by the one who imposed it. Order-wide
+  sanctions need `manage_order`.
+- `reduceEvents` skips a suspended member's events made before the end as
+  `suspended`, then erases what a Warden removed, with its edits and updates.
+- An expulsion moves the membership to `gone`. A later join waits and an admission is
+  skipped as `expelled` until the expulsion is lifted.
+- The moderation state: the flag queue, removals, and sanctions with appeal and review.
+- `sanctionedAt` and matching's `sanctioned` exclusion; invites with `uses`;
+  `shownCount` for overview figures.
+
+`reduce.ts` and `matching.ts` were at their line budget, so `withClosures` moved to
+`reducers/calls.ts` and the matching types to `dispatch/matchTypes.ts`. Neither change
+alters behavior. Adding the moderation types to the shared TEST-003 generator thinned it
+below its minimum for redacted Reports in WebKit. The generator was left as it was, and
+order independence is shown by `moderation/order.test.ts`. The choices are in SPEC-014
+and Q-037 asks the owner to confirm them.
+
+Verified:
+- `pnpm run check` passes: lint, type check, 1014 tests on node, chromium, firefox and
+  webkit, 16 todo. Among them are 16 new tests in `moderation/` and
+  `circles/invite.test.ts`, including a 60-run shuffle property.
+- `apps/keep` `pnpm run test:postgres` passes.
+- Vectors regenerated: an empty `moderation` state.

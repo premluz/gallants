@@ -8,7 +8,7 @@ import { GRANTING_ACTION } from "../reducers/authority.ts";
 import { EVENT, readText } from "../schemas.ts";
 import type { CharterFields } from "./charter.ts";
 import { type JoinMode, joinModeOf } from "./charter.ts";
-import { isInviteCurrent, parseInvite } from "./invite.ts";
+import { isInviteCurrent, parseInvite, usesOf } from "./invite.ts";
 import { foundingKeyOf, membershipEntity, type Visor } from "./scope.ts";
 
 export type MembershipStatus = "requested" | "member" | "gone";
@@ -25,14 +25,15 @@ export type MembershipSkip =
   | "unauthorized"
   | "superseded"
   | "wrong_entity"
-  | "not_circle";
+  | "not_circle"
+  | "expelled";
 
 const ACTIVE: readonly MembershipStatus[] = ["requested", "member"];
 
 export interface MembershipLog {
   memberships: Map<Hex, MembershipState>;
-  /** Invite nonces that have admitted someone; each admits once. */
-  usedNonces: Set<string>;
+  /** Joins each invite nonce has admitted, up to its `uses` (ADR-028, decision 11). */
+  usedNonces: Map<string, number>;
 }
 
 function admitsByInvite(
@@ -44,15 +45,17 @@ function admitsByInvite(
   const { scope, lamport, created_at } = event.header;
   if (invite === null || invite.circle !== foundingKeyOf(scope)) return false;
   if (!isInviteCurrent(invite, created_at)) return false;
-  if (log.usedNonces.has(invite.nonce)) return false;
+  const used = log.usedNonces.get(invite.nonce) ?? 0;
+  if (used >= usesOf(invite)) return false;
   const holds = authority.canActThrough(
     invite.grant,
     scope,
     invite.key,
     lamport,
     GRANTING_ACTION,
+    created_at,
   );
-  if (holds) log.usedNonces.add(invite.nonce);
+  if (holds) log.usedNonces.set(invite.nonce, used + 1);
   return holds;
 }
 
@@ -62,7 +65,7 @@ function join(
   log: MembershipLog,
   mode: JoinMode,
 ): MembershipSkip | null {
-  const { author, created_at } = event.header;
+  const { author, created_at, scope, lamport } = event.header;
   const current = log.memberships.get(author);
   const visor = event.payload?.visor === "named" ? "named" : "masked";
   // Joining again while in the Circle changes only the declared visor, as the
@@ -71,8 +74,10 @@ function join(
     current.visor = visor;
     return null;
   }
-  const invited = admitsByInvite(event, authority, log);
-  const isMember = invited || mode === "open";
+  // An expelled persona waits for a Steward until the expulsion is lifted (ADR-028, 5).
+  const expelled = authority.sanctions.expelledAt(scope, author, lamport);
+  const invited = !expelled && admitsByInvite(event, authority, log);
+  const isMember = !expelled && (invited || mode === "open");
   log.memberships.set(author, {
     status: isMember ? "member" : "requested",
     visor,
@@ -94,10 +99,12 @@ function subjectOf(event: SignedEvent): Hex | null {
 function move(
   event: SignedEvent,
   state: MembershipState | undefined,
+  expelled: boolean,
 ): MembershipSkip | null {
   const { type, created_at } = event.header;
   if (type === EVENT.membershipAdmitted) {
     if (state?.status !== "requested") return "superseded";
+    if (expelled) return "expelled";
     state.status = "member";
     state.since = created_at;
     return null;
@@ -136,5 +143,28 @@ export function applyMembership(
   if (type === EVENT.membershipJoined) {
     return join(event, authority, log, joinModeOf(charter));
   }
-  return move(event, log.memberships.get(subject));
+  const { lamport } = event.header;
+  const expelled = authority.sanctions.expelledAt(scope, subject, lamport);
+  return move(event, log.memberships.get(subject), expelled);
+}
+
+export const isExpulsion = (event: SignedEvent) =>
+  event.header.type === EVENT.sanctionImposed &&
+  event.payload?.kind === "expulsion";
+
+/** A standing expulsion ends the membership where it stands (ADR-028, decision 5). */
+export function applyExpulsion(
+  event: SignedEvent,
+  authority: Authority,
+  log: MembershipLog,
+): void {
+  if (event.payload === null || !authority.sanctions.stands(event)) return;
+  const state = log.memberships.get(readText(event.payload, "member"));
+  if (state === undefined || !ACTIVE.includes(state.status)) return;
+  state.status = "gone";
+  state.since = null;
+}
+
+export function emptyMembershipLog(): MembershipLog {
+  return { memberships: new Map(), usedNonces: new Map() };
 }

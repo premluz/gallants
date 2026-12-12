@@ -5,6 +5,7 @@ import { foundingKeyOf } from "../circles/scope.ts";
 import type { SignedEvent } from "../envelope.ts";
 import { EVENT } from "../schemas.ts";
 import type { Authority } from "./authority.ts";
+import type { DispatchState } from "./dispatch.ts";
 
 export type CallState = {
   status: "open" | "closed";
@@ -166,4 +167,24 @@ export function reduceCalls(
     }
   }
   return Object.fromEntries(calls);
+}
+
+/** Each Call with its closure, the places taken and the feedback laid over it. */
+export function withClosures(
+  opened: { readonly [entity: string]: CallState },
+  dispatch: Pick<DispatchState, "closed" | "taken">,
+  helped: ReadonlyMap<string, string>,
+): { [entity: string]: CallState } {
+  const calls: { [entity: string]: CallState } = {};
+  for (const [entity, call] of Object.entries(opened)) {
+    const closure = dispatch.closed[entity];
+    calls[entity] = {
+      ...call,
+      status: closure === undefined ? "open" : "closed",
+      outcome: closure?.outcome ?? null,
+      taken: dispatch.taken[entity] ?? 0,
+      helped: helped.get(call.report) ?? null,
+    };
+  }
+  return calls;
 }

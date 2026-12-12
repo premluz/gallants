@@ -57,5 +57,12 @@ export const EVENT = {
   musterAnswered: "muster.answered",
   musterPlaced: "muster.placed",
   musterCancelled: "muster.cancelled",
+  // Moderation (ADR-028).
+  flagRaised: "flag.raised",
+  flagDismissed: "flag.dismissed",
+  contentRemoved: "content.removed",
+  sanctionImposed: "sanction.imposed",
+  sanctionAppealed: "sanction.appealed",
+  sanctionReviewed: "sanction.reviewed",
   redacted: "event.redacted",
 } as const;

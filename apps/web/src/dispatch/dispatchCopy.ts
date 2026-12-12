@@ -34,6 +34,7 @@ const REASONS: Readonly<Record<ExcludeReason, string>> = {
   no_area: "no area on the card",
   out_of_reach: "too far",
   already_summoned: "already summoned to this Call",
+  sanctioned: "under a sanction",
 };
 
 const RELAX: Readonly<Record<Relaxable, string>> = {

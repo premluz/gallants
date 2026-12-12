@@ -10,6 +10,9 @@ import {
 import { foundingKeyOf } from "./circles/scope.ts";
 import type { Hex } from "./crypto.ts";
 import type { SignedEvent } from "./envelope.ts";
+import { moderated } from "./moderation/apply.ts";
+import { reduceModeration } from "./moderation/moderation.ts";
+import type { ModerationState } from "./moderation/state.ts";
 import { orderedUnique } from "./order.ts";
 import { reduceQuests } from "./quests/quests.ts";
 import type { QuestsState } from "./quests/state.ts";
@@ -20,6 +23,7 @@ import {
   feedbackOf,
   reduceCalls,
   servedQualifications,
+  withClosures,
 } from "./reducers/calls.ts";
 import {
   type CardState,
@@ -65,29 +69,11 @@ export type ScopeState = {
   chronicle: ChronicleState;
   /** Quests and Musters (ADR-026). */
   quests: QuestsState;
+  /** Flags, removals and sanctions (ADR-028). */
+  moderation: ModerationState;
   /** Events that were kept but changed nothing, with the reason, by event id. */
   skipped: { [eventId: string]: string };
 } & CircleState;
-
-/** Each Call with its closure, the places taken and the feedback laid over it. */
-function withClosures(
-  opened: { readonly [entity: string]: CallState },
-  dispatch: Pick<DispatchState, "closed" | "taken">,
-  helped: ReadonlyMap<string, string>,
-): { [entity: string]: CallState } {
-  const calls: { [entity: string]: CallState } = {};
-  for (const [entity, call] of Object.entries(opened)) {
-    const closure = dispatch.closed[entity];
-    calls[entity] = {
-      ...call,
-      status: closure === undefined ? "open" : "closed",
-      outcome: closure?.outcome ?? null,
-      taken: dispatch.taken[entity] ?? 0,
-      helped: helped.get(call.report) ?? null,
-    };
-  }
-  return calls;
-}
 
 type Skip = (event: SignedEvent, reason: string) => void;
 
@@ -141,8 +127,9 @@ export function reduceEvents(
   const skip = (event: SignedEvent, reason: string): void => {
     skipped[event.id] = reason;
   };
-  const ordered = knownInOrder(events, skip);
-  const authority = buildAuthority(ordered, root);
+  const known = knownInOrder(events, skip);
+  const authority = buildAuthority(known, root);
+  const ordered = moderated(known, authority, skip);
   const reports = runMachine(ordered, REPORT_MACHINE, authority, skip);
   const applied = appliedReportSteps(ordered, skipped);
   const qualified = qualifiedIn(applied);
@@ -169,6 +156,7 @@ export function reduceEvents(
     circles: reduceRecognitions(ordered, authority, skip),
     chronicle: reduceChronicle(ordered, authority, skip),
     quests: reduceQuests(ordered, authority, skip),
+    moderation: reduceModeration(ordered, authority, skip),
     ...circle,
     skipped,
   };

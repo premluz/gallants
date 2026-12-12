@@ -332,3 +332,15 @@ Moved here by `tools/gmem.py archive`. IDs stay valid. Do not edit.
   - [x] TEST-020 cells for read_order_content, post_in_circle and publish_circle_news pass in `apps/keep/src/matrix.test.ts`
 - evidence: PROG-074, PROG-075
 
+### TASK-058: The Chronicle on the web
+- status: done
+- phase: r1
+- owner: Opus 5.5
+- depends: TASK-057
+- implements: ADR-025 decisions 9 to 11, SPEC-010, part of TASK-019
+- acceptance:
+  - [x] The feed merges the Order and the member's Circles, pinned first, with filters by Circle and kind; posting, editing, deleting, commenting and reacting work and queue offline
+  - [x] Images are re-encoded on the device with no location metadata; the composer warns on a phone number or address
+  - [x] The client hides the actions of the three TEST-020 cells by the same table; TEST-017 passes in the evidence run
+- evidence: PROG-076, PROG-077, PROG-078
+

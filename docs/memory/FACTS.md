@@ -688,3 +688,14 @@ source only). Re-verify any fact older than 90 days before relying on it for a d
 - confidence: high
 - note: An exception for ADR-028 only, like FACT-053 and FACT-055; FACT-008 otherwise
   stands. ADR-028 is proposed and binds nothing until the owner accepts it.
+
+### FACT-060: The owner accepts ADR-028, moderation, the audit log and the consoles, 2026-12-12
+- status: current
+- source: Prez, "ADR-028 accepted, push and go ahead", in the agent session of
+  2026-12-12, after a summary of its decisions and five points (headers without
+  payloads for Stewards, first delivery as "who saw it", a Warden's removal erasing
+  bytes, appeals to another Steward, the list kept out of r1)
+- retrieved: 2026-12-12
+- confidence: high
+- note: Accepted without changes, the five points as proposed. TASK-021 is split into
+  TASK-063 to TASK-065. SPEC-012 and SPEC-014 note decision 16.

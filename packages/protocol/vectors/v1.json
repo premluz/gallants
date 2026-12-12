@@ -1504,6 +1504,11 @@
         "quests": {},
         "musters": {}
       },
+      "moderation": {
+        "flags": {},
+        "removals": {},
+        "sanctions": {}
+      },
       "charter": {
         "name": "Chapter of the Mill",
         "join": "request"
