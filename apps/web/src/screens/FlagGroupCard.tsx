@@ -84,13 +84,15 @@ export function FlagGroupCard({ group, rights, act }: FlagGroupCardProps) {
               }
             />
           )}
-          {group.author !== null && group.author !== rights.persona && (
-            <Button
-              variant="secondary"
-              label={copy.queue.sanction}
-              onClick={() => setSanctioning(!isSanctioning)}
-            />
-          )}
+          {group.author !== null &&
+            group.author !== rights.persona &&
+            rights.sanctionGrant !== null && (
+              <Button
+                variant="secondary"
+                label={copy.queue.sanction}
+                onClick={() => setSanctioning(!isSanctioning)}
+              />
+            )}
         </HStack>
         {isSanctioning && group.author !== null && (
           <SanctionForm

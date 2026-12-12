@@ -12,7 +12,7 @@ import { TextArea } from "@astryxdesign/core/TextArea";
 import { VStack } from "@astryxdesign/core/VStack";
 import { type Hex, joinModeOf } from "@gallants/protocol";
 import { useState } from "react";
-import { circleService, memberReports } from "../account/service.ts";
+import { memberReports } from "../account/service.ts";
 import { CIRCLE_COPY } from "../circles/circleCopy.ts";
 import { circleCode } from "../circles/circleEvents.ts";
 import { can } from "../circles/circlePermissions.ts";
@@ -22,8 +22,10 @@ import { CircleAssists } from "./CircleAssists.tsx";
 import { CircleMembers } from "./CircleMembers.tsx";
 import { type ChapterMode, ChapterWork } from "./CircleReports.tsx";
 import { CircleRoster } from "./CircleRoster.tsx";
+import { CircleSettings } from "./CircleSettings.tsx";
 import { DispatchConsole } from "./DispatchConsole.tsx";
 import { IntakeConsole } from "./IntakeConsole.tsx";
+import { InviteCard } from "./InviteCard.tsx";
 import { LeaveCircle } from "./LeaveCircle.tsx";
 import { MemberReportForm } from "./MemberReportForm.tsx";
 
@@ -118,7 +120,12 @@ function Members({ view, scope, me, act }: MembersProps) {
   return (
     <>
       <CircleMembers view={view} me={me} act={act} />
-      {can(view, me, "manage_members") && <InviteCard scope={scope} />}
+      {can(view, me, "manage_members") && (
+        <>
+          <InviteCard scope={scope} />
+          <CircleSettings view={view} act={act} />
+        </>
+      )}
       <CircleAssists view={view} me={me} act={act} />
       <VStack gap={2}>
         <Heading level={3}>{copy.yourCode}</Heading>
@@ -165,36 +172,6 @@ function Charter({ view }: { view: CircleView }) {
           {CIRCLE_COPY.found.joinModes[joinModeOf(charter)]}
         </MetadataListItem>
       </MetadataList>
-    </VStack>
-  );
-}
-
-function InviteCard({ scope }: { scope: string }) {
-  const [code, setCode] = useState<string | null>(null);
-  const [failed, setFailed] = useState<string | null>(null);
-  const create = () =>
-    circleService()
-      .invite(scope)
-      .then(setCode, (error: unknown) =>
-        setFailed(error instanceof Error ? error.message : String(error)),
-      );
-  return (
-    <VStack gap={2}>
-      <Heading level={3}>{copy.inviteCode}</Heading>
-      <Text type="supporting">{copy.inviteText}</Text>
-      {failed !== null && (
-        <Banner
-          status="error"
-          title={CIRCLE_COPY.failedTitle}
-          description={failed}
-        />
-      )}
-      {code !== null && (
-        <TextArea label={copy.inviteCode} value={code} isReadOnly />
-      )}
-      <HStack hAlign="end">
-        <Button label={copy.invite} onClick={() => void create()} />
-      </HStack>
     </VStack>
   );
 }

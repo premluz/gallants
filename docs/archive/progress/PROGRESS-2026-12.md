@@ -1696,3 +1696,30 @@ says (8 tests). `contactCheck.test.ts` (2 tests). `pnpm run check` at load avera
 matching at 19 s); both passed on rerun (6 tests). Vectors unchanged. `pnpm --filter @gallants/web run evidence` exit 0: the Chronicle screen has 0
 axe violations in all four appearances.
 
+## PROG-077 (2026-12-11) TASK-058 part 2: Chronicle images on the web
+
+Tasks: TASK-058. Agent: Opus 5.5 (the re-encoder drafted by a Sonnet agent, reviewed and
+tightened here).
+
+`apps/web/src/platform/imageEncode.ts` decodes a photo, draws it onto a fresh canvas at
+most 1600 px on its longest side and encodes JPEG at falling quality, then smaller,
+until it fits `MAX_IMAGE_BYTES`. It drops every APP1 segment, because WebKit writes
+its own EXIF block. The service names the bytes by SHA-256 (`sha256HexOfBytes`, new
+in `packages/protocol`, on `@noble/hashes`) and keeps them in the local store's new
+`media` table as `pending`. The worker's sync uploads every pending image with
+`HttpTransport.uploadMedia` before the outbox drains, and a failed upload stops the
+sync, since the Keep's `missing_media` refusal is final. Reading checks the device
+first, then `HttpTransport.fetchMedia` (`GET /media`), and keeps what it fetched. The
+composer has a photo picker (Astryx `FileInput`, up to four photos) and posts show
+Astryx `Thumbnail`s.
+
+Verified: `imageEncode.browser.test.ts` in Chromium and WebKit (6 passed): a JPEG with
+a planted EXIF block holding "GPS" comes out with no Exif segment and no "GPS" bytes,
+and still decodes; a 4000 × 3000 noise image fits the limit at 1600 px; non-image
+bytes reject. `packages/store/src/media.test.ts` (pending until sent; fetched never
+pending). `apps/keep/src/mediaRoutes.test.ts`: against the real Keep server, the
+transport uploads under the bytes' SHA-256, and fetches for a reader but not for an
+outsider. `chronicle.test.ts`: a post cites a kept image. `pnpm run check` exit 0: 148
+files, 869 passed, 32 todo. `vite build` exit 0. Not yet shown in a browser: the
+upload before the push, which is left for TEST-017's evidence flow.
+

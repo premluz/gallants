@@ -381,3 +381,15 @@ Moved here by `tools/gmem.py archive`. IDs stay valid. Do not edit.
   - [x] TEST-020 cells for join_quests and propose_quest pass in `apps/keep/src/matrix.test.ts`
 - evidence: PROG-082
 
+### TASK-062: Quests and Musters on the web
+- status: done
+- phase: r1
+- owner: Opus 5.5
+- depends: TASK-061
+- implements: ADR-026 decisions 2 to 10, part of TASK-020
+- acceptance:
+  - [x] The grid and the list with distances, with filters kept in the address; propose, publish, join and answer work and queue offline, and the local search orders as the Keep does
+  - [x] A Muster's calendar file; its exact place shown only to attendees
+  - [x] The client offers join_quests and propose_quest by the same table; TEST-018 and the Muster case of TEST-026 pass in the evidence run
+- evidence: PROG-083 to PROG-086
+

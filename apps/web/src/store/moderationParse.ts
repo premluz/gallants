@@ -27,6 +27,7 @@ function parseRights(value: unknown): ModerationRights {
     name: str(value.name, "rights name"),
     persona: hex(value.persona),
     flagsGrant: orNull(value.flagsGrant, hex),
+    sanctionGrant: orNull(value.sanctionGrant, hex),
     reviewGrant: orNull(value.reviewGrant, hex),
   };
 }

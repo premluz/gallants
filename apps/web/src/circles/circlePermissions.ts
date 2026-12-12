@@ -57,6 +57,38 @@ export function actionsFor(
   return actions;
 }
 
+export type AdminAction =
+  | "decline"
+  | "remove"
+  | "warden"
+  | "herald"
+  | "steward";
+
+/** Roles a Steward grants a Gallant from the members list (ADR-028, decision 9). */
+const GRANTED: readonly ("warden" | "herald")[] = ["warden", "herald"];
+
+/** A Steward declines a request, grants roles, or removes a member other than themselves. */
+export function adminActionsFor(
+  view: CircleView,
+  me: Hex,
+  member: MemberView,
+): AdminAction[] {
+  if (!can(view, me, "manage_members") || member.persona === me) return [];
+  if (member.status === "requested") return ["decline"];
+  if (member.status !== "member") return [];
+  const actions: AdminAction[] = [];
+  if (holds(view, member.persona, "gallant")) {
+    for (const role of GRANTED) {
+      if (!isGranted(view, member.persona, role)) actions.push(role);
+    }
+    const isNamed = member.visor === "named";
+    if (isNamed && !isGranted(view, member.persona, "steward")) {
+      actions.push("steward");
+    }
+  }
+  return [...actions, "remove"];
+}
+
 /** The grants a Steward may revoke here. */
 export function revocable(view: CircleView, me: Hex): GrantView[] {
   if (!can(view, me, "manage_members")) return [];

@@ -5,7 +5,12 @@ import type {
   GrantView,
   MemberView,
 } from "../store/circleMessages.ts";
-import { actionsFor, revocable, roleHolders } from "./circlePermissions.ts";
+import {
+  actionsFor,
+  adminActionsFor,
+  revocable,
+  roleHolders,
+} from "./circlePermissions.ts";
 
 const ROOTLESS = "f".repeat(64);
 const id = (n: number) => n.toString(16).padStart(64, "0");
@@ -35,6 +40,7 @@ const view: CircleView = {
   summonses: [],
   assists: [],
   lent: [],
+  records: [],
   roster: [],
   confirmations: [],
   grants: [
@@ -95,4 +101,27 @@ test("role holders are the grants that work now; a Steward may revoke a Marshal"
   expect(revocable(view, ALDA.publicKey).map((g) => g.role)).toEqual([
     "marshal",
   ]);
+});
+
+test("a Steward declines a request, grants roles to Gallants and removes others", () => {
+  const me = ALDA.publicKey;
+  const requested = member(BRAN.publicKey, { status: "requested" });
+  expect(adminActionsFor(view, me, requested)).toEqual(["decline"]);
+  expect(adminActionsFor(view, me, member(CATO.publicKey))).toEqual([
+    "warden",
+    "herald",
+    "steward",
+    "remove",
+  ]);
+  const masked = member(CATO.publicKey, { visor: "masked" });
+  expect(adminActionsFor(view, me, masked)).toEqual([
+    "warden",
+    "herald",
+    "remove",
+  ]);
+  expect(adminActionsFor(view, me, member(BRAN.publicKey))).toEqual(["remove"]);
+  expect(adminActionsFor(view, me, member(me))).toEqual([]);
+  expect(adminActionsFor(view, CATO.publicKey, member(BRAN.publicKey))).toEqual(
+    [],
+  );
 });

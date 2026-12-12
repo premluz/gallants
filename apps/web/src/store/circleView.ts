@@ -21,6 +21,7 @@ import type {
   RosterView,
   SummonsView,
 } from "./circleMessages.ts";
+import { recordsOf } from "./memberRecords.ts";
 
 /** The read models a view needs: the Circle's, its readers and the Order's. */
 export type CircleSource = {
@@ -158,6 +159,7 @@ export function circleView(source: CircleSource, scope: string): CircleView {
     charter: { ...state.charter },
     members,
     grants: grantsOf(state, source.readers(scope)),
+    records: recordsOf(state),
     reports: reportsOf(state),
     calls: callsOf(state),
     summonses: summonsesOf(state),

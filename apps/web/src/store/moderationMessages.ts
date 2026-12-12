@@ -7,8 +7,10 @@ export type ModerationRights = {
   scope: string;
   name: string;
   persona: Hex;
-  /** `handle_flags`: works the queue, removes and imposes. */
+  /** `handle_flags`: works the queue and removes. */
   flagsGrant: Hex | null;
+  /** What imposes a sanction: `handle_flags` in a Circle, `manage_order` in the Order. */
+  sanctionGrant: Hex | null;
   /** `manage_members`: reviews an appeal. */
   reviewGrant: Hex | null;
 };

@@ -297,8 +297,8 @@ automatically.
 - note: ADR-028 accepted (FACT-060). Split to session size into TASK-063 to TASK-065.
   TASK-015 is open only behind TASK-013, and TASK-016 to TASK-021 may start (FACT-047).
   TASK-063 (protocol) and TASK-064 (the Keep) done; the owner confirmed the
-  encodings (FACT-061). The web part is split into TASK-065 to TASK-067; TASK-065 and TASK-066 done.
-- evidence: PROG-087 to PROG-091
+  encodings (FACT-061). The web part is split into TASK-065 to TASK-068; TASK-065 to TASK-067 done.
+- evidence: PROG-087 to PROG-092
 - acceptance:
   - [ ] TEST-021 passes
   - [ ] TEST-020 cells for handle_flags, view_audit_log pass in `apps/keep/src/matrix.test.ts` and the client (FACT-047)
@@ -483,18 +483,6 @@ automatically.
   a Fellowship's name on the console or the Summons; deleting a lent roster from the
   device once the agreement ends (it is kept and no longer used).
 
-### TASK-062: Quests and Musters on the web
-- status: done
-- phase: r1
-- owner: Opus 5.5
-- depends: TASK-061
-- implements: ADR-026 decisions 2 to 10, part of TASK-020
-- acceptance:
-  - [x] The grid and the list with distances, with filters kept in the address; propose, publish, join and answer work and queue offline, and the local search orders as the Keep does
-  - [x] A Muster's calendar file; its exact place shown only to attendees
-  - [x] The client offers join_quests and propose_quest by the same table; TEST-018 and the Muster case of TEST-026 pass in the evidence run
-- evidence: PROG-083 to PROG-086
-
 ### TASK-063: Moderation and the audit log in the protocol
 - status: done
 - phase: r1
@@ -549,13 +537,26 @@ automatically.
   - [x] The audit log with delivery records, export, and overview counts with small cells hidden
   - [x] The client offers view_audit_log by the same table as the Keep
 
-### TASK-067: Circle administration and the Keep console on the web
-- status: todo
+### TASK-067: Circle administration on the web
+- status: done
 - phase: r1
 - owner: Opus 5.5
 - depends: TASK-066
-- implements: ADR-028 decisions 9, 10, 11, 13 and 15, part of TASK-021
+- implements: ADR-028 decisions 9, 10, 11 and 15, part of TASK-021
+- note: Split to session size on 2026-12-12; the Keep console and the TEST-021 evidence
+  run went to TASK-068. A join by Circle code can still sort before a Charter change the
+  joiner cannot read (Q-027), so "request" mode is exercised through a used invite.
+- evidence: PROG-092
 - acceptance:
-  - [ ] Circle administration, settings, bulk invites with `uses` and the Keep console
-  - [ ] The Order's moderation queue and Order-wide sanctions for those granted in the `order` scope
+  - [x] Circle administration (search, admit, decline and remove, roles with their history), settings and bulk invites with `uses`
+  - [x] The Order's moderation queue and Order-wide sanctions for those granted in the `order` scope
+
+### TASK-068: The Keep console and TEST-021 on the web
+- status: todo
+- phase: r1
+- owner: Opus 5.5
+- depends: TASK-067
+- implements: ADR-028 decisions 13 and 15, part of TASK-021
+- acceptance:
+  - [ ] The Keep console: `GET /keep/status`, founding approvals and the skill list, for holders of `manage_order`
   - [ ] TEST-021 passes in the evidence run

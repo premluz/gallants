@@ -6,6 +6,7 @@ import {
   generateRootSecret,
   type Hex,
   INVITE_VALIDITY_MS,
+  MAX_INVITE_USES,
   membershipEntity,
   type PersonaKind,
   type Role,
@@ -36,8 +37,11 @@ export interface CircleService {
   view(scope: string): Promise<CircleView>;
   /** Returns the new Circle's scope; it waits on the device until recognized. */
   found(founding: Founding): Promise<string>;
-  /** An invite code from a Steward's grant, valid for seven days (decision 6). */
-  invite(scope: string): Promise<string>;
+  /**
+   * An invite code from a Steward's grant, valid for seven days (decision 6); `uses`
+   * joins it admits, 1 to MAX_INVITE_USES (ADR-028, decision 11).
+   */
+  invite(scope: string, uses?: number): Promise<string>;
   /** An invite code, or a Circle code to ask to join; returns the Circle's scope. */
   join(code: string, persona: PersonaKind): Promise<string>;
   admit(scope: string, member: Hex): Promise<void>;
@@ -83,7 +87,12 @@ export function createCircleService(deps: CircleDeps): CircleService {
       if (charter === undefined) throw new Error("Circles: no Charter signed");
       return charter.header.scope;
     },
-    async invite(scope) {
+    async invite(scope, uses = 1) {
+      if (!Number.isSafeInteger(uses) || uses < 1 || uses > MAX_INVITE_USES) {
+        throw new Error(
+          `Circles: an invite admits 1 to ${MAX_INVITE_USES} joins`,
+        );
+      }
       const { by, grant } = await writer.authority(scope, "manage_members");
       const store = await deps.store();
       const head = await store.head(
@@ -98,6 +107,7 @@ export function createCircleService(deps: CircleDeps): CircleService {
         lamport: head.lamport,
         expires: deps.now() + INVITE_VALIDITY_MS,
         nonce: randomId(),
+        ...(uses === 1 ? {} : { uses }),
       };
       return inviteCode(signInvite(terms, by.secretKey));
     },

@@ -19,6 +19,7 @@ import {
   parseLent,
 } from "./assistMessages.ts";
 import { parseSummons, type SummonsView } from "./dispatchMessages.ts";
+import { type MemberRecord, parseRecord } from "./memberRecords.ts";
 import { isRecord } from "./messages.ts";
 import {
   type CallView,
@@ -77,6 +78,8 @@ export type CircleView = {
   charter: { [field: string]: string };
   members: MemberView[];
   grants: GrantView[];
+  /** Each member's roles and sanctions, ended ones included (ADR-028, decision 9). */
+  records: MemberRecord[];
   reports: ReportView[];
   calls: CallView[];
   summonses: SummonsView[];
@@ -154,7 +157,8 @@ function parseGrant(value: unknown): GrantView {
 export function parseCircle(value: unknown): CircleView {
   if (!isRecord(value)) fail("Circle");
   const { scope, foundingKey, members, grants, reports, calls } = value;
-  const { roster, confirmations, summonses, assists, lent } = value;
+  const { roster, confirmations, summonses, assists, lent, records } = value;
+  if (!Array.isArray(records)) fail("member records");
   if (!Array.isArray(assists) || !Array.isArray(lent)) fail("assists");
   if (!Array.isArray(roster) || !Array.isArray(confirmations)) fail("roster");
   if (!Array.isArray(summonses)) fail("Summons list");
@@ -168,6 +172,7 @@ export function parseCircle(value: unknown): CircleView {
     charter: texts(value.charter, "Charter"),
     members: members.map(parseMember),
     grants: grants.map(parseGrant),
+    records: records.map(parseRecord),
     reports: reports.map(parseReport),
     calls: calls.map(parseCall),
     summonses: summonses.map(parseSummons),

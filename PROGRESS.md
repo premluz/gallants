@@ -14,33 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-077 (2026-12-11) TASK-058 part 2: Chronicle images on the web
-
-Tasks: TASK-058. Agent: Opus 5.5 (the re-encoder drafted by a Sonnet agent, reviewed and
-tightened here).
-
-`apps/web/src/platform/imageEncode.ts` decodes a photo, draws it onto a fresh canvas at
-most 1600 px on its longest side and encodes JPEG at falling quality, then smaller,
-until it fits `MAX_IMAGE_BYTES`. It drops every APP1 segment, because WebKit writes
-its own EXIF block. The service names the bytes by SHA-256 (`sha256HexOfBytes`, new
-in `packages/protocol`, on `@noble/hashes`) and keeps them in the local store's new
-`media` table as `pending`. The worker's sync uploads every pending image with
-`HttpTransport.uploadMedia` before the outbox drains, and a failed upload stops the
-sync, since the Keep's `missing_media` refusal is final. Reading checks the device
-first, then `HttpTransport.fetchMedia` (`GET /media`), and keeps what it fetched. The
-composer has a photo picker (Astryx `FileInput`, up to four photos) and posts show
-Astryx `Thumbnail`s.
-
-Verified: `imageEncode.browser.test.ts` in Chromium and WebKit (6 passed): a JPEG with
-a planted EXIF block holding "GPS" comes out with no Exif segment and no "GPS" bytes,
-and still decodes; a 4000 × 3000 noise image fits the limit at 1600 px; non-image
-bytes reject. `packages/store/src/media.test.ts` (pending until sent; fetched never
-pending). `apps/keep/src/mediaRoutes.test.ts`: against the real Keep server, the
-transport uploads under the bytes' SHA-256, and fetches for a reader but not for an
-outsider. `chronicle.test.ts`: a post cites a kept image. `pnpm run check` exit 0: 148
-files, 869 passed, 32 todo. `vite build` exit 0. Not yet shown in a browser: the
-upload before the push, which is left for TEST-017's evidence flow.
-
 ## PROG-078 (2026-12-11) TASK-058 done: TEST-017 in the evidence run, and the Order read by its member
 
 Tasks: TASK-058, TASK-019. Agent: Opus 5.5 (the evidence flow drafted by a Sonnet agent,
@@ -511,3 +484,44 @@ Verified:
   whole gate passed.
 - `pnpm exec astryx doctor --built .` passes. No browser run of the new screens yet;
   TEST-021's evidence run is TASK-067.
+
+## PROG-092 (2026-12-12) TASK-067: Circle administration on the web
+
+Tasks: TASK-067, part of TASK-021. Agent: Opus 5.5.
+
+TASK-067 was split to session size: the Keep console and the TEST-021 evidence run
+went to TASK-068.
+
+ADR-028 decisions 9 to 11 and the Order's moderation now work on the device:
+- Members list:
+  - It searches on the device by card name or persona code (`circles/memberSearch.ts`).
+  - Each member's record shows their roles and sanctions, ended ones marked.
+    `store/memberRecords.ts` builds it, as `CircleView.records`.
+  - `adminActionsFor` offers a Steward Decline for a request. For a member it offers
+    Warden and Herald for a Gallant, Steward for a named Gallant, and Remove. Decline
+    and Remove are both `membership.removed`, written by `circles/adminService.ts`.
+- Settings: `circles/charterSettings.ts` lists the Charter fields of decision 10, with
+  the allowed values of the choice fields. It signs only changed fields as one
+  `charter.set`, and refuses an empty name, an unknown value, or no change. The form
+  is `CircleSettings.tsx`.
+- Invites: `circleService.invite(scope, uses)` signs `uses` (1 to 500, left out at 1).
+  The invite card moved to `InviteCard.tsx`, with a count of people.
+- The Order: the moderation view adds the `order` scope for a persona granted there.
+  `handle_flags` works the queue. A new `sanctionGrant` (`manage_order` in the Order,
+  `handle_flags` in a Circle) imposes, and `manage_order` reviews. "Awaits a reviewer"
+  looks for another Seneschal there. The rights moved to `store/moderationRights.ts`.
+
+Verified:
+- `pnpm run check` passes: lint, type check, 1072 tests. They include:
+  - `circles/administration.test.ts`: settings reaching a member, no change and an
+    unknown value refused, a Gallant refused.
+  - In the same file: an invite for 2 admitting two, the third waiting, 501 refused.
+  - In the same file: a waiting joiner declined and a member removed, both gone; a
+    revoked Warden role kept as ended.
+  - `circlePermissions.test.ts`: the Steward's actions.
+  - `moderation/orderModeration.test.ts`: an Order Warden queues but imposes nothing,
+    a Seneschal imposes and reviews, others get no Order entry.
+- `pnpm exec astryx doctor --built .` passes. No browser run of the new screens yet;
+  that is TASK-068's TEST-021 evidence run.
+- Q-027 showed again: a join by Circle code can sort before a Charter change the joiner
+  cannot read, so the decline test reaches "requested" through a used invite.

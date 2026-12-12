@@ -21,6 +21,7 @@ const viewHeldBy = (role: (typeof ROLES)[number]): CircleView => ({
   summonses: [],
   assists: [],
   lent: [],
+  records: [],
   roster: [],
   confirmations: [],
   grants: [

@@ -142,7 +142,8 @@ export function createModerationService(deps: CircleDeps) {
         throw new ModerationError("no one sanctions themselves");
       }
       const payload = impositionPayload(imposition, deps.now());
-      await write(rights, EVENT.sanctionImposed, handling(rights), payload);
+      const auth = grantOf(rights.sanctionGrant, "imposes sanctions here");
+      await write(rights, EVENT.sanctionImposed, auth, payload);
     },
     /** The sanctioned member's one appeal, on the sanction's entity. */
     async appeal(

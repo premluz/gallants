@@ -2,12 +2,13 @@
 // decisions 1 to 6). The queue is the open flags in Circles where the persona holds
 // `handle_flags`, grouped by target, oldest first. What this device wrote and the Keep
 // has not accepted yet shows as pending (decision 15).
-import type {
-  FlagState,
-  Hex,
-  Readers,
-  SanctionState,
-  ScopeState,
+import {
+  type FlagState,
+  type Hex,
+  ORDER_SCOPE,
+  type Readers,
+  type SanctionState,
+  type ScopeState,
 } from "@gallants/protocol";
 import { heldGrant, type Joined } from "./chronicleRights.ts";
 import { nameIn } from "./chronicleView.ts";
@@ -19,22 +20,10 @@ import type {
   RemovalItem,
   SanctionItem,
 } from "./moderationMessages.ts";
+import { orderRightsOf, rightsOf } from "./moderationRights.ts";
 import { targetOf } from "./moderationTargets.ts";
 
 export type Pending = (id: string) => boolean;
-
-function rightsOf(source: CircleSource, joined: Joined): ModerationRights {
-  const state = source.state(joined.scope);
-  const readers = source.readers(joined.scope);
-  const grant = (action: Parameters<typeof heldGrant>[3]) =>
-    heldGrant(state, readers, joined.persona, action);
-  return {
-    ...joined,
-    name: state.charter.name ?? "",
-    flagsGrant: grant("handle_flags"),
-    reviewGrant: grant("manage_members"),
-  };
-}
 
 function groupsOf(
   state: ScopeState,
@@ -60,13 +49,19 @@ function groupsOf(
   return [...groups.values()];
 }
 
-/** Another holder of `manage_members` than the imposer, who may review (decision 6). */
-function hasReviewer(state: ScopeState, readers: Readers, imposer: Hex) {
+/** Another reviewer than the imposer: a Steward, or in the Order a Seneschal (decision 6). */
+function hasReviewer(
+  state: ScopeState,
+  readers: Readers,
+  imposer: Hex,
+  scope: string,
+) {
+  const action = scope === ORDER_SCOPE ? "manage_order" : "manage_members";
   return Object.values(state.grants).some(
     ({ grantee }) =>
       grantee !== null &&
       grantee !== imposer &&
-      heldGrant(state, readers, grantee, "manage_members") !== null,
+      heldGrant(state, readers, grantee, action) !== null,
   );
 }
 
@@ -104,7 +99,7 @@ function sanctionOf(
     },
     mayAppeal: s.member === rights.persona && appeal === null,
     mayReview: waiting && rights.reviewGrant !== null && !isOwn,
-    awaitsReviewer: waiting && !hasReviewer(state, readers, s.by),
+    awaitsReviewer: waiting && !hasReviewer(state, readers, s.by, s.scope),
   };
 }
 
@@ -153,7 +148,11 @@ export function moderationView(
   personas: readonly Hex[],
   pending: Pending,
 ): ModerationView {
-  const scopes = joined.map((circle) => rightsOf(source, circle));
+  const order = orderRightsOf(source, personas).slice(0, 1);
+  const scopes = [
+    ...joined.map((circle) => rightsOf(source, circle)),
+    ...order,
+  ];
   const mine = new Set<string>(personas);
   const parts = scopes.map((rights) => inScope(source, rights, mine, pending));
   return {

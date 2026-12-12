@@ -1,5 +1,7 @@
 // Interface text for Circles, kept beside COPY until REQ-141 moves both into
 // translation files. Every flow says what happens offline (PRIN-002).
+import type { Choice, ChoiceSetting, TextSetting } from "./charterSettings.ts";
+
 export const CIRCLE_COPY = {
   tab: "Circles",
   heading: "Your Circles",
@@ -64,13 +66,25 @@ export const CIRCLE_COPY = {
     invite: "Create an invite code",
     inviteCode: "Invite code",
     inviteText:
-      "Admits one person, for seven days. It works offline: they can join on the spot and the Keep checks it when either device syncs.",
+      "Admits as many people as you say, up to 500, for seven days. It works offline: they can join on the spot and the Keep checks it when either device syncs. Revoking your Steward role ends it.",
+    inviteUses: "People it admits",
     actions: {
       admit: "Admit",
       vouch: "Vouch",
       accolade: "Confirm the Accolade",
       marshal: "Make Marshal",
     },
+    admin: {
+      decline: "Decline",
+      remove: "Remove from the Circle",
+      warden: "Make Warden",
+      herald: "Make Herald",
+      steward: "Make Steward",
+    },
+    search: "Find a member by name or code",
+    noMatch: "No member matches.",
+    history: "Roles and sanctions",
+    ended: "ended",
     revoke: "Revoke",
     offline:
       "Changes here are kept on this device at once and reach the Circle when it syncs.",
@@ -97,6 +111,32 @@ export const CIRCLE_COPY = {
     title: "Leave this Circle?",
     text: "Your card here is emptied and your membership ends. It works offline: the Circle hears of it at the next sync. To return you join again.",
     action: "Leave",
+  },
+  settings: {
+    heading: "Settings",
+    hint: "Changes are signed by your Steward role and kept on this device; the Circle reads them after the next sync.",
+    save: "Save settings",
+    fields: {
+      name: "Name",
+      description: "Description",
+      rules: "Rules",
+      area: "Area",
+      emergency: "Emergency number shown with Reports",
+      join: "Who may join",
+      intake: "Who may send Reports",
+      squires_post: "Squires may post in the Chronicle",
+      deed_notices: "Deeds are noticed in the Chronicle",
+      quests_direct: "Quests list without a Steward's publication",
+    } satisfies Record<TextSetting | ChoiceSetting, string>,
+    choices: {
+      open: "Anyone",
+      request: "On request",
+      invite: "By invite",
+      public: "Anyone",
+      members: "Members only",
+      yes: "Yes",
+      no: "No",
+    } satisfies Record<Choice, string>,
   },
   roles: {
     visitor: "Visitor",

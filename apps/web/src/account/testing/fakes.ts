@@ -4,6 +4,7 @@
 import type { Hex } from "@gallants/protocol";
 import { createAuditService } from "../../audit/auditService.ts";
 import { createChronicleService } from "../../chronicle/chronicleService.ts";
+import { createAdminService } from "../../circles/adminService.ts";
 import { createCircleService } from "../../circles/circleService.ts";
 import { createRosterService } from "../../circles/rosterService.ts";
 import { createAssistService } from "../../dispatch/assistService.ts";
@@ -66,7 +67,9 @@ export function service() {
   const quests = createQuestService({ ...shared, keepUrl: KEEP_URL });
   const moderation = createModerationService(shared);
   const audit = createAuditService({ ...shared, keepUrl: KEEP_URL });
+  const admin = createAdminService(shared);
   return {
+    admin,
     audit,
     quests,
     moderation,
