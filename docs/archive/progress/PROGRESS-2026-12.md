@@ -1500,3 +1500,44 @@ differ per Circle. TEST-003's property test failed once in this session ("only 2
 cases reached removed") and passed four reruns: it is unseeded and sits at its
 coverage floor of 20; not changed.
 
+## PROG-070 (2026-12-11) TASK-054: the dispatch console, Summons and Deeds on the web
+
+Tasks: TASK-054. Agent: Fable 5.2.
+
+Protocol: a Summons carries the turn it was accepted in, a Call carries whether the
+reporter said help arrived, and a Marshal reads that feedback (vectors regenerated).
+`apps/web`: a Marshal's dispatch console on the Chapter page lists open Calls, ranks
+candidates from the device's own store with the reason for each and the members left
+out, sends, confirms and withdraws a Summons, exchanges notes, records the Deed and
+closes the Call; a member answers a Summons under Calls for Aid, releases a contact,
+reads the address only once confirmed and marks the help done; the reporter's status
+page asks whether help arrived. Each sync settles what a Marshal's device owes
+(confirmations, releases, Deeds). Choices recorded in SPEC-009.
+
+Verified: `pnpm run check` exits 0 (128 files, 765 tests passed, 56 todo). TEST-015
+(`matchSpeed.browser.test.ts`, 2,000 members seeded into the worker's store, no
+network involved): read and match 153 ms first, at most 67 ms after, in Chromium;
+254 ms and 116 ms in Firefox; budget 1,000 ms. TEST-016 and TEST-026 on devices in
+`dispatchService.test.ts`. Evidence run (build, then `run evidence`, exit 0): offline
+the Marshal sees five candidates and summons three; the accepting Gallant's page shows
+the address 0 times before the confirmation and once after; the console shows
+"Confirmed" with the released contact, "Declined", and "No answer in time" with the
+next candidate proposed; notes arrive both ways; the Keep holds no Deed before the
+reporter's feedback and one for the Gallant after. Three acceptances of a Call needing
+one: the console, both browsers and the scripted member all show one confirmed and two
+superseded. axe finds no violations on the console and the Summons in the four
+appearances (`docs/evidence/exp-001/*-dispatch.png`, `*-summons.png`; how they look
+is the owner's call). The matrix cells for `be_summoned` and `dispatch_calls` are
+those `circleMatrix.test.ts` already checks; the screens ask the same `can`.
+
+Found on the way: the Keep's allowance of five Visitor Reports an hour from one
+address is used up by the evidence run itself, so the second dispatch Call comes from
+a member's Report and the closing flood now has all 12 refused (the check asks only
+that the flood is throttled). One full run failed before dispatch on a click in the
+registration form that never landed; the rerun passed, the machine was under load from
+other work; one `check` run under the same load took over ten minutes with 3
+tests failed (output not kept) and passed in 39 s when rerun. Not built: see the
+task's note. The Marshal is listed among her own
+candidates. Left as found: `reportEvidence` is over 40 lines and `visitorReports.ts`
+is 204 lines.
+

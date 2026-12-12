@@ -22,6 +22,7 @@ type Erasures = Pick<
   | "rewrite"
   | "noteAgreement"
   | "agreedChapters"
+  | "assistingFellowships"
 >;
 
 export function postgresErasures(sql: postgres.Sql): Erasures {
@@ -63,5 +64,10 @@ export function postgresErasures(sql: postgres.Sql): Erasures {
         await sql`select distinct chapter from keep_agreements
           where fellowship = ${fellowship} order by chapter`
       ).map((row) => text(row, "chapter")),
+    assistingFellowships: async (chapter) =>
+      (
+        await sql`select distinct fellowship from keep_agreements
+          where chapter = ${chapter} order by fellowship`
+      ).map((row) => text(row, "fellowship")),
   };
 }

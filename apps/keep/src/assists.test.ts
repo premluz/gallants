@@ -202,7 +202,9 @@ test("ending the agreement stops the roster and the Summons", async () => {
     "accepted",
     "accepted",
   ]);
-  // The scope stays listed, so the Marshal's device is served the end.
+  // The scope stays listed, so the Marshal's device is served the end, though the
+  // agreement's payload is erased (ADR-009).
+  expect(await keep.scopesFor(CATO.publicKey)).toContain(FELLOWSHIP);
   expect(await allIds(keep, FELLOWSHIP, CATO.publicKey)).toEqual([
     agreed.id,
     ended.id,

@@ -85,6 +85,8 @@ export interface KeepStorage {
   ): Promise<void>;
   /** Every Chapter an agreement in the Fellowship ever named, ended ones included. */
   agreedChapters(fellowship: string): Promise<string[]>;
+  /** Every Fellowship whose agreement ever named the Chapter, ended ones included. */
+  assistingFellowships(chapter: string): Promise<string[]>;
   close(): Promise<void>;
 }
 

@@ -99,9 +99,8 @@ export const ORDER_MEMBER_WRITES: ReadonlySet<string> = new Set([
 
 /** The payload field naming whose Report a copy is (ADR-022, decision 7). */
 export const REPORTER = "reporter";
-/** The payload fields naming whom a Summons summons and whom a Fellowship assists. */
+/** The payload field naming whom a Summons summons. */
 export const GALLANT = "gallant";
-export const CHAPTER = "chapter";
 
 /** Steps a Report's creator may repeat, and how many the Keep takes (ADR-021). */
 export const CREATOR_STEPS: ReadonlySet<string> = new Set([

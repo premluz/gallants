@@ -30,6 +30,7 @@ type Erasures = Pick<
   | "rewrite"
   | "noteAgreement"
   | "agreedChapters"
+  | "assistingFellowships"
 >;
 
 export function sqliteErasures(db: SqlDriver): Erasures {
@@ -74,5 +75,12 @@ export function sqliteErasures(db: SqlDriver): Erasures {
           [fellowship],
         )
         .map((row) => text(row, "chapter")),
+    assistingFellowships: async (chapter) =>
+      db
+        .all(
+          "select distinct fellowship from keep_agreements where chapter = ? order by fellowship",
+          [chapter],
+        )
+        .map((row) => text(row, "fellowship")),
   };
 }

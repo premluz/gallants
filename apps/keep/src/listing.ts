@@ -1,7 +1,7 @@
 // Which Circles to ask `pulls` about for a persona's `hello`, found by index so the
 // Keep never walks every Circle it holds.
 import { EVENT, foundingKeyOf, type Hex } from "@gallants/protocol";
-import { CHAPTER, GALLANT, PUBLICATIONS, REPORTER } from "./ruleTables.ts";
+import { GALLANT, PUBLICATIONS, REPORTER } from "./ruleTables.ts";
 import type { KeepStorage } from "./storage/keep-storage.ts";
 
 /**
@@ -25,12 +25,8 @@ export async function candidateScopes(
   for (const scope of granted) {
     const key = foundingKeyOf(scope);
     if (key === null) continue;
-    const assisting = await storage.circlesNaming(
-      key,
-      EVENT.assistAgreed,
-      CHAPTER,
-    );
-    found.push(...assisting);
+    // From the Keep's own note: an ended agreement's payload is erased (ADR-009).
+    found.push(...(await storage.assistingFellowships(key)));
   }
   return [...new Set(found)].sort();
 }

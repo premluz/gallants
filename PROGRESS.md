@@ -14,47 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-070 (2026-12-11) TASK-054: the dispatch console, Summons and Deeds on the web
-
-Tasks: TASK-054. Agent: Fable 5.2.
-
-Protocol: a Summons carries the turn it was accepted in, a Call carries whether the
-reporter said help arrived, and a Marshal reads that feedback (vectors regenerated).
-`apps/web`: a Marshal's dispatch console on the Chapter page lists open Calls, ranks
-candidates from the device's own store with the reason for each and the members left
-out, sends, confirms and withdraws a Summons, exchanges notes, records the Deed and
-closes the Call; a member answers a Summons under Calls for Aid, releases a contact,
-reads the address only once confirmed and marks the help done; the reporter's status
-page asks whether help arrived. Each sync settles what a Marshal's device owes
-(confirmations, releases, Deeds). Choices recorded in SPEC-009.
-
-Verified: `pnpm run check` exits 0 (128 files, 765 tests passed, 56 todo). TEST-015
-(`matchSpeed.browser.test.ts`, 2,000 members seeded into the worker's store, no
-network involved): read and match 153 ms first, at most 67 ms after, in Chromium;
-254 ms and 116 ms in Firefox; budget 1,000 ms. TEST-016 and TEST-026 on devices in
-`dispatchService.test.ts`. Evidence run (build, then `run evidence`, exit 0): offline
-the Marshal sees five candidates and summons three; the accepting Gallant's page shows
-the address 0 times before the confirmation and once after; the console shows
-"Confirmed" with the released contact, "Declined", and "No answer in time" with the
-next candidate proposed; notes arrive both ways; the Keep holds no Deed before the
-reporter's feedback and one for the Gallant after. Three acceptances of a Call needing
-one: the console, both browsers and the scripted member all show one confirmed and two
-superseded. axe finds no violations on the console and the Summons in the four
-appearances (`docs/evidence/exp-001/*-dispatch.png`, `*-summons.png`; how they look
-is the owner's call). The matrix cells for `be_summoned` and `dispatch_calls` are
-those `circleMatrix.test.ts` already checks; the screens ask the same `can`.
-
-Found on the way: the Keep's allowance of five Visitor Reports an hour from one
-address is used up by the evidence run itself, so the second dispatch Call comes from
-a member's Report and the closing flood now has all 12 refused (the check asks only
-that the flood is throttled). One full run failed before dispatch on a click in the
-registration form that never landed; the rerun passed, the machine was under load from
-other work; one `check` run under the same load took over ten minutes with 3
-tests failed (output not kept) and passed in 39 s when rerun. Not built: see the
-task's note. The Marshal is listed among her own
-candidates. Left as found: `reportEvidence` is over 40 lines and `visitorReports.ts`
-is 204 lines.
-
 ## PROG-071 (2026-12-11) TASK-055: a Fellowship assists a Chapter
 
 Tasks: TASK-055. Agent: Fable 5.2.
@@ -465,3 +424,33 @@ Verified:
 - `pnpm --filter @gallants/web run build` passes, and `astryx doctor` passes on the
   source and on `dist`.
 - No screenshot was taken yet; the evidence run is part 3.
+
+## PROG-085 (2026-12-12) An ended assist agreement reaches its Marshals again; TASK-062's evidence run finds Q-035
+
+Tasks: TASK-062, TASK-059 (a regression). Agent: Opus 5.5, by owner decision of 2026-12-12.
+
+The evidence run failed in the assist flow on every run: a Marshal's device never
+learned that an agreement had ended. `candidateScopes` (`apps/keep/src/listing.ts`)
+found a Chapter's assisting Fellowships by reading the stored agreement's payload. Since
+TASK-059 erases that payload, the Fellowship dropped out of `hello`, so the end was
+never pulled. TASK-059 never reran the evidence run. Now `listing.ts` reads the Keep's
+agreement note (`keep_agreements`) through a new storage call, `assistingFellowships`,
+on both SQLite and PostgreSQL. The unused `CHAPTER` field name is gone.
+
+`offlineFlows.ts` waited on the refused phrase's text, which the screen-reader
+announcement can briefly double. The wait now looks inside the Coat of arms tab only.
+
+The Quest evidence for TEST-018 and TEST-026 is written (`apps/web/scripts/quest*.ts`)
+but not committed. One run reached its checks. They found a real gap, Q-035: a member
+who gains a Muster place is never served a place set before they gained it. TASK-062
+stays open.
+
+Verified:
+- `assists.test.ts` now also checks that the Marshal is still listed the Fellowship
+  after the end. It fails with the old lookup and passes with the new one.
+- All 23 Keep test files pass (239 tests).
+- `test:postgres` exits 0.
+- Lint and typecheck pass.
+- In later evidence runs the assist flow passed.
+- The machine ran at load averages of 20 to 140, from other projects. Under that load
+  the roster and Circle flows failed now and then, in code this change does not touch.

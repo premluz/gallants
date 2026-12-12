@@ -3,7 +3,7 @@ id: memory-index
 type: index
 status: generated
 owner: gmem
-date: 2026-12-11
+date: 2026-12-12
 summary: Generated catalog of all memory documents. Do not edit by hand.
 tags: [area/memory]
 related: []

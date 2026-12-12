@@ -106,10 +106,13 @@ async function restoreOnCleanDevice(
   });
   await field.fill(phrase.split(" ").reverse().join(" "));
   await restore.click();
-  const refusal = page.getByText(/These are not a recovery phrase/);
-  await refusal.waitFor();
-  // The message can be on the page twice for a moment (shown, and announced to screen
-  // readers), so the count of its text is not stable. The field's own state is.
+  // The message can be on the page twice for a moment (shown in the tab, and announced
+  // to screen readers outside it), so the wait looks in the tab only and the count of
+  // its text is not used. The field's own state is.
+  await page
+    .getByRole("tabpanel", { name: "Coat of arms", exact: true })
+    .getByText(/These are not a recovery phrase/)
+    .waitFor();
   const isRefused = (await field.getAttribute("aria-invalid")) === "true";
   const restoreViolations = await violations(page, tags);
   await field.fill(phrase);

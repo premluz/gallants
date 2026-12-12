@@ -537,7 +537,7 @@ automatically.
 - evidence: PROG-082
 
 ### TASK-062: Quests and Musters on the web
-- status: todo
+- status: in_progress
 - phase: r1
 - owner: unassigned
 - depends: TASK-061
