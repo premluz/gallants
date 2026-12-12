@@ -14,49 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-071 (2026-12-11) TASK-055: a Fellowship assists a Chapter
-
-Tasks: TASK-055. Agent: Fable 5.2.
-
-Protocol: `assist.agreed` (payload `chapter`) by a holder of `manage_members`, ended by
-its author's redaction, reduced to a Circle's `assists`; `summons.sent` may carry
-`fellowship`, the assisting Fellowship's scope (vectors regenerated). Keep
-(`assistRules.ts`, `listing.ts`): lists the Fellowship's scope to the Chapter's
-Marshals and serves them its Charter, cards, memberships, grants, vouches and
-confirmations with the agreement, and after the end only the agreements and their
-redactions; lists the Chapter's scope to a Gallant a Summons names; refuses a Summons
-naming a Fellowship unless the agreement stands and the Gallant is its member. Device
-store: a new agreement restarts that scope's pull. `apps/web`: a sync pulls and pushes
-every Circle the Keep lists; a Fellowship's Steward agrees by the Chapter's Circle code
-and ends it; the Marshal's console can include the lent roster and marks those
-candidates; the summoned member answers under Calls for Aid. Choices in SPEC-009;
-Q-031 asks the owner to confirm them.
-
-Verified: `pnpm run check` exits 0 (133 files, 783 tests passed, 56 todo), among them
-`apps/keep/src/assists.test.ts` (a Marshal is served exactly the Charter, the roster
-events and the agreement, not a Report in the Fellowship; a Warden is not listed the
-scope; the summoned member is served the Summons alone and answers; after the end the
-Marshal is served the agreement and its redaction and a new Summons is refused),
-`packages/protocol/src/circles/assists.test.ts`, `packages/store/src/standing.test.ts`
-and `apps/web/src/dispatch/assist.test.ts` on devices. Evidence run (build, then
-`run evidence`, exit 0) in browsers against a Keep: a Steward founds a Fellowship and
-agrees; the Marshal's page reports one assisting Fellowship; the Steward is no
-candidate until the Marshal includes Fellowships, then is listed "from an assisting
-Fellowship" and summoned; the Steward, who never joined the Chapter, accepts, sees the
-address 0 times before the confirmation and once after; after the Steward ends the
-agreement the Marshal's page reports none, the lent roster is no longer offered and the
-confirmed Summons stands. axe finds no violations on the assist section and the console
-with a lent roster in the four appearances (`docs/evidence/exp-001/*-assist.png`,
-`*-dispatch-lent.png`; how they look is the owner's call).
-
-Found on the way: a join through an open door cannot be reduced without the Charter,
-which is why the Charter is served. A summoned member of a Fellowship holds none of the
-Chapter's grants, so their device takes a Marshal's steps on that Summons as served.
-Under load from other work one `check` run had 6 tests time out near 940 s and one had
-a browser frame not start in 60 s; both passed when rerun.
-`apps/keep/src/intake.test.ts` ("a wrong counter, a spent salt and an expired salt are
-refused") failed once in a suite run and passed three reruns; not looked into.
-
 ## PROG-072 (2026-12-11) ADR-025 proposed: the Chronicle
 
 Tasks: TASK-019 (preparation only). Agent: Opus 5.5, at the owner's instruction
@@ -454,3 +411,44 @@ Verified:
 - In later evidence runs the assist flow passed.
 - The machine ran at load averages of 20 to 140, from other projects. Under that load
   the roster and Circle flows failed now and then, in code this change does not touch.
+
+## PROG-086 (2026-12-12) TASK-062 done: TEST-018 and the Muster case of TEST-026 in the evidence run; ADR-027
+
+Tasks: TASK-062, TASK-020. Agent: Opus 5.5, by owner decision of 2026-12-12.
+
+The owner answered Q-035 with option (a) (FACT-057), recorded as ADR-027. When the Keep
+accepts the persona's own going answer, the device drops that scope's cursor
+(`restandOnSent` in `packages/store/src/standing.ts`, called from `outbox.ts`). A
+pulled answer or edit on a Muster where the persona's latest own answer is going
+restarts the pull, as ADR-023, decision 16 does.
+
+The evidence run (`apps/web/scripts/quest{Harness,Pages,Flows,Checks}.ts`, wired into
+`reportFlows.ts` and `reportChecks.ts`) plays this:
+- Bran seeds two Quests and a Muster with one place, at two distances and three dates.
+- A Gallant proposes a Quest with one place. It is shown waiting for a Steward.
+- A Steward publishes it and sets the Muster's place for attendees.
+- Two Squires join the Quest: the first holds the place and the second waits.
+- The device's grid and list order as `GET /quests` does, unfiltered and with
+  `#quests?kind=quest&places=yes` after a reload. The full Quest and the Muster drop
+  out, and the far Quest comes last.
+- Both Squires answer going to the Muster with no connection, and each device shows
+  itself holding the place. After sync, one holds it and the other waits on both
+  devices. The Steward's device shows "1 of 1 places taken · 1 waiting".
+- Only the holder reads the address, and only the holder's calendar file carries
+  `LOCATION`.
+- The screen was scanned in four appearances with no violations (`*-quests.png`).
+- Offline, all four listings read.
+- The Keep holds both joins, four publications, two answers and one place.
+
+`isGrantTo` and `topOf` are exported from `chronicleHarness.ts` and reused.
+
+TEST-018's radius is not built: ADR-026 orders by distance and has no radius filter
+(Q-036). TASK-020 stays open on Q-036 and behind TASK-015. TEST-018's roster search
+by craft runs in the same evidence run (TASK-053).
+
+Verified:
+- `packages/store/src/musterStanding.test.ts` (2 tests) fails without the change and
+  passes with it.
+- `pnpm run test`: 173 files, 966 tests passed.
+- Lint and typecheck pass. `pnpm --filter @gallants/web run build` passes.
+- `pnpm --filter @gallants/web run evidence` exits 0, run at load average 13.

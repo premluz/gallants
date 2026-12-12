@@ -320,3 +320,15 @@ Moved here by `tools/gmem.py archive`. IDs stay valid. Do not edit.
 - note: Encoding choices in SPEC-010, "Choices made in TASK-056"; Q-032 asks the owner
   to confirm them.
 
+### TASK-057: The Keep holds the Chronicle
+- status: done
+- phase: r1
+- owner: agent (Opus 5.5)
+- depends: TASK-056
+- implements: ADR-025 decisions 1, 2, 5, 8 and 9, part of TASK-019
+- acceptance:
+  - [x] The Keep serves `members` only to members of the Order and refuses Chronicle events the reducer would skip
+  - [x] Images are uploaded by SHA-256, refused as `missing_media` when cited before upload, served only to a reader of an unredacted citing event, and dropped when nothing cites them
+  - [x] TEST-020 cells for read_order_content, post_in_circle and publish_circle_news pass in `apps/keep/src/matrix.test.ts`
+- evidence: PROG-074, PROG-075
+

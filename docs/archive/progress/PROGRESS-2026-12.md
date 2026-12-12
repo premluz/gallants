@@ -1541,3 +1541,46 @@ task's note. The Marshal is listed among her own
 candidates. Left as found: `reportEvidence` is over 40 lines and `visitorReports.ts`
 is 204 lines.
 
+## PROG-071 (2026-12-11) TASK-055: a Fellowship assists a Chapter
+
+Tasks: TASK-055. Agent: Fable 5.2.
+
+Protocol: `assist.agreed` (payload `chapter`) by a holder of `manage_members`, ended by
+its author's redaction, reduced to a Circle's `assists`; `summons.sent` may carry
+`fellowship`, the assisting Fellowship's scope (vectors regenerated). Keep
+(`assistRules.ts`, `listing.ts`): lists the Fellowship's scope to the Chapter's
+Marshals and serves them its Charter, cards, memberships, grants, vouches and
+confirmations with the agreement, and after the end only the agreements and their
+redactions; lists the Chapter's scope to a Gallant a Summons names; refuses a Summons
+naming a Fellowship unless the agreement stands and the Gallant is its member. Device
+store: a new agreement restarts that scope's pull. `apps/web`: a sync pulls and pushes
+every Circle the Keep lists; a Fellowship's Steward agrees by the Chapter's Circle code
+and ends it; the Marshal's console can include the lent roster and marks those
+candidates; the summoned member answers under Calls for Aid. Choices in SPEC-009;
+Q-031 asks the owner to confirm them.
+
+Verified: `pnpm run check` exits 0 (133 files, 783 tests passed, 56 todo), among them
+`apps/keep/src/assists.test.ts` (a Marshal is served exactly the Charter, the roster
+events and the agreement, not a Report in the Fellowship; a Warden is not listed the
+scope; the summoned member is served the Summons alone and answers; after the end the
+Marshal is served the agreement and its redaction and a new Summons is refused),
+`packages/protocol/src/circles/assists.test.ts`, `packages/store/src/standing.test.ts`
+and `apps/web/src/dispatch/assist.test.ts` on devices. Evidence run (build, then
+`run evidence`, exit 0) in browsers against a Keep: a Steward founds a Fellowship and
+agrees; the Marshal's page reports one assisting Fellowship; the Steward is no
+candidate until the Marshal includes Fellowships, then is listed "from an assisting
+Fellowship" and summoned; the Steward, who never joined the Chapter, accepts, sees the
+address 0 times before the confirmation and once after; after the Steward ends the
+agreement the Marshal's page reports none, the lent roster is no longer offered and the
+confirmed Summons stands. axe finds no violations on the assist section and the console
+with a lent roster in the four appearances (`docs/evidence/exp-001/*-assist.png`,
+`*-dispatch-lent.png`; how they look is the owner's call).
+
+Found on the way: a join through an open door cannot be reduced without the Charter,
+which is why the Charter is served. A summoned member of a Fellowship holds none of the
+Chapter's grants, so their device takes a Marshal's steps on that Summons as served.
+Under load from other work one `check` run had 6 tests time out near 940 s and one had
+a browser frame not start in 60 s; both passed when rerun.
+`apps/keep/src/intake.test.ts` ("a wrong counter, a spent salt and an expired salt are
+refused") failed once in a suite run and passed three reruns; not looked into.
+

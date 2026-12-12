@@ -1,6 +1,7 @@
 import { parseEvent, type SignedEvent } from "@gallants/protocol";
 import { settle } from "./log.ts";
 import { integer, type SqlDriver, text } from "./sql.ts";
+import { restandOnSent } from "./standing.ts";
 import type { KeepTransport } from "./wire.ts";
 
 export const BACKOFF = {
@@ -84,7 +85,10 @@ export async function drainOutbox(
     const batch = dueBatch(db, scopes, now());
     if (batch.length === 0) return { sent, failed: null };
     try {
-      settle(db, await transport.push(batch.map((due) => due.event)));
+      const events = batch.map((due) => due.event);
+      const outcomes = await transport.push(events);
+      settle(db, outcomes);
+      restandOnSent(db, transport.keep, events, outcomes);
       sent += batch.length;
     } catch (error) {
       postpone(

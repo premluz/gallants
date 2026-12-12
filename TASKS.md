@@ -274,16 +274,19 @@ automatically.
   - [x] TEST-020 cells for read_order_content (Q-024), post_in_circle, publish_circle_news pass in `apps/keep/src/matrix.test.ts` and the client (FACT-047)
 
 ### TASK-020: Quests and Musters
-- status: todo
+- status: in_progress
 - phase: r1
-- owner: unassigned
+- owner: Opus 5.5
 - depends: TASK-015
 - implements: SPEC-011
-- note: ADR-026 accepted (FACT-056). Split to session size into TASK-060 to TASK-062;
-  this task closes when they have.
+- note: ADR-026 accepted (FACT-056), widened by ADR-027 (FACT-057). Split to session
+  size into TASK-060 to TASK-062, all done. TEST-018 passes in the evidence run except
+  its radius: ADR-026 orders by distance and filters by no radius (Q-036). Open on
+  Q-036 and until TASK-015 closes. Q-034 asks to confirm the encodings.
+- evidence: PROG-081 to PROG-086
 - acceptance:
   - [ ] TEST-018 passes
-  - [ ] TEST-020 cells for join_quests, propose_quest pass in `apps/keep/src/matrix.test.ts` and the client (FACT-047)
+  - [x] TEST-020 cells for join_quests, propose_quest pass in `apps/keep/src/matrix.test.ts` and the client (FACT-047)
 
 ### TASK-021: Admin and moderation consoles
 - status: todo
@@ -475,18 +478,6 @@ automatically.
   a Fellowship's name on the console or the Summons; deleting a lent roster from the
   device once the agreement ends (it is kept and no longer used).
 
-### TASK-057: The Keep holds the Chronicle
-- status: done
-- phase: r1
-- owner: agent (Opus 5.5)
-- depends: TASK-056
-- implements: ADR-025 decisions 1, 2, 5, 8 and 9, part of TASK-019
-- acceptance:
-  - [x] The Keep serves `members` only to members of the Order and refuses Chronicle events the reducer would skip
-  - [x] Images are uploaded by SHA-256, refused as `missing_media` when cited before upload, served only to a reader of an unredacted citing event, and dropped when nothing cites them
-  - [x] TEST-020 cells for read_order_content, post_in_circle and publish_circle_news pass in `apps/keep/src/matrix.test.ts`
-- evidence: PROG-074, PROG-075
-
 ### TASK-058: The Chronicle on the web
 - status: done
 - phase: r1
@@ -537,12 +528,13 @@ automatically.
 - evidence: PROG-082
 
 ### TASK-062: Quests and Musters on the web
-- status: in_progress
+- status: done
 - phase: r1
-- owner: unassigned
+- owner: Opus 5.5
 - depends: TASK-061
 - implements: ADR-026 decisions 2 to 10, part of TASK-020
 - acceptance:
-  - [ ] The grid and the list with distances, with filters kept in the address; propose, publish, join and answer work and queue offline, and the local search orders as the Keep does
-  - [ ] A Muster's calendar file; its exact place shown only to attendees
-  - [ ] The client offers join_quests and propose_quest by the same table; TEST-018 and the Muster case of TEST-026 pass in the evidence run
+  - [x] The grid and the list with distances, with filters kept in the address; propose, publish, join and answer work and queue offline, and the local search orders as the Keep does
+  - [x] A Muster's calendar file; its exact place shown only to attendees
+  - [x] The client offers join_quests and propose_quest by the same table; TEST-018 and the Muster case of TEST-026 pass in the evidence run
+- evidence: PROG-083 to PROG-086

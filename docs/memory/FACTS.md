@@ -660,3 +660,12 @@ source only). Re-verify any fact older than 90 days before relying on it for a d
 - confidence: high
 - note: Accepted without changes, the three points as proposed. TASK-020 is split into
   TASK-060 to TASK-062. Q-033 was not answered by this.
+
+### FACT-057: The owner answers Q-035 with option (a), 2026-12-12
+- status: current
+- source: Prez, "Q-035 (a), build it, finish TASK-062 and push", in the agent session of
+  2026-12-12, after the two options were set out
+- retrieved: 2026-12-12
+- confidence: high
+- note: Recorded as ADR-027, written by Opus 5.5 at the owner's word and accepted by
+  this answer. It widens ADR-023, decision 16 and supersedes nothing.

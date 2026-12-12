@@ -3,6 +3,7 @@
 import { chronicleProblems } from "./chronicleChecks.ts";
 import { dispatchProblems } from "./dispatchEvidence.ts";
 import { intakeProblems } from "./intakeChecks.ts";
+import { questProblems } from "./questChecks.ts";
 import { MISSING_ANSWERS, type reportEvidence } from "./reportFlows.ts";
 import { rosterProblems } from "./rosterFlows.ts";
 
@@ -84,5 +85,6 @@ export function reportProblems(report: ReportEvidence): string[] {
     ...rosterProblems(report.roster),
     ...dispatchProblems(report.dispatch),
     ...chronicleProblems(report.chronicle),
+    ...questProblems(report.quests),
   ];
 }

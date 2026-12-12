@@ -97,8 +97,22 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
 - default: no change; the evidence run joins by invite. Open Circles joined by code
   need a Steward's admission when the join sorts first.
 
-### Q-035: How does a member who gains a Muster place get a place set earlier?
+### Q-036: Does a Quest search need a radius?
 - status: open
+- asked: 2026-12-12
+- context: TEST-018 and REQ-104 ask for a search "with a radius". ADR-026, decision 9
+  filters by date, craft, Circle, kind, places and words, and orders by distance band
+  between coarse cells, with no radius filter. TASK-062's evidence shows the device
+  and the Keep agree on that order with filters in the address. A radius would be one
+  more optional filter (`within`, in distance bands) in the shared ranking function,
+  the address and `GET /quests`. For the owner.
+- default: no radius; results are ordered nearest first. TASK-020's TEST-018 criterion
+  stays unchecked until this is answered.
+
+### Q-035: How does a member who gains a Muster place get a place set earlier?
+- status: answered
+- answered: 2026-12-12
+- resolution: ADR-027
 - asked: 2026-12-12
 - context: TASK-062's evidence run: a Steward set a Muster's place for attendees
   (ADR-026, decision 7), then two Squires answered going. The one holding the place
@@ -237,22 +251,3 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
   at all, or the Keep must withhold Order content from personas without a Circle role.
   For the architect, then the owner; it bears on TASK-019.
 - default: unchanged; the matrix test leaves `read_order_content` as a todo (PROG-051).
-
-### Q-022: How are Circles founded, joined and authorized, before TASK-015 is built?
-- status: answered
-- answered: 2026-12-09
-- resolution: ADR-020
-- asked: 2026-12-08
-- context: TASK-015 (TEST-019, TEST-020) needs protocol decisions that no ADR records:
-  (1) how a device and the Keep learn each Circle's founding key, since the Keep and
-  `reduceEvents` take one root today, and how a Seneschal's approval of a Charter is
-  checked (REQ-111); (2) the Charter, membership, invite and vouch event schemas, and
-  the membership state machine (REQ-112, SPEC-003 entity catalog); (3) how an invite
-  code is signed and checked offline, and whether it expires; (4) how the Accolade
-  becomes Gallant status, as a `gallant` grant or a derived state (REQ-038); (5) how
-  anyone can tell a named persona from a masked one to refuse sensitive roles (REQ-122)
-  without linking the two (REQ-034); (6) how the Keep filters reads by membership and
-  role (REQ-120, SPEC-003 visibility), replacing `scopesFor`'s stopgap. Architecture
-  work for Fable (FACT-008), then the owner's acceptance.
-- default: TASK-015 waits. No Circle code is written until an accepted ADR answers these.
-  ADR-020 (proposed 2026-12-09) answers them once the owner accepts it.

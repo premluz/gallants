@@ -13,6 +13,7 @@ import {
   type SignedEvent,
 } from "@gallants/protocol";
 import { type SqlDriver, text } from "./sql.ts";
+import type { PushOutcome } from "./wire.ts";
 
 /** The payload field naming whose standing an event changes. */
 const NAMES: Readonly<Record<string, string>> = {
@@ -48,9 +49,41 @@ function lendsAnew(db: SqlDriver, event: SignedEvent, persona: Hex): boolean {
   return joined.length === 0;
 }
 
+/** Events that can move who holds a Muster's places (ADR-026, decision 6). */
+const PLACE_CHANGES: ReadonlySet<string> = new Set([
+  EVENT.musterAnswered,
+  EVENT.musterEdited,
+]);
+const GOING = "going";
+
+const isGoingAnswer = (event: SignedEvent) =>
+  event.header.type === EVENT.musterAnswered && event.payload?.answer === GOING;
+
+/** Whether the persona's latest own answer to the Muster is going. */
+function answeredGoing(
+  db: SqlDriver,
+  { scope, entity }: { scope: string; entity: string },
+  persona: Hex,
+): boolean {
+  const own = stored(
+    db,
+    "scope = ? and entity = ? and type = ? and author = ?",
+    [scope, entity, EVENT.musterAnswered, persona],
+  );
+  const [latest] = own.sort((a, b) => b.header.lamport - a.header.lamport);
+  return latest !== undefined && isGoingAnswer(latest);
+}
+
 function isAbout(db: SqlDriver, event: SignedEvent, persona: Hex): boolean {
   const { type, scope, entity } = event.header;
   if (lendsAnew(db, event, persona)) return true;
+  // Q-035: a place may now be this persona's, and with it an `attendees` place passed.
+  if (
+    PLACE_CHANGES.has(type) &&
+    answeredGoing(db, { scope, entity }, persona)
+  ) {
+    return true;
+  }
   if (type === EVENT.roleRevoked) {
     // A revocation carries no name: it sits on the entity of the grant it ends.
     return stored(db, "scope = ? and entity = ? and type = ?", [
@@ -120,4 +153,28 @@ export function restand(
   }
   db.run("delete from cursors where keep = ? and scope = ?", [keep, scope]);
   return true;
+}
+
+/**
+ * Q-035 (ADR-027): the persona's own going answer, accepted by the Keep, may give it a
+ * place, and the Muster's place may have been passed while it held none. Its own events
+ * never arrive fresh, so the cursor is dropped here and the next pull starts over.
+ */
+export function restandOnSent(
+  db: SqlDriver,
+  keep: string,
+  sent: readonly SignedEvent[],
+  outcomes: readonly PushOutcome[],
+): void {
+  const accepted = new Set(
+    outcomes.filter((o) => o.status !== "rejected").map((o) => o.id),
+  );
+  const scopes = new Set(
+    sent
+      .filter((event) => accepted.has(event.id) && isGoingAnswer(event))
+      .map((event) => event.header.scope),
+  );
+  for (const scope of scopes) {
+    db.run("delete from cursors where keep = ? and scope = ?", [keep, scope]);
+  }
 }

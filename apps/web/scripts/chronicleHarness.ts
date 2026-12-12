@@ -69,11 +69,11 @@ function signedAt(
 
 export const field = (event: SignedEvent, name: string) =>
   event.payload?.[name];
-const isGrantTo = (grantee: Hex, role: string) => (event: SignedEvent) =>
+export const isGrantTo = (grantee: Hex, role: string) => (event: SignedEvent) =>
   event.header.type === EVENT.roleGranted &&
   field(event, "grantee") === grantee &&
   field(event, "role") === role;
-const topOf = (events: SignedEvent[]) =>
+export const topOf = (events: SignedEvent[]) =>
   Math.max(...events.map((event) => event.header.lamport));
 
 /**

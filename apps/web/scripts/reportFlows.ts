@@ -8,6 +8,7 @@ import { dispatchEvidence } from "./dispatchEvidence.ts";
 import { intakeEvidence } from "./intakeFlows.ts";
 import { memberReportEvidence } from "./memberReportFlows.ts";
 import { violations } from "./offlineFlows.ts";
+import { questEvidence } from "./questFlows.ts";
 import { flood } from "./reportFlood.ts";
 import {
   AREA,
@@ -158,6 +159,7 @@ export async function reportEvidence(
   const roster = await rosterEvidence(browser, at, options);
   const dispatch = await dispatchEvidence(browser, wardenAt, options);
   const chronicle = await chronicleEvidence(browser, wardenAt, options);
+  const quests = await questEvidence(browser, wardenAt, options);
   const outcomes = await flood(keep, FLOOD);
   return {
     notices: sent.notices,
@@ -172,6 +174,7 @@ export async function reportEvidence(
     roster,
     dispatch,
     chronicle,
+    quests,
     flood: {
       sent: FLOOD,
       accepted: outcomes.filter((outcome) => outcome === "accepted").length,

@@ -59,7 +59,7 @@
     "DOC-003"
    ],
    "summary": "The next concrete action for whoever picks up the work, and what the last session left unfinished.",
-   "sha256": "fdabf41147ba75dbac535162ff841274632ed5cb2ae8c3f859314dad13b702fa",
+   "sha256": "07ef1c44b0771de0618d90c0b2b37f7f811acc9477427130681b0f53605061b2",
    "defines": [
     "DOC-005"
    ]
@@ -81,10 +81,9 @@
     "DOC-008"
    ],
    "summary": "Append-only log of what was done and what was verified. Newest last. Older entries are archived automatically.",
-   "sha256": "f62ddde0fc24de91361dffc71daac8a36db104647b8d43ea9eae9ae1ae9b7c2e",
+   "sha256": "60954fb7042537423841e7eca3ee3e28e10f2ed19c513a0d4569afa63b60aa85",
    "defines": [
     "DOC-004",
-    "PROG-071",
     "PROG-072",
     "PROG-073",
     "PROG-074",
@@ -98,7 +97,8 @@
     "PROG-082",
     "PROG-083",
     "PROG-084",
-    "PROG-085"
+    "PROG-085",
+    "PROG-086"
    ]
   },
   {
@@ -122,7 +122,7 @@
     "SPEC-001"
    ],
    "summary": "Where Gallants is right now: phase, what exists, what is decided, what was accepted before the gate, risks and where to look next.",
-   "sha256": "1940874ef1770e4804bbd1a4b6d2d2f5c7556d877774d11ad0f4576ff5e49cd5",
+   "sha256": "024c76cac40ef5ff4513c0e767c4ab46a542bc750f59c75acdad8c1e071f49b2",
    "defines": [
     "DOC-002"
    ]
@@ -170,7 +170,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "838854a9e386e7d60e27fd13e1b9dfda235d108a2f8be387980c403b12494984",
+   "sha256": "292ce2a069c36bc0e2aa4cd657d1621a5789918d9b99bcf9c118f80279984607",
    "defines": [
     "DOC-003",
     "TASK-001",
@@ -207,7 +207,6 @@
     "TASK-048",
     "TASK-054",
     "TASK-055",
-    "TASK-057",
     "TASK-058",
     "TASK-059",
     "TASK-060",
@@ -1095,6 +1094,35 @@
    ]
   },
   {
+   "path": "docs/adr/ADR-027-a-muster-place-restarts-the-pull.md",
+   "id": "ADR-027",
+   "title": "ADR-027: A possible Muster place restarts the pull",
+   "type": "adr",
+   "status": "accepted",
+   "owner": "architect",
+   "date": "2026-12-12",
+   "updated": "",
+   "tags": [
+    "area/quests",
+    "area/sync",
+    "area/privacy",
+    "phase/r1"
+   ],
+   "related": [
+    "ADR-023",
+    "ADR-026",
+    "Q-035",
+    "FACT-057",
+    "TASK-062",
+    "TEST-018"
+   ],
+   "summary": "A device whose persona may have gained a Muster place pulls that Circle's scope again from the start, so a place kept for attendees and passed earlier reaches it.",
+   "sha256": "9cc7a1719f0fbe8cfa341ede412271d019c9175f47b7fab9b450a58026218e55",
+   "defines": [
+    "ADR-027"
+   ]
+  },
+  {
    "path": "docs/archive/README.md",
    "id": "DOC-014",
    "title": "Archive",
@@ -1150,7 +1178,7 @@
    ],
    "related": [],
    "summary": "Archived progress for 2026-12. Not loaded by default; search with --include-archive.",
-   "sha256": "74dc60e52102cac875bfb99cca896f8dc44ffbd409d3ad7f14b2f65e746fd289",
+   "sha256": "5807f8bc0f73737ac572d4ddb8fbc4c2b4bb2bf4bd9c25f04159716fd2c90b28",
    "defines": [
     "PROG-001",
     "PROG-002",
@@ -1221,7 +1249,8 @@
     "PROG-067",
     "PROG-068",
     "PROG-069",
-    "PROG-070"
+    "PROG-070",
+    "PROG-071"
    ]
   },
   {
@@ -1238,7 +1267,7 @@
    ],
    "related": [],
    "summary": "Archived questions for 2026. Not loaded by default; search with --include-archive.",
-   "sha256": "e3496983579e29e63a85cb688f0765c17fe871964d2eee6aba7e25bc46107b5c",
+   "sha256": "35523134427434d49d7c3a14b79ab5033ec83e7e1fa63b886376ab852acec37a",
    "defines": [
     "Q-001",
     "Q-002",
@@ -1256,6 +1285,7 @@
     "Q-014",
     "Q-017",
     "Q-020",
+    "Q-022",
     "Q-023",
     "Q-025"
    ]
@@ -1274,7 +1304,7 @@
    ],
    "related": [],
    "summary": "Archived tasks for 2026. Not loaded by default; search with --include-archive.",
-   "sha256": "039eb0f6c9cde3dd30f2dd29c6c784cf850d2a63bc9f80ff9745f95e144ea3ee",
+   "sha256": "f74b51715678b11b003a393b70c689d96e807d98b1f0f469b2c7c54bea73659d",
    "defines": [
     "TASK-027",
     "TASK-028",
@@ -1297,7 +1327,8 @@
     "TASK-051",
     "TASK-052",
     "TASK-053",
-    "TASK-056"
+    "TASK-056",
+    "TASK-057"
    ]
   },
   {
@@ -1404,7 +1435,7 @@
     "ADR-005"
    ],
    "summary": "Verified findings with source, retrieval date and confidence. Only facts with provenance belong here.",
-   "sha256": "be8495e6714c0870d5e1918e2048df4843d17cdaaa38fd991ec891de84ced3a5",
+   "sha256": "022c1a1b285c2aacc71e081e0b97e2b898fce54feead38af7e88346990daa909",
    "defines": [
     "DOC-010",
     "FACT-001",
@@ -1459,7 +1490,8 @@
     "FACT-053",
     "FACT-054",
     "FACT-055",
-    "FACT-056"
+    "FACT-056",
+    "FACT-057"
    ]
   },
   {
@@ -1505,7 +1537,7 @@
     "DOC-002"
    ],
    "summary": "Open questions for the owner, each with the default agents take until it is answered.",
-   "sha256": "07eb44cf079f5870eac2bcbc09438f09715e6a5fe9b81c0b502eafaac80903b6",
+   "sha256": "27916cae59846a5d853964aec5bf0d392c6fe123181e374fe8fd3c92fe3c1ee8",
    "defines": [
     "DOC-011",
     "Q-015",
@@ -1513,7 +1545,6 @@
     "Q-018",
     "Q-019",
     "Q-021",
-    "Q-022",
     "Q-024",
     "Q-026",
     "Q-027",
@@ -1524,7 +1555,8 @@
     "Q-032",
     "Q-033",
     "Q-034",
-    "Q-035"
+    "Q-035",
+    "Q-036"
    ]
   },
   {

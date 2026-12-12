@@ -205,3 +205,22 @@ Moved here by `tools/gmem.py archive`. IDs stay valid. Do not edit.
 - default: only members pull a Circle (TASK-040). A requester sees their Report as
   submitted until a later decision; TASK-041 does not build the requester's follow-up.
 
+### Q-022: How are Circles founded, joined and authorized, before TASK-015 is built?
+- status: answered
+- answered: 2026-12-09
+- resolution: ADR-020
+- asked: 2026-12-08
+- context: TASK-015 (TEST-019, TEST-020) needs protocol decisions that no ADR records:
+  (1) how a device and the Keep learn each Circle's founding key, since the Keep and
+  `reduceEvents` take one root today, and how a Seneschal's approval of a Charter is
+  checked (REQ-111); (2) the Charter, membership, invite and vouch event schemas, and
+  the membership state machine (REQ-112, SPEC-003 entity catalog); (3) how an invite
+  code is signed and checked offline, and whether it expires; (4) how the Accolade
+  becomes Gallant status, as a `gallant` grant or a derived state (REQ-038); (5) how
+  anyone can tell a named persona from a masked one to refuse sensitive roles (REQ-122)
+  without linking the two (REQ-034); (6) how the Keep filters reads by membership and
+  role (REQ-120, SPEC-003 visibility), replacing `scopesFor`'s stopgap. Architecture
+  work for Fable (FACT-008), then the owner's acceptance.
+- default: TASK-015 waits. No Circle code is written until an accepted ADR answers these.
+  ADR-020 (proposed 2026-12-09) answers them once the owner accepts it.
+
