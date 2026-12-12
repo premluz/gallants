@@ -1584,3 +1584,18 @@ a browser frame not start in 60 s; both passed when rerun.
 `apps/keep/src/intake.test.ts` ("a wrong counter, a spent salt and an expired salt are
 refused") failed once in a suite run and passed three reruns; not looked into.
 
+## PROG-072 (2026-12-11) ADR-025 proposed: the Chronicle
+
+Tasks: TASK-019 (preparation only). Agent: Opus 5.5, at the owner's instruction
+(FACT-053).
+
+ADR-025 proposes the Chronicle's event model for SPEC-010: `post.published`,
+`post.edited`, `post.pinned`, `comment.added`, `comment.edited`, `reaction.set` and
+`notice.posted`; deletion by the author's redaction with a tombstone; Charter fields
+`squires_post` and `deed_notices`; content-addressed images re-encoded on the device
+and served by citation. It answers Q-024 with a new `members` audience read only by
+members of the Order, leaving `order` open to every signed-in persona, because
+recognitions are already signed with `order` (checked in `scripts/reportHarness.ts`) and
+a new persona needs them before it joins. Not accepted: TASK-019 does not start until
+the owner accepts it. Verification: `python3 tools/gmem.py closeout`; no code changed.
+

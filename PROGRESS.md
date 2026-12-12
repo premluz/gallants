@@ -14,21 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-072 (2026-12-11) ADR-025 proposed: the Chronicle
-
-Tasks: TASK-019 (preparation only). Agent: Opus 5.5, at the owner's instruction
-(FACT-053).
-
-ADR-025 proposes the Chronicle's event model for SPEC-010: `post.published`,
-`post.edited`, `post.pinned`, `comment.added`, `comment.edited`, `reaction.set` and
-`notice.posted`; deletion by the author's redaction with a tombstone; Charter fields
-`squires_post` and `deed_notices`; content-addressed images re-encoded on the device
-and served by citation. It answers Q-024 with a new `members` audience read only by
-members of the Order, leaving `order` open to every signed-in persona, because
-recognitions are already signed with `order` (checked in `scripts/reportHarness.ts`) and
-a new persona needs them before it joins. Not accepted: TASK-019 does not start until
-the owner accepts it. Verification: `python3 tools/gmem.py closeout`; no code changed.
-
 ## PROG-073 (2026-12-11) TASK-056: the Chronicle in the protocol
 
 Tasks: TASK-056. Agent: Opus 5.5.
@@ -452,3 +437,18 @@ Verified:
 - `pnpm run test`: 173 files, 966 tests passed.
 - Lint and typecheck pass. `pnpm --filter @gallants/web run build` passes.
 - `pnpm --filter @gallants/web run evidence` exits 0, run at load average 13.
+
+## PROG-087 (2026-12-12) Q-036 answered (no radius); ADR-028 proposed for TASK-021
+
+The owner answered Q-036: no radius (FACT-058). REQ-104 and TEST-018 now say nearest
+first, which is what ADR-026, decision 9 built and PROG-086's evidence run showed, so
+TASK-020's TEST-018 criterion is checked. TASK-020 has every criterion met and stays
+open behind TASK-015.
+
+At the owner's word (FACT-059), Opus 5.5 wrote ADR-028 (moderation, the audit log and
+the consoles), status proposed. It adds flags, Warden removal, sanctions and appeals
+as Circle events, serves Stewards the audit log as headers without payloads plus the
+Keep's first-delivery records, adds `GET /keep/status` for Seneschals and a use count
+on invites, and lists what r1 leaves out. Five points wait on the owner.
+
+Verified: no code changed. `python3 tools/gmem.py closeout` validates strictly.

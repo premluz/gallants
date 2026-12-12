@@ -59,7 +59,7 @@
     "DOC-003"
    ],
    "summary": "The next concrete action for whoever picks up the work, and what the last session left unfinished.",
-   "sha256": "07ef1c44b0771de0618d90c0b2b37f7f811acc9477427130681b0f53605061b2",
+   "sha256": "05c9ab1e9aa5e721a640f8d9ba198284b494730b9733a044f8976d929303c515",
    "defines": [
     "DOC-005"
    ]
@@ -81,10 +81,9 @@
     "DOC-008"
    ],
    "summary": "Append-only log of what was done and what was verified. Newest last. Older entries are archived automatically.",
-   "sha256": "60954fb7042537423841e7eca3ee3e28e10f2ed19c513a0d4569afa63b60aa85",
+   "sha256": "32710387850a164864ced2470956c4c40dd659e8f58680b8e62248de1e07a17d",
    "defines": [
     "DOC-004",
-    "PROG-072",
     "PROG-073",
     "PROG-074",
     "PROG-075",
@@ -98,7 +97,8 @@
     "PROG-083",
     "PROG-084",
     "PROG-085",
-    "PROG-086"
+    "PROG-086",
+    "PROG-087"
    ]
   },
   {
@@ -122,7 +122,7 @@
     "SPEC-001"
    ],
    "summary": "Where Gallants is right now: phase, what exists, what is decided, what was accepted before the gate, risks and where to look next.",
-   "sha256": "024c76cac40ef5ff4513c0e767c4ab46a542bc750f59c75acdad8c1e071f49b2",
+   "sha256": "b7cda5966083851ca998efb25e04600810c5b6f3b4f918cddd1ab811ac2604b1",
    "defines": [
     "DOC-002"
    ]
@@ -170,7 +170,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "292ce2a069c36bc0e2aa4cd657d1621a5789918d9b99bcf9c118f80279984607",
+   "sha256": "7f0076e2b8b24e528fecd3ebad7a2f049b3394158108eb01b96daae6482b4469",
    "defines": [
     "DOC-003",
     "TASK-001",
@@ -1123,6 +1123,62 @@
    ]
   },
   {
+   "path": "docs/adr/ADR-028-moderation-audit-and-consoles.md",
+   "id": "ADR-028",
+   "title": "ADR-028: Moderation, the audit log and the consoles",
+   "type": "adr",
+   "status": "proposed",
+   "owner": "architect",
+   "date": "2026-12-12",
+   "updated": "",
+   "tags": [
+    "area/admin",
+    "area/moderation",
+    "area/roles",
+    "area/privacy",
+    "area/data-model",
+    "phase/r1"
+   ],
+   "related": [
+    "ADR-009",
+    "ADR-011",
+    "ADR-020",
+    "ADR-021",
+    "ADR-022",
+    "ADR-023",
+    "ADR-025",
+    "ADR-026",
+    "SPEC-003",
+    "SPEC-009",
+    "SPEC-010",
+    "SPEC-012",
+    "SPEC-013",
+    "SPEC-014",
+    "REQ-029",
+    "REQ-034",
+    "REQ-093",
+    "REQ-101",
+    "REQ-116",
+    "REQ-125",
+    "REQ-128",
+    "REQ-129",
+    "REQ-130",
+    "REQ-131",
+    "REQ-132",
+    "REQ-133",
+    "REQ-134",
+    "TASK-021",
+    "TEST-020",
+    "TEST-021",
+    "FACT-059"
+   ],
+   "summary": "Flags, removal, sanctions and appeals as Circle events; a Steward's audit log of headers without payloads and Keep delivery records; a Seneschal status route; multi-use invites.",
+   "sha256": "574e090e9ddd6faba62b9d37ab6bae556e8f7fd1393be4d52b7056e77f7ddb84",
+   "defines": [
+    "ADR-028"
+   ]
+  },
+  {
    "path": "docs/archive/README.md",
    "id": "DOC-014",
    "title": "Archive",
@@ -1178,7 +1234,7 @@
    ],
    "related": [],
    "summary": "Archived progress for 2026-12. Not loaded by default; search with --include-archive.",
-   "sha256": "5807f8bc0f73737ac572d4ddb8fbc4c2b4bb2bf4bd9c25f04159716fd2c90b28",
+   "sha256": "347225883265a7c300f0f4a8481c15f74fc6e0225a1e300c3b8efaf3380d15cb",
    "defines": [
     "PROG-001",
     "PROG-002",
@@ -1250,7 +1306,8 @@
     "PROG-068",
     "PROG-069",
     "PROG-070",
-    "PROG-071"
+    "PROG-071",
+    "PROG-072"
    ]
   },
   {
@@ -1267,7 +1324,7 @@
    ],
    "related": [],
    "summary": "Archived questions for 2026. Not loaded by default; search with --include-archive.",
-   "sha256": "35523134427434d49d7c3a14b79ab5033ec83e7e1fa63b886376ab852acec37a",
+   "sha256": "8d6baf8167973315d7ae23f8332766c07626c6fb9042c0133300e84720792430",
    "defines": [
     "Q-001",
     "Q-002",
@@ -1287,7 +1344,8 @@
     "Q-020",
     "Q-022",
     "Q-023",
-    "Q-025"
+    "Q-025",
+    "Q-029"
    ]
   },
   {
@@ -1435,7 +1493,7 @@
     "ADR-005"
    ],
    "summary": "Verified findings with source, retrieval date and confidence. Only facts with provenance belong here.",
-   "sha256": "022c1a1b285c2aacc71e081e0b97e2b898fce54feead38af7e88346990daa909",
+   "sha256": "f8d06025e714b850fc526d28e8cd28f5118deff22da860474843fb1da7282d87",
    "defines": [
     "DOC-010",
     "FACT-001",
@@ -1491,7 +1549,9 @@
     "FACT-054",
     "FACT-055",
     "FACT-056",
-    "FACT-057"
+    "FACT-057",
+    "FACT-058",
+    "FACT-059"
    ]
   },
   {
@@ -1537,7 +1597,7 @@
     "DOC-002"
    ],
    "summary": "Open questions for the owner, each with the default agents take until it is answered.",
-   "sha256": "27916cae59846a5d853964aec5bf0d392c6fe123181e374fe8fd3c92fe3c1ee8",
+   "sha256": "d41e644a188f13f3e70f8d1ab8ce395ca82a99931831c40651345829f0510efb",
    "defines": [
     "DOC-011",
     "Q-015",
@@ -1549,7 +1609,6 @@
     "Q-026",
     "Q-027",
     "Q-028",
-    "Q-029",
     "Q-030",
     "Q-031",
     "Q-032",
@@ -2084,7 +2143,7 @@
     "DOC-007"
    ],
    "summary": "The projects grid: Quests (projects) and Musters (events) with search by location, date, craft and Circle, like a meetup directory.",
-   "sha256": "dbd5e4c77bc0ba51f9310c9c6b0d7207eba5526c09f4764c8854034faea7407f",
+   "sha256": "e121fdd18cbaba308a057526e5b6fedd575d51f8bf48829c96006a3865a55b1a",
    "defines": [
     "REQ-103",
     "REQ-104",
@@ -2298,7 +2357,7 @@
     "DOC-008"
    ],
    "summary": "Test strategy and the TEST scenarios that requirements cite. Each scenario names the observable result that proves it.",
-   "sha256": "ba78a24a54b9bb3fa467280884ed09674d80faca7f7cd58cf7f9c3c14e6b2f7c",
+   "sha256": "8fa6d3ecd1a2f01e5779d4f72e37828bb56830ff832e23ddd98ff8570f568bad",
    "defines": [
     "SPEC-017",
     "TEST-001",

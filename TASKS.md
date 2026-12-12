@@ -280,12 +280,12 @@ automatically.
 - depends: TASK-015
 - implements: SPEC-011
 - note: ADR-026 accepted (FACT-056), widened by ADR-027 (FACT-057). Split to session
-  size into TASK-060 to TASK-062, all done. TEST-018 passes in the evidence run except
-  its radius: ADR-026 orders by distance and filters by no radius (Q-036). Open on
-  Q-036 and until TASK-015 closes. Q-034 asks to confirm the encodings.
-- evidence: PROG-081 to PROG-086
+  size into TASK-060 to TASK-062, all done. The owner answered Q-036 with no radius
+  (FACT-058), so TEST-018 passes in the evidence run. Every criterion met, open until
+  TASK-015 closes. Q-034 asks to confirm the encodings.
+- evidence: PROG-081 to PROG-087
 - acceptance:
-  - [ ] TEST-018 passes
+  - [x] TEST-018 passes
   - [x] TEST-020 cells for join_quests, propose_quest pass in `apps/keep/src/matrix.test.ts` and the client (FACT-047)
 
 ### TASK-021: Admin and moderation consoles
@@ -294,6 +294,9 @@ automatically.
 - owner: unassigned
 - depends: TASK-015
 - implements: SPEC-014
+- note: ADR-028 proposed by Opus 5.5 at the owner's word (FACT-059), awaiting
+  acceptance. Feature work waits for it (AGENTS.md section 3) and for TASK-015.
+- evidence: PROG-087
 - acceptance:
   - [ ] TEST-021 passes
   - [ ] TEST-020 cells for handle_flags, view_audit_log pass in `apps/keep/src/matrix.test.ts` and the client (FACT-047)

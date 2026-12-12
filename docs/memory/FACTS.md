@@ -669,3 +669,22 @@ source only). Re-verify any fact older than 90 days before relying on it for a d
 - confidence: high
 - note: Recorded as ADR-027, written by Opus 5.5 at the owner's word and accepted by
   this answer. It widens ADR-023, decision 16 and supersedes nothing.
+
+### FACT-058: The owner answers Q-036: no radius, 2026-12-12
+- status: current
+- source: Prez, "Q-036 no radius, write the TASK-021 ADR", in the agent session of
+  2026-12-12, after the question was set out with its default
+- retrieved: 2026-12-12
+- confidence: high
+- note: Quest search orders nearest first and has no radius filter (ADR-026, decision
+  9). REQ-104 and TEST-018 lose "with a radius"; TEST-018 counts as passing for
+  TASK-020.
+
+### FACT-059: The owner asks Opus 5.5 to write the TASK-021 ADR, 2026-12-12
+- status: current
+- source: the same message as FACT-058, answering the offer "If you want me to write
+  the TASK-021 ADR the way I wrote ADR-026, say so"
+- retrieved: 2026-12-12
+- confidence: high
+- note: An exception for ADR-028 only, like FACT-053 and FACT-055; FACT-008 otherwise
+  stands. ADR-028 is proposed and binds nothing until the owner accepts it.

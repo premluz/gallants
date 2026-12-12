@@ -24,9 +24,9 @@ title, Circle, place, date or duration, crafts needed and places left. Phase r1.
 Verified by TEST-018.
 
 ### REQ-104: Search by location
-A member searches around their area, a named place or the current position, with a
-radius. Results are ordered by distance, then date. On a Keep the query runs in PostGIS;
-offline it runs on the local store using cell prefixes. Phase r1. Must. Verified by
+A member searches around their area, a named place or the current position. Results are
+ordered by distance band between coarse cells, then date, with no radius filter (FACT-058).
+The Keep and the local store rank with one shared function (ADR-026, decision 9). Phase r1. Must. Verified by
 TEST-018.
 
 ### REQ-105: Filters

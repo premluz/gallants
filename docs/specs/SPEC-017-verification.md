@@ -110,9 +110,9 @@ uploaded photo has no location metadata. Covers REQ-027, REQ-095 to REQ-097, REQ
 REQ-100, REQ-102.
 
 ### TEST-018: Find a Quest near me
-Location search with radius and filters returns the same ordered results from the Keep
-and from the offline store; propose, approve, join, hit capacity, join the waiting list;
-roster search by craft works. Covers REQ-072, REQ-103 to REQ-107, REQ-127.
+Location search, nearest first and filtered (FACT-058), returns the same ordered results
+from the Keep and from the offline store; propose, approve, join, hit capacity, join the
+waiting list; roster search by craft works. Covers REQ-072, REQ-103 to REQ-107, REQ-127.
 
 ### TEST-019: Found a Circle and grant roles
 Found a Chapter, invite by code, vouch twice and confirm an Accolade, grant and revoke a
