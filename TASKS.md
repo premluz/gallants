@@ -311,6 +311,8 @@ automatically.
 - owner: unassigned
 - depends: TASK-018, TASK-019, TASK-020
 - implements: SPEC-016
+- note: ADR-029 proposed by Opus 5.5 at the owner's word (FACT-062, PROG-094); feature
+  work waits for its acceptance. TEST-024 on the shells also waits for TASK-007's push.
 - acceptance:
   - [ ] TEST-024 passes on web and both mobile shells
 

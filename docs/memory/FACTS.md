@@ -707,3 +707,13 @@ source only). Re-verify any fact older than 90 days before relying on it for a d
 - retrieved: 2026-12-12
 - confidence: high
 - note: The choices in SPEC-014 ("Choices made in TASK-063") stand as built.
+
+### FACT-062: The owner asks Opus 5.5 to write the notifications ADR, 2026-12-12
+- status: current
+- source: Prez, choosing "Write ADR-029 (Recommended)" in the agent session of
+  2026-12-12, offered as "Opus 5.5 writes the notifications ADR for TASK-022 as
+  proposed, for your acceptance, as with ADR-028"
+- retrieved: 2026-12-12
+- confidence: high
+- note: An exception for ADR-029 only, like FACT-053, FACT-055 and FACT-059; FACT-008
+  otherwise stands. ADR-029 is proposed and binds nothing until the owner accepts it.

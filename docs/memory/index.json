@@ -59,7 +59,7 @@
     "DOC-003"
    ],
    "summary": "The next concrete action for whoever picks up the work, and what the last session left unfinished.",
-   "sha256": "fe1defd78c675cf518e85c7b3273d58ce69b6e644fd13aeae3cf011743eadd5d",
+   "sha256": "15b0d747310d7915bf2fb9fc87c291ce8e97c0870ed05c7bbfb4c3aa253683e8",
    "defines": [
     "DOC-005"
    ]
@@ -81,10 +81,9 @@
     "DOC-008"
    ],
    "summary": "Append-only log of what was done and what was verified. Newest last. Older entries are archived automatically.",
-   "sha256": "2f8170b27726d57eb5b681427ef0b22f3c98e5035173356f4daccf7dbe8c68be",
+   "sha256": "094ddbde7ea970300c3972f287a24de65c8537c0c18b9edbe0c25aae6af5495d",
    "defines": [
     "DOC-004",
-    "PROG-079",
     "PROG-080",
     "PROG-081",
     "PROG-082",
@@ -98,7 +97,8 @@
     "PROG-090",
     "PROG-091",
     "PROG-092",
-    "PROG-093"
+    "PROG-093",
+    "PROG-094"
    ]
   },
   {
@@ -122,7 +122,7 @@
     "SPEC-001"
    ],
    "summary": "Where Gallants is right now: phase, what exists, what is decided, what was accepted before the gate, risks and where to look next.",
-   "sha256": "cdb58b3f9093519f69a8f8481101ed431999dfda474c99f5788178836d1e9068",
+   "sha256": "f3914dabc49fa30eb656f9ba8cf4d4f30a1fed90ee5c40a49e1372b26ec05713",
    "defines": [
     "DOC-002"
    ]
@@ -170,7 +170,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "35db60a329b399c96a84d8a7a00e5f4bc8e1cfc055a4b9876af907ddcca5ff00",
+   "sha256": "f42e57def9d7eb81e2538d485c53fdcd2359f4bf5e909977677dab9d5536a46a",
    "defines": [
     "DOC-003",
     "TASK-001",
@@ -1180,6 +1180,59 @@
    ]
   },
   {
+   "path": "docs/adr/ADR-029-notifications.md",
+   "id": "ADR-029",
+   "title": "ADR-029: Notifications",
+   "type": "adr",
+   "status": "proposed",
+   "owner": "architect",
+   "date": "2026-12-12",
+   "updated": "",
+   "tags": [
+    "area/notifications",
+    "area/privacy",
+    "area/offline",
+    "area/mobile",
+    "area/sync",
+    "phase/r1"
+   ],
+   "related": [
+    "ADR-003",
+    "ADR-005",
+    "ADR-011",
+    "ADR-021",
+    "ADR-022",
+    "ADR-023",
+    "ADR-025",
+    "ADR-026",
+    "ADR-028",
+    "SPEC-004",
+    "SPEC-005",
+    "SPEC-006",
+    "SPEC-010",
+    "SPEC-011",
+    "SPEC-016",
+    "REQ-034",
+    "REQ-043",
+    "REQ-064",
+    "REQ-098",
+    "REQ-109",
+    "REQ-143",
+    "REQ-144",
+    "REQ-145",
+    "REQ-146",
+    "TASK-007",
+    "TASK-022",
+    "TEST-024",
+    "FACT-062"
+   ],
+   "summary": "Notifications derived on the device by one shared table; push as a content-free wake-up from the Keep; preferences and quiet hours on the device; email and SMS out of r1.",
+   "sha256": "9258c4f3494bea5d22d0641b66c05e8f4cdaf6ba9867a6aea471a950e0a63908",
+   "defines": [
+    "ADR-029"
+   ]
+  },
+  {
    "path": "docs/archive/README.md",
    "id": "DOC-014",
    "title": "Archive",
@@ -1235,7 +1288,7 @@
    ],
    "related": [],
    "summary": "Archived progress for 2026-12. Not loaded by default; search with --include-archive.",
-   "sha256": "83b9aedbafde3a51da0b8774ef04014e960d32f51a88b1aa2509719e85913095",
+   "sha256": "af72cef57fdd76b78ccdd22fdae073cf3a2c377d22f8e96696c5f8d40b32f473",
    "defines": [
     "PROG-001",
     "PROG-002",
@@ -1314,7 +1367,8 @@
     "PROG-075",
     "PROG-076",
     "PROG-077",
-    "PROG-078"
+    "PROG-078",
+    "PROG-079"
    ]
   },
   {
@@ -1507,7 +1561,7 @@
     "ADR-005"
    ],
    "summary": "Verified findings with source, retrieval date and confidence. Only facts with provenance belong here.",
-   "sha256": "3e106ffe5e6b2fdb9f0fc2e3c4ccad225be997fc0f2cfeb5bf68296961cc3105",
+   "sha256": "f2b0a81d3f8cb075fc27d40252375563ba09b32c39095b43964ef38bc817efb0",
    "defines": [
     "DOC-010",
     "FACT-001",
@@ -1567,7 +1621,8 @@
     "FACT-058",
     "FACT-059",
     "FACT-060",
-    "FACT-061"
+    "FACT-061",
+    "FACT-062"
    ]
   },
   {

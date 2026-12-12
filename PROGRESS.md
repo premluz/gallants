@@ -14,42 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-079 (2026-12-11) TASK-059 done: redaction erases payload bytes on the Keep and the device
-
-Tasks: TASK-059. Agent: Opus 5.5, by owner decision of 2026-12-11.
-
-The protocol's rule for which redaction erases what now lives in one place,
-`erasureOf` and `mayErase` in `redaction.ts`: the author's redaction, in the same
-scope, never of a redaction. `honorRedactions` uses it, and so do both stores. The
-Keep (`apps/keep/src/erasure.ts`) and the device store (`packages/store/src/erasure.ts`)
-note every redaction they file and rewrite the target's stored body without its payload,
-keeping header and signature. A target that arrives after its redaction is filed
-erased. New tables: `keep_erasures` (SQLite and PostgreSQL) and `erasures` on the
-device.
-
-The first full run found a real break. An assist agreement ends by its author's
-redaction (ADR-023, decision 15), and the Keep found the Chapter whose Marshal should
-be served the end in the agreement's payload, which is now erased. The Keep therefore
-notes each agreement's Chapter when it arrives (`keep_agreements`; a Chapter's key is a
-public Circle id), and `AssistRules.chaptersOf` reads that note.
-`sqlite-schema.ts` is split out for size. Agreements stored before this change are
-not back-filled: development data only.
-
-Verified: `apps/keep/src/erasure.test.ts` (the scenario on SQLite) and `pnpm --filter
-@gallants/keep run test:postgres` exit 0 with "POSTGRES erasure passed: erased either
-way; others erase nothing". `packages/store/src/erasure.test.ts` (2 tests: own
-redaction recorded here erases at once; pulled, a late target is filed erased and
-another's redaction erases nothing). The tombstones verify with `verifyEvent` in both
-stores. The Keep accepts an erased post pushed with its redaction, as when a post is
-deleted before its first sync. `pnpm run check` ran at load average 90 while other
-projects ran Playwright, and 18 tests timed out. Every file touching changed code was
-rerun and passed. TEST-003: 3 passed with a longer timeout; at 60 s it is
-timing-bound. Also passed: all `apps/keep/src` (22 files; `matrix.test.ts` alone,
-since its 10 s setup hook times out beside other files), the store's OPFS sync-path
-browser tests, the store and recovery-bundle tests, and the assist test the first run
-broke. TEST-015's browser speed test was not rerun: it only measures time and touches
-no changed code.
-
 ## PROG-080 (2026-12-11) ADR-026 proposed: Quests and Musters
 
 Tasks: TASK-020. Agent: Opus 5.5, at the owner's instruction (FACT-055).
@@ -564,3 +528,25 @@ Verified:
   option detached from the page. It failed with the Keep fix reverted too, and passed
   in a run of intake then roster alone. It is not caused by this change; the cause is
   unknown.
+
+## PROG-094 (2026-12-12) ADR-029 proposed: notifications
+
+Tasks: TASK-022. Agent: Opus 5.5, at the owner's word (FACT-062).
+
+ADR-029 proposes how SPEC-016 is built:
+- Notifications are a read model on the device. One table in `packages/protocol` maps
+  events and three clocked conditions to 14 types and their audiences. The device uses
+  it to raise notifications and the Keep to decide whom to wake.
+- Push is a wake-up with a type and a random nonce only. The Keep sends it to devices
+  registered with `PUT /push`, after an accepted event or from a minute clock.
+- Browsers show a fixed text per type.
+- Preferences and quiet hours stay on the device.
+- One push token per device repeats D0's persona linkage, and the interface says so.
+- Email, SMS and native scheduled reminders stay out of r1.
+
+Verified: `python3 tools/gmem.py closeout` passes with ADR-029 and FACT-062. Nothing is
+built. Its platform premises are to be checked and recorded as facts with sources in
+the implementation task:
+- browsers require a visible notification for each web push;
+- a service worker cannot open the OPFS store;
+- the web push library and the Capacitor push plugin are current.
