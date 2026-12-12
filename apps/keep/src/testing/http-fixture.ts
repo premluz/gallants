@@ -7,6 +7,7 @@ import { openMemoryDriver } from "@gallants/store/wasm";
 import { DEFAULT_INTAKE } from "../intake/intake.ts";
 import { Keep } from "../keep.ts";
 import { openNodeDriver } from "../node-driver.ts";
+import type { RequestLimits } from "../requestLimits.ts";
 import { createKeepServer } from "../server.ts";
 import { sqliteStorage } from "../storage/sqlite-storage.ts";
 import { startCuttingProxy } from "./cutting-proxy.ts";
@@ -38,11 +39,13 @@ export function closeAll(): void {
 
 /**
  * A Keep holding the founded test Circle on a loopback port, optionally behind a cutting proxy, and one device that
- * talks to it as `identity`. Device and Keep have separate test clocks.
+ * talks to it as `identity`. Device and Keep have separate test clocks. With
+ * `behindProxy` the Keep reads the client address from X-Forwarded-For, as in the stack.
  */
 export async function httpFixture(
   identity: KeyPair,
   cut: { seed: number; cutRate: number } | null,
+  behindProxy: { limits: RequestLimits; fetcher: typeof fetch } | null = null,
 ) {
   const keep = await Keep.open(
     sqliteStorage(openNodeDriver(":memory:")),
@@ -57,6 +60,9 @@ export async function httpFixture(
     // Real work is random in length and can outlast a test's time limit under load;
     // the scenario scripts (test:postgres, test:container) work the real difficulty.
     intake: { ...DEFAULT_INTAKE, bits: TEST_BITS },
+    ...(behindProxy === null
+      ? {}
+      : { limits: behindProxy.limits, trustProxy: true }),
   });
   const keepPort = await listen(server);
   const proxy =
@@ -70,6 +76,10 @@ export async function httpFixture(
     ROOT.publicKey,
     () => clock.now,
   );
-  const transport = new HttpTransport(`http://${LOOPBACK}:${port}`, identity);
+  const transport = new HttpTransport(
+    `http://${LOOPBACK}:${port}`,
+    identity,
+    behindProxy?.fetcher,
+  );
   return { keep, log, proxy, clock, keepClock, device, transport };
 }

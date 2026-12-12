@@ -2,6 +2,7 @@ import type { IncomingMessage } from "node:http";
 import { isHex256 } from "@gallants/protocol";
 import type { BundleShelf } from "./bundles.ts";
 import { addressOf, HttpError, readJson, STATUS } from "./http-util.ts";
+import { type RequestGate, WindowLimit } from "./requestLimits.ts";
 
 /**
  * Lookups one address may make per window (ADR-018, decision 5). A member restoring
@@ -11,37 +12,19 @@ import { addressOf, HttpError, readJson, STATUS } from "./http-util.ts";
 export const BUNDLE_LOOKUPS_PER_WINDOW = 10;
 export const BUNDLE_WINDOW_MS = 60_000;
 
-/** A fixed window per address; old windows are dropped as they are seen. */
-export class LookupLimit {
-  private readonly now: () => number;
-  private readonly windows = new Map<
-    string,
-    { start: number; count: number }
-  >();
-
-  constructor(now: () => number) {
-    this.now = now;
-  }
-
-  take(address: string): void {
-    const now = this.now();
-    for (const [key, window] of this.windows) {
-      if (now - window.start >= BUNDLE_WINDOW_MS) this.windows.delete(key);
-    }
-    const window = this.windows.get(address) ?? { start: now, count: 0 };
-    if (window.count >= BUNDLE_LOOKUPS_PER_WINDOW) {
-      throw new HttpError(
-        STATUS.tooMany,
-        "too many bundle lookups; wait a minute",
-      );
-    }
-    this.windows.set(address, { ...window, count: window.count + 1 });
-  }
+/** The lookup limit of one Keep server. */
+export function lookupLimit(now: () => number): WindowLimit {
+  return new WindowLimit(now, {
+    perWindow: BUNDLE_LOOKUPS_PER_WINDOW,
+    windowMs: BUNDLE_WINDOW_MS,
+    what: "bundle lookups",
+  });
 }
 
 export type BundleContext = {
   bundles: BundleShelf;
-  lookups: LookupLimit;
+  lookups: WindowLimit;
+  gate: Pick<RequestGate, "bundleWrites">;
   /** Behind the stack's proxy every request comes from the proxy's address. */
   trustProxy: boolean;
 };
@@ -68,6 +51,8 @@ export async function bundleRoute(
     // Not found is an answer, not an error: nothing about the locator reaches the log.
     return { bundle: await context.bundles.read(locator) };
   }
+  // Writes are signed but cost the Keep storage and a signature check each.
+  context.gate.bundleWrites.take(addressOf(request, context.trustProxy));
   if (where === "POST /bundle") {
     await context.bundles.write(await readJson(request));
     return { stored: true };

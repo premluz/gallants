@@ -9,6 +9,8 @@ export type StackSettings = {
   root: string;
   recipient: string;
   identityFile: string;
+  /** When the stack's daily backup runs, as HH:MM in UTC; the stack's default if absent. */
+  backupAt?: string;
 };
 
 /**
@@ -86,6 +88,35 @@ export class StackHost {
     }
   }
 
+  /** The stamps of the backups this host holds, oldest first. */
+  backupStamps(): string[] {
+    const stamps = readdirSync(`${this.dir}/${STACK}/backups`)
+      .map((file) => /^keep-(\d{8}T\d{6}Z)\.pgdump\.age$/.exec(file)?.[1])
+      .filter((stamp) => stamp !== undefined);
+    return stamps.sort();
+  }
+
+  /** What the database holds as the time of the last backup, in UTC milliseconds. */
+  lastBackup(): number | null {
+    const value = this.run("docker", [
+      "compose",
+      "-f",
+      `${STACK}/compose.yaml`,
+      "exec",
+      "-T",
+      "db",
+      "psql",
+      "-U",
+      "postgres",
+      "-d",
+      "keep",
+      "-qtA",
+      "-c",
+      "select value from keep_meta where key = 'last_backup'",
+    ]).trim();
+    return value === "" ? null : Number(value);
+  }
+
   restore(stamp: string): number {
     return this.timed(() => this.run(`${STACK}/restore.sh`, [stamp]));
   }
@@ -147,6 +178,9 @@ export class StackHost {
           KEEP_HTTPS_PORT: String(this.port),
           BACKUP_RECIPIENT: this.settings.recipient,
           AGE_IDENTITY: this.settings.identityFile,
+          ...(this.settings.backupAt === undefined
+            ? {}
+            : { BACKUP_AT_UTC: this.settings.backupAt }),
         },
       });
     } catch (error) {

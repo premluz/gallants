@@ -6,6 +6,7 @@ import {
   EVENT,
   type Hex,
   isHex256,
+  jpegRefusal,
   MAX_IMAGE_BYTES,
   type SignedEvent,
 } from "@gallants/protocol";
@@ -49,6 +50,14 @@ export class MediaShelf {
     }
     if (bytes.length > MAX_IMAGE_BYTES) {
       throw new HttpError(STATUS.tooLarge, "the image is larger than allowed");
+    }
+    // An honest device sends a re-encoded JPEG; the Keep checks it (TASK-080).
+    const refusal = jpegRefusal(bytes);
+    if (refusal !== null) {
+      throw new HttpError(
+        STATUS.badRequest,
+        `not an image we take: ${refusal}`,
+      );
     }
     const name = createHash("sha256").update(bytes).digest("hex");
     await this.storage.putMedia(name, data, now);

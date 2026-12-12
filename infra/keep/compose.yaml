@@ -32,6 +32,8 @@ services:
       KEEP_TRUST_PROXY: "1"
       # Web push is off until the host adds all three to .env (ADR-029, decision 8):
       # pnpm --filter @gallants/keep run vapid https://<KEEP_SITE> >> infra/keep/.env
+      KEEP_REQUESTS_PER_ADDRESS: ${KEEP_REQUESTS_PER_ADDRESS:-}
+      KEEP_SIGN_INS_PER_ADDRESS: ${KEEP_SIGN_INS_PER_ADDRESS:-}
       KEEP_VAPID_PUBLIC: ${KEEP_VAPID_PUBLIC:-}
       KEEP_VAPID_PRIVATE: ${KEEP_VAPID_PRIVATE:-}
       KEEP_VAPID_SUBJECT: ${KEEP_VAPID_SUBJECT:-}
@@ -85,6 +87,7 @@ services:
     environment:
       PGPASSWORD: ${POSTGRES_PASSWORD}
       BACKUP_RECIPIENT: ${BACKUP_RECIPIENT:?set BACKUP_RECIPIENT to an age public key}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-30}
     volumes:
       - ./backups:/backups
       - objects-meta:/objects/meta:ro
@@ -92,6 +95,26 @@ services:
     depends_on:
       db:
         condition: service_healthy
+
+  # The same job once a day (REQ-056). The service above stays for a backup on demand
+  # and for restore.sh.
+  backup-nightly:
+    build: ../backup
+    image: gallants-backup:stack
+    entrypoint: ["/usr/local/bin/keep-backup-nightly"]
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      BACKUP_RECIPIENT: ${BACKUP_RECIPIENT:?set BACKUP_RECIPIENT to an age public key}
+      BACKUP_AT_UTC: ${BACKUP_AT_UTC:-02:30}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-30}
+    volumes:
+      - ./backups:/backups
+      - objects-meta:/objects/meta:ro
+      - objects-data:/objects/data:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
 
 volumes:
   db:

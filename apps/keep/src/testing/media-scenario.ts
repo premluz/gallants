@@ -8,11 +8,12 @@ import {
   entityId,
   makeEvent,
   ROOT,
+  TINY_JPEG,
 } from "@gallants/protocol/testing";
 import type { Keep } from "../keep.ts";
 import { found } from "./harness.ts";
 
-const IMAGE = Buffer.from("Invented image bytes").toString("base64");
+const IMAGE = Buffer.from(TINY_JPEG).toString("base64");
 const NOW = 1_000;
 
 function ensure(condition: boolean, message: string): void {

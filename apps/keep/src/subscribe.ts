@@ -3,6 +3,7 @@ import type { Duplex } from "node:stream";
 import { type WebSocket, WebSocketServer } from "ws";
 import type { Arrival } from "./arrivals.ts";
 import type { Keep } from "./keep.ts";
+import type { RequestGate } from "./requestLimits.ts";
 import type { Sessions } from "./sessions.ts";
 
 /**
@@ -16,6 +17,7 @@ const REFUSE = {
   unauthorized: "401 Unauthorized",
   forbidden: "403 Forbidden",
   notFound: "404 Not Found",
+  tooMany: "429 Too Many Requests",
   internal: "500 Internal Server Error",
 } as const;
 /** RFC 6455 close code for "policy violation". */
@@ -77,7 +79,7 @@ function follow(
 
 export function attachSubscriptions(
   server: Server,
-  context: { keep: Keep; sessions: Sessions },
+  context: { keep: Keep; sessions: Sessions; gate: RequestGate },
   log: Log,
 ): void {
   const sockets = new WebSocketServer({ noServer: true });
@@ -105,6 +107,12 @@ export function attachSubscriptions(
             refuse(socket, REFUSE.forbidden, `scopes ${scopes.join(" ")}`, log);
             return;
           }
+          const leave = context.gate.subscriptions.enter(token);
+          if (leave === null) {
+            refuse(socket, REFUSE.tooMany, "subscriptions are full", log);
+            return;
+          }
+          socket.once("close", leave);
           sockets.handleUpgrade(request, socket, head, (ws) =>
             follow(ws, { ...context, token, scopes: new Set(scopes) }, log),
           );

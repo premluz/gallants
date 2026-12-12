@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # One command from a clean host with Docker to a working Keep with TLS (REQ-055):
 #   KEEP_ROOT=<root public key> KEEP_SITE=<domain or localhost:PORT> \
-#   BACKUP_RECIPIENT=<age public key> [KEEP_HTTPS_PORT=443] infra/keep/up.sh
+#   BACKUP_RECIPIENT=<age public key> [KEEP_HTTPS_PORT=443] \
+#   [BACKUP_AT_UTC=02:30] [BACKUP_KEEP_DAYS=30] infra/keep/up.sh
+# A backup is then taken every day at BACKUP_AT_UTC and kept BACKUP_KEEP_DAYS days.
 # Safe to run again: secrets are written once, everything else converges.
 set -euo pipefail
 

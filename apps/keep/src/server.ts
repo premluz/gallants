@@ -4,16 +4,15 @@ import {
   BUNDLE_ROUTES,
   type BundleContext,
   bundleRoute,
-  LookupLimit,
+  lookupLimit,
 } from "./bundleRoutes.ts";
 import {
+  addressOf,
   failureLine,
   HttpError,
-  readJson,
   STATUS,
   send,
   sendPreflight,
-  stringField,
 } from "./http-util.ts";
 import { DEFAULT_INTAKE, Intake } from "./intake/intake.ts";
 import {
@@ -30,6 +29,7 @@ import {
   EVENT_ROUTE,
   eventPush,
 } from "./push/pushRoutes.ts";
+import { DEFAULT_REQUEST_LIMITS, RequestGate } from "./requestLimits.ts";
 import type { KeepServerOptions } from "./serverOptions.ts";
 
 export type { KeepServerOptions };
@@ -37,74 +37,31 @@ export type { KeepServerOptions };
 import { QUEST_ROUTE, questRoute } from "./questRoutes.ts";
 import { type Session, Sessions } from "./sessions.ts";
 import { attachSubscriptions } from "./subscribe.ts";
+import { hello, pull } from "./syncRoutes.ts";
 
-const CURSOR = /^\d+$/;
 const BEARER = /^Bearer ([0-9a-f]+)$/;
 
 type Context = {
   keep: Keep;
   sessions: Sessions;
   now: () => number;
+  gate: RequestGate;
 } & AdminContext &
   BundleContext &
   IntakeContext;
 
 function sessionOf(context: Context, request: IncomingMessage): Session {
   const match = BEARER.exec(request.headers.authorization ?? "");
-  const session =
-    match?.[1] === undefined ? null : context.sessions.check(match[1]);
-  if (session === null) {
+  const token = match?.[1];
+  const session = token === undefined ? null : context.sessions.check(token);
+  if (token === undefined || session === null) {
     throw new HttpError(
       STATUS.unauthorized,
       "say hello first: no valid session",
     );
   }
+  context.gate.session(token);
   return session;
-}
-
-async function hello(
-  context: Context,
-  request: IncomingMessage,
-): Promise<unknown> {
-  const body = await readJson(request);
-  const opened = context.sessions.open({
-    persona: stringField(body, "persona"),
-    challenge: stringField(body, "challenge"),
-    signature: stringField(body, "signature"),
-  });
-  if (opened === null) {
-    throw new HttpError(
-      STATUS.unauthorized,
-      "hello proof or challenge is not valid",
-    );
-  }
-  // A snapshot for the client; every pull checks entitlement again (PROG-019).
-  return {
-    token: opened.token,
-    scopes: await context.keep.scopesFor(opened.session.persona),
-  };
-}
-
-async function pull(
-  context: Context,
-  request: IncomingMessage,
-  url: URL,
-): Promise<unknown> {
-  const session = sessionOf(context, request);
-  const scope = url.searchParams.get("scope");
-  const cursor = url.searchParams.get("cursor");
-  if (scope === null)
-    throw new HttpError(STATUS.badRequest, "pull needs a scope");
-  if (cursor !== null && !CURSOR.test(cursor)) {
-    throw new HttpError(STATUS.badRequest, `cursor ${cursor} is malformed`);
-  }
-  if (!(await context.keep.scopesFor(session.persona)).includes(scope)) {
-    throw new HttpError(
-      STATUS.forbidden,
-      `scope ${scope} is not readable by this persona`,
-    );
-  }
-  return context.keep.pull(scope, cursor, session.persona);
 }
 
 async function route(
@@ -113,10 +70,14 @@ async function route(
 ): Promise<unknown> {
   const url = new URL(request.url ?? "/", "http://keep.invalid");
   const where = `${request.method} ${url.pathname}`;
-  if (where === "GET /hello")
+  if (where === "GET /hello") {
+    context.gate.hello(addressOf(request, context.trustProxy));
     return { challenge: context.sessions.challenge() };
+  }
   if (where === "POST /hello") return hello(context, request);
-  if (where === "GET /pull") return pull(context, request, url);
+  if (where === "GET /pull") {
+    return pull(context.keep, url, sessionOf(context, request).persona);
+  }
   if (MEDIA_ROUTES.has(where)) {
     const { persona } = sessionOf(context, request);
     const { keep, now } = context;
@@ -146,6 +107,15 @@ async function route(
   throw new HttpError(STATUS.notFound, `no route ${where}`);
 }
 
+/** Counts the request against its address before anything else is done for it. */
+async function admitted(
+  context: Context,
+  request: IncomingMessage,
+): Promise<unknown> {
+  context.gate.request(addressOf(request, context.trustProxy));
+  return route(context, request);
+}
+
 /**
  * The SPEC-005 endpoints: hello, push and pull over HTTP, subscribe over WebSocket;
  * and the recovery bundles of ADR-018, which need no session.
@@ -154,15 +124,17 @@ export function createKeepServer(
   keep: Keep,
   options: KeepServerOptions,
 ): Server {
+  const limits = options.limits ?? DEFAULT_REQUEST_LIMITS;
   const context: Context = {
     keep,
-    sessions: new Sessions(options.now),
+    sessions: new Sessions(options.now, limits.challenges),
+    gate: new RequestGate(options.now, limits),
     now: options.now,
     refusals: { count: 0 },
     version: options.version ?? null,
     senders: options.senders ?? [],
     bundles: keep.bundles,
-    lookups: new LookupLimit(options.now),
+    lookups: lookupLimit(options.now),
     trustProxy: options.trustProxy ?? false,
     intake: new Intake(keep, options.now, options.intake ?? DEFAULT_INTAKE),
   };
@@ -171,7 +143,7 @@ export function createKeepServer(
       sendPreflight(response);
       return;
     }
-    route(context, request).then(
+    admitted(context, request).then(
       (body) => send(response, STATUS.ok, body),
       (error: unknown) => {
         const status =

@@ -16,6 +16,8 @@ import {
   entityId,
   makeEvent,
   ROOT,
+  TINY_JPEG,
+  tinyJpeg,
 } from "@gallants/protocol/testing";
 import { openMemoryDriver } from "@gallants/store/wasm";
 import { beforeEach, expect, test } from "vitest";
@@ -25,7 +27,7 @@ import { MEDIA_GRACE_MS } from "./media.ts";
 import { sqliteStorage } from "./storage/sqlite-storage.ts";
 import { found } from "./testing/harness.ts";
 
-const IMAGE = Buffer.from("Invented image bytes").toString("base64");
+const IMAGE = Buffer.from(TINY_JPEG).toString("base64");
 const NAME = createHash("sha256")
   .update(Buffer.from(IMAGE, "base64"))
   .digest("hex");
@@ -104,7 +106,7 @@ test("the author's redaction drops the image; anyone else's does not", async () 
 
 test("an upload nothing cites is dropped after the grace period", async () => {
   await keep.media.upload(IMAGE, NOW);
-  const other = Buffer.from("Other invented bytes").toString("base64");
+  const other = Buffer.from(tinyJpeg("Other invented")).toString("base64");
   await keep.media.upload(other, NOW + MEDIA_GRACE_MS + 1);
   expect(await status(post([NAME]))).toBe("missing_media");
 });
@@ -115,4 +117,16 @@ test("an upload must be base64 within the size limit", async () => {
   await expect(keep.media.upload("not base64!", NOW)).rejects.toThrow(
     "an image is sent as base64",
   );
+});
+
+test("TASK-080: only a JPEG with no metadata is filed", async () => {
+  const text = Buffer.from("Invented image bytes").toString("base64");
+  await expect(keep.media.upload(text, NOW)).rejects.toThrow("not_jpeg");
+  const soi = TINY_JPEG.subarray(0, 2);
+  const exif = [0xff, 0xe1, 0x00, 0x06, 0x45, 0x78, 0x69, 0x66];
+  const tagged = Buffer.from([...soi, ...exif, ...TINY_JPEG.subarray(2)]);
+  await expect(
+    keep.media.upload(tagged.toString("base64"), NOW),
+  ).rejects.toThrow("image_metadata");
+  expect(await status(post([NAME]))).toBe("missing_media");
 });

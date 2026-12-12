@@ -1,4 +1,4 @@
-import { MAX_IMAGE_BYTES } from "@gallants/protocol";
+import { jpegRefusal, MAX_IMAGE_BYTES } from "@gallants/protocol";
 import { expect, test } from "vitest";
 import { MAX_EDGE, reencodeImage } from "./imageEncode.ts";
 
@@ -68,6 +68,9 @@ test("re-encoding drops the EXIF segment and its GPS bytes", async () => {
   expect([output[0], output[1]]).toEqual(SOI);
   expect(contains(output, ascii("Exif"))).toBe(false);
   expect(contains(output, ascii("GPS"))).toBe(false);
+  // The Keep's own check (TASK-080) takes what this engine encodes, and not the input.
+  expect(jpegRefusal(output)).toBeNull();
+  expect(jpegRefusal(input)).toBe("image_metadata");
   expect(output.length).toBeLessThanOrEqual(MAX_IMAGE_BYTES);
   const bitmap = await createImageBitmap(new Blob([output]));
   expect(bitmap.width).toBe(SMALL_EDGE);
@@ -77,6 +80,7 @@ test("re-encoding drops the EXIF segment and its GPS bytes", async () => {
 test("a large noisy image fits the byte and edge limits", async () => {
   const output = await reencodeImage(await noise(LARGE_WIDTH, LARGE_HEIGHT));
   expect(output.length).toBeLessThanOrEqual(MAX_IMAGE_BYTES);
+  expect(jpegRefusal(output)).toBeNull();
   const bitmap = await createImageBitmap(new Blob([output]));
   expect(Math.max(bitmap.width, bitmap.height)).toBeLessThanOrEqual(MAX_EDGE);
   bitmap.close();

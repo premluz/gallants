@@ -622,7 +622,7 @@ automatically.
   - [ ] Q-016 names what still holds against page script and what does not
 
 ### TASK-076: Backups run nightly, leave the host, and are recorded
-- status: todo
+- status: in_progress
 - phase: r1
 - owner: prez
 - depends: TASK-010
@@ -648,7 +648,7 @@ automatically.
   - [ ] TEST-025 passes, the backup cycle included
 
 ### TASK-078: The Keep limits what one client can ask of it
-- status: todo
+- status: in_progress
 - phase: r1
 - owner: unassigned
 - depends: TASK-024
@@ -673,7 +673,7 @@ automatically.
   - [ ] Release mobile builds do not log plugin arguments
 
 ### TASK-080: The Keep checks what it stores as an image
-- status: todo
+- status: in_progress
 - phase: r1
 - owner: unassigned
 - depends: TASK-057

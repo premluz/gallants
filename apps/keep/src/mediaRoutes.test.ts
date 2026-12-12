@@ -9,6 +9,7 @@ import {
   entityId,
   makeEvent,
   ROOT,
+  TINY_JPEG,
 } from "@gallants/protocol/testing";
 import { HttpTransport } from "@gallants/store";
 import { openMemoryDriver } from "@gallants/store/wasm";
@@ -20,7 +21,7 @@ import { sqliteStorage } from "./storage/sqlite-storage.ts";
 import { found } from "./testing/harness.ts";
 import { bearer, json, session as openSession } from "./testing/httpSession.ts";
 
-const IMAGE = Buffer.from("Invented image bytes").toString("base64");
+const IMAGE = Buffer.from(TINY_JPEG).toString("base64");
 const LOOPBACK = "127.0.0.1";
 let keep: Keep;
 let server: Server;

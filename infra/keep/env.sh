@@ -4,6 +4,8 @@
 : "${KEEP_SITE:?set KEEP_SITE to the Keep's domain, or localhost:PORT}"
 : "${BACKUP_RECIPIENT:?set BACKUP_RECIPIENT to an age public key; its secret stays off the Keep}"
 KEEP_HTTPS_PORT="${KEEP_HTTPS_PORT:-443}"
+BACKUP_AT_UTC="${BACKUP_AT_UTC:-02:30}"
+BACKUP_KEEP_DAYS="${BACKUP_KEEP_DAYS:-30}"
 for tool in docker openssl; do
   command -v "$tool" >/dev/null || { echo "the Keep scripts need $tool" >&2; exit 1; }
 done
@@ -17,8 +19,8 @@ if [ ! -f .env ]; then
       "$(secret)" "$(secret)" "$(secret)" > .env
   )
 fi
-grep -vE '^(KEEP_ROOT|KEEP_SITE|KEEP_HTTPS_PORT|BACKUP_RECIPIENT)=' .env > .env.next || true
-printf 'KEEP_ROOT=%s\nKEEP_SITE=%s\nKEEP_HTTPS_PORT=%s\nBACKUP_RECIPIENT=%s\n' \
-  "$KEEP_ROOT" "$KEEP_SITE" "$KEEP_HTTPS_PORT" "$BACKUP_RECIPIENT" >> .env.next
+grep -vE '^(KEEP_ROOT|KEEP_SITE|KEEP_HTTPS_PORT|BACKUP_RECIPIENT|BACKUP_AT_UTC|BACKUP_KEEP_DAYS)=' .env > .env.next || true
+printf 'KEEP_ROOT=%s\nKEEP_SITE=%s\nKEEP_HTTPS_PORT=%s\nBACKUP_RECIPIENT=%s\nBACKUP_AT_UTC=%s\nBACKUP_KEEP_DAYS=%s\n' \
+  "$KEEP_ROOT" "$KEEP_SITE" "$KEEP_HTTPS_PORT" "$BACKUP_RECIPIENT" "$BACKUP_AT_UTC" "$BACKUP_KEEP_DAYS" >> .env.next
 mv .env.next .env
 chmod 600 .env

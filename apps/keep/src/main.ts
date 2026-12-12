@@ -8,6 +8,7 @@ import {
 import { Keep } from "./keep.ts";
 import { openNodeDriver } from "./node-driver.ts";
 import { type Sender, WebPushSender } from "./push/senders.ts";
+import { requestLimitsFrom } from "./requestLimits.ts";
 import { createKeepServer } from "./server.ts";
 import type { KeepStorage } from "./storage/keep-storage.ts";
 import { postgresStorage } from "./storage/postgres-storage.ts";
@@ -98,6 +99,7 @@ const server = createKeepServer(keep, {
   // Set by the Compose stack, where Caddy is the only way in.
   trustProxy: process.env.KEEP_TRUST_PROXY === "1",
   intake: intake(),
+  limits: requestLimitsFrom(process.env),
   version: version(),
   senders: senders(),
 });

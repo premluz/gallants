@@ -28,12 +28,24 @@ export class Sessions {
   private readonly sessions = new Map<string, Session>();
   private readonly now: () => number;
 
-  constructor(now: () => number) {
+  private readonly maxChallenges: number;
+
+  constructor(now: () => number, maxChallenges: number) {
     this.now = now;
+    this.maxChallenges = maxChallenges;
   }
 
+  /**
+   * A full table drops its oldest challenge, not the new one: a sign-in answers within
+   * moments, so a flood of unanswered challenges pushes out its own.
+   */
   challenge(): Hex {
     this.prune();
+    while (this.challenges.size >= this.maxChallenges) {
+      const [oldest] = this.challenges.keys();
+      if (oldest === undefined) break;
+      this.challenges.delete(oldest);
+    }
     const challenge = randomHex();
     this.challenges.set(challenge, this.now() + SESSION.challengeTtlMs);
     return challenge;

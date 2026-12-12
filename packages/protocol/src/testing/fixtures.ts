@@ -174,4 +174,5 @@ export function qualified(...people: KeyPair[]): SignedEvent[] {
   ]);
 }
 
+export { TINY_JPEG, tinyJpeg } from "./jpeg.ts";
 export { seededRandom } from "./random.ts";

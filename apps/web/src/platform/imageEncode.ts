@@ -1,7 +1,7 @@
 // The device half of ADR-025 decision 9: every Chronicle image is decoded and drawn onto a
 // fresh canvas, then encoded again, so EXIF, GPS and any other metadata of the original
 // file never reach the Keep. The result is resized to fit the protocol's size limit.
-import { MAX_IMAGE_BYTES } from "@gallants/protocol";
+import { isJpegPictureSegment, MAX_IMAGE_BYTES } from "@gallants/protocol";
 
 export const MAX_EDGE = 1600;
 // Below this edge a photo is no longer useful, so the encoder gives up instead.
@@ -13,7 +13,6 @@ const JPEG_TYPE = "image/jpeg";
 const OPAQUE_GROUND = "white";
 const MARKER_PREFIX = 0xff;
 const MARKER_SOI_LENGTH = 2;
-const MARKER_APP1 = 0xe1;
 const MARKER_SOS = 0xda;
 const SEGMENT_HEADER_BYTES = 2;
 
@@ -79,10 +78,11 @@ async function encodeWithinLimit(bitmap: ImageBitmap): Promise<Blob> {
   );
 }
 
-// Some engines (WebKit) write their own EXIF block with the pixel size. It holds nothing
-// of the original, but dropping every APP1 segment keeps the guarantee independent of the
-// engine. Segments end at the start of scan, where entropy-coded data begins.
-export function stripApp1(jpeg: Uint8Array): Uint8Array<ArrayBuffer> {
+// Some engines (WebKit) write their own EXIF and Photoshop blocks. They hold nothing of
+// the original, but dropping every segment that is not part of the picture keeps the
+// guarantee independent of the engine, and is the rule the Keep checks (TASK-080).
+// Segments end at the start of scan, where entropy-coded data begins.
+export function stripMetadata(jpeg: Uint8Array): Uint8Array<ArrayBuffer> {
   const kept: Uint8Array[] = [jpeg.subarray(0, MARKER_SOI_LENGTH)];
   let at = MARKER_SOI_LENGTH;
   for (;;) {
@@ -95,7 +95,7 @@ export function stripApp1(jpeg: Uint8Array): Uint8Array<ArrayBuffer> {
       throw new ImageEncodeError(`Encoded JPEG ends inside a segment at ${at}`);
     }
     const size = (high << 8) + low + SEGMENT_HEADER_BYTES;
-    if (marker !== MARKER_APP1) kept.push(jpeg.subarray(at, at + size));
+    if (isJpegPictureSegment(marker)) kept.push(jpeg.subarray(at, at + size));
     at += size;
   }
   kept.push(jpeg.subarray(at));
@@ -114,7 +114,7 @@ export async function reencodeImage(
   const bitmap = await decode(input);
   try {
     const blob = await encodeWithinLimit(bitmap);
-    return stripApp1(new Uint8Array(await blob.arrayBuffer()));
+    return stripMetadata(new Uint8Array(await blob.arrayBuffer()));
   } finally {
     bitmap.close();
   }

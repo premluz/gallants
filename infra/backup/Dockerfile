@@ -7,4 +7,5 @@ RUN CGO_ENABLED=0 GOBIN=/out go install filippo.io/age/cmd/...@v1.4.0
 FROM postgres:18-bookworm@sha256:e742a2668255221388004f3a42b6150a2103f5054ab3a4a93ae9e4f01e551c35
 COPY --from=age /out/age /out/age-keygen /usr/local/bin/
 COPY backup.sh /usr/local/bin/keep-backup
+COPY nightly.sh /usr/local/bin/keep-backup-nightly
 ENTRYPOINT ["/usr/local/bin/keep-backup"]

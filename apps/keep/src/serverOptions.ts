@@ -2,6 +2,7 @@
 import type { IntakeConfig } from "./intake/intake.ts";
 import type { Herald } from "./push/herald.ts";
 import type { Sender } from "./push/senders.ts";
+import type { RequestLimits } from "./requestLimits.ts";
 
 export interface KeepServerOptions {
   log: (line: string) => void;
@@ -14,6 +15,8 @@ export interface KeepServerOptions {
   version?: string;
   /** The push channels the host configured (ADR-029, decision 8); none by default. */
   senders?: readonly Sender[];
+  /** What one client may ask (TASK-078); defaults to DEFAULT_REQUEST_LIMITS. */
+  limits?: RequestLimits;
   /** Hands over the herald, for a test or an evidence run to drive its clock. */
   onHerald?: (herald: Herald) => void;
 }
