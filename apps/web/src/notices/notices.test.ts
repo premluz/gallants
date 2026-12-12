@@ -57,9 +57,23 @@ test("a role granted raises a notice once; read marks stay; off hides it", async
   await notices.markRead(view.items.map((item) => item.key));
   expect((await notices.view()).unread).toBe(0);
   const off = { [CIRCLE]: { role: "off" as const } };
-  await notices.savePrefs({ ...view.prefs, byCircle: off });
+  await notices.changePrefs((stored) => ({ ...stored, byCircle: off }));
   const hidden = await notices.view();
   expect(hidden.items.some((item) => item.type === "role")).toBe(false);
+});
+
+test("two changes made from one drawn screen both hold", async () => {
+  const { notices, held } = await setup();
+  // Neither waits for the other, as two quick taps on the screen do not.
+  await Promise.all([
+    notices.changePrefs((stored) => ({
+      ...stored,
+      byCircle: { ...stored.byCircle, [CIRCLE]: { role: "quiet" } },
+    })),
+    notices.changePrefs((stored) => ({ ...stored, summonsBreaksQuiet: true })),
+  ]);
+  expect(held.prefs.byCircle[CIRCLE]).toEqual({ role: "quiet" });
+  expect(held.prefs.summonsBreaksQuiet).toBe(true);
 });
 
 test("push registers both personas with the types that may wake, then removes them", async () => {
@@ -67,7 +81,7 @@ test("push registers both personas with the types that may wake, then removes th
   const off: Record<string, Partial<Record<NotificationType, "off">>> = {
     [CIRCLE]: { report_new: "off" },
   };
-  await notices.savePrefs({ ...DEFAULT_PREFS, byCircle: off });
+  await notices.changePrefs(() => ({ ...DEFAULT_PREFS, byCircle: off }));
   await notices.setPush(true);
   const puts = calls.filter((call) => call.method === "PUT");
   expect(new Set(puts.map((call) => call.persona)).size).toBe(2);

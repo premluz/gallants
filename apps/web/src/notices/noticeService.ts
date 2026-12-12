@@ -109,6 +109,15 @@ export function createNoticeService(deps: NoticeDeps) {
     await deps.prefs.write({ ...prefs, isRegistered: prefs.isPushOn });
   }
 
+  // One change at a time: each reads the record as stored, so two changes made from
+  // the same drawn screen both hold, whichever is saved first.
+  let last: Promise<void> = Promise.resolve();
+  function inTurn(work: () => Promise<void>): Promise<void> {
+    const mine = last.then(work, work);
+    last = mine.catch(() => undefined);
+    return mine;
+  }
+
   return {
     async view(): Promise<NoticesScreenView> {
       const prefs = await deps.prefs.read();
@@ -125,23 +134,33 @@ export function createNoticeService(deps: NoticeDeps) {
       await (await deps.store()).readNotices(keys);
     },
     /** Kept at once; with push on, the Keep learns the types that may wake. */
-    async savePrefs(prefs: NoticePrefs): Promise<void> {
-      await (prefs.isPushOn ? settle(prefs) : deps.prefs.write(prefs));
+    changePrefs(change: PrefsChange): Promise<void> {
+      return inTurn(async () => {
+        const prefs = change(await deps.prefs.read());
+        await (prefs.isPushOn ? settle(prefs) : deps.prefs.write(prefs));
+      });
     },
-    async setPush(isOn: boolean): Promise<void> {
-      const prefs = await deps.prefs.read();
-      if (isOn && (await deps.push?.permit()) !== "granted") {
-        throw new NoticeError("the browser did not allow notifications");
-      }
-      const device = prefs.device ?? randomId();
-      await settle({ ...prefs, device, isPushOn: isOn });
+    setPush(isOn: boolean): Promise<void> {
+      return inTurn(async () => {
+        const prefs = await deps.prefs.read();
+        if (isOn && (await deps.push?.permit()) !== "granted") {
+          throw new NoticeError("the browser did not allow notifications");
+        }
+        const device = prefs.device ?? randomId();
+        await settle({ ...prefs, device, isPushOn: isOn });
+      });
     },
     /** A choice made offline reaches the Keep once online (decision 11). */
-    async reconcile(): Promise<void> {
-      const prefs = await deps.prefs.read();
-      if (prefs.isPushOn || prefs.isRegistered) await settle(prefs);
+    reconcile(): Promise<void> {
+      return inTurn(async () => {
+        const prefs = await deps.prefs.read();
+        if (prefs.isPushOn || prefs.isRegistered) await settle(prefs);
+      });
     },
   };
 }
 
 export type NoticeService = ReturnType<typeof createNoticeService>;
+
+/** A change to the preferences as stored, not as a screen last drew them. */
+export type PrefsChange = (stored: NoticePrefs) => NoticePrefs;

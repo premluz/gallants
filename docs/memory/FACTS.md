@@ -768,3 +768,15 @@ source only). Re-verify any fact older than 90 days before relying on it for a d
 - confidence: medium
 - note: Read as leave to start TASK-024 although TASK-012 is open, as FACT-022 did for
   TASK-009. The message names no task; the agent stated its reading in its report.
+
+### FACT-067: The owner drops TASK-078's criterion on refused Reports, 2026-12-12
+- status: current
+- source: Prez, "go ahead", in the agent session of 2026-12-12, answering a report
+  that listed four points: drop that criterion or overturn TASK-044's rule; clear the
+  second Colima machine's data and rerun EXP-005; fix the lost notification
+  preference; the load script's limits
+- retrieved: 2026-12-12
+- confidence: low
+- note: The reply chose nothing between dropping and overturning. The agent read it
+  as the option it had recommended, dropping, and said so in its report. Overturn it
+  with a new fact if the owner meant otherwise; the criterion's text is in PROG-100.

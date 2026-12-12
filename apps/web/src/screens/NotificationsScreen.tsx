@@ -44,13 +44,13 @@ function Notices({ view, act }: { view: NoticesScreenView; act: Act }) {
         <NoticePrefsCard
           prefs={view.prefs}
           circles={view.circles}
-          onSave={(prefs) => void act(() => service.savePrefs(prefs))}
+          onChange={(change) => void act(() => service.changePrefs(change))}
         />
       </Card>
       <Card>
         <QuietHoursCard
           prefs={view.prefs}
-          onSave={(prefs) => void act(() => service.savePrefs(prefs))}
+          onChange={(change) => void act(() => service.changePrefs(change))}
         />
       </Card>
       <Card>

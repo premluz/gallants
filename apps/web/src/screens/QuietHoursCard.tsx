@@ -9,6 +9,7 @@ import { createISOTimeString } from "@astryxdesign/core/utils";
 import { VStack } from "@astryxdesign/core/VStack";
 import { NOTICE_COPY } from "../notices/noticeCopy.ts";
 import type { NoticePrefs, QuietHours } from "../notices/noticePrefs.ts";
+import type { PrefsChange } from "../notices/noticeService.ts";
 
 const copy = NOTICE_COPY.quiet;
 /** Where a new window starts: a night, which the member then moves. */
@@ -22,14 +23,17 @@ function isoTime(time: string) {
   return iso;
 }
 
-type Props = { prefs: NoticePrefs; onSave: (prefs: NoticePrefs) => void };
+type Props = { prefs: NoticePrefs; onChange: (change: PrefsChange) => void };
 
-export function QuietHoursCard({ prefs, onSave }: Props) {
+export function QuietHoursCard({ prefs, onChange }: Props) {
   const quiet = prefs.quietHours;
   const setTime = (part: keyof QuietHours, value: string | undefined) => {
     if (quiet === null || value === undefined) return;
     const time = value.slice(0, CLOCK_DIGITS);
-    onSave({ ...prefs, quietHours: { ...quiet, [part]: time } });
+    onChange((stored) => ({
+      ...stored,
+      quietHours: { ...(stored.quietHours ?? quiet), [part]: time },
+    }));
   };
   return (
     <VStack gap={3}>
@@ -39,7 +43,10 @@ export function QuietHoursCard({ prefs, onSave }: Props) {
         label={copy.isOn}
         value={quiet !== null}
         onChange={(isOn) =>
-          onSave({ ...prefs, quietHours: isOn ? DEFAULT_QUIET : null })
+          onChange((stored) => ({
+            ...stored,
+            quietHours: isOn ? DEFAULT_QUIET : null,
+          }))
         }
       />
       {quiet !== null && (
@@ -60,7 +67,7 @@ export function QuietHoursCard({ prefs, onSave }: Props) {
         label={copy.summons}
         value={prefs.summonsBreaksQuiet}
         onChange={(summonsBreaksQuiet) =>
-          onSave({ ...prefs, summonsBreaksQuiet })
+          onChange((stored) => ({ ...stored, summonsBreaksQuiet }))
         }
       />
     </VStack>

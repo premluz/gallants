@@ -2038,3 +2038,40 @@ on invites, and lists what r1 leaves out. Five points wait on the owner.
 
 Verified: no code changed. `python3 tools/gmem.py closeout` validates strictly.
 
+## PROG-088 (2026-12-12) ADR-028 accepted; TASK-063: moderation in the protocol
+
+Tasks: TASK-021, TASK-063. Agent: Opus 5.5.
+
+The owner accepted ADR-028 with its five points as proposed (FACT-060). `main` was
+pushed. TASK-021 is split into TASK-063 (protocol), TASK-064 (the Keep) and TASK-065
+(web). SPEC-012 and SPEC-014 now say what decision 16 keeps out of r1.
+
+ADR-028 is encoded in `packages/protocol/src/moderation/`:
+- Schemas and audiences for `flag.raised`, `flag.dismissed`, `content.removed`,
+  `sanction.imposed`, `sanction.appealed` and `sanction.reviewed`.
+- A sanction index inside the authority: a suspension or expulsion stops the member's
+  grants from its lamport on, a lifted one from the review's. A review counts only
+  after the member's first appeal and never by the one who imposed it. Order-wide
+  sanctions need `manage_order`.
+- `reduceEvents` skips a suspended member's events made before the end as
+  `suspended`, then erases what a Warden removed, with its edits and updates.
+- An expulsion moves the membership to `gone`. A later join waits and an admission is
+  skipped as `expelled` until the expulsion is lifted.
+- The moderation state: the flag queue, removals, and sanctions with appeal and review.
+- `sanctionedAt` and matching's `sanctioned` exclusion; invites with `uses`;
+  `shownCount` for overview figures.
+
+`reduce.ts` and `matching.ts` were at their line budget, so `withClosures` moved to
+`reducers/calls.ts` and the matching types to `dispatch/matchTypes.ts`. Neither change
+alters behavior. Adding the moderation types to the shared TEST-003 generator thinned it
+below its minimum for redacted Reports in WebKit. The generator was left as it was, and
+order independence is shown by `moderation/order.test.ts`. The choices are in SPEC-014
+and Q-037 asks the owner to confirm them.
+
+Verified:
+- `pnpm run check` passes: lint, type check, 1014 tests on node, chromium, firefox and
+  webkit, 16 todo. Among them are 16 new tests in `moderation/` and
+  `circles/invite.test.ts`, including a 60-run shuffle property.
+- `apps/keep` `pnpm run test:postgres` passes.
+- Vectors regenerated: an empty `moderation` state.
+

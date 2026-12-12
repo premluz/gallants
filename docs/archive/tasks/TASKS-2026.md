@@ -447,3 +447,17 @@ Moved here by `tools/gmem.py archive`. IDs stay valid. Do not edit.
   - [x] The audit log with delivery records, export, and overview counts with small cells hidden
   - [x] The client offers view_audit_log by the same table as the Keep
 
+### TASK-067: Circle administration on the web
+- status: done
+- phase: r1
+- owner: Opus 5.5
+- depends: TASK-066
+- implements: ADR-028 decisions 9, 10, 11 and 15, part of TASK-021
+- note: Split to session size on 2026-12-12; the Keep console and the TEST-021 evidence
+  run went to TASK-068. A join by Circle code can still sort before a Charter change the
+  joiner cannot read (Q-027), so "request" mode is exercised through a used invite.
+- evidence: PROG-092
+- acceptance:
+  - [x] Circle administration (search, admit, decline and remove, roles with their history), settings and bulk invites with `uses`
+  - [x] The Order's moderation queue and Order-wide sanctions for those granted in the `order` scope
+

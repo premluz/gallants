@@ -59,7 +59,7 @@
     "DOC-003"
    ],
    "summary": "The next concrete action for whoever picks up the work, and what the last session left unfinished.",
-   "sha256": "0f4070273bc9485ac166985d23c857ae97bd81ce00bccf9e7269ce134faa5229",
+   "sha256": "4112906f138d385ab9e85c3e68b1db6b95e7fcdf4a7f47a3960f28bc65d69f30",
    "defines": [
     "DOC-005"
    ]
@@ -81,10 +81,9 @@
     "DOC-008"
    ],
    "summary": "Append-only log of what was done and what was verified. Newest last. Older entries are archived automatically.",
-   "sha256": "e02b8ec29f7c4dedf00ac58f757b7f439e0abd25b9ecdbf44763cf1dcc291b8f",
+   "sha256": "cd90d0472a6b1b37ed39de497804d42e80093e8f941d33ddf3b84287ef04881b",
    "defines": [
     "DOC-004",
-    "PROG-088",
     "PROG-089",
     "PROG-090",
     "PROG-091",
@@ -98,7 +97,8 @@
     "PROG-099",
     "PROG-100",
     "PROG-101",
-    "PROG-102"
+    "PROG-102",
+    "PROG-103"
    ]
   },
   {
@@ -170,7 +170,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "d40025de03324a7a138933ba50ce60d2b9fafeecab6c0d7638142f015c0d632f",
+   "sha256": "bc883d0fd0bbfe30cb0f3da05515ce26fb7fc0ccd9d0a4a6727102ba7d673ffd",
    "defines": [
     "DOC-003",
     "TASK-001",
@@ -207,7 +207,6 @@
     "TASK-048",
     "TASK-054",
     "TASK-055",
-    "TASK-067",
     "TASK-068",
     "TASK-069",
     "TASK-070",
@@ -1298,7 +1297,7 @@
    ],
    "related": [],
    "summary": "Archived progress for 2026-12. Not loaded by default; search with --include-archive.",
-   "sha256": "6666117d0552e69183c31216d4ea775e8e61050fe79d04693d773fd548e610db",
+   "sha256": "bd4bf68febf70acb3f6c5c73ac612dc75c61a0261149c726aaff9205daaa5407",
    "defines": [
     "PROG-001",
     "PROG-002",
@@ -1386,7 +1385,8 @@
     "PROG-084",
     "PROG-085",
     "PROG-086",
-    "PROG-087"
+    "PROG-087",
+    "PROG-088"
    ]
   },
   {
@@ -1442,7 +1442,7 @@
    ],
    "related": [],
    "summary": "Archived tasks for 2026. Not loaded by default; search with --include-archive.",
-   "sha256": "c3718bc3374a34c778c449f91e8e060c0ce2d28a9abda7d15dd87611f591153e",
+   "sha256": "e8fa045d8b7a1c1f8140f571493ec7ba572bf428053cc2096d76aa5fabdea6a3",
    "defines": [
     "TASK-027",
     "TASK-028",
@@ -1475,7 +1475,8 @@
     "TASK-063",
     "TASK-064",
     "TASK-065",
-    "TASK-066"
+    "TASK-066",
+    "TASK-067"
    ]
   },
   {
@@ -1582,7 +1583,7 @@
     "ADR-005"
    ],
    "summary": "Verified findings with source, retrieval date and confidence. Only facts with provenance belong here.",
-   "sha256": "fcd6f6bdd3edafeb108e2dd725d367f4dcc46cfb5ce6505876932fed633ce357",
+   "sha256": "a78257ad5a3a2e98e87e1f84b96319bc4df5b83a7c6cce1ea37a8366ce39d059",
    "defines": [
     "DOC-010",
     "FACT-001",
@@ -1647,7 +1648,8 @@
     "FACT-063",
     "FACT-064",
     "FACT-065",
-    "FACT-066"
+    "FACT-066",
+    "FACT-067"
    ]
   },
   {

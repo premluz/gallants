@@ -16,23 +16,25 @@ import {
   SETTINGS,
   settingFor,
 } from "../notices/noticePrefs.ts";
-import type { CircleName } from "../notices/noticeService.ts";
+import type { CircleName, PrefsChange } from "../notices/noticeService.ts";
 
 const copy = NOTICE_COPY.prefs;
 
 type Props = {
   prefs: NoticePrefs;
   circles: CircleName[];
-  onSave: (prefs: NoticePrefs) => void;
+  onChange: (change: PrefsChange) => void;
 };
 
-export function NoticePrefsCard({ prefs, circles, onSave }: Props) {
+export function NoticePrefsCard({ prefs, circles, onChange }: Props) {
   const [scope, setScope] = useState(circles[0]?.scope ?? null);
   const set = (type: NotificationType, value: string) => {
     const setting = SETTINGS.find((known) => known === value);
     if (scope === null || setting === undefined) return;
-    const circle = { ...prefs.byCircle[scope], [type]: setting };
-    onSave({ ...prefs, byCircle: { ...prefs.byCircle, [scope]: circle } });
+    onChange((stored) => {
+      const circle = { ...stored.byCircle[scope], [type]: setting };
+      return { ...stored, byCircle: { ...stored.byCircle, [scope]: circle } };
+    });
   };
   const options = circles.map((c) => ({ value: c.scope, label: c.name }));
   return (

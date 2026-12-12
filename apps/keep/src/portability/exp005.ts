@@ -90,9 +90,15 @@ function hosts() {
 /** Devices write, A is backed up, more is written, then A is lost and B restored. */
 async function disaster(hostA: StackHost, hostB: StackHost) {
   const devices = [await device([hostA, hostB]), await device([hostA, hostB])];
-  // The Circle must be recognized and open before host A accepts anything in it.
-  for (const event of founding) devices[0]?.store.record(event);
-  for (const event of roles) devices[0]?.store.record(event);
+  // The Circle must be recognized and open before host A accepts anything in it. The
+  // Order's events must reach the Keep before the Circle's (ADR-020), which a device's
+  // outbox does not promise, so they are pushed in their order; devices pull them.
+  const founder = new HttpTransport(hostA.url, DARA, fetcher);
+  const outcomes = await founder.push([...founding, ...roles]);
+  const refused = outcomes.filter((outcome) => outcome.status !== "accepted");
+  if (refused.length > 0) {
+    throw new Error(`host A refused the founding: ${JSON.stringify(refused)}`);
+  }
   await write(devices, "before", BEFORE_BACKUP);
   const backup = timed(() => hostA.backup());
   hostA.sendBackup(backup.value, hostB);
@@ -109,6 +115,34 @@ async function disaster(hostA: StackHost, hostB: StackHost) {
     restoreMs,
     refillMs: Math.round(performance.now() - refill),
   };
+}
+
+/**
+ * Every step is tried and a failure is reported, not thrown: thrown from `finally` it
+ * would replace the drill's own error, and skip the steps after it. The machine goes
+ * with its data, which `colima delete` alone keeps for the next run to trip over.
+ */
+function cleanUp(hostA: StackHost, context: string): void {
+  const steps: readonly [string, () => unknown][] = [
+    ["wiping host A", () => hostA.wipe()],
+    [
+      "deleting the second machine",
+      () =>
+        execFileSync(
+          "colima",
+          ["delete", "--profile", PROFILE_B, "--data", "--force"],
+          { stdio: "pipe" },
+        ),
+    ],
+    ["restoring the Docker context", () => docker(["context", "use", context])],
+  ];
+  for (const [what, step] of steps) {
+    try {
+      step();
+    } catch (error) {
+      console.error(`EXP005 cleanup: ${what} failed: ${String(error)}`);
+    }
+  }
 }
 
 async function main(): Promise<void> {
@@ -130,7 +164,10 @@ async function main(): Promise<void> {
     hostA.up();
     authorities.push(hostA.authority());
     const { devices, ...timings } = await disaster(hostA, hostB);
-    const expected = 2 + BEFORE_BACKUP + AFTER_BACKUP;
+    const founded = [...founding, ...roles].filter(
+      (event) => event.header.scope === CIRCLE,
+    ).length;
+    const expected = founded + BEFORE_BACKUP + AFTER_BACKUP;
     const onB = await verifiedOn(hostB);
     const held = devices.map((d) => d.store.countEvents(CIRCLE));
     const answering = devices.map((d) => d.transport.answering());
@@ -144,11 +181,7 @@ async function main(): Promise<void> {
       throw new Error("a device did not fail over to the restored Keep");
     }
   } finally {
-    hostA.wipe();
-    execFileSync("colima", ["delete", "--profile", PROFILE_B, "--force"], {
-      stdio: "pipe",
-    });
-    docker(["context", "use", context]);
+    cleanUp(hostA, context);
   }
 }
 

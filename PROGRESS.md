@@ -14,43 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-088 (2026-12-12) ADR-028 accepted; TASK-063: moderation in the protocol
-
-Tasks: TASK-021, TASK-063. Agent: Opus 5.5.
-
-The owner accepted ADR-028 with its five points as proposed (FACT-060). `main` was
-pushed. TASK-021 is split into TASK-063 (protocol), TASK-064 (the Keep) and TASK-065
-(web). SPEC-012 and SPEC-014 now say what decision 16 keeps out of r1.
-
-ADR-028 is encoded in `packages/protocol/src/moderation/`:
-- Schemas and audiences for `flag.raised`, `flag.dismissed`, `content.removed`,
-  `sanction.imposed`, `sanction.appealed` and `sanction.reviewed`.
-- A sanction index inside the authority: a suspension or expulsion stops the member's
-  grants from its lamport on, a lifted one from the review's. A review counts only
-  after the member's first appeal and never by the one who imposed it. Order-wide
-  sanctions need `manage_order`.
-- `reduceEvents` skips a suspended member's events made before the end as
-  `suspended`, then erases what a Warden removed, with its edits and updates.
-- An expulsion moves the membership to `gone`. A later join waits and an admission is
-  skipped as `expelled` until the expulsion is lifted.
-- The moderation state: the flag queue, removals, and sanctions with appeal and review.
-- `sanctionedAt` and matching's `sanctioned` exclusion; invites with `uses`;
-  `shownCount` for overview figures.
-
-`reduce.ts` and `matching.ts` were at their line budget, so `withClosures` moved to
-`reducers/calls.ts` and the matching types to `dispatch/matchTypes.ts`. Neither change
-alters behavior. Adding the moderation types to the shared TEST-003 generator thinned it
-below its minimum for redacted Reports in WebKit. The generator was left as it was, and
-order independence is shown by `moderation/order.test.ts`. The choices are in SPEC-014
-and Q-037 asks the owner to confirm them.
-
-Verified:
-- `pnpm run check` passes: lint, type check, 1014 tests on node, chromium, firefox and
-  webkit, 16 todo. Among them are 16 new tests in `moderation/` and
-  `circles/invite.test.ts`, including a 60-run shuffle property.
-- `apps/keep` `pnpm run test:postgres` passes.
-- Vectors regenerated: an empty `moderation` state.
-
 ## PROG-089 (2026-12-12) TASK-064: the Keep moderates and keeps the audit log
 
 Tasks: TASK-064. Agent: Opus 5.5.
@@ -589,3 +552,33 @@ Not verified:
 - Removal of old backups: no backup was old enough.
 - The console's screen was not opened; TASK-068 showed it renders the status.
 - The off-site copy and the restore from it need the owner's second provider.
+
+## PROG-103 (2026-12-12) EXP-005 passes again; a lost preference fixed; TASK-078 built
+
+Tasks: TASK-076, TASK-078, TASK-071. Agent: Fable 5.2.
+
+- The second Colima machine's old data was deleted at the owner's word (FACT-067's
+  message). EXP-005 then failed at its first write: it recorded the founding on a
+  device, whose outbox does not send the Order's events before the Circle's, and the
+  Keep refused the Circle as unrecognized. That has been so since ADR-020. The drill
+  now pushes the founding to the Keep in order, counts the founding from the
+  fixtures, reports a failed cleanup step without hiding the drill's own error, and
+  deletes its machine with its data.
+- `pnpm --filter @gallants/keep run exp005` then exited 0, on the commit holding the
+  limits and the daily backup service: clean host up in 67.7 s, backup 0.5 s, restore
+  on the second host 8.1 s, refill 5.8 s; 1,308 events expected, 1,308 verified on
+  the restored Keep, both devices hold 1,308 and answer from the second host; the
+  restored stack runs `backup-nightly`.
+- Notification preferences: `changePrefs` applies a change to the record as stored,
+  one change at a time, and the cards send changes, not whole records. Before, two
+  quick changes from one drawn screen could lose the first. `notices.test.ts` shows
+  two changes made without waiting both hold.
+- TASK-078 has every criterion met and stays open behind TASK-024: its criterion on
+  refused Reports was dropped (FACT-067, low confidence).
+
+Verified: `pnpm run check` run alone exited 0: 215 files, 1146 tests.
+
+Not verified: the evidence run. It was run once more after the preference fix and
+stopped at "a notification for summons never happened", the worker's second wake;
+it has not passed since PROG-097. The cause is not known. Its regenerated images were
+discarded each time.
