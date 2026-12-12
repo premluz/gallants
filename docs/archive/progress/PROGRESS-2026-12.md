@@ -1848,3 +1848,74 @@ Verified:
 - `apps/keep` `pnpm run test:postgres` passes.
 - Vectors regenerated: an empty `quests` state and the renamed unknown example.
 
+## PROG-082 (2026-12-11) TASK-061: the Keep holds Quests and Musters
+
+Tasks: TASK-061. Agent: Opus 5.5.
+
+- **Refusals:** the Keep refuses what the Quest reducer skips. The reducer's skip
+  reasons are added to REFUSED, and a Muster's `quest` field is followed like `call`
+  and `summons`, so its Quest's organizers count.
+- **`QuestRules`** (`apps/keep/src/questRules.ts`) reduces a Circle's Quest events.
+  - A member of the Order outside the Circle is served the `circle+members` events of
+    entities a Steward listed Order-wide, and the redactions of those events, by the
+    lent-scope pattern. `pulls` and `candidateScopes` list such a Circle through a new
+    storage query, `circlesWith`, on SQLite and PostgreSQL.
+  - An `attendees` event goes to those `attendeesOf` names, plus Stewards.
+- **Serving:** `visible` moved from `circleRules.ts` to `serving.ts` to keep that file
+  under 200 lines. It now takes every lender of a scope and the attendees.
+- **`GET /quests`** (`questRoutes.ts`) needs a session. It ranks the persona's
+  listings across the Circles it may pull with the protocol's `searchListings`. Its
+  filters come from the address, and a malformed filter is refused with 400.
+- **TEST-020:** `propose_quest` and `join_quests` moved from NOT_BUILT to cells.
+- **Fix to TASK-060:** `verify.ts` did not accept the `attendees` audience, so a
+  signed placement was refused as `malformed_event`. Fixed, with a case in the
+  verify test.
+- **Re-export:** the protocol re-exports all of `visibility.ts`, which brings
+  `index.ts` back under 200 lines.
+- **Fixtures (Q-027):** a join at lamport 0 sorts before the founding Charter and
+  never becomes membership, so the scenario's members join at lamport 2.
+
+Verified:
+- `quests.test.ts` passes on SQLite: refusals, Order-wide serving to Alda and nothing
+  to Cato, the place kept from the member waiting, search, the address filters, and
+  401 without a session.
+- `pnpm run test:postgres` prints "POSTGRES quests passed".
+- The matrix passes 130 tests; its 16 todos are what remains NOT_BUILT.
+- `pnpm run lint` and `pnpm run typecheck` pass.
+- `pnpm run test` passes 943 tests with 2 failures:
+  - Firefox's OPFS probe (SQLITE_CANTOPEN), as in PROG-081.
+  - TEST-003 in Chromium. Its cause was not captured. The Chromium protocol project
+    passes 145 of 145 when run twice, and the node TEST-003 passes in ten reruns.
+
+## PROG-083 (2026-12-11) TASK-062 part 1: Quests on the device, store side
+
+Tasks: TASK-062. Agent: Opus 5.5.
+
+The store worker answers `quests` with a view built from the device's Circles
+(`store/questView.ts`, `store/questRights.ts`, parsed in `store/questMessages.ts`).
+- Unpublished items are shown only to their organizers and Stewards.
+- A kept place is shown only to those `attendeesOf` names.
+- The rights come from the same table: a Squire joins as a member without a grant.
+
+The worker answers `keepQuests` through a new `HttpTransport.searchQuests`.
+`quests/questService.ts` proposes, publishes, joins, answers and sets a place, each kept
+on the device first and carrying its proposal's audience. `quests/questSearch.ts`
+searches only what the Keep would list, with the protocol's `searchListings`, which is
+now generic so a device ranks its fuller items by the same rule.
+
+Supporting changes:
+- The fake store moved out of `account/testing/fakes.ts` into `memoryStore.ts`, to
+  stay under 200 lines.
+- The relay hands `attendees` events to attendees.
+- The Circle writer gained `keysOf`. The Chronicle keeps its own two copies of that
+  lookup; they are left for a later clean-up.
+
+Verified:
+- `apps/web/src/quests` passes 15 tests: the offered actions; propose, publish and
+  join across devices; two members taking the last place, with one place and one
+  waiting on every device (TEST-026's Muster case); a kept place hidden from the member
+  waiting; the local search; proposal checks; and the worker's answer parsing back.
+- TEST-020's client cells for propose_quest and join_quests pass for all eight roles.
+- `pnpm run lint`, `pnpm run typecheck` and `pnpm run test` pass (960 tests, no
+  failures).
+

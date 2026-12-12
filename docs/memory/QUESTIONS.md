@@ -97,6 +97,19 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
 - default: no change; the evidence run joins by invite. Open Circles joined by code
   need a Steward's admission when the join sorts first.
 
+### Q-039: Who is the controller, and on what legal basis are Reports processed?
+- status: open
+- asked: 2026-12-12
+- context: DOC-017 (threat model and impact assessment, TASK-024) cannot answer legal
+  points. A Report can hold health and similar data about a person who has no account
+  and may not have written it. Open: who the data controller is (the owner, a body to
+  be founded, each Chapter); the legal basis for Reports and for special categories;
+  whether an assessment under Article 35 is required and a prior consultation under
+  Article 36; who answers requests from people with no account; what the notice to
+  users must say. For the owner, with a lawyer.
+- default: the project acts as if the assessment is required and the owner is the
+  controller for the pilot. No real user is invited before this is answered.
+
 ### Q-038: Who counts the overview figures a Steward's device cannot?
 - status: open
 - asked: 2026-12-12

@@ -758,3 +758,13 @@ source only). Re-verify any fact older than 90 days before relying on it for a d
 - note: Read as approval of `web-push`, pinned exactly at 4.0.0 in the Keep only. The
   agent's message also offered TASK-071's device side as the alternative, so the reply
   could be read either way; the agent stated its reading in its report.
+
+### FACT-066: The owner lets several unblocked tasks run at once, TASK-024 among them, 2026-12-12
+- status: current
+- source: Prez, "go ahead take few at once if not conflicting so no need stopping work",
+  in the agent session of 2026-12-12, answering a status list that named TASK-023 and
+  TASK-024 as the tasks after TASK-072
+- retrieved: 2026-12-12
+- confidence: medium
+- note: Read as leave to start TASK-024 although TASK-012 is open, as FACT-022 did for
+  TASK-009. The message names no task; the agent stated its reading in its report.

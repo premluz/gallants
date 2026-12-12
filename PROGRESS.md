@@ -14,77 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-082 (2026-12-11) TASK-061: the Keep holds Quests and Musters
-
-Tasks: TASK-061. Agent: Opus 5.5.
-
-- **Refusals:** the Keep refuses what the Quest reducer skips. The reducer's skip
-  reasons are added to REFUSED, and a Muster's `quest` field is followed like `call`
-  and `summons`, so its Quest's organizers count.
-- **`QuestRules`** (`apps/keep/src/questRules.ts`) reduces a Circle's Quest events.
-  - A member of the Order outside the Circle is served the `circle+members` events of
-    entities a Steward listed Order-wide, and the redactions of those events, by the
-    lent-scope pattern. `pulls` and `candidateScopes` list such a Circle through a new
-    storage query, `circlesWith`, on SQLite and PostgreSQL.
-  - An `attendees` event goes to those `attendeesOf` names, plus Stewards.
-- **Serving:** `visible` moved from `circleRules.ts` to `serving.ts` to keep that file
-  under 200 lines. It now takes every lender of a scope and the attendees.
-- **`GET /quests`** (`questRoutes.ts`) needs a session. It ranks the persona's
-  listings across the Circles it may pull with the protocol's `searchListings`. Its
-  filters come from the address, and a malformed filter is refused with 400.
-- **TEST-020:** `propose_quest` and `join_quests` moved from NOT_BUILT to cells.
-- **Fix to TASK-060:** `verify.ts` did not accept the `attendees` audience, so a
-  signed placement was refused as `malformed_event`. Fixed, with a case in the
-  verify test.
-- **Re-export:** the protocol re-exports all of `visibility.ts`, which brings
-  `index.ts` back under 200 lines.
-- **Fixtures (Q-027):** a join at lamport 0 sorts before the founding Charter and
-  never becomes membership, so the scenario's members join at lamport 2.
-
-Verified:
-- `quests.test.ts` passes on SQLite: refusals, Order-wide serving to Alda and nothing
-  to Cato, the place kept from the member waiting, search, the address filters, and
-  401 without a session.
-- `pnpm run test:postgres` prints "POSTGRES quests passed".
-- The matrix passes 130 tests; its 16 todos are what remains NOT_BUILT.
-- `pnpm run lint` and `pnpm run typecheck` pass.
-- `pnpm run test` passes 943 tests with 2 failures:
-  - Firefox's OPFS probe (SQLITE_CANTOPEN), as in PROG-081.
-  - TEST-003 in Chromium. Its cause was not captured. The Chromium protocol project
-    passes 145 of 145 when run twice, and the node TEST-003 passes in ten reruns.
-
-## PROG-083 (2026-12-11) TASK-062 part 1: Quests on the device, store side
-
-Tasks: TASK-062. Agent: Opus 5.5.
-
-The store worker answers `quests` with a view built from the device's Circles
-(`store/questView.ts`, `store/questRights.ts`, parsed in `store/questMessages.ts`).
-- Unpublished items are shown only to their organizers and Stewards.
-- A kept place is shown only to those `attendeesOf` names.
-- The rights come from the same table: a Squire joins as a member without a grant.
-
-The worker answers `keepQuests` through a new `HttpTransport.searchQuests`.
-`quests/questService.ts` proposes, publishes, joins, answers and sets a place, each kept
-on the device first and carrying its proposal's audience. `quests/questSearch.ts`
-searches only what the Keep would list, with the protocol's `searchListings`, which is
-now generic so a device ranks its fuller items by the same rule.
-
-Supporting changes:
-- The fake store moved out of `account/testing/fakes.ts` into `memoryStore.ts`, to
-  stay under 200 lines.
-- The relay hands `attendees` events to attendees.
-- The Circle writer gained `keysOf`. The Chronicle keeps its own two copies of that
-  lookup; they are left for a later clean-up.
-
-Verified:
-- `apps/web/src/quests` passes 15 tests: the offered actions; propose, publish and
-  join across devices; two members taking the last place, with one place and one
-  waiting on every device (TEST-026's Muster case); a kept place hidden from the member
-  waiting; the local search; proposal checks; and the worker's answer parsing back.
-- TEST-020's client cells for propose_quest and join_quests pass for all eight roles.
-- `pnpm run lint`, `pnpm run typecheck` and `pnpm run test` pass (960 tests, no
-  failures).
-
 ## PROG-084 (2026-12-11) TASK-062 part 2: the Quests screen
 
 Tasks: TASK-062. Agent: Opus 5.5.
@@ -595,3 +524,65 @@ Open:
 - A Keep restart wakes clocked notifications that are still due once more.
 - No real push service was called. The sender is shown only through its interface and
   the library's documented contract.
+
+## PROG-097 (2026-12-12) TASK-071: TEST-024 in the evidence run, in part
+
+Task: TASK-071. Agent: an earlier session built it (Opus 5.5 signed its first
+part); Fable 5.2 ran the checks and recorded them.
+
+What was added since the first part (commit 00ba2de):
+- The evidence run gains a notifications flow (`apps/web/scripts/notice*.ts`). A
+  Gallant in a browser is made Warden, a scripted Marshal summons them on the Keep, and
+  a stand-in push service hands the Keep's wakes to the real service worker.
+- `startLocalKeep` can run with a capturing sender and hands out the wakes sent, the
+  registrations and the herald's tick. `KeepServerOptions` moved to `serverOptions.ts`
+  for the size of `server.ts`.
+- The tab's unread count follows the notifications screen as it reloads.
+- The offline start moved from `evidence.ts` to `offlineStart.ts`.
+
+Verified:
+- `pnpm run check` run alone exited 0: 211 files, 1121 tests. Two earlier runs that
+  overlapped each other failed on timing in unrelated tests (TEST-003, TEST-008,
+  TEST-015, the worker pool); neither failed when run alone.
+- `pnpm --filter @gallants/web run build`, then `run evidence`, exited 0. 16 scans, no
+  violations. In the notifications part:
+  - with push off, `role` was listed twice and `report_new`, `summons` and
+    `summons_expiring` once each, before and after a reload;
+  - the tab showed 5 unread, and none after reading;
+  - `role` set off was no longer listed; quiet hours 22:00 to 07:00 were stored;
+  - push registered one device id under both personas, without `role` among its types;
+  - the Keep sent two wakes, each exactly `t` and a 32-digit `n`, neither naming the
+    persona: `summons` on the event and `summons_expiring` on the herald's tick;
+  - the service worker showed the fixed text, silent for the type set quiet and not
+    silent for the other;
+  - the notifications tab passed the scan in four appearances.
+
+Not verified:
+- Only 4 of the 14 types are raised in a browser. The other 10 are shown by the
+  protocol's tests alone (PROG-095), so TASK-071's second criterion stays unchecked.
+- No real push service was called.
+- Eight stray `page@*.webm` files from an interrupted run of 13:57 lie untracked in
+  the evidence folder. They were left alone and not committed.
+
+## PROG-098 (2026-12-12) TASK-024: threat model and impact assessment written
+
+Task: TASK-024. Agent: Fable 5.2. Started before TASK-012 closed (FACT-066).
+
+- DOC-017 is written, status `proposed`: what the system holds, trust boundaries, six
+  adversaries with what is built against each, 13 risks, and an impact assessment.
+- Every high risk has an owner and a task: TASK-073 (restricted payloads at rest),
+  TASK-074 (the Order key, Q-018), TASK-075 (the web origin and updates), TASK-076
+  (backups), TASK-077 (account deletion, retention), TASK-078 (limits on the Keep),
+  TASK-079 (logs, push endpoints), TASK-031 (the mobile vault). TASK-080 holds the
+  medium risk of unchecked images.
+- Q-039 asks the legal points: the controller, the legal basis, what users are told.
+
+How it was checked: a read-only Sonnet agent classified 20 controls as built, partial
+or absent with file references. The architect then read the code behind the claims
+the high risks rest on: the log line in `server.ts`, the CORS headers, the push
+endpoint check, the Caddyfile, the absence of a Content-Security-Policy, the backup
+profile. One claim of the agent was wrong (it called ADR-028 proposed) and was not
+used. The remaining claims were not each re-read; DOC-017's section 6 asks for a
+second review against the code before the beta.
+
+Not done: the owner's review. No mitigation is built by this entry.

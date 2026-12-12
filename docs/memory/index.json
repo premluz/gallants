@@ -81,11 +81,9 @@
     "DOC-008"
    ],
    "summary": "Append-only log of what was done and what was verified. Newest last. Older entries are archived automatically.",
-   "sha256": "5507d0f889cbc0c70febaeefef2e116d9c49d32510072c7c15808f1794548fa6",
+   "sha256": "d0e7a436c8f98777f6151479622776b47b026881c618132aad15f741cdd5e740",
    "defines": [
     "DOC-004",
-    "PROG-082",
-    "PROG-083",
     "PROG-084",
     "PROG-085",
     "PROG-086",
@@ -98,7 +96,9 @@
     "PROG-093",
     "PROG-094",
     "PROG-095",
-    "PROG-096"
+    "PROG-096",
+    "PROG-097",
+    "PROG-098"
    ]
   },
   {
@@ -170,7 +170,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "7624d3ba211f7e0c6020d17b4c6433e1bda82758abd3378723e9f9fd63acdc56",
+   "sha256": "a7d6280fcfcac81574b04a64e3c1d24b6c3e933202629a3536a01c3a9faa84bc",
    "defines": [
     "DOC-003",
     "TASK-001",
@@ -213,7 +213,15 @@
     "TASK-069",
     "TASK-070",
     "TASK-071",
-    "TASK-072"
+    "TASK-072",
+    "TASK-073",
+    "TASK-074",
+    "TASK-075",
+    "TASK-076",
+    "TASK-077",
+    "TASK-078",
+    "TASK-079",
+    "TASK-080"
    ]
   },
   {
@@ -1291,7 +1299,7 @@
    ],
    "related": [],
    "summary": "Archived progress for 2026-12. Not loaded by default; search with --include-archive.",
-   "sha256": "30743b34397b178c71ceba3f37a122876d359991528bfb34629c155ceecb33a2",
+   "sha256": "f370d0f2a97ef20f5eadcacf0c1910f3ba98025e9405431ea670c3cfd69727bd",
    "defines": [
     "PROG-001",
     "PROG-002",
@@ -1373,7 +1381,9 @@
     "PROG-078",
     "PROG-079",
     "PROG-080",
-    "PROG-081"
+    "PROG-081",
+    "PROG-082",
+    "PROG-083"
    ]
   },
   {
@@ -1568,7 +1578,7 @@
     "ADR-005"
    ],
    "summary": "Verified findings with source, retrieval date and confidence. Only facts with provenance belong here.",
-   "sha256": "b53b4fd9cf37a44b9e882bd55cc3acb64b803377b30a820ab671c71193bdd4e0",
+   "sha256": "fcd6f6bdd3edafeb108e2dd725d367f4dcc46cfb5ce6505876932fed633ce357",
    "defines": [
     "DOC-010",
     "FACT-001",
@@ -1632,7 +1642,8 @@
     "FACT-062",
     "FACT-063",
     "FACT-064",
-    "FACT-065"
+    "FACT-065",
+    "FACT-066"
    ]
   },
   {
@@ -1678,7 +1689,7 @@
     "DOC-002"
    ],
    "summary": "Open questions for the owner, each with the default agents take until it is answered.",
-   "sha256": "241e6f461dde8cce5bd072f50bab02994068a82d58d8c1e8ba80a899d797dc9d",
+   "sha256": "e9bc5d148410a3f6539d8b28cfb50160eddab8dbd4fa047062162b5ccebf45be",
    "defines": [
     "DOC-011",
     "Q-015",
@@ -1697,7 +1708,8 @@
     "Q-035",
     "Q-036",
     "Q-037",
-    "Q-038"
+    "Q-038",
+    "Q-039"
    ]
   },
   {
@@ -2474,6 +2486,36 @@
     "TEST-027",
     "TEST-028",
     "TEST-029"
+   ]
+  },
+  {
+   "path": "docs/threat-model.md",
+   "id": "DOC-017",
+   "title": "Threat model and data protection impact assessment",
+   "type": "reference",
+   "status": "proposed",
+   "owner": "architect",
+   "date": "2026-12-12",
+   "updated": "",
+   "tags": [
+    "area/security",
+    "area/privacy",
+    "area/hosting",
+    "phase/r1"
+   ],
+   "related": [
+    "TASK-024",
+    "REQ-044",
+    "SPEC-004",
+    "SPEC-006",
+    "SPEC-008",
+    "TASK-023",
+    "Q-039"
+   ],
+   "summary": "Threat model and data protection impact assessment for the r1 beta: what is protected, from whom, what is built today, and the risks that must close before a real user is invited.",
+   "sha256": "c56c6dedb8d6b056cdf8666fd60e440bb3d749c6e0ce6793016ce8e052289c07",
+   "defines": [
+    "DOC-017"
    ]
   }
  ]

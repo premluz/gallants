@@ -328,11 +328,15 @@ automatically.
   - [ ] Restore drill completed inside the REQ-057 limits
 
 ### TASK-024: Threat model and data protection assessment
-- status: todo
+- status: in_progress
 - phase: r1
 - owner: architect
 - depends: TASK-012
 - implements: REQ-044, SPEC-004
+- note: Started before TASK-012 closed, at the owner's word (FACT-066). DOC-017 is
+  written and every high risk has an owner and a task (TASK-073 to TASK-079, TASK-031).
+  Open for the owner's review and for Q-039.
+- evidence: PROG-098
 - acceptance:
   - [ ] Threat model and impact assessment written, reviewed by the owner, and every high risk has an owner and a mitigation task
 
@@ -554,13 +558,19 @@ automatically.
   - [x] Wakes on accepted events to registered readers who did not author them and listed the type, and from a minute clock for the clocked types; coalesced per device; senders behind one interface, a test sender capturing bodies of a type and a nonce only; configured senders in `/keep/status`
 
 ### TASK-071: Notifications on the web and TEST-024 in the evidence run
-- status: todo
+- status: in_progress
 - phase: r1
 - owner: unassigned
 - depends: TASK-069, TASK-070
 - implements: ADR-029 decisions 4, 7, 9 and 11, part of TASK-022
+- note: The evidence run passes with 4 of the 14 types raised in a browser (role,
+  report_new, summons, summons_expiring), push bodies, preferences, quiet hours and
+  both clocks. The second criterion says each type; the other 10 are shown only by the
+  protocol's tests (PROG-095). It stays open until the run raises them, or the owner
+  accepts the sample.
+- evidence: PROG-097
 - acceptance:
-  - [ ] The notifications screen and badge, read marks and baseline in the store, preferences and quiet hours, web push registration and the service worker's fixed text per type
+  - [x] The notifications screen and badge, read marks and baseline in the store, preferences and quiet hours, web push registration and the service worker's fixed text per type
   - [ ] TEST-024 on the web in the evidence run: each type raised once, everything on open with push off, push bodies checked, preferences and quiet hours, reminders from both clocks
 
 ### TASK-072: Notifications in the mobile shells
@@ -573,3 +583,98 @@ automatically.
   and Firebase project (TASK-007).
 - acceptance:
   - [ ] TEST-024 on both mobile shells on real devices
+
+### TASK-073: Restricted payloads encrypted at rest on the Keep
+- status: todo
+- phase: r1
+- owner: architect
+- depends: TASK-024
+- implements: REQ-042, RISK-01 of DOC-017
+- note: Needs an ADR first: which audited library, where the key lives outside the
+  database, how it rotates. Volume encryption on the host belongs to the same task.
+- acceptance:
+  - [ ] An accepted ADR names the scheme and the key's home
+  - [ ] A dump of the database shows no `role` or `participants` payload in plain text, on SQLite and PostgreSQL
+  - [ ] The restore drill of TEST-010 passes with the key supplied from outside
+
+### TASK-074: The Order's founding key is set per Order, not compiled in
+- status: todo
+- phase: r1
+- owner: architect
+- depends: TASK-024
+- implements: REQ-063, RISK-02 of DOC-017, answers Q-018
+- acceptance:
+  - [ ] Q-018 answered in an ADR or fact
+  - [ ] A production build holds no development key, and a test fails the build if it does
+  - [ ] A device learns its Order's key as that answer says, and refuses an Order whose key differs
+
+### TASK-075: The web app's origin is hardened and updates are safe
+- status: todo
+- phase: r1
+- owner: architect
+- depends: TASK-024
+- implements: REQ-136, RISK-03 of DOC-017, part of Q-016
+- note: Decides first where the web app is served from; the Compose stack serves only
+  the Keep today.
+- acceptance:
+  - [ ] The served app carries a Content-Security-Policy with no inline or remote script, HSTS, and no framing; checked in the evidence run
+  - [ ] An update waits for the member's consent or an idle start, as REQ-136 says
+  - [ ] Q-016 names what still holds against page script and what does not
+
+### TASK-076: Backups run nightly, leave the host, and are recorded
+- status: todo
+- phase: r1
+- owner: prez
+- depends: TASK-010
+- implements: REQ-056, REQ-057, RISK-04 of DOC-017
+- note: Needs the owner's choice of a second provider and its credentials. Recording
+  `last_backup` and the schedule need neither.
+- acceptance:
+  - [ ] The backup job runs on a schedule and writes `last_backup`, shown in the Keep console
+  - [ ] Each backup is copied to a second provider; old backups are removed after a stated period
+  - [ ] Restore from the off-site copy alone passes TEST-010
+
+### TASK-077: Account deletion and the retention timer
+- status: todo
+- phase: r1
+- owner: architect
+- depends: TASK-059
+- implements: REQ-041, TEST-025, RISK-04 of DOC-017
+- note: Needs an ADR: what an account's deletion redacts, and who signs the redaction of
+  a closed Call after the retention period.
+- acceptance:
+  - [ ] A member deletes their account; its payloads leave the Keep and other devices at next sync, tombstones remain
+  - [ ] Closed Calls are redacted after the Steward's retention period, default 90 days
+  - [ ] TEST-025 passes, the backup cycle included
+
+### TASK-078: The Keep limits what one client can ask of it
+- status: todo
+- phase: r1
+- owner: unassigned
+- depends: TASK-024
+- implements: REQ-006, REQ-076, RISK-05 of DOC-017
+- acceptance:
+  - [ ] Sign-in challenges are capped; `hello`, `pull`, `push`, `media` and bundle writes are limited per address and per session; open subscriptions are capped
+  - [ ] Refused Reports count toward the intake limits
+  - [ ] A flood test shows a member's sync still completing while a stranger floods
+
+### TASK-079: Logs carry no personal data and push endpoints are checked
+- status: todo
+- phase: r1
+- owner: unassigned
+- depends: TASK-024
+- implements: REQ-017, RISK-06 of DOC-017, part of TASK-023
+- acceptance:
+  - [ ] A failed request is logged by method, path and status, never its query; a test holds a locator and a cell out of the log
+  - [ ] A push endpoint must belong to a listed push service or it is refused
+  - [ ] Release mobile builds do not log plugin arguments
+
+### TASK-080: The Keep checks what it stores as an image
+- status: todo
+- phase: r1
+- owner: unassigned
+- depends: TASK-057
+- implements: REQ-034, RISK-07 of DOC-017
+- acceptance:
+  - [ ] Bytes that are not one of the accepted image types are refused
+  - [ ] An image that still carries metadata segments is refused
