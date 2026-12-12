@@ -59,7 +59,7 @@
     "DOC-003"
    ],
    "summary": "The next concrete action for whoever picks up the work, and what the last session left unfinished.",
-   "sha256": "5d6c690ae6331aa242bd0eb6e450858a4bf5aef99e82d3265da415167fea9018",
+   "sha256": "246d9afd55dcc078808bf02fc8213605ee36f02ccbc31941b9a3e35a4adbc19b",
    "defines": [
     "DOC-005"
    ]
@@ -81,10 +81,9 @@
     "DOC-008"
    ],
    "summary": "Append-only log of what was done and what was verified. Newest last. Older entries are archived automatically.",
-   "sha256": "0eb5a90056763c027b14c60c4f80270801156828934002e01952b0b582c7f057",
+   "sha256": "9b4815ec887249a4c6d5dbc10498b56a14a905d77475356a3ad996bb7277b2e8",
    "defines": [
     "DOC-004",
-    "PROG-090",
     "PROG-091",
     "PROG-092",
     "PROG-093",
@@ -98,7 +97,8 @@
     "PROG-101",
     "PROG-102",
     "PROG-103",
-    "PROG-104"
+    "PROG-104",
+    "PROG-105"
    ]
   },
   {
@@ -122,7 +122,7 @@
     "SPEC-001"
    ],
    "summary": "Where Gallants is right now: phase, what exists, what is decided, what was accepted before the gate, risks and where to look next.",
-   "sha256": "5a4eeee2bbf9e5f0167aa555a7ba4416b4e517cfe417dbfc8eaf75be6287e105",
+   "sha256": "bb85d814305d6da93e9ab5a4dda7c297b9ec9c453f4ac731e305022820829cac",
    "defines": [
     "DOC-002"
    ]
@@ -170,7 +170,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "debe1242d36cfdfa31edb48f640bb2bf6874195f15e224dfb676d2e5eb01f205",
+   "sha256": "54696cdaba69ea9ea0acff9f67b6a45aca5460ef3602bc4c647d6ac75f2157c9",
    "defines": [
     "DOC-003",
     "TASK-001",
@@ -1297,7 +1297,7 @@
    ],
    "related": [],
    "summary": "Archived progress for 2026-12. Not loaded by default; search with --include-archive.",
-   "sha256": "defc8dc8c499b4455e67a9f182359efb8a7e77d2fdcaf214f86cf6eec66f638a",
+   "sha256": "fac186db2ef0e393ab9c5cbaa781caef1db9bccecf03bd9720d63710e075084d",
    "defines": [
     "PROG-001",
     "PROG-002",
@@ -1387,7 +1387,8 @@
     "PROG-086",
     "PROG-087",
     "PROG-088",
-    "PROG-089"
+    "PROG-089",
+    "PROG-090"
    ]
   },
   {
@@ -1696,7 +1697,7 @@
     "DOC-002"
    ],
    "summary": "Open questions for the owner, each with the default agents take until it is answered.",
-   "sha256": "e9bc5d148410a3f6539d8b28cfb50160eddab8dbd4fa047062162b5ccebf45be",
+   "sha256": "802b3fbe27c45c21e60ac20ed4ede75e5fd54857eb47f6a0dad2ef5f72d8d11e",
    "defines": [
     "DOC-011",
     "Q-015",
@@ -1716,7 +1717,8 @@
     "Q-036",
     "Q-037",
     "Q-038",
-    "Q-039"
+    "Q-039",
+    "Q-040"
    ]
   },
   {

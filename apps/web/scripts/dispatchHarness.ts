@@ -59,18 +59,23 @@ export async function openMemberCallFor(
   keep: string,
   warden: SignedEvent,
   description: string,
+  openedAt: number = Date.now(),
 ): Promise<Hex> {
   const form = scriptedForm({ description, contact: CONTACT });
   const fresh = { now: Date.now(), id: randomId };
   await push(keep, BRAN, [submittedEvent(BRAN, SCOPE, form, fresh)]);
-  return qualified(keep, warden, description);
+  return qualified(keep, warden, description, openedAt);
 }
 
-/** Bran qualifies the Report with this description into a Call for Aid. */
+/**
+ * Bran qualifies the Report with this description into a Call for Aid. A Call counts
+ * as open since its opening event's own time, so a waiting Call is opened in the past.
+ */
 async function qualified(
   keep: string,
   warden: SignedEvent,
   description: string,
+  openedAt: number = Date.now(),
 ): Promise<Hex> {
   const report = (await reportOnKeep(keep, description)).header.entity;
   const log = await wardenReads(keep);
@@ -84,6 +89,7 @@ async function qualified(
       { scope: SCOPE, entity: report, ...on },
       { type, lamport: top + after, auth: warden.id },
       { ...payload },
+      openedAt,
     );
   const fields = callFormOf(assessed.fields);
   const opened = { entity: call, visibility: CALL_VISIBILITY };

@@ -97,6 +97,22 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
 - default: no change; the evidence run joins by invite. Open Circles joined by code
   need a Steward's admission when the join sorts first.
 
+### Q-040: Should an admission raise a notification on the admitted member's device?
+- status: open
+- asked: 2026-12-12
+- context: ADR-029 lists `membership` among the 14 types, raised by an admission for
+  the member admitted. Decision 3 says a first pull of a scope raises nothing, with
+  two exceptions (an open Summons, an open info request). A persona who asked to join
+  cannot pull the Circle until admitted, so the admission always arrives in that first
+  pull and is never listed. PROG-105 shows it in a browser: admitted to a Fellowship,
+  the device lists later news from it and not the admission. A removal is not listed
+  either, as the removed device can no longer pull (Q-030). So no real flow lists
+  `membership` on the web. The Keep's wake for it was not looked at. Also seen: a
+  role granted while a pull restarts for an earlier grant is taken into the baseline
+  and not listed. For the architect, then the owner; it bears on TASK-071.
+- default: unchanged. The evidence run has the Gallant admitted, reports what the
+  device lists as `membershipOnAdmission` (0), and checks the other 13 types.
+
 ### Q-039: Who is the controller, and on what legal basis are Reports processed?
 - status: open
 - asked: 2026-12-12

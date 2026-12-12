@@ -2114,3 +2114,41 @@ Verified:
 - `apps/keep` `pnpm run test:postgres` passes, now with "POSTGRES moderation passed:
   removal erased, suspension by clock, Order-wide, audit, status".
 
+## PROG-090 (2026-12-12) TASK-065: moderation on the web
+
+Tasks: TASK-065, part of TASK-021. Agent: Opus 5.5.
+
+TASK-065 was split to session size: the audit log, export and overview went to TASK-066;
+Circle administration, settings, invites, the Keep console and the TEST-021 evidence
+went to TASK-067. The Order's queue moved to TASK-067 too.
+
+The web app now does ADR-028's moderation, decisions 1 to 6 and 15:
+- The store worker answers a `moderation` call, built by `store/moderationView.ts` from
+  the reduced state. The queue lists the open flags of each Circle where the persona
+  holds `handle_flags`, grouped by target, oldest first. Each target is labelled by
+  `store/moderationTargets.ts` as a post, comment, Quest, Muster or member. The view
+  also lists the sanctions the device reads, with appeal and review rights, the
+  removals, and the flags this device raised.
+- Pending until the Keep accepts it: the view asks the store's outbox (`isPending`).
+  The memory store tracks recorded ids the same way.
+- `moderation/moderationService.ts` writes flag, dismiss, remove, impose, appeal and
+  review. Each carries its form's audience and the grant the table allows. The device
+  refuses a removal of a member or a Report, a self-sanction, and a suspension with no
+  future end.
+- A Moderation tab holds the queue, sanctions, removals and your flags. A Flag button
+  sits on posts, comments and Quest cards that are not yours. A suspension is entered
+  in days. An appeal no other Steward can review says that it waits.
+- `messages.ts` was at its line budget, so the sync call moved to `store/syncCall.ts`.
+  `QuestItem` gained the proposal's `event`, which a flag names.
+
+Verified:
+- `pnpm run check` passes: lint, type check, 1049 tests. They include
+  `moderation.test.ts` (flags across relayed devices, oldest-first order, pending then
+  accepted, dismissal, removal erasing the post with the author reading why, refusals)
+  and `sanctions.test.ts` (a Warden's suspension, appealed, then lifted by a Steward
+  while the Warden may not review; an appeal with no other Steward waits). They also
+  include `moderationMatrix.test.ts`: the handle_flags cell for all 8 roles against
+  SPEC-013.
+- `pnpm exec astryx doctor --built .` in `apps/web` passes 13 checks.
+- No browser run of the new screens yet. TEST-021's evidence run is TASK-067.
+

@@ -1,10 +1,21 @@
 // What TEST-024 expects of the notifications run; empty when it passed.
+import type { NotificationType } from "@gallants/protocol";
 import { PUSH_TEXT, PUSH_TITLE } from "../src/notices/pushText.ts";
-import { LISTED, type NoticeEvidence } from "./noticeFlows.ts";
+import { CLOCK_WAKE, LISTED, type NoticeEvidence } from "./noticeFlows.ts";
 
 type Check = [boolean, string];
 const WAKE_KEYS = "n,t";
 const NONCE = /^[0-9a-f]{32}$/;
+/**
+ * The types the run raises more than once: Gallant status and a role for each of two
+ * grants; a Report behind each of two Calls; a Summons confirmed, one about to expire
+ * and one withdrawn.
+ */
+const TIMES: Readonly<Partial<Record<NotificationType, number>>> = {
+  role: 4,
+  report_new: 2,
+  summons: 3,
+};
 
 function isBareWake(body: string): boolean {
   const wake: unknown = JSON.parse(body);
@@ -22,7 +33,7 @@ function listChecks(run: NoticeEvidence): Check[] {
     (counts[type] ?? 0) - (run.beforeEvents[type] ?? 0) === times;
   return [
     ...LISTED.map((type): Check => {
-      const times = type === "role" ? 2 : 1;
+      const times = TIMES[type] ?? 1;
       return [
         once(run.onOpen, type, times) && once(run.afterReload, type, times),
         `"${type}" was not listed exactly ${times} times, push off and after a reload`,
@@ -57,7 +68,7 @@ function pushChecks(run: NoticeEvidence): Check[] {
     ],
     [!exposed, "a wake named the persona"],
     [
-      run.quietShown.body === PUSH_TEXT.summons_expiring &&
+      run.quietShown.body === PUSH_TEXT[CLOCK_WAKE] &&
         run.quietShown.title === PUSH_TITLE,
       "the worker did not show the fixed text for the clocked wake",
     ],

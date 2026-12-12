@@ -26,6 +26,7 @@ export function signed(
   where: { scope: string; entity: Hex; visibility: string },
   what: { type: string; lamport: number; auth: Hex | null },
   payload: JsonObject,
+  createdAt: number = Date.now(),
 ): SignedEvent {
   const label = `${what.type}-${where.entity}-${what.lamport}`;
   return createEvent(
@@ -34,7 +35,7 @@ export function signed(
       scope: where.scope,
       entity: where.entity,
       parents: [],
-      created_at: Date.now(),
+      created_at: createdAt,
       visibility: where.visibility,
       payload: { ...payload, salt: saltFor(label) },
     },

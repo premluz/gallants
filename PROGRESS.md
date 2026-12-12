@@ -14,44 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-090 (2026-12-12) TASK-065: moderation on the web
-
-Tasks: TASK-065, part of TASK-021. Agent: Opus 5.5.
-
-TASK-065 was split to session size: the audit log, export and overview went to TASK-066;
-Circle administration, settings, invites, the Keep console and the TEST-021 evidence
-went to TASK-067. The Order's queue moved to TASK-067 too.
-
-The web app now does ADR-028's moderation, decisions 1 to 6 and 15:
-- The store worker answers a `moderation` call, built by `store/moderationView.ts` from
-  the reduced state. The queue lists the open flags of each Circle where the persona
-  holds `handle_flags`, grouped by target, oldest first. Each target is labelled by
-  `store/moderationTargets.ts` as a post, comment, Quest, Muster or member. The view
-  also lists the sanctions the device reads, with appeal and review rights, the
-  removals, and the flags this device raised.
-- Pending until the Keep accepts it: the view asks the store's outbox (`isPending`).
-  The memory store tracks recorded ids the same way.
-- `moderation/moderationService.ts` writes flag, dismiss, remove, impose, appeal and
-  review. Each carries its form's audience and the grant the table allows. The device
-  refuses a removal of a member or a Report, a self-sanction, and a suspension with no
-  future end.
-- A Moderation tab holds the queue, sanctions, removals and your flags. A Flag button
-  sits on posts, comments and Quest cards that are not yours. A suspension is entered
-  in days. An appeal no other Steward can review says that it waits.
-- `messages.ts` was at its line budget, so the sync call moved to `store/syncCall.ts`.
-  `QuestItem` gained the proposal's `event`, which a flag names.
-
-Verified:
-- `pnpm run check` passes: lint, type check, 1049 tests. They include
-  `moderation.test.ts` (flags across relayed devices, oldest-first order, pending then
-  accepted, dismissal, removal erasing the post with the author reading why, refusals)
-  and `sanctions.test.ts` (a Warden's suspension, appealed, then lifted by a Steward
-  while the Warden may not review; an appeal with no other Steward waits). They also
-  include `moderationMatrix.test.ts`: the handle_flags cell for all 8 roles against
-  SPEC-013.
-- `pnpm exec astryx doctor --built .` in `apps/web` passes 13 checks.
-- No browser run of the new screens yet. TEST-021's evidence run is TASK-067.
-
 ## PROG-091 (2026-12-12) TASK-066: the audit log and overview on the web
 
 Tasks: TASK-066, part of TASK-021. Agent: Opus 5.5.
@@ -564,3 +526,29 @@ Tasks: TASK-071. Agent: Fable 5.2.
   2 for its two wakes; `pnpm run check` alone, 215 files and 1,146 tests passed.
 - Not verified: why the roster's offline Craft filter failed in earlier full runs
   (PROG-093); it did not fail in these two.
+
+## PROG-105 (2026-12-12) TEST-024 raises 13 of the 14 types in a browser; admissions are not listed
+
+Tasks: TASK-071. Agent: Fable 5.2.
+
+- The notifications part of the evidence run now raises every type for one Gallant.
+  Scripted members sign what others sign (a Summons confirmed and one withdrawn, a
+  Call opened 31 minutes ago, a question on the Gallant's Report, a Muster two hours
+  off and its edit, urgent news, a warning). The Gallant signs their own part in the
+  browser: accepts a Summons, writes a Report, answers a Muster, asks to join a
+  Fellowship. Files: `apps/web/scripts/noticeRaise.ts`, `noticeActs.ts`,
+  `noticeCircle.ts`, `noticeFellowship.ts`.
+- Listed with push off, and again after a reload: 13 types, each the expected number
+  of times (role 4, report_new 2, summons 3, the other ten once).
+- Not listed: `membership`. The Keep accepted the admission; the device then listed
+  later news from the same Fellowship (a one-off experiment, not kept in the run),
+  so the Circle was pulled and shown. The admission came in the first pull the Keep
+  allowed, which is the baseline. Recorded as Q-040; the run reports
+  `membershipOnAdmission: 0` and does not check it.
+- With three clocked types due at once the Keep sends one wake a device a window; the
+  run now expects the waiting Call's, as the herald picks it. Preferences are kept per
+  Circle, so the run sets them in both Circles before it checks that a type off
+  everywhere wakes no device.
+- Verified: `pnpm --filter @gallants/web run evidence:notices` exited 0 four times in
+  a row; the full evidence run exited 0 once with the counts above; `pnpm run check`
+  alone, 215 files and 1,146 tests passed.

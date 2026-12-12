@@ -1,16 +1,15 @@
-// TEST-024 in a browser against a Keep (TASK-071): with push off, a Gallant's role,
-// a new Report and a Summons about to expire are each listed once on opening the tab;
+// TEST-024 in a browser against a Keep (TASK-071): with push off, every notification
+// type is raised for one Gallant and all but `membership` are listed on opening the tab;
 // read marks hold; a type set off is hidden; push registers both personas with the
 // types that may wake; the Keep wakes the device for an event and from its clock with
 // a type and a nonce only; the service worker shows the fixed text, quiet when asked.
 import type { LocalPush } from "@gallants/keep/testing";
-import type { NotificationType } from "@gallants/protocol";
+import { NOTIFICATION_TYPES, type NotificationType } from "@gallants/protocol";
 import { type Browser, chromium, type Page } from "playwright";
 import { NOTICE_COPY } from "../src/notices/noticeCopy.ts";
-import { openMemberCallFor } from "./dispatchHarness.ts";
 import { type At, joined } from "./dispatchPages.ts";
-import { grantWithStatus } from "./intakeHarness.ts";
-import { scriptedMarshal, summonOnKeep } from "./noticeHarness.ts";
+import { FELLOWSHIP } from "./noticeFellowship.ts";
+import { summonOnKeep } from "./noticeHarness.ts";
 import {
   counted,
   markAllRead,
@@ -23,22 +22,29 @@ import {
   toggle,
   waitFor,
 } from "./noticePages.ts";
+import { LATER_MS, raised, SUMMONS } from "./noticeRaise.ts";
 import { deliverWake } from "./noticeWorker.ts";
+import { choose } from "./reportFlows.ts";
+import { CHAPTER } from "./reportHarness.ts";
 import { scanOpenPage } from "./screenScans.ts";
 
-// Invented people and need, like every name in the fixtures.
-const PEOPLE = { gallant: "Hester Quill", marshal: "Ambrose Tull" } as const;
-const NEED = "Invented errand for TEST-024 on Lantern Row";
-const MINUTE_MS = 60_000;
-/** Inside the 15-minute warning, so the Summons is about to expire at once. */
-const SOON_MS = 10 * MINUTE_MS;
-const LATER_MS = 120 * MINUTE_MS;
-export const LISTED: readonly NotificationType[] = [
-  "role",
-  "report_new",
-  "summons",
-  "summons_expiring",
-];
+const GALLANT = "Hester Quill";
+/**
+ * The types the run expects listed: each but `membership`. The run has the Gallant
+ * admitted to a Fellowship, but an admission arrives in the first pull the Keep allows
+ * of that Circle, which is the baseline and raises nothing (Q-040). What the device
+ * lists for it is reported as `membershipOnAdmission`, unchecked until that is decided.
+ */
+export const LISTED: readonly NotificationType[] = NOTIFICATION_TYPES.filter(
+  (type) => type !== "membership",
+);
+
+/**
+ * The clocked type the Keep wakes the device for. Three are due at once, and the Keep
+ * sends a device one wake a window: of those held, the last of high urgency, which is
+ * the waiting Call (ADR-029, decision 5).
+ */
+export const CLOCK_WAKE: NotificationType = "call_waiting";
 
 type Options = { viewport: { width: number; height: number }; tags: string[] };
 type Gallant = Awaited<ReturnType<typeof joined>>;
@@ -47,32 +53,17 @@ type Gallant = Awaited<ReturnType<typeof joined>>;
 // uses it, as the other flows are tuned to the old mode.
 const CHROMIUM_NEW_HEADLESS = "chromium";
 
-// A new Warden's first pull of the Reports is the baseline, so the Report is raised
-// only once the device has synced as a Warden; raised earlier it is rightly not listed.
-async function raised(at: At, gallant: Gallant) {
-  await grantWithStatus(at.keep, gallant.me, "warden");
-  await syncUntilListed(gallant.page, "role");
-  const marshal = await scriptedMarshal(at.keep, PEOPLE.marshal);
-  const call = await openMemberCallFor(at.keep, at.warden, NEED);
-  const replyBy = Date.now() + SOON_MS;
-  await summonOnKeep(at.keep, marshal, {
-    call,
-    gallant: gallant.me,
-    replyBy,
-    label: "soon",
-  });
-  return { marshal, call };
-}
-
 /** With push off: each type listed once, kept across a reload, then all read. */
 async function listed(at: At, gallant: Gallant) {
   const { page } = gallant;
   await openNotifications(page);
   const beforeEvents = await counted(page, LISTED);
   const raisedFor = await raised(at, gallant);
-  await syncUntilListed(page, "summons_expiring");
-  await syncUntilListed(page, "report_new");
+  await openNotifications(page);
+  for (const type of LISTED) await syncUntilListed(page, type);
   const onOpen = await counted(page, LISTED);
+  const membershipOnAdmission =
+    (await counted(page, ["membership"])).membership ?? 0;
   const badge = (await tab(page).textContent()) ?? "";
   await page.reload();
   await openNotifications(page);
@@ -83,6 +74,7 @@ async function listed(at: At, gallant: Gallant) {
   const seen = {
     beforeEvents,
     onOpen,
+    membershipOnAdmission,
     afterReload,
     badge,
     badgeAfterRead,
@@ -91,9 +83,14 @@ async function listed(at: At, gallant: Gallant) {
   return { ...raisedFor, seen };
 }
 
+// Preferences are kept per Circle and the Gallant is in two by now: a type wakes
+// no device only when it is off in each, so both are set.
 async function preferred(page: Page) {
-  await setType(page, "role", "off");
-  await setType(page, "summons_expiring", "quiet");
+  for (const circle of [CHAPTER.name, FELLOWSHIP.name]) {
+    await choose(page, NOTICE_COPY.prefs.circle, circle);
+    await setType(page, "role", "off");
+    await setType(page, CLOCK_WAKE, "quiet");
+  }
   await toggle(page, NOTICE_COPY.quiet.isOn, true);
   const quietHours = await storedQuietHours(page);
   // Off again, so whether a wake is quiet does not hang on the hour of the run.
@@ -128,16 +125,12 @@ async function woken(
     call: summoned.call,
     gallant: gallant.me,
     replyBy: Date.now() + LATER_MS,
-    label: "later",
+    label: SUMMONS.later,
   });
   const eventWake = await wakeOf(push, "summons");
   await push.tick();
-  const clockWake = await wakeOf(push, "summons_expiring");
-  const quietShown = await deliverWake(
-    page,
-    clockWake.body,
-    "summons_expiring",
-  );
+  const clockWake = await wakeOf(push, CLOCK_WAKE);
+  const quietShown = await deliverWake(page, clockWake.body, CLOCK_WAKE);
   const loudShown = await deliverWake(page, eventWake.body, "summons");
   return { devices, quietShown, loudShown };
 }
@@ -148,7 +141,7 @@ async function onDevice(
   options: Options,
   push: LocalPush,
 ) {
-  const gallant = await joined(browser, at, options, PEOPLE.gallant);
+  const gallant = await joined(browser, at, options, GALLANT);
   const summoned = await listed(at, gallant);
   const prefs = await preferred(gallant.page);
   const wakes = await woken(at, gallant, push, summoned);

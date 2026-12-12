@@ -536,14 +536,14 @@ automatically.
 - owner: unassigned
 - depends: TASK-069, TASK-070
 - implements: ADR-029 decisions 4, 7, 9 and 11, part of TASK-022
-- note: The evidence run passes with 4 of the 14 types raised in a browser (role,
-  report_new, summons, summons_expiring), push bodies, preferences, quiet hours and
-  both clocks. The second criterion says each type; the other 10 are shown only by the
-  protocol's tests (PROG-095). It stays open until the run raises them, or the owner
-  accepts the sample. A lost preference found in PROG-100's evidence runs is fixed
+- note: The evidence run passes with 13 of the 14 types raised and listed in a browser,
+  push bodies, preferences, quiet hours and both clocks (PROG-105). The second
+  criterion says each type: `membership` is raised by a real admission and never
+  listed, because the admission arrives in the first pull (Q-040). It stays open until
+  Q-040 is answered. A lost preference found in PROG-100's evidence runs is fixed
   (PROG-103). Headless Chromium sometimes drops a notification it accepted; the run
   delivers the wake again and reports the count (PROG-104).
-- evidence: PROG-097, PROG-104
+- evidence: PROG-097, PROG-104, PROG-105
 - acceptance:
   - [x] The notifications screen and badge, read marks and baseline in the store, preferences and quiet hours, web push registration and the service worker's fixed text per type
   - [ ] TEST-024 on the web in the evidence run: each type raised once, everything on open with push off, push bodies checked, preferences and quiet hours, reminders from both clocks

@@ -37,9 +37,15 @@ export async function counted(
   return counts;
 }
 
-/** Checks for new until the type is listed; the tab also syncs when opened. */
-export async function syncUntilListed(page: Page, type: NotificationType) {
-  const entry = list(page).getByText(copy.text[type], { exact: true }).first();
+/** Checks for new until the type is listed `times`; the tab also syncs when opened. */
+export async function syncUntilListed(
+  page: Page,
+  type: NotificationType,
+  times = 1,
+) {
+  const entry = list(page)
+    .getByText(copy.text[type], { exact: true })
+    .nth(times - 1);
   const until = Date.now() + WAIT_MS;
   while (Date.now() < until) {
     await page.getByRole("button", { name: copy.sync, exact: true }).click();
