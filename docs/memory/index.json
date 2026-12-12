@@ -59,7 +59,7 @@
     "DOC-003"
    ],
    "summary": "The next concrete action for whoever picks up the work, and what the last session left unfinished.",
-   "sha256": "15b0d747310d7915bf2fb9fc87c291ce8e97c0870ed05c7bbfb4c3aa253683e8",
+   "sha256": "ae00bf04f49de7f4d12ebe3f43d49413ade96b0165a06ff8693c6ba9c823d98d",
    "defines": [
     "DOC-005"
    ]
@@ -81,10 +81,9 @@
     "DOC-008"
    ],
    "summary": "Append-only log of what was done and what was verified. Newest last. Older entries are archived automatically.",
-   "sha256": "094ddbde7ea970300c3972f287a24de65c8537c0c18b9edbe0c25aae6af5495d",
+   "sha256": "75f482b406e1e5c2bfc5cb1bc90669cf0188a451d5e93dcb9e2f7fd82cb9d888",
    "defines": [
     "DOC-004",
-    "PROG-080",
     "PROG-081",
     "PROG-082",
     "PROG-083",
@@ -98,7 +97,8 @@
     "PROG-091",
     "PROG-092",
     "PROG-093",
-    "PROG-094"
+    "PROG-094",
+    "PROG-095"
    ]
   },
   {
@@ -122,7 +122,7 @@
     "SPEC-001"
    ],
    "summary": "Where Gallants is right now: phase, what exists, what is decided, what was accepted before the gate, risks and where to look next.",
-   "sha256": "f3914dabc49fa30eb656f9ba8cf4d4f30a1fed90ee5c40a49e1372b26ec05713",
+   "sha256": "10c02a2ed7c6cf8cdd0ba8d84b15eb6ff8d57d6ee3982b0c8e5530473be473b1",
    "defines": [
     "DOC-002"
    ]
@@ -170,7 +170,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "f42e57def9d7eb81e2538d485c53fdcd2359f4bf5e909977677dab9d5536a46a",
+   "sha256": "4edaf0598e9a1138b94c9a0f01d8e1d545374f7b957642a4b8d5a793db67a4d1",
    "defines": [
     "DOC-003",
     "TASK-001",
@@ -207,11 +207,14 @@
     "TASK-048",
     "TASK-054",
     "TASK-055",
-    "TASK-064",
     "TASK-065",
     "TASK-066",
     "TASK-067",
-    "TASK-068"
+    "TASK-068",
+    "TASK-069",
+    "TASK-070",
+    "TASK-071",
+    "TASK-072"
    ]
   },
   {
@@ -1184,7 +1187,7 @@
    "id": "ADR-029",
    "title": "ADR-029: Notifications",
    "type": "adr",
-   "status": "proposed",
+   "status": "accepted",
    "owner": "architect",
    "date": "2026-12-12",
    "updated": "",
@@ -1224,10 +1227,11 @@
     "TASK-007",
     "TASK-022",
     "TEST-024",
-    "FACT-062"
+    "FACT-062",
+    "FACT-063"
    ],
    "summary": "Notifications derived on the device by one shared table; push as a content-free wake-up from the Keep; preferences and quiet hours on the device; email and SMS out of r1.",
-   "sha256": "9258c4f3494bea5d22d0641b66c05e8f4cdaf6ba9867a6aea471a950e0a63908",
+   "sha256": "face24cc2cdbca839ea974b77193d11eb97524133232b0e2313ec9ffd3506bfe",
    "defines": [
     "ADR-029"
    ]
@@ -1288,7 +1292,7 @@
    ],
    "related": [],
    "summary": "Archived progress for 2026-12. Not loaded by default; search with --include-archive.",
-   "sha256": "af72cef57fdd76b78ccdd22fdae073cf3a2c377d22f8e96696c5f8d40b32f473",
+   "sha256": "c4b33aaa9c02a1cf1e8b7fc18b1c5dfe970b49539c2acb3606e7ac28471ef343",
    "defines": [
     "PROG-001",
     "PROG-002",
@@ -1368,7 +1372,8 @@
     "PROG-076",
     "PROG-077",
     "PROG-078",
-    "PROG-079"
+    "PROG-079",
+    "PROG-080"
    ]
   },
   {
@@ -1424,7 +1429,7 @@
    ],
    "related": [],
    "summary": "Archived tasks for 2026. Not loaded by default; search with --include-archive.",
-   "sha256": "63de206dd7eddc08ee67a6e88b0a641082420b50cd56b3858432c5655b1c0135",
+   "sha256": "6481344251935e0ded8b3c9db56824d7abaa639b8c15e67dbf51f7ef31544ad1",
    "defines": [
     "TASK-027",
     "TASK-028",
@@ -1454,7 +1459,8 @@
     "TASK-060",
     "TASK-061",
     "TASK-062",
-    "TASK-063"
+    "TASK-063",
+    "TASK-064"
    ]
   },
   {
@@ -1561,7 +1567,7 @@
     "ADR-005"
    ],
    "summary": "Verified findings with source, retrieval date and confidence. Only facts with provenance belong here.",
-   "sha256": "f2b0a81d3f8cb075fc27d40252375563ba09b32c39095b43964ef38bc817efb0",
+   "sha256": "e9d23653d9550f7656f25e6356b373e470264753b18c6943d20b8375b76549d6",
    "defines": [
     "DOC-010",
     "FACT-001",
@@ -1622,7 +1628,8 @@
     "FACT-059",
     "FACT-060",
     "FACT-061",
-    "FACT-062"
+    "FACT-062",
+    "FACT-063"
    ]
   },
   {
@@ -2396,10 +2403,11 @@
     "SPEC-009",
     "SPEC-010",
     "SPEC-011",
-    "DOC-011"
+    "DOC-011",
+    "ADR-029"
    ],
    "summary": "Notifications for Summons, news and reminders, their delivery channels and fallbacks, and the limited member communication in the beta.",
-   "sha256": "25fada686a27362d01d5200eb5325be473f2727ae726cc57a416839cd4ec80e7",
+   "sha256": "b4b0701abef014cd7a3aca15eb8fa59a7731cdd6d5f96303443b58ab93f099dc",
    "defines": [
     "REQ-143",
     "REQ-144",

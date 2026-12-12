@@ -6,7 +6,7 @@ owner: architect
 date: 2026-12-05
 summary: Notifications for Summons, news and reminders, their delivery channels and fallbacks, and the limited member communication in the beta.
 tags: [area/notifications, area/offline, phase/r1, phase/r3]
-related: [SPEC-005, SPEC-009, SPEC-010, SPEC-011, DOC-011]
+related: [SPEC-005, SPEC-009, SPEC-010, SPEC-011, DOC-011, ADR-029]
 ---
 
 # SPEC-016: Notifications and communication
@@ -55,6 +55,14 @@ Phase r1. Must. Verified by TEST-016.
 End-to-end encrypted direct messages between members, and exchange between nearby devices
 without internet, are deferred until Q-001 is answered. Phase r3. Could. Verified by a
 test to be defined if adopted.
+
+## Choices made in ADR-029
+
+ADR-029 (accepted, FACT-063) decides how these requirements are built. In r1 REQ-144's
+third channel, email or SMS, is not built: it needs contact data on the Keep and goes
+with r2's Keep work. Reminders on the mobile shells come from the Keep's clocked wakes
+and on opening; native scheduled local notifications wait until shell push works on
+real devices.
 
 ## Offline
 

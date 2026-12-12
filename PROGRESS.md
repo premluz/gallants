@@ -14,32 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-080 (2026-12-11) ADR-026 proposed: Quests and Musters
-
-Tasks: TASK-020. Agent: Opus 5.5, at the owner's instruction (FACT-055).
-
-ADR-026 proposes how SPEC-011 becomes events:
-- Quests and Musters live in their Circle's scope; Gallants propose and a Steward
-  publishes, unless the Charter's `quests_direct` reads yes.
-- Proposals are visible to the Circle, since an audience cannot change later.
-- Order-wide listing extends ADR-025's `members` audience to these events in a Circle's
-  scope. The Keep serves them beyond the Circle only once a Steward published with
-  `order: true`, the way lent rosters are served.
-- Places and the waiting list follow protocol order, which settles TEST-026's last
-  place.
-- A Muster's exact place may go to a new `attendees` audience, for TEST-027.
-- Search ranks by cell band, start and id with one function shared by the device and
-  the Keep's `GET /quests`, with no PostGIS for Quests in r1. This amends REQ-104's
-  wording.
-- The map waits for a tile-source decision.
-
-It names three points for the owner. While writing it I found that FACT-054 already
-accepts Seneschals granting Herald and Steward in the Order, so Q-033 now asks only for
-confirmation before a task widens the authority check.
-
-Verified: `python3 tools/gmem.py closeout` passes with the new ADR, fact and question.
-No code changed.
-
 ## PROG-081 (2026-12-11) TASK-060: Quests and Musters in the protocol
 
 Tasks: TASK-060. Agent: Opus 5.5.
@@ -550,3 +524,39 @@ the implementation task:
 - browsers require a visible notification for each web push;
 - a service worker cannot open the OPFS store;
 - the web push library and the Capacitor push plugin are current.
+
+## PROG-095 (2026-12-12) ADR-029 accepted; TASK-069: notifications in the protocol
+
+Tasks: TASK-022, split into TASK-069 to TASK-072; TASK-069. Agent: Opus 5.5.
+
+The owner approved ADR-029 (FACT-063, read as acceptance with its five points; medium
+confidence, stated in the reply). SPEC-016 records that email and SMS and native
+scheduled reminders are not built in r1. TASK-022 is split:
+- TASK-069: the protocol.
+- TASK-070: the Keep's wakes. It needs a web push library approved.
+- TASK-071: the web and TEST-024 in the evidence run.
+- TASK-072: the shells. It waits for TASK-007 and the owner's accounts.
+
+`packages/protocol/src/notifications/`:
+- `table.ts`: the 14 types and their urgency. It maps 22 event types to the types; a
+  pin raises one only when pinned and urgent. It also holds the constants: 15 minutes
+  before `reply_by`, a Call waiting 30 minutes, Muster leads of 24 hours and 1 hour.
+- `audience.ts`: `isAddressedTo` says whom each type is for, from the scope's state.
+  Never the author. The Keep can use it to decide whom to wake.
+- `derive.ts`: `notificationsFor` keys each notification by type and raising event.
+  Baseline events raise nothing, except an open unexpired Summons and an open info
+  request.
+- `clocked.ts`: Summons expiry, a waiting Call (Marshals only, until a Summons is
+  accepted), and Muster reminders per lead (not after it starts or once cancelled).
+
+Verified:
+- `notifications.test.ts` (6 tests) shows these cases:
+  - a new Report reaches the Warden only, its steps the reporter;
+  - a Summons reaches only its Gallant, then its confirmation;
+  - keys are unique and stable;
+  - on a first pull only the open Summons is raised, and none once expired;
+  - urgent pins reach members, plain pins nobody;
+  - roles granted and revoked, admission and a sanction reach the member.
+- `clocked.test.ts` (3 tests) checks the boundary of each clocked type.
+- `pnpm run check` passes: lint, type check, 1104 tests.
+- No event changed, so the vectors are unchanged.

@@ -717,3 +717,14 @@ source only). Re-verify any fact older than 90 days before relying on it for a d
 - confidence: high
 - note: An exception for ADR-029 only, like FACT-053, FACT-055 and FACT-059; FACT-008
   otherwise stands. ADR-029 is proposed and binds nothing until the owner accepts it.
+
+### FACT-063: The owner accepts ADR-029, notifications, 2026-12-12
+- status: current
+- source: Prez, "Commit and go ahad approved", in the agent session of 2026-12-12, after
+  a summary of ADR-029 and its five points (a fixed text per type in browsers, one push
+  token per device, preferences on the device, the leads and waits as constants, email,
+  SMS and native scheduled reminders after r1)
+- retrieved: 2026-12-12
+- confidence: medium
+- note: Read as acceptance of ADR-029 with the five points as proposed; the agent stated
+  that reading in its reply. If the owner meant otherwise, ADR-029 goes back to proposed.

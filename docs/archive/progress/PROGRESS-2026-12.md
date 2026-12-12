@@ -1791,3 +1791,29 @@ browser tests, the store and recovery-bundle tests, and the assist test the firs
 broke. TEST-015's browser speed test was not rerun: it only measures time and touches
 no changed code.
 
+## PROG-080 (2026-12-11) ADR-026 proposed: Quests and Musters
+
+Tasks: TASK-020. Agent: Opus 5.5, at the owner's instruction (FACT-055).
+
+ADR-026 proposes how SPEC-011 becomes events:
+- Quests and Musters live in their Circle's scope; Gallants propose and a Steward
+  publishes, unless the Charter's `quests_direct` reads yes.
+- Proposals are visible to the Circle, since an audience cannot change later.
+- Order-wide listing extends ADR-025's `members` audience to these events in a Circle's
+  scope. The Keep serves them beyond the Circle only once a Steward published with
+  `order: true`, the way lent rosters are served.
+- Places and the waiting list follow protocol order, which settles TEST-026's last
+  place.
+- A Muster's exact place may go to a new `attendees` audience, for TEST-027.
+- Search ranks by cell band, start and id with one function shared by the device and
+  the Keep's `GET /quests`, with no PostGIS for Quests in r1. This amends REQ-104's
+  wording.
+- The map waits for a tile-source decision.
+
+It names three points for the owner. While writing it I found that FACT-054 already
+accepts Seneschals granting Herald and Steward in the Order, so Q-033 now asks only for
+confirmation before a task widens the authority check.
+
+Verified: `python3 tools/gmem.py closeout` passes with the new ADR, fact and question.
+No code changed.
+

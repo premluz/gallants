@@ -406,3 +406,16 @@ Moved here by `tools/gmem.py archive`. IDs stay valid. Do not edit.
   - [x] Suspensions and expulsions act on membership, authority and matching as decision 5 says; removal is accepted only for the targets of decision 3; property tests show the state independent of event order
   - [x] The invite's `uses` admits as decision 11 says; the count-suppression function of decision 14 is pure and shared; vectors regenerated
 
+### TASK-064: The Keep moderates and keeps the audit log
+- status: done
+- phase: r1
+- owner: Opus 5.5
+- depends: TASK-063
+- implements: ADR-028 decisions 3, 5, 7, 8 and 13, part of TASK-021
+- note: The backup job does not yet write `last_backup` to `keep_meta`, so the status reads it as unknown; that needs the exp005 stack run to verify. Overview figures (decision 14) go with TASK-065.
+- evidence: PROG-089
+- acceptance:
+  - [x] The Keep refuses events of a suspended member by its own clock and deletes payload bytes on `content.removed`, on SQLite and PostgreSQL
+  - [x] `GET /audit` serves headers without payloads and first-delivery records to holders of `view_audit_log` only; `GET /keep/status` serves operational data to `manage_order` with no persona key or payload
+  - [x] TEST-020 cells for handle_flags and view_audit_log pass in `apps/keep/src/matrix.test.ts`, a Seneschal refused `GET /audit` for a Circle it does not steward included
+

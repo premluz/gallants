@@ -115,6 +115,24 @@ export {
   workStamp,
 } from "./intake/stamp.ts";
 export * from "./moderation/index.ts";
+export { type Addressee, isAddressedTo } from "./notifications/audience.ts";
+export {
+  type DeriveInput,
+  type Notification,
+  notificationsFor,
+} from "./notifications/derive.ts";
+export {
+  CALL_WAIT_MS,
+  CLOCKED_TYPES,
+  isNotificationType,
+  MUSTER_LEADS_MS,
+  NOTIFICATION_TYPES,
+  type NotificationType,
+  notificationTypeOf,
+  SUMMONS_WARNING_MS,
+  URGENCY,
+  type Urgency as NotificationUrgency,
+} from "./notifications/table.ts";
 export { compareEvents } from "./order.ts";
 export {
   type Action,

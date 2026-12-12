@@ -306,13 +306,13 @@ automatically.
   - [x] TEST-020 cells for handle_flags, view_audit_log pass in `apps/keep/src/matrix.test.ts` and the client (FACT-047)
 
 ### TASK-022: Notifications
-- status: todo
+- status: in_progress
 - phase: r1
 - owner: unassigned
 - depends: TASK-018, TASK-019, TASK-020
 - implements: SPEC-016
-- note: ADR-029 proposed by Opus 5.5 at the owner's word (FACT-062, PROG-094); feature
-  work waits for its acceptance. TEST-024 on the shells also waits for TASK-007's push.
+- note: ADR-029 accepted (FACT-063). Split to session size into TASK-069 to TASK-072.
+  TEST-024 on the shells waits for TASK-007's push and the owner's accounts.
 - acceptance:
   - [ ] TEST-024 passes on web and both mobile shells
 
@@ -487,19 +487,6 @@ automatically.
   a Fellowship's name on the console or the Summons; deleting a lent roster from the
   device once the agreement ends (it is kept and no longer used).
 
-### TASK-064: The Keep moderates and keeps the audit log
-- status: done
-- phase: r1
-- owner: Opus 5.5
-- depends: TASK-063
-- implements: ADR-028 decisions 3, 5, 7, 8 and 13, part of TASK-021
-- note: The backup job does not yet write `last_backup` to `keep_meta`, so the status reads it as unknown; that needs the exp005 stack run to verify. Overview figures (decision 14) go with TASK-065.
-- evidence: PROG-089
-- acceptance:
-  - [x] The Keep refuses events of a suspended member by its own clock and deletes payload bytes on `content.removed`, on SQLite and PostgreSQL
-  - [x] `GET /audit` serves headers without payloads and first-delivery records to holders of `view_audit_log` only; `GET /keep/status` serves operational data to `manage_order` with no persona key or payload
-  - [x] TEST-020 cells for handle_flags and view_audit_log pass in `apps/keep/src/matrix.test.ts`, a Seneschal refused `GET /audit` for a Circle it does not steward included
-
 ### TASK-065: Moderation on the web
 - status: done
 - phase: r1
@@ -555,3 +542,47 @@ automatically.
 - acceptance:
   - [x] The Keep console: `GET /keep/status`, founding approvals and the skill list, for holders of `manage_order`
   - [x] TEST-021 passes in the evidence run
+
+### TASK-069: Notifications in the protocol
+- status: done
+- phase: r1
+- owner: Opus 5.5
+- depends: TASK-060
+- implements: ADR-029 decisions 1 to 3, part of TASK-022
+- evidence: PROG-095
+- acceptance:
+  - [x] One table in `packages/protocol` maps the events and clocked conditions of decision 2 to their types, urgencies and audiences, with the leads and the wait as constants
+  - [x] A pure function derives a persona's notifications from state, a clock and a first-pull baseline, once per type and entity, never for the persona's own events, with the first-pull exceptions of decision 3
+
+### TASK-070: The Keep wakes registered devices
+- status: todo
+- phase: r1
+- owner: unassigned
+- depends: TASK-069
+- implements: ADR-029 decisions 5, 6, 8 and 10, part of TASK-022
+- note: Needs a web push library (VAPID, RFC 8291); the dependency is to be approved by
+  the owner first, with its current documentation checked.
+- acceptance:
+  - [ ] `PUT` and `DELETE /push` per persona session; `push_devices` in SQLite and PostgreSQL
+  - [ ] Wakes on accepted events to registered readers who did not author them and listed the type, and from a minute clock for the clocked types; coalesced per device; senders behind one interface, a test sender capturing bodies of a type and a nonce only; configured senders in `/keep/status`
+
+### TASK-071: Notifications on the web and TEST-024 in the evidence run
+- status: todo
+- phase: r1
+- owner: unassigned
+- depends: TASK-069, TASK-070
+- implements: ADR-029 decisions 4, 7, 9 and 11, part of TASK-022
+- acceptance:
+  - [ ] The notifications screen and badge, read marks and baseline in the store, preferences and quiet hours, web push registration and the service worker's fixed text per type
+  - [ ] TEST-024 on the web in the evidence run: each type raised once, everything on open with push off, push bodies checked, preferences and quiet hours, reminders from both clocks
+
+### TASK-072: Notifications in the mobile shells
+- status: todo
+- phase: r1
+- owner: unassigned
+- depends: TASK-071, TASK-007
+- implements: ADR-029 decisions 5 and 7, part of TASK-022
+- note: Needs the Capacitor push plugin (to be approved) and the owner's Apple signing
+  and Firebase project (TASK-007).
+- acceptance:
+  - [ ] TEST-024 on both mobile shells on real devices

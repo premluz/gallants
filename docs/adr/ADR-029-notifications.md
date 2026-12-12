@@ -1,12 +1,12 @@
 ---
 id: ADR-029
 type: adr
-status: proposed
+status: accepted
 owner: architect
 date: 2026-12-12
 summary: Notifications derived on the device by one shared table; push as a content-free wake-up from the Keep; preferences and quiet hours on the device; email and SMS out of r1.
 tags: [area/notifications, area/privacy, area/offline, area/mobile, area/sync, phase/r1]
-related: [ADR-003, ADR-005, ADR-011, ADR-021, ADR-022, ADR-023, ADR-025, ADR-026, ADR-028, SPEC-004, SPEC-005, SPEC-006, SPEC-010, SPEC-011, SPEC-016, REQ-034, REQ-043, REQ-064, REQ-098, REQ-109, REQ-143, REQ-144, REQ-145, REQ-146, TASK-007, TASK-022, TEST-024, FACT-062]
+related: [ADR-003, ADR-005, ADR-011, ADR-021, ADR-022, ADR-023, ADR-025, ADR-026, ADR-028, SPEC-004, SPEC-005, SPEC-006, SPEC-010, SPEC-011, SPEC-016, REQ-034, REQ-043, REQ-064, REQ-098, REQ-109, REQ-143, REQ-144, REQ-145, REQ-146, TASK-007, TASK-022, TEST-024, FACT-062, FACT-063]
 ---
 
 # ADR-029: Notifications
@@ -14,7 +14,8 @@ related: [ADR-003, ADR-005, ADR-011, ADR-021, ADR-022, ADR-023, ADR-025, ADR-026
 ## Status
 
 Proposed on 2026-12-12 by Opus 5.5 at the owner's instruction (FACT-062), in place of
-the architect of FACT-008. It binds nothing until the owner accepts it.
+the architect of FACT-008, and accepted by the owner the same day, with the five points
+below as proposed (FACT-063).
 
 ## Context
 
