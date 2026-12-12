@@ -1,5 +1,6 @@
-// `PUT /push` and `DELETE /push` (ADR-029, decision 5): a device registers or removes
-// push for the persona whose session it holds; and `POST /push`, the event push.
+// `GET /push/key`, `PUT /push` and `DELETE /push` (ADR-029, decision 5): a device learns
+// the subscription keys, then registers or removes push for the persona whose session
+// it holds; and `POST /push`, the event push.
 
 import type { IncomingMessage } from "node:http";
 import type { Hex } from "@gallants/protocol";
@@ -11,11 +12,25 @@ import {
   DEVICE_LIMITS,
   parseRegistration,
 } from "./devices.ts";
+import type { Sender } from "./senders.ts";
 import type { WakeDesk } from "./wakeDesk.ts";
 
 const REGISTER = "PUT /push";
 const REMOVE = "DELETE /push";
-export const DEVICE_ROUTES: ReadonlySet<string> = new Set([REGISTER, REMOVE]);
+const KEY = "GET /push/key";
+export const DEVICE_ROUTES: ReadonlySet<string> = new Set([
+  REGISTER,
+  REMOVE,
+  KEY,
+]);
+
+/** What the device routes need of the server. */
+export type DeviceContext = { keep: Keep; senders: readonly Sender[] };
+
+/** Each configured platform's subscription key; a device subscribes to what is on. */
+function keys(senders: readonly Sender[]) {
+  return Object.fromEntries(senders.map((s) => [s.platform, s.publicKey]));
+}
 
 async function register(
   desk: WakeDesk,
@@ -45,12 +60,14 @@ async function remove(desk: WakeDesk, url: URL, persona: Hex) {
 }
 
 export function deviceRoute(
-  desk: WakeDesk,
+  context: DeviceContext,
   request: IncomingMessage,
   where: string,
   url: URL,
   persona: Hex,
 ): Promise<unknown> {
+  const desk = context.keep.wakes;
+  if (where === KEY) return Promise.resolve(keys(context.senders));
   if (where === REGISTER) return register(desk, request, persona);
   return remove(desk, url, persona);
 }

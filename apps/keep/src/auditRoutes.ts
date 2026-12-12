@@ -3,6 +3,7 @@ import type { Hex } from "@gallants/protocol";
 import { NotAllowed } from "./audit.ts";
 import { HttpError, STATUS } from "./http-util.ts";
 import type { Keep } from "./keep.ts";
+import type { Sender } from "./push/senders.ts";
 
 const AUDIT_ROUTE = "GET /audit";
 const STATUS_ROUTE = "GET /keep/status";
@@ -19,7 +20,7 @@ export type AdminContext = {
   refusals: { count: number };
   version: string | null;
   /** The push channels configured, by platform (ADR-029, decision 8). */
-  senders: readonly string[];
+  senders: readonly Sender[];
 };
 
 const CURSOR = /^\d+$/;
@@ -59,7 +60,7 @@ export function adminRoute(
     sessions: sessions.count(),
     refusals: refusals.count,
     version,
-    senders,
+    senders: senders.map((sender) => sender.platform),
   };
   return refusedAs403(() => keep.audit.status(persona, operations));
 }

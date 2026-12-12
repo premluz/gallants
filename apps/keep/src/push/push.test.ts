@@ -87,6 +87,10 @@ test("a session registers and removes its device; the status names the sender", 
     await fetch(`${base}/keep/status`, { headers: bearer(alda) }),
   );
   expect(status.push).toEqual(["web"]);
+  const keys = await json(
+    await fetch(`${base}/push/key`, { headers: bearer(alda) }),
+  );
+  expect(keys).toEqual({ web: sender.publicKey });
 });
 
 test("a Summons wakes its Gallant only, with a type and a nonce", async () => {

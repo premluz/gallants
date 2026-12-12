@@ -3,6 +3,7 @@
 // storage therefore holds no usable key. Page script on this origin can still ask the
 // vault to open the secret, because signing needs it; Q-016 tracks that gap to TEST-004.
 import { type Hex, isHex256 } from "@gallants/protocol";
+import { idbSettled } from "./idb.ts";
 
 export const VAULT_STORE = "rootSecret";
 export const VAULT_RECORD = "account";
@@ -32,13 +33,8 @@ export interface VaultOptions {
   dbName?: string;
 }
 
-function settled<T>(request: IDBRequest<T>, action: string): Promise<T> {
-  return new Promise((resolve, reject) => {
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () =>
-      reject(new Error(`Vault: ${action} failed`, { cause: request.error }));
-  });
-}
+const settled = <T>(request: IDBRequest<T>, action: string) =>
+  idbSettled(request, `Vault: ${action}`);
 
 function openDatabase(idb: IDBFactory, dbName: string): Promise<IDBDatabase> {
   const request = idb.open(dbName, DB_VERSION);

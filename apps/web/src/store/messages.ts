@@ -13,6 +13,7 @@ import { type AuditCall, parseAuditCall } from "./auditCalls.ts";
 import { type ImageCall, parseImageCall } from "./imageMessages.ts";
 import { type KeepCall, parseKeepCall } from "./keepMessages.ts";
 import { type ModerationCall, parseModerationCall } from "./moderationCalls.ts";
+import { type NoticeCall, parseNoticeCall } from "./noticeMessages.ts";
 import { parseQuestCall, type QuestCall } from "./questCalls.ts";
 import { parseSyncCall, type SyncCall } from "./syncCall.ts";
 
@@ -35,6 +36,7 @@ type Call =
   | ModerationCall
   | AuditCall
   | KeepCall
+  | NoticeCall
   | { kind: "close" };
 
 export type StoreCall = Call;
@@ -89,7 +91,8 @@ function parseCall(input: Record<string, unknown>): Call {
     parseQuestCall(input) ??
     parseModerationCall(input) ??
     parseAuditCall(input) ??
-    parseKeepCall(input);
+    parseKeepCall(input) ??
+    parseNoticeCall(input);
   if (other !== null) return other;
   throw new Error(`store worker: malformed "${String(kind)}" request`);
 }

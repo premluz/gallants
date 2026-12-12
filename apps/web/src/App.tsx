@@ -1,4 +1,5 @@
 import { AppShell } from "@astryxdesign/core/AppShell";
+import { Badge } from "@astryxdesign/core/Badge";
 import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Layout, LayoutContent, LayoutHeader } from "@astryxdesign/core/Layout";
@@ -6,13 +7,16 @@ import { Link } from "@astryxdesign/core/Link";
 import { Tab, TabList } from "@astryxdesign/core/TabList";
 import { Theme } from "@astryxdesign/core/theme";
 import { VStack } from "@astryxdesign/core/VStack";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { AppearanceControls, type ColorMode } from "./AppearanceControls.tsx";
 import { AUDIT_COPY } from "./audit/auditCopy.ts";
 import { CIRCLE_COPY } from "./circles/circleCopy.ts";
 import { COPY } from "./copy.ts";
 import { KEEP_COPY } from "./keep/keepCopy.ts";
 import { MODERATION_COPY } from "./moderation/moderationCopy.ts";
+import { NOTICE_COPY } from "./notices/noticeCopy.ts";
+import { PUSH_OPENS } from "./notices/pushText.ts";
+import { useUnread } from "./notices/useUnread.ts";
 import { QUEST_COPY } from "./quests/questCopy.ts";
 import { isQuestRoute } from "./quests/questRoute.ts";
 import { REPORT_COPY } from "./reports/reportCopy.ts";
@@ -24,6 +28,7 @@ import { ChronicleScreen } from "./screens/ChronicleScreen.tsx";
 import { CirclesScreen } from "./screens/CirclesScreen.tsx";
 import { KeepScreen } from "./screens/KeepScreen.tsx";
 import { ModerationScreen } from "./screens/ModerationScreen.tsx";
+import { NotificationsScreen } from "./screens/NotificationsScreen.tsx";
 import { ProfileScreen } from "./screens/ProfileScreen.tsx";
 import { QuestsScreen } from "./screens/QuestsScreen.tsx";
 import { ReportRoute } from "./screens/ReportRoute.tsx";
@@ -31,6 +36,7 @@ import { gallantsHighContrastTheme, gallantsTheme } from "./theme.ts";
 
 const SCREEN_IDS = [
   "chronicle",
+  "notifications",
   "quests",
   "profile",
   "circles",
@@ -42,6 +48,7 @@ const SCREEN_IDS = [
 type ScreenId = (typeof SCREEN_IDS)[number];
 const SCREENS: Record<ScreenId, () => ReactNode> = {
   chronicle: ChronicleScreen,
+  notifications: NotificationsScreen,
   quests: QuestsScreen,
   profile: ProfileScreen,
   circles: CirclesScreen,
@@ -57,6 +64,7 @@ const SCREEN_LABELS: Record<ScreenId, string> = {
   moderation: MODERATION_COPY.tab,
   audit: AUDIT_COPY.tab,
   keep: KEEP_COPY.tab,
+  notifications: NOTICE_COPY.tab,
 };
 
 const READABLE_WIDTH = 720;
@@ -73,15 +81,20 @@ function ReportLink({ isOnReport }: { isOnReport: boolean }) {
 }
 const PREFERS_MORE_CONTRAST = "(prefers-contrast: more)";
 
+/** Where an address opens: a Quest search, a wake's notifications, else the Chronicle. */
+function firstScreen(): ScreenId {
+  const { hash } = window.location;
+  if (isQuestRoute(hash)) return "quests";
+  return `/${hash}` === PUSH_OPENS ? "notifications" : "chronicle";
+}
+
 function isScreenId(value: string): value is ScreenId {
   return (SCREEN_IDS as readonly string[]).includes(value);
 }
 
 export function App() {
   // A Quest search's address opens on its tab, filters and all (REQ-105).
-  const [screen, setScreen] = useState<ScreenId>(() =>
-    isQuestRoute(window.location.hash) ? "quests" : "chronicle",
-  );
+  const [screen, setScreen] = useState<ScreenId>(() => firstScreen());
   const [mode, setMode] = useState<ColorMode>("system");
   const [isHighContrast, setHighContrast] = useState(
     () => window.matchMedia(PREFERS_MORE_CONTRAST).matches,
@@ -95,6 +108,15 @@ export function App() {
   const Screen = SCREENS[screen];
   const hash = useHash();
   const isOnReport = isReportRoute(hash);
+  // A wake opened while the app was open moves it to the tab (ADR-029, decision 7).
+  useEffect(() => {
+    if (`/${hash}` === PUSH_OPENS) setScreen("notifications");
+  }, [hash]);
+  const unread = useUnread(screen);
+  const badgeOf = (id: ScreenId) =>
+    id === "notifications" && unread > 0 ? (
+      <Badge variant="info" label={NOTICE_COPY.badge(unread)} />
+    ) : undefined;
 
   return (
     <Theme
@@ -126,7 +148,12 @@ export function App() {
                     role="tablist"
                   >
                     {SCREEN_IDS.map((id) => (
-                      <Tab key={id} value={id} label={SCREEN_LABELS[id]} />
+                      <Tab
+                        key={id}
+                        value={id}
+                        label={SCREEN_LABELS[id]}
+                        endContent={badgeOf(id)}
+                      />
                     ))}
                   </TabList>
                 )}

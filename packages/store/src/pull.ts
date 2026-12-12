@@ -3,6 +3,7 @@ import type { Verifier } from "@gallants/protocol";
 import { claimCursor } from "./cursorReader.ts";
 import { followLineage } from "./lineage.ts";
 import { cursorFor, ingest } from "./log.ts";
+import { noteBaseline } from "./notices.ts";
 import type { ReadModels } from "./read-models.ts";
 import type { SqlDriver } from "./sql.ts";
 import { restand, type Session } from "./standing.ts";
@@ -25,7 +26,7 @@ async function take(
   session: Session,
   page: PullPage,
   report: Pass,
-  mayRestart: boolean,
+  flags: { mayRestart: boolean; baseline: boolean },
 ): Promise<boolean> {
   const { db, models } = deps;
   const verdicts = await deps.verifier.check(page.events);
@@ -37,8 +38,9 @@ async function take(
   );
   models.invalidate(touched);
   report.pulled.push(result);
+  if (flags.baseline) noteBaseline(db, fresh);
   const readers = () => models.readers(session.scope);
-  if (!mayRestart || !restand(db, session, fresh, readers)) return false;
+  if (!flags.mayRestart || !restand(db, session, fresh, readers)) return false;
   models.invalidate([session.scope]);
   return true;
 }
@@ -53,8 +55,14 @@ export async function pullScope(
 ): Promise<void> {
   const { keep, persona } = transport;
   claimCursor(deps.db, keep, scope, persona);
+  // What a pull from no cursor brings is the baseline (ADR-029, decision 3), as is
+  // what a restarted pull brings again once the standing changed.
+  const flags = {
+    mayRestart: true,
+    baseline: cursorFor(deps.db, keep, scope) === null,
+  };
   // One restart a pull: a Keep serving what this device deletes must not spin it.
-  for (let first = true, mayRestart = true; ; first = false) {
+  for (let first = true; ; first = false) {
     const page = await transport.pull(scope, cursorFor(deps.db, keep, scope));
     if (first) {
       const followed = followLineage(deps.db, keep, page.lineage, scopes);
@@ -66,7 +74,9 @@ export async function pullScope(
       }
     }
     const session = { keep, scope, persona };
-    if (await take(deps, session, page, report, mayRestart)) mayRestart = false;
-    else if (!page.more) return;
+    if (await take(deps, session, page, report, flags)) {
+      flags.mayRestart = false;
+      flags.baseline = true;
+    } else if (!page.more) return;
   }
 }

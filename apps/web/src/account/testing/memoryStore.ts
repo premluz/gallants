@@ -21,10 +21,12 @@ import {
 } from "../../store/circleView.ts";
 import { keepConsoleView } from "../../store/keepConsoleView.ts";
 import { moderationView } from "../../store/moderationView.ts";
+import { noticesView } from "../../store/noticeView.ts";
 import { questsView } from "../../store/questView.ts";
 import type { StoreClient } from "../../store/storeClient.ts";
+import { memoryNotices } from "./memoryNotices.ts";
 
-function sourceOf(events: readonly SignedEvent[]): CircleSource {
+export function sourceOf(events: readonly SignedEvent[]): CircleSource {
   const inScope = (scope: string) =>
     events.filter((event) => event.header.scope === scope);
   return {
@@ -70,6 +72,7 @@ export function memoryStore(now: () => number) {
   const pending = new Set<string>();
   /** What `GET /audit` would have served, by scope; tests fill it. */
   const auditLogs = new Map<string, AuditLog>();
+  const notices = memoryNotices(events, now);
   const logOf = (scope: string): AuditLog =>
     auditLogs.get(scope) ?? { headers: [], deliveries: [], syncedAt: null };
   const client: StoreClient = {
@@ -145,6 +148,19 @@ export function memoryStore(now: () => number) {
     },
     searchKeep: async () => {
       throw new Error("fake store: there is no Keep to search");
+    },
+    notices: async (personas) =>
+      noticesView(
+        {
+          circles: sourceOf(events),
+          joined: (p) => joinedBy(events, p),
+          list: notices.list,
+        },
+        personas,
+      ),
+    readNotices: async (keys) => notices.read(keys),
+    pushDevice: async () => {
+      throw new Error("fake store: there is no Keep to register push with");
     },
     keepImage: async (name, data) => {
       images.set(name, data);

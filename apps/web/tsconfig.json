@@ -5,6 +5,6 @@
     "lib": ["esnext", "dom", "dom.iterable"],
     "types": ["vite/client"]
   },
-  "include": ["src", "scripts", "vite.config.ts"],
+  "include": ["src", "scripts", "build", "vite.config.ts"],
   "exclude": []
 }

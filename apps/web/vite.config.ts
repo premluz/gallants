@@ -1,5 +1,6 @@
 import { defineConfig, type Plugin } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
+import { PUSH_WORKER_FILE, pushWorker } from "./build/pushWorker.ts";
 import { BRAND } from "./src/brand.ts";
 
 const ICON_FILE = "icon.svg";
@@ -34,6 +35,7 @@ export default defineConfig({
   oxc: { jsx: { runtime: "automatic" } },
   plugins: [
     brandIcon(),
+    pushWorker(),
     VitePWA({
       registerType: "autoUpdate",
       injectRegister: "script",
@@ -55,7 +57,12 @@ export default defineConfig({
       },
       // clientsClaim lets the first visit be served offline next time without a second
       // online reload. Safe updates that never lose the outbox are REQ-136's r1 work.
-      workbox: { globPatterns: [PRECACHE_GLOB], clientsClaim: true },
+      // The push handler (ADR-029, decision 7) runs inside the generated worker.
+      workbox: {
+        globPatterns: [PRECACHE_GLOB],
+        clientsClaim: true,
+        importScripts: [PUSH_WORKER_FILE],
+      },
     }),
   ],
 });

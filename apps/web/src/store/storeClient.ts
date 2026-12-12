@@ -15,6 +15,7 @@ import {
   UNADDRESSED,
 } from "./messages.ts";
 import { parseModeration } from "./moderationParse.ts";
+import { parseNotices } from "./noticeMessages.ts";
 import { parseListings, parseQuests } from "./questMessages.ts";
 import { parseSkills } from "./skillMessages.ts";
 import type { StoreClient } from "./storeApi.ts";
@@ -141,6 +142,17 @@ export async function openStoreClient(
     },
     async image(name, keep, identity) {
       return parseImage(await send({ kind: "image", name, keep, identity }));
+    },
+    async notices(personas) {
+      return parseNotices(
+        await send({ kind: "notices", personas: [...personas] }),
+      );
+    },
+    async readNotices(keys) {
+      await send({ kind: "readNotices", keys: [...keys] });
+    },
+    async pushDevice(keep, identity, how) {
+      return send({ kind: "pushDevice", keep, identity, ...how });
     },
     async summoned(persona) {
       return parseScopes(await send({ kind: "summoned", persona }));

@@ -41,6 +41,11 @@ export class ReadModels {
     return scopeReaders(this.logOf(scope), scope, this.root);
   }
 
+  /** The scope's log, rejected events left out, for what derives from it whole. */
+  events(scope: string): SignedEvent[] {
+    return this.logOf(scope);
+  }
+
   private logOf(scope: string): SignedEvent[] {
     const rows = this.db.all(
       "select id, body from events where scope = ? and status != 'rejected'",

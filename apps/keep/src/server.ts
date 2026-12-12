@@ -133,7 +133,7 @@ async function route(
   }
   if (DEVICE_ROUTES.has(where)) {
     const { persona } = sessionOf(context, request);
-    return deviceRoute(context.keep.wakes, request, where, url, persona);
+    return deviceRoute(context, request, where, url, persona);
   }
   if (where === EVENT_ROUTE) {
     sessionOf(context, request);
@@ -169,7 +169,7 @@ export function createKeepServer(
     now: options.now,
     refusals: { count: 0 },
     version: options.version ?? null,
-    senders: (options.senders ?? []).map((sender) => sender.platform),
+    senders: options.senders ?? [],
     bundles: keep.bundles,
     lookups: new LookupLimit(options.now),
     trustProxy: options.trustProxy ?? false,

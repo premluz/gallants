@@ -16,6 +16,7 @@ import {
   mediaSent,
   pendingMedia,
 } from "./media.ts";
+import { type DeviceNotices, deviceNotices } from "./notices.ts";
 import { drainOutbox, makeDue } from "./outbox.ts";
 import { type PullDeps, pullScope } from "./pull.ts";
 import {
@@ -140,6 +141,11 @@ export class LocalStore {
   /** The Circles' audit logs and exports (ADR-028, decisions 7 and 12). */
   audit(): DeviceAudit {
     return deviceAudit(this.db, this.now);
+  }
+
+  /** Notifications derived from the log, with the baseline and read marks (ADR-029). */
+  notices(): DeviceNotices {
+    return deviceNotices(this.db, this.models, this.now);
   }
 
   retryNow(): void {

@@ -1,5 +1,6 @@
 import { AUDIT_TABLES } from "./audit.ts";
 import { ERASURES_TABLE } from "./erasure.ts";
+import { NOTICE_TABLES } from "./notices.ts";
 import type { SqlDriver } from "./sql.ts";
 
 export const SCHEMA_VERSION = 1;
@@ -48,6 +49,7 @@ const STATEMENTS: readonly string[] = [
    )`,
   ERASURES_TABLE,
   ...AUDIT_TABLES,
+  ...NOTICE_TABLES,
 ];
 
 export function migrate(db: SqlDriver): void {

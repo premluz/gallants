@@ -8,6 +8,7 @@ import type { CircleSummary, CircleView } from "./circleMessages.ts";
 import type { KeepConsoleView, KeepStatus } from "./keepMessages.ts";
 import type { ProfileView, StoreCall, SyncSummary } from "./messages.ts";
 import type { ModerationView } from "./moderationMessages.ts";
+import type { NoticesView, PushMethod } from "./noticeMessages.ts";
 import type { QuestsView } from "./questMessages.ts";
 import type { SkillsView } from "./skillMessages.ts";
 
@@ -51,6 +52,19 @@ export interface StoreClient {
   keepImage(name: Hex, data: string): Promise<void>;
   /** From the device, else fetched from the Keep as `identity` and kept; null if neither. */
   image(name: Hex, keep: string, identity: KeyPair): Promise<string | null>;
+  /** These personas' notifications, derived from what the device holds (ADR-029). */
+  notices(personas: readonly Hex[]): Promise<NoticesView>;
+  readNotices(keys: readonly string[]): Promise<void>;
+  /** The Keep's push routes as `identity`; the caller checks what comes back. */
+  pushDevice(
+    keep: string,
+    identity: KeyPair,
+    how: {
+      method: PushMethod;
+      path: string;
+      body: Record<string, unknown> | null;
+    },
+  ): Promise<unknown>;
   circle(scope: string): Promise<CircleView>;
   /**
    * One push-then-pull with the Keep, saying hello as `identity`. A Keep that cannot

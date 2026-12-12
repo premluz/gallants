@@ -4,50 +4,26 @@ import {
   type KeyPair,
   type SignedEvent,
   type Stamp,
-  signHello,
 } from "@gallants/protocol";
+import {
+  answer,
+  field,
+  KeepAnswered,
+  NOT_FOUND,
+  REQUEST_TIMEOUT_MS,
+  sayHello,
+  UNAUTHORIZED,
+} from "./keepAnswer.ts";
 import {
   type HelloSession,
   type KeepTransport,
   type PullPage,
   type PushOutcome,
-  parseChallenge,
-  parseHelloSession,
   parsePullPage,
   parsePushOutcomes,
 } from "./wire.ts";
 
-/** A cut connection can hang rather than fail; this turns it into an error. */
-export const REQUEST_TIMEOUT_MS = 15_000;
-
-const UNAUTHORIZED = 401;
-const NOT_FOUND = 404;
-
-function field(body: unknown, key: string): unknown {
-  if (typeof body !== "object" || body === null) return undefined;
-  return Object.entries(body).find(([name]) => name === key)?.[1];
-}
-
-/** The Keep (or the proxy in front of it) answered, with an error status. */
-export class KeepAnswered extends Error {
-  readonly status: number;
-
-  constructor(status: number, message: string) {
-    super(message);
-    this.name = "KeepAnswered";
-    this.status = status;
-  }
-}
-
-async function answer(response: Response, what: string): Promise<unknown> {
-  if (!response.ok) {
-    throw new KeepAnswered(
-      response.status,
-      `${what} failed with ${response.status}: ${await response.text()}`,
-    );
-  }
-  return response.json();
-}
+export { KeepAnswered, REQUEST_TIMEOUT_MS };
 
 /**
  * The SPEC-005 endpoints over HTTPS. Says `hello` with the persona's key before the
@@ -157,27 +133,18 @@ export class HttpTransport implements KeepTransport {
     return this.request("/keep/status", {});
   }
 
+  /** The Keep's push routes (ADR-029, decision 5); the caller builds and checks bodies. */
+  async pushDevice(
+    method: "GET" | "PUT" | "DELETE",
+    path: string,
+    body?: unknown,
+  ): Promise<unknown> {
+    const sent = body === undefined ? {} : { body: JSON.stringify(body) };
+    return this.request(path, { method, ...sent });
+  }
+
   private async hello(): Promise<HelloSession> {
-    if (this.session !== null) return this.session;
-    const signal = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
-    const challenge = parseChallenge(
-      await answer(
-        await this.fetcher(`${this.keep}/hello`, { signal }),
-        "hello",
-      ),
-    );
-    const proof = {
-      persona: this.identity.publicKey,
-      challenge,
-      signature: signHello(challenge, this.identity.secretKey),
-    };
-    const response = await this.fetcher(`${this.keep}/hello`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(proof),
-      signal,
-    });
-    this.session = parseHelloSession(await answer(response, "hello"));
+    this.session ??= await sayHello(this.fetcher, this.keep, this.identity);
     return this.session;
   }
 

@@ -89,5 +89,7 @@ export function service() {
     accept: store.accept,
     auditLogs: store.auditLogs,
     opens: () => opens,
+    /** The vault and store the services share, for services a test makes itself. */
+    shared,
   };
 }

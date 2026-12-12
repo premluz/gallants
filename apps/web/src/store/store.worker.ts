@@ -1,6 +1,6 @@
 // The device's local store (REQ-045) for the web app. It runs in a dedicated worker
 // because the OPFS database needs synchronous file handles, which pages do not get.
-import { ORDER_SCOPE } from "@gallants/protocol";
+import { type Hex, ORDER_SCOPE } from "@gallants/protocol";
 import { HttpTransport, LocalStore, type SqlDriver } from "@gallants/store";
 import { openOpfsDriver } from "@gallants/store/wasm";
 import { answerAudit } from "./auditWorker.ts";
@@ -20,6 +20,7 @@ import {
   type StoreReply,
 } from "./messages.ts";
 import { moderationView } from "./moderationView.ts";
+import { noticesView } from "./noticeView.ts";
 import { questsView } from "./questView.ts";
 import { sync } from "./syncWorker.ts";
 
@@ -122,6 +123,19 @@ async function answer(call: StoreCall): Promise<unknown> {
       return keepConsoleView(source(), call.personas, store().status().waiting);
     case "keepStatus":
       return new HttpTransport(call.keep, call.identity).keepStatus();
+    case "notices": {
+      const joined = (p: Hex) => store().circlesJoinedBy(p);
+      const list = store().notices().list;
+      return noticesView({ circles: source(), joined, list }, call.personas);
+    }
+    case "readNotices":
+      store().notices().markRead(call.keys);
+      return null;
+    case "pushDevice": {
+      const transport = new HttpTransport(call.keep, call.identity);
+      const body = call.body ?? undefined;
+      return transport.pushDevice(call.method, call.path, body);
+    }
     case "keepImage":
     case "image":
       return answerImage(

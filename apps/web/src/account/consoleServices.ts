@@ -1,4 +1,5 @@
-// The moderation, audit, Circle administration and Keep console services (ADR-028), one per page like the others in
+// The moderation, audit, Circle administration and Keep console services (ADR-028),
+// and notifications (ADR-029), one per page like the others in
 // service.ts, made from the same vault and store.
 import {
   type AuditService,
@@ -13,6 +14,12 @@ import {
   createModerationService,
   type ModerationService,
 } from "../moderation/moderationService.ts";
+import { idbPrefs } from "../notices/noticePrefs.ts";
+import {
+  createNoticeService,
+  type NoticeService,
+} from "../notices/noticeService.ts";
+import { browserPush } from "../notices/pushPort.ts";
 import { keepUrl } from "../order.ts";
 import { sharedDeps } from "./service.ts";
 
@@ -41,4 +48,16 @@ let keep: KeepService | null = null;
 export function keepService(): KeepService {
   keep ??= createKeepService({ ...sharedDeps(), keepUrl: keepUrl() });
   return keep;
+}
+
+let notices: NoticeService | null = null;
+
+export function noticeService(): NoticeService {
+  notices ??= createNoticeService({
+    ...sharedDeps(),
+    keepUrl: keepUrl(),
+    prefs: idbPrefs(indexedDB),
+    push: browserPush(),
+  });
+  return notices;
 }

@@ -12,6 +12,8 @@ export type Delivery = "sent" | "gone";
 
 export interface Sender {
   readonly platform: PushPlatform;
+  /** What a device subscribes with: the VAPID public key for web push. */
+  readonly publicKey: string;
   send(
     device: PushDevice,
     wake: Wake,
@@ -40,10 +42,12 @@ export function wakeOf(type: NotificationType): Wake {
 /** Web push signed with the host's VAPID keys; it needs no account anywhere. */
 export class WebPushSender implements Sender {
   readonly platform = "web";
+  readonly publicKey: string;
   private readonly vapid: VapidDetails;
 
   constructor(vapid: VapidDetails) {
     this.vapid = vapid;
+    this.publicKey = vapid.publicKey;
   }
 
   async send(device: PushDevice, wake: Wake, urgency: NotificationUrgency) {

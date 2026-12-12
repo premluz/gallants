@@ -7,6 +7,8 @@ export type Captured = { device: string; persona: string; body: string };
 
 export class CapturingSender implements Sender {
   readonly platform: PushPlatform;
+  /** Invented: what a device would subscribe with. */
+  readonly publicKey = "BInventedVapidPublicKey";
   readonly sent: Captured[] = [];
   /** Devices the platform answers as gone, as a push service does after unsubscribe. */
   readonly gone = new Set<string>();
