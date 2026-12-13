@@ -5,6 +5,7 @@ import { Switch } from "@astryxdesign/core/Switch";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import type {
+  Band,
   Candidate,
   Excluded,
   Hex,
@@ -22,8 +23,10 @@ import {
 } from "../dispatch/candidates.ts";
 import { DISPATCH_COPY } from "../dispatch/dispatchCopy.ts";
 import { unfilledPlaces } from "../dispatch/dispatchRules.ts";
+import { ANY_DISTANCE, withinBand } from "../dispatch/withinBand.ts";
 import type { CallView, CircleView } from "../store/circleMessages.ts";
 import { personaLabel } from "./CircleMembers.tsx";
+import { DistanceFilter } from "./DistanceFilter.tsx";
 import { type Summoned, SummonFirst } from "./SummonFirst.tsx";
 
 const copy = DISPATCH_COPY.candidates;
@@ -129,22 +132,17 @@ function Lent({ isSensitive, value, onChange }: LentProps) {
   return <Switch label={copy.lent} value={value} onChange={onChange} />;
 }
 
-/** The ranked candidates for one Call, from the roster this device holds. */
-export function DispatchCandidates(props: CandidatesProps) {
-  const { view, call, me, now, onSummon, onSummonSeveral } = props;
-  const crafts = useContext(CraftListContext);
-  const [relax, setRelax] = useState<readonly Relaxable[]>([]);
-  const [hasLent, setHasLent] = useState(false);
-  const isSensitive = call.fields.sensitive === "yes";
-  const matched = hasLent && !isSensitive ? withLent(view) : view;
-  const match = candidatesOf(matched, call, regulatedIn(crafts), now, relax);
-  const from = fellowshipsOf(view);
-  const places = Math.min(unfilledPlaces(view, call, now), SHOWN);
+interface RelaxProps {
+  relax: readonly Relaxable[];
+  onChange: (relax: readonly Relaxable[]) => void;
+}
+
+/** The filters a Marshal may lift to see who else there is (REQ-086). */
+function Relax({ relax, onChange }: RelaxProps) {
   const toggle = (filter: Relaxable, isOn: boolean) =>
-    setRelax(isOn ? [...relax, filter] : relax.filter((f) => f !== filter));
+    onChange(isOn ? [...relax, filter] : relax.filter((f) => f !== filter));
   return (
-    <VStack gap={3}>
-      <Heading level={3}>{copy.heading}</Heading>
+    <>
       {RELAXABLE.map((filter) => (
         <Switch
           key={filter}
@@ -153,20 +151,41 @@ export function DispatchCandidates(props: CandidatesProps) {
           onChange={(isOn) => toggle(filter, isOn)}
         />
       ))}
+    </>
+  );
+}
+
+/** The ranked candidates for one Call, from the roster this device holds. */
+export function DispatchCandidates(props: CandidatesProps) {
+  const { view, call, me, now, onSummon, onSummonSeveral } = props;
+  const crafts = useContext(CraftListContext);
+  const [relax, setRelax] = useState<readonly Relaxable[]>([]);
+  const [hasLent, setHasLent] = useState(false);
+  const [farthest, setFarthest] = useState<Band>(ANY_DISTANCE);
+  const isSensitive = call.fields.sensitive === "yes";
+  const matched = hasLent && !isSensitive ? withLent(view) : view;
+  const match = candidatesOf(matched, call, regulatedIn(crafts), now, relax);
+  const near = withinBand(match.candidates, farthest);
+  const from = fellowshipsOf(view);
+  const places = Math.min(unfilledPlaces(view, call, now), SHOWN);
+  return (
+    <VStack gap={3}>
+      <Heading level={3}>{copy.heading}</Heading>
+      <Relax relax={relax} onChange={setRelax} />
       {view.lent.length > 0 && (
         <Lent isSensitive={isSensitive} value={hasLent} onChange={setHasLent} />
       )}
+      <DistanceFilter
+        value={farthest}
+        beyond={match.candidates.length - near.length}
+        onChange={setFarthest}
+      />
       <SummonFirst
-        first={match.candidates.slice(0, places)}
+        first={near.slice(0, places)}
         from={from}
         onSummonSeveral={onSummonSeveral}
       />
-      <Ranked
-        candidates={match.candidates}
-        me={me}
-        from={from}
-        onSummon={onSummon}
-      />
+      <Ranked candidates={near} me={me} from={from} onSummon={onSummon} />
       <LeftOut excluded={match.excluded} me={me} />
     </VStack>
   );

@@ -72,6 +72,16 @@ export const DISPATCH_COPY = {
     none: "Nobody on this device's roster matches. Relax a filter or sync.",
     score: (points: number) => `Score ${points}`,
     bands: ["same area", "neighbouring area", "further away"],
+    farthest: "How far to look",
+    farthestOptions: [
+      "The same area only",
+      "The same and neighbouring areas",
+      "Any distance",
+    ],
+    beyond: (count: number) =>
+      count === 1
+        ? "1 candidate further away is not shown."
+        : `${count} candidates further away are not shown.`,
     signals: SIGNALS,
     summon: (name: string) => `Summon ${name}`,
     summonFirst: (count: number) => `Summon the first ${count}`,

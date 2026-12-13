@@ -2691,3 +2691,12 @@ Tasks: TASK-071. Agent: Fable 5.2.
   a row; the full evidence run exited 0 once with the counts above; `pnpm run check`
   alone, 215 files and 1,146 tests passed.
 
+## PROG-106 (2026-12-13) Stray recordings removed; FACT-067 confirmed
+
+Tasks: TASK-078. Agent: Fable 5.2.
+
+- Eight `page@*.webm` files in `docs/evidence/exp-001/`, tracked since TASK-035's
+  commit and written by no step of the evidence run, were removed at the owner's word.
+  Nothing in the scripts or documents names them (checked with grep).
+- The owner confirmed FACT-067: its confidence is now high.
+

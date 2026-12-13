@@ -685,3 +685,19 @@ automatically.
 - acceptance:
   - [x] A Summons holds a place of its Call until it is declined, withdrawn or left unanswered past its reply time
   - [ ] On a Call with two or more such places free, one tap sends a Summons to each of the first candidates
+
+### TASK-087: A Marshal filters the candidates of a Call by distance
+- status: in_progress
+- phase: r1
+- owner: unassigned
+- depends: TASK-054
+- implements: REQ-086, part of TASK-018
+- note: Named in TASK-054's note as "a filter by travel radius"; wanted by the owner
+  (FACT-079). A member's own travel radius already leaves out whoever the Call is
+  beyond. This is the Marshal's side: how far from the Call's area to look, in
+  SPEC-009's three bands between coarse cells. It reads the device's roster, so it
+  works offline. Built (PROG-121); the filter has not been used in a browser.
+- evidence: PROG-121
+- acceptance:
+  - [x] The filter keeps the ranked order and only candidates no further than the band chosen
+  - [ ] The dispatch console offers the three choices, says how many candidates it leaves out, and "Summon the first n" follows it

@@ -14,15 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-106 (2026-12-13) Stray recordings removed; FACT-067 confirmed
-
-Tasks: TASK-078. Agent: Fable 5.2.
-
-- Eight `page@*.webm` files in `docs/evidence/exp-001/`, tracked since TASK-035's
-  commit and written by no step of the evidence run, were removed at the owner's word.
-  Nothing in the scripts or documents names them (checked with grep).
-- The owner confirmed FACT-067: its confidence is now high.
-
 ## PROG-107 (2026-12-13) TASK-079: a push endpoint must be on a listed push service
 
 Tasks: TASK-079. Agent: Fable 5.2.
@@ -370,3 +361,20 @@ Tasks: TASK-086. Agent: Fable 5.2.
   check clean.
 - Not verified, so not committed with TASK-085: `pnpm run test` on a quiet machine
   (load average 115 to 150 at the time), and the button in a browser.
+
+## PROG-121 (2026-12-13) TASK-087: a Marshal's filter by distance; TASK-085 and TASK-086 committed
+
+Tasks: TASK-087, TASK-085, TASK-086. Agent: Fable 5.2.
+
+- TASK-085 and TASK-086 were committed at the owner's word (FACT-079) before a full
+  run was green; what failed is in PROG-119.
+- `withinBand.ts` keeps the candidates no further than a chosen distance band, in
+  ranked order; `DistanceFilter.tsx` offers the same area, the same and neighbouring
+  areas, or any distance, and says how many candidates it leaves out. "Summon the
+  first n" takes from the filtered list.
+- Verified: `withinBand.test.ts` (2 tests, on the dispatch scenario's own ranking with
+  its first three candidates put in three bands); the dispatch tests, 4 files, 6
+  tests. Lint and type check clean.
+- Not verified: the filter in a browser. The mark on a Summons not yet sent to the
+  Keep, the last item of TASK-054's note, is not built: the Summons' state does not
+  carry the id of the event that sent it, so the mark needs a store query by entity.
