@@ -575,29 +575,32 @@ automatically.
 - note: Needs the owner's choice of a second provider and its credentials; the answer
   of 2026-12-13 chose none, as none had been recommended (FACT-070). Then accepted: an
   S3-compatible bucket at another company, with a copy tool in the backup image
-  (FACT-072); the provider and its credentials are still the owner's to give. Old backups
-  are removed after `BACKUP_KEEP_DAYS` (30), built but not yet shown by a test. The
-  restore drill passes with the daily service running (PROG-103).
-- evidence: PROG-102, PROG-103
+  (FACT-072); the provider and its credentials are still the owner's to give. Built
+  against settings and shown with a stand-in bucket outside the stack (PROG-113,
+  FACT-076): the copy, removal after `BACKUP_KEEP_DAYS` (30) and a restore from the
+  bucket alone. Every criterion met; open behind TASK-010, and no real bucket is set.
+- evidence: PROG-102, PROG-103, PROG-113
 - acceptance:
   - [x] The backup job runs on a schedule and writes `last_backup`, shown in the Keep console
-  - [ ] Each backup is copied to a second provider; old backups are removed after a stated period
-  - [ ] Restore from the off-site copy alone passes TEST-010
+  - [x] Each backup is copied to a second provider; old backups are removed after a stated period
+  - [x] Restore from the off-site copy alone passes TEST-010
 
 ### TASK-077: Account deletion and the retention timer
-- status: todo
+- status: done
 - phase: r1
 - owner: architect
 - depends: TASK-059
 - implements: REQ-041, TEST-025, RISK-04 of DOC-017
 - note: ADR-034 is proposed (PROG-108): the member's device redacts what it authored;
   closed Calls are erased by a clock rule every node applies, signed by no one.
-  Accepted (FACT-072). Not started: Q-041 and ADR-036 (proposed) add what
-  decision 8 lacks and should be decided first (PROG-111).
+  Accepted (FACT-072), and ADR-036 with it (FACT-075). Built and shown (PROG-112).
+  Deletion redacts the list of ADR-034's decision 2, not every event the member
+  signed; Q-042 asks the owner to confirm that and what a second device does.
+- evidence: PROG-112
 - acceptance:
-  - [ ] A member deletes their account; its payloads leave the Keep and other devices at next sync, tombstones remain
-  - [ ] Closed Calls are redacted after the Steward's retention period, default 90 days
-  - [ ] TEST-025 passes, the backup cycle included
+  - [x] A member deletes their account; its payloads leave the Keep and other devices at next sync, tombstones remain
+  - [x] Closed Calls are redacted after the Steward's retention period, default 90 days
+  - [x] TEST-025 passes, the backup cycle included
 
 ### TASK-078: The Keep limits what one client can ask of it
 - status: in_progress

@@ -59,7 +59,7 @@
     "DOC-003"
    ],
    "summary": "The next concrete action for whoever picks up the work, and what the last session left unfinished.",
-   "sha256": "6d77bbd37ad6ef171c7b1606e3498ab24873d1e3a087e0bb320cfc895272f8f2",
+   "sha256": "ee17922aa111847d43e603d879370cdcbeb2fc98777289e42bdcb906ae5665e2",
    "defines": [
     "DOC-005"
    ]
@@ -81,11 +81,9 @@
     "DOC-008"
    ],
    "summary": "Append-only log of what was done and what was verified. Newest last. Older entries are archived automatically.",
-   "sha256": "9de384b3f6186144f21f494a57e1f600356772aa1ddc96282d7f5396996bed6a",
+   "sha256": "47493930222834095a115b5aee8d4bad459ae44346a56ecc62a88b2a9a4b2829",
    "defines": [
     "DOC-004",
-    "PROG-097",
-    "PROG-098",
     "PROG-099",
     "PROG-100",
     "PROG-101",
@@ -98,7 +96,9 @@
     "PROG-108",
     "PROG-109",
     "PROG-110",
-    "PROG-111"
+    "PROG-111",
+    "PROG-112",
+    "PROG-113"
    ]
   },
   {
@@ -122,7 +122,7 @@
     "SPEC-001"
    ],
    "summary": "Where Gallants is right now: phase, what exists, what is decided, what was accepted before the gate, risks and where to look next.",
-   "sha256": "1c8f2337866295b3c5d4758488d1a9205e2268220f3426e187876b743f0299d9",
+   "sha256": "8c11a859830c712195ccca8298a50b1d42dbde7ad8fbc741a8b48f54a2694426",
    "defines": [
     "DOC-002"
    ]
@@ -170,7 +170,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "5ebbd6fba539acf3b08f0980e7a62bd9ab7243b92fd4a307d9676514a3e6c668",
+   "sha256": "75f2262a0182a4d593706a9c79b21d47445c434bd6b7397b36845ca9ef891146",
    "defines": [
     "DOC-003",
     "TASK-001",
@@ -1533,7 +1533,7 @@
    ],
    "related": [],
    "summary": "Archived progress for 2026-12. Not loaded by default; search with --include-archive.",
-   "sha256": "88e65460634c8e9935be90c98ae38639b155d4c147b409781613e30a497490c1",
+   "sha256": "3a2a9479ffef55eeef56c46e9bcc61541fa2e2bac60176e5a9d6559d83447a88",
    "defines": [
     "PROG-001",
     "PROG-002",
@@ -1630,7 +1630,9 @@
     "PROG-093",
     "PROG-094",
     "PROG-095",
-    "PROG-096"
+    "PROG-096",
+    "PROG-097",
+    "PROG-098"
    ]
   },
   {
@@ -1835,7 +1837,7 @@
     "ADR-005"
    ],
    "summary": "Verified findings with source, retrieval date and confidence. Only facts with provenance belong here.",
-   "sha256": "02040010ad7d8549e5b6d49310ccc059dd951a25e9e78104dffabbdd321c667d",
+   "sha256": "e22a93d3bb5921a61059ed490bc6bca6fd240d80b44579dcb37e03f5f67ae129",
    "defines": [
     "DOC-010",
     "FACT-001",
@@ -1909,7 +1911,8 @@
     "FACT-072",
     "FACT-073",
     "FACT-074",
-    "FACT-075"
+    "FACT-075",
+    "FACT-076"
    ]
   },
   {
@@ -1955,7 +1958,7 @@
     "DOC-002"
    ],
    "summary": "Open questions for the owner, each with the default agents take until it is answered.",
-   "sha256": "c72e9da8adca287c5f882c48ed221ed1995b398f2c8659939ce727a5dc2dec0c",
+   "sha256": "df3dc3977057e44da82f0de66266d30dd6d70c7ecce5cb69c5a2f82da5516925",
    "defines": [
     "DOC-011",
     "Q-015",
@@ -1972,7 +1975,8 @@
     "Q-038",
     "Q-039",
     "Q-040",
-    "Q-041"
+    "Q-041",
+    "Q-042"
    ]
   },
   {
@@ -2057,7 +2061,7 @@
   {
    "path": "docs/runbooks/keep-host.md",
    "id": "DOC-018",
-   "title": "Hosting a Keep: encryption at rest",
+   "title": "Hosting a Keep: encryption at rest and backups",
    "type": "reference",
    "status": "active",
    "owner": "prez",
@@ -2073,13 +2077,16 @@
     "ADR-031",
     "ADR-035",
     "TASK-073",
+    "TASK-076",
     "REQ-042",
     "REQ-055",
+    "REQ-056",
     "REQ-057",
-    "TEST-010"
+    "TEST-010",
+    "FACT-076"
    ],
-   "summary": "What the host of a Keep does about encryption at rest: the encrypted disk, the payload key and its copy, replacing the key, and restoring with it.",
-   "sha256": "d8e3ebe3f3649cdbe33923698405ea2c483bbe20829be6dd478e9f0f7f39bd28",
+   "summary": "What the host of a Keep does about encryption at rest and backups: the encrypted disk, the payload key and its copy, replacing the key, the off-site bucket, and restoring.",
+   "sha256": "0e87448ab81af4d30657a89e4477abec2757d0debbf5ad7f5fc1ec1a6fae4d4e",
    "defines": [
     "DOC-018"
    ]
@@ -2806,7 +2813,7 @@
     "Q-039"
    ],
    "summary": "Threat model and data protection impact assessment for the r1 beta: what is protected, from whom, what is built today, and the risks that must close before a real user is invited.",
-   "sha256": "4bf48f7975e2ba7415fec2a998068022b000db3a7ebdfc9831e2d79acb97113f",
+   "sha256": "a74dfe032435029e8354464aa7617bde59ffe7facbfeddb803b91aae8c139608",
    "defines": [
     "DOC-017"
    ]

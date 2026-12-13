@@ -14,68 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-097 (2026-12-12) TASK-071: TEST-024 in the evidence run, in part
-
-Task: TASK-071. Agent: an earlier session built it (Opus 5.5 signed its first
-part); Fable 5.2 ran the checks and recorded them.
-
-What was added since the first part (commit 00ba2de):
-- The evidence run gains a notifications flow (`apps/web/scripts/notice*.ts`). A
-  Gallant in a browser is made Warden, a scripted Marshal summons them on the Keep, and
-  a stand-in push service hands the Keep's wakes to the real service worker.
-- `startLocalKeep` can run with a capturing sender and hands out the wakes sent, the
-  registrations and the herald's tick. `KeepServerOptions` moved to `serverOptions.ts`
-  for the size of `server.ts`.
-- The tab's unread count follows the notifications screen as it reloads.
-- The offline start moved from `evidence.ts` to `offlineStart.ts`.
-
-Verified:
-- `pnpm run check` run alone exited 0: 211 files, 1121 tests. Two earlier runs that
-  overlapped each other failed on timing in unrelated tests (TEST-003, TEST-008,
-  TEST-015, the worker pool); neither failed when run alone.
-- `pnpm --filter @gallants/web run build`, then `run evidence`, exited 0. 16 scans, no
-  violations. In the notifications part:
-  - with push off, `role` was listed twice and `report_new`, `summons` and
-    `summons_expiring` once each, before and after a reload;
-  - the tab showed 5 unread, and none after reading;
-  - `role` set off was no longer listed; quiet hours 22:00 to 07:00 were stored;
-  - push registered one device id under both personas, without `role` among its types;
-  - the Keep sent two wakes, each exactly `t` and a 32-digit `n`, neither naming the
-    persona: `summons` on the event and `summons_expiring` on the herald's tick;
-  - the service worker showed the fixed text, silent for the type set quiet and not
-    silent for the other;
-  - the notifications tab passed the scan in four appearances.
-
-Not verified:
-- Only 4 of the 14 types are raised in a browser. The other 10 are shown by the
-  protocol's tests alone (PROG-095), so TASK-071's second criterion stays unchecked.
-- No real push service was called.
-- Eight stray `page@*.webm` files from an interrupted run of 13:57 lie untracked in
-  the evidence folder. They were left alone and not committed.
-
-## PROG-098 (2026-12-12) TASK-024: threat model and impact assessment written
-
-Task: TASK-024. Agent: Fable 5.2. Started before TASK-012 closed (FACT-066).
-
-- DOC-017 is written, status `proposed`: what the system holds, trust boundaries, six
-  adversaries with what is built against each, 13 risks, and an impact assessment.
-- Every high risk has an owner and a task: TASK-073 (restricted payloads at rest),
-  TASK-074 (the Order key, Q-018), TASK-075 (the web origin and updates), TASK-076
-  (backups), TASK-077 (account deletion, retention), TASK-078 (limits on the Keep),
-  TASK-079 (logs, push endpoints), TASK-031 (the mobile vault). TASK-080 holds the
-  medium risk of unchecked images.
-- Q-039 asks the legal points: the controller, the legal basis, what users are told.
-
-How it was checked: a read-only Sonnet agent classified 20 controls as built, partial
-or absent with file references. The architect then read the code behind the claims
-the high risks rest on: the log line in `server.ts`, the CORS headers, the push
-endpoint check, the Caddyfile, the absence of a Content-Security-Policy, the backup
-profile. One claim of the agent was wrong (it called ADR-028 proposed) and was not
-used. The remaining claims were not each re-read; DOC-017's section 6 asks for a
-second review against the code before the beta.
-
-Not done: the owner's review. No mitigation is built by this entry.
-
 ## PROG-099 (2026-12-12) TASK-079: failed requests are logged without their query
 
 Task: TASK-079, first criterion. Agent: Fable 5.2.
@@ -427,3 +365,61 @@ Tasks: TASK-075, TASK-077. Agent: Fable 5.2.
   fail instead); a real domain and certificate; the mobile shells.
 - For the owner to look at: `docs/evidence/exp-001/update-ready.png`, the notice.
 - TASK-077 not started. Planning it found Q-041; ADR-036 (proposed) answers it.
+
+## PROG-112 (2026-12-13) TASK-077: account deletion and retention by rule, shown with the backup cycle
+
+Tasks: TASK-077. Agent: Fable 5.2.
+
+- Retention (ADR-034, decisions 7 to 10; ADR-036). The protocol's `dueEntities`
+  decides what has fallen due from the log, the Charter's `retention_days` and a
+  clock. The Keep erases before it serves a Circle, once a day and when it starts,
+  lists what it retired and files late events for it empty (SQLite and PostgreSQL).
+  The device store does the same at start and after each sync, and leaves what it has
+  not sent yet whole. A Steward sets the period in the Circle's settings.
+- Account deletion (decisions 1 to 6). `leavesWithAccount` lists the member's own
+  words; the device redacts each in every scope for both personas, leaves each Circle
+  and marks itself. It then shows only "Deleting your account", sends to every Circle
+  it wrote in, removes its push registration and recovery bundles from the Keep, and
+  wipes the store's file and the browser's databases. Offline: it starts and waits.
+- Verified, `pnpm run check` alone: 231 files, 1,194 tests, exit 0.
+- Verified in the evidence run, exit 0 (`evidence:erasure` runs the flow alone): a
+  member with a bundle, push and a second device deleted offline; the device said one
+  change was waiting and showed no tabs; online it wiped itself (no database left, no
+  account after reload); the Keep held one more valid tombstone, one event fewer with
+  the alias, no registration and no bundle; the second device lost the coat of arms.
+- Verified on the stack, `test:erasure` at 461954a, exit 0: a redaction and the rule
+  emptied a Report, a Call's form, a Summons and a member's words in PostgreSQL, the
+  closing kept its outcome; the Keep restored from the next backup held none of them;
+  restored from the backup before the erasure it emptied the Call 317 ms after start
+  and the member's words when the device synced; a new reader was served no payload.
+  `test:postgres` passes the retention scenario.
+- Not verified: a retired Call leaves the device's read model entirely, which no
+  screen was checked against. Other browsers than Chromium. The Keep's retention
+  count is a log line, not a status figure. Paths that serve without a pull (`GET
+  /quests`, the audit log) rely on the daily check. The member's second device is not
+  wiped and keeps its key (Q-042). The mobile shells.
+- Found: `packages/store/src/store.ts` holds a comment whose method moved away
+  ("Ends the wait of postponed events" above `keepMedia`); left as found.
+
+## PROG-113 (2026-12-13) TASK-076: backups leave the host and a Keep is restored from the bucket alone
+
+Tasks: TASK-076. Agent: Fable 5.2.
+
+- The backup image gains rclone 1.76.1, built from source as `age` is (FACT-076).
+  `keep-offsite` copies each backup to the bucket named by `BACKUP_S3_*`, checks both
+  parts arrived, and removes what is older than `BACKUP_KEEP_DAYS` there. A copy that
+  fails fails the backup, so its time is not recorded. Without a bucket `up.sh` and
+  every backup say so. `restore.sh` fetches a backup the host does not hold. The
+  settings are kept in `infra/keep/offsite.env` (not in Git). DOC-018, section 5.
+- Verified on the stack, `test:offsite` at 7665620, exit 0, against a stand-in bucket
+  (a second Garage outside the stack with its own keys): a backup dated 40 days ago
+  was planted; after the stack's backup the bucket held exactly the two new files;
+  the host was wiped and its `backups/` deleted; the Keep restored from the bucket in
+  8.2 s served 59 of 59 events, each verified, the restricted Report still sealed.
+- After the change `exp005` (1,309 of 1,309 events on the restored host) and
+  `test:backup` (daily and on demand, time shown in the status) exit 0 with no bucket
+  set.
+- Not verified: a real provider. No bucket is named and no credentials were given
+  (FACT-075). Provider-side settings such as object lock or versioning, which would
+  keep a backup past 30 days. A bucket reached over TLS: the stand-in speaks HTTP.
+  The nightly service against a bucket; the drill runs the backup on demand.

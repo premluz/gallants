@@ -915,3 +915,21 @@ source only). Re-verify any fact older than 90 days before relying on it for a d
   open. Tests are still run, and the memory tool still keeps a task open behind an
   open dependency.
 
+
+### FACT-076: rclone 1.76.1 copies to any S3-compatible bucket from settings alone
+- status: current
+- source: https://github.com/rclone/rclone/releases/latest ; the tag's `go.mod` ;
+  https://rclone.org/docs/ ; https://rclone.org/s3/ ;
+  https://rclone.org/commands/rclone_copy/ ; https://rclone.org/commands/rclone_delete/ ;
+  https://rclone.org/install/ ; and the drill `test:offsite` in this repository
+- retrieved: 2026-12-13
+- confidence: high
+- note: The latest stable release is v1.76.1 of 2026-12-09; it needs Go 1.26 or newer
+  and installs with `go install github.com/rclone/rclone@<tag>`, so the backup image
+  builds it as it builds `age`. A remote is defined by environment variables alone
+  (`RCLONE_CONFIG_<NAME>_TYPE=s3` and one variable per option): `provider` (`Other` for
+  any S3-compatible store), `endpoint`, `region`, `access_key_id`, `secret_access_key`;
+  `force_path_style` is true by default; `no_check_bucket` is for keys that may not
+  create a bucket. `copy` does not delete at the destination; `delete` removes files
+  and leaves the bucket. Measured here: `delete --min-age 30d` removed a file whose
+  time was 40 days old and left today's, against Garage 2.6.0 (the drill).

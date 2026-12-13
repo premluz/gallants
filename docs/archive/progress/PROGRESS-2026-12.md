@@ -2430,3 +2430,65 @@ Open:
 - No real push service was called. The sender is shown only through its interface and
   the library's documented contract.
 
+## PROG-097 (2026-12-12) TASK-071: TEST-024 in the evidence run, in part
+
+Task: TASK-071. Agent: an earlier session built it (Opus 5.5 signed its first
+part); Fable 5.2 ran the checks and recorded them.
+
+What was added since the first part (commit 00ba2de):
+- The evidence run gains a notifications flow (`apps/web/scripts/notice*.ts`). A
+  Gallant in a browser is made Warden, a scripted Marshal summons them on the Keep, and
+  a stand-in push service hands the Keep's wakes to the real service worker.
+- `startLocalKeep` can run with a capturing sender and hands out the wakes sent, the
+  registrations and the herald's tick. `KeepServerOptions` moved to `serverOptions.ts`
+  for the size of `server.ts`.
+- The tab's unread count follows the notifications screen as it reloads.
+- The offline start moved from `evidence.ts` to `offlineStart.ts`.
+
+Verified:
+- `pnpm run check` run alone exited 0: 211 files, 1121 tests. Two earlier runs that
+  overlapped each other failed on timing in unrelated tests (TEST-003, TEST-008,
+  TEST-015, the worker pool); neither failed when run alone.
+- `pnpm --filter @gallants/web run build`, then `run evidence`, exited 0. 16 scans, no
+  violations. In the notifications part:
+  - with push off, `role` was listed twice and `report_new`, `summons` and
+    `summons_expiring` once each, before and after a reload;
+  - the tab showed 5 unread, and none after reading;
+  - `role` set off was no longer listed; quiet hours 22:00 to 07:00 were stored;
+  - push registered one device id under both personas, without `role` among its types;
+  - the Keep sent two wakes, each exactly `t` and a 32-digit `n`, neither naming the
+    persona: `summons` on the event and `summons_expiring` on the herald's tick;
+  - the service worker showed the fixed text, silent for the type set quiet and not
+    silent for the other;
+  - the notifications tab passed the scan in four appearances.
+
+Not verified:
+- Only 4 of the 14 types are raised in a browser. The other 10 are shown by the
+  protocol's tests alone (PROG-095), so TASK-071's second criterion stays unchecked.
+- No real push service was called.
+- Eight stray `page@*.webm` files from an interrupted run of 13:57 lie untracked in
+  the evidence folder. They were left alone and not committed.
+
+## PROG-098 (2026-12-12) TASK-024: threat model and impact assessment written
+
+Task: TASK-024. Agent: Fable 5.2. Started before TASK-012 closed (FACT-066).
+
+- DOC-017 is written, status `proposed`: what the system holds, trust boundaries, six
+  adversaries with what is built against each, 13 risks, and an impact assessment.
+- Every high risk has an owner and a task: TASK-073 (restricted payloads at rest),
+  TASK-074 (the Order key, Q-018), TASK-075 (the web origin and updates), TASK-076
+  (backups), TASK-077 (account deletion, retention), TASK-078 (limits on the Keep),
+  TASK-079 (logs, push endpoints), TASK-031 (the mobile vault). TASK-080 holds the
+  medium risk of unchecked images.
+- Q-039 asks the legal points: the controller, the legal basis, what users are told.
+
+How it was checked: a read-only Sonnet agent classified 20 controls as built, partial
+or absent with file references. The architect then read the code behind the claims
+the high risks rest on: the log line in `server.ts`, the CORS headers, the push
+endpoint check, the Caddyfile, the absence of a Content-Security-Policy, the backup
+profile. One claim of the agent was wrong (it called ADR-028 proposed) and was not
+used. The remaining claims were not each re-read; DOC-017's section 6 asks for a
+second review against the code before the beta.
+
+Not done: the owner's review. No mitigation is built by this entry.
+

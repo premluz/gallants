@@ -116,8 +116,10 @@ Each line names the defense, then says whether it is built. "Built" means code r
 
 - Built: user-held keys; devices hold their events and can refill a restored Keep
   (TASK-010); the Keep moves between hosts with one stack.
-- Not built: backups are written to the same host and on no schedule (REQ-056), so
-  today a seized or deleted host takes its backups with it (RISK-04).
+- Built: a backup every day, copied to an S3-compatible bucket at another company
+  and removed after 30 days in both places; a Keep is restored from the bucket alone
+  (TASK-076, DOC-018). Not done: the owner has named no real bucket, and until one is
+  set a seized or deleted host still takes its backups with it (RISK-04).
 - Specified for later stages: several addresses, several Keeps (SPEC-006, D1 to D3).
 
 ### F. Thief or borrower of a device

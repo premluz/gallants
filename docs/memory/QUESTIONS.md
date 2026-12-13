@@ -108,6 +108,23 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
 - default: no change; the evidence run joins by invite. Open Circles joined by code
   need a Steward's admission when the join sorts first.
 
+### Q-042: Which of a member's own events does account deletion redact, and what of the member's other devices?
+- status: open
+- asked: 2026-12-13
+- context: ADR-034, decision 1, says the device redacts "every event of its own that
+  carries a payload"; decisions 2 and 3 list what goes and what stays. Read to the
+  letter, decision 1 would also empty what the member signed for others while holding
+  a role: role grants, admissions, decisions on Reports, a Call's form, Summonses,
+  Charter settings. A Circle would lose its roles and help under way would stop, which
+  decision 4 rules out. Built in TASK-077 as the list of decision 2 only
+  (`leavesWithAccount` in the protocol). Not on either list, and kept for now: the
+  member's own flags, Quest and Muster proposals, vouches, craft confirmations,
+  `membership.joined`. Second: a member's other device is not wiped. It drops the
+  payloads at its next sync and keeps the root secret until that device deletes too.
+  For the architect, then the owner.
+- default: as built. A flag or a proposal by a departed member stays readable under
+  their key until its own retention, and each device is deleted on that device.
+
 ### Q-041: How does a node erase what arrives late for a Call it already erased, and what of Reports that never became a Call?
 - status: answered
 - answered: 2026-12-13

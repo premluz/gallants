@@ -4,12 +4,12 @@ type: reference
 status: active
 owner: prez
 date: 2026-12-13
-summary: What the host of a Keep does about encryption at rest: the encrypted disk, the payload key and its copy, replacing the key, and restoring with it.
+summary: What the host of a Keep does about encryption at rest and backups: the encrypted disk, the payload key and its copy, replacing the key, the off-site bucket, and restoring.
 tags: [area/hosting, area/security, area/privacy, phase/r1]
-related: [ADR-031, ADR-035, TASK-073, REQ-042, REQ-055, REQ-057, TEST-010]
+related: [ADR-031, ADR-035, TASK-073, TASK-076, REQ-042, REQ-055, REQ-056, REQ-057, TEST-010, FACT-076]
 ---
 
-# Hosting a Keep: encryption at rest
+# Hosting a Keep: encryption at rest and backups
 
 For whoever runs `infra/keep/up.sh` on a real host. Offline does not apply: these are
 steps on the host itself.
@@ -53,3 +53,28 @@ The restore drill does these steps on its restored host (`exp005`).
     <the up.sh variables> infra/keep/restore.sh <stamp>
 
 It refuses to run without the key, or when the host already holds a different one.
+
+## 5. The off-site bucket
+
+A backup that stays on the host is lost with the host. Give `up.sh` a bucket at another
+company than the host's, any that speaks S3 (FACT-076):
+
+    BACKUP_S3_BUCKET=<bucket> BACKUP_S3_ENDPOINT=<https address> \
+    BACKUP_S3_REGION=<region> BACKUP_S3_ACCESS_KEY_ID=<id> \
+    BACKUP_S3_SECRET_ACCESS_KEY=<secret> <the other up.sh variables> infra/keep/up.sh
+
+- Make the bucket yourself, and keys that may read, write and delete in that bucket
+  only. The settings are kept in `infra/keep/offsite.env`, readable by you alone.
+- Each backup is copied there before its time is recorded; a copy that fails fails
+  the backup, and the Keep console then shows an old time. Backups older than
+  `BACKUP_KEEP_DAYS` are removed in the bucket as on the host.
+- The bucket holds only files encrypted to the `age` key. Its keys cannot read them.
+- What it holds: `docker compose --profile backup run --rm --entrypoint keep-offsite
+  backup list`.
+- To restore on a new host, give `restore.sh` the same five settings. It fetches a
+  backup the host does not hold. The `age` secret and the payload key still come from
+  you (sections 2 and 4).
+- Without a bucket `up.sh` says so each time it runs, and so does every backup.
+
+The drill `test:offsite` does this against a stand-in bucket: copy, removal of a
+backup 40 days old, and a restore from the bucket alone.
