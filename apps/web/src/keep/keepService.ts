@@ -60,6 +60,10 @@ export function createKeepService(deps: KeepDeps) {
 
   return {
     view,
+    /** The named persona's key, which the founding key grants a Seneschal to (DOC-019). */
+    async personaCode(): Promise<Hex> {
+      return (await writer.personas()).named.publicKey;
+    },
     async status(): Promise<KeepStatus> {
       const { by } = await held();
       return (await deps.store()).keepStatus(deps.keepUrl, by);

@@ -36,6 +36,8 @@ test("only a holder of manage_order uses the console", async () => {
   const bran = await registered("Bran");
   expect((await alda.keep.view()).rights?.persona).toBe(alda.me);
   expect(await bran.keep.view()).toMatchObject({ rights: null, skills: {} });
+  // What Bran would hand to the founding key's holder to become one (DOC-019).
+  expect(await bran.keep.personaCode()).toBe(bran.me);
   const code = circleCode("chapter", ROOT.publicKey);
   await expect(bran.keep.recognize(code)).rejects.toThrow("manage_order");
 });

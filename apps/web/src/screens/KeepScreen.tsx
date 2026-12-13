@@ -6,7 +6,9 @@ import { Card } from "@astryxdesign/core/Card";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Spinner } from "@astryxdesign/core/Spinner";
 import { Text } from "@astryxdesign/core/Text";
+import { TextArea } from "@astryxdesign/core/TextArea";
 import { VStack } from "@astryxdesign/core/VStack";
+import type { Hex } from "@gallants/protocol";
 import { keepService } from "../account/consoleServices.ts";
 import { useDeviceView } from "../account/useDeviceView.ts";
 import { KEEP_COPY } from "../keep/keepCopy.ts";
@@ -17,10 +19,27 @@ import { KeepSkills } from "./KeepSkills.tsx";
 import { KeepStatusCard } from "./KeepStatusCard.tsx";
 
 const copy = KEEP_COPY;
-const loadView = () => keepService().view();
+const loadView = async () => ({
+  view: await keepService().view(),
+  code: await keepService().personaCode(),
+});
 
-function Console({ view, act }: { view: KeepConsoleView; act: Act }) {
-  if (view.rights === null) return <Text as="p">{copy.none}</Text>;
+/** What someone who is not a Seneschal sees: the code that would make them one. */
+function NotSeneschal({ code }: { code: Hex }) {
+  return (
+    <VStack gap={2}>
+      <Text as="p">{copy.none}</Text>
+      <Heading level={3}>{copy.yourCode}</Heading>
+      <Text type="supporting">{copy.yourCodeText}</Text>
+      <TextArea label={copy.yourCode} value={code} isReadOnly />
+    </VStack>
+  );
+}
+
+type ConsoleProps = { view: KeepConsoleView; code: Hex; act: Act };
+
+function Console({ view, code, act }: ConsoleProps) {
+  if (view.rights === null) return <NotSeneschal code={code} />;
   return (
     <VStack gap={4}>
       {view.waiting > 0 && (
@@ -57,7 +76,9 @@ export function KeepScreen() {
           description={state.message}
         />
       )}
-      {state.status === "ready" && <Console view={state.view} act={run} />}
+      {state.status === "ready" && (
+        <Console view={state.view.view} code={state.view.code} act={run} />
+      )}
     </VStack>
   );
 }

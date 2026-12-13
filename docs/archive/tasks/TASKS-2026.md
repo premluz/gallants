@@ -500,3 +500,76 @@ Moved here by `tools/gmem.py archive`. IDs stay valid. Do not edit.
   - [x] `PUT` and `DELETE /push` per persona session; `push_devices` in SQLite and PostgreSQL
   - [x] Wakes on accepted events to registered readers who did not author them and listed the type, and from a minute clock for the clocked types; coalesced per device; senders behind one interface, a test sender capturing bodies of a type and a nonce only; configured senders in `/keep/status`
 
+### TASK-071: Notifications on the web and TEST-024 in the evidence run
+- status: done
+- phase: r1
+- owner: unassigned
+- depends: TASK-069, TASK-070
+- implements: ADR-029 decisions 4, 7, 9 and 11, part of TASK-022
+- note: The evidence run raises and lists all 14 types in a browser, with push bodies,
+  preferences, quiet hours and both clocks (PROG-105, PROG-108). An awaited admission
+  is listed by ADR-030, the answer to Q-040. A lost preference found in PROG-100's evidence runs is fixed
+  (PROG-103). Headless Chromium sometimes drops a notification it accepted; the run
+  delivers the wake again and reports the count (PROG-104).
+- evidence: PROG-097, PROG-104, PROG-105, PROG-108
+- acceptance:
+  - [x] The notifications screen and badge, read marks and baseline in the store, preferences and quiet hours, web push registration and the service worker's fixed text per type
+  - [x] TEST-024 on the web in the evidence run: each type raised once, everything on open with push off, push bodies checked, preferences and quiet hours, reminders from both clocks
+
+### TASK-077: Account deletion and the retention timer
+- status: done
+- phase: r1
+- owner: architect
+- depends: TASK-059
+- implements: REQ-041, TEST-025, RISK-04 of DOC-017
+- note: ADR-034 is proposed (PROG-108): the member's device redacts what it authored;
+  closed Calls are erased by a clock rule every node applies, signed by no one.
+  Accepted (FACT-072), and ADR-036 with it (FACT-075). Built and shown (PROG-112).
+  Deletion redacts the list of ADR-034's decision 2, not every event the member
+  signed; settled so in Q-042 (FACT-077).
+- evidence: PROG-112
+- acceptance:
+  - [x] A member deletes their account; its payloads leave the Keep and other devices at next sync, tombstones remain
+  - [x] Closed Calls are redacted after the Steward's retention period, default 90 days
+  - [x] TEST-025 passes, the backup cycle included
+
+### TASK-080: The Keep checks what it stores as an image
+- status: done
+- phase: r1
+- owner: unassigned
+- depends: TASK-057
+- implements: REQ-034, RISK-07 of DOC-017
+- evidence: PROG-101
+- acceptance:
+  - [x] Bytes that are not one of the accepted image types are refused
+  - [x] An image that still carries metadata segments is refused
+
+### TASK-001: Create the project memory structure and tooling
+- status: done
+- phase: r0
+- owner: architect
+- depends: none
+- implements: ADR-012, DOC-008
+- acceptance:
+  - [x] Instruction, state, handoff, tasks, progress, constitution, rules, tags, facts and questions files exist with valid front matter
+  - [x] `tools/gmem.py` validates, indexes, searches, gives task context and archives
+  - [x] Eight behavioral tests pass
+  - [x] Strict validation of the repository reports zero errors
+- evidence: PROG-001
+- completed: 2026-12-05
+
+### TASK-002: Write the full specification, decisions and first plan
+- status: done
+- phase: r0
+- owner: architect
+- depends: TASK-001
+- implements: SPEC-001, PLAN-001
+- acceptance:
+  - [x] Every module in the owner's brief has a spec with numbered requirements and an offline section
+  - [x] Every requirement names how it is verified
+  - [x] Every architectural choice is an ADR with options, rationale and a validation path
+  - [x] Astryx license and mobile support checked and recorded as facts with sources
+  - [x] Strict validation reports zero errors
+- evidence: PROG-002
+- completed: 2026-12-05
+

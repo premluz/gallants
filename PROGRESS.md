@@ -14,35 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-101 (2026-12-12) TASK-080: the Keep checks what it stores as an image
-
-Task: TASK-080. Agent: Fable 5.2.
-
-- `jpegRefusal` in `packages/protocol/src/chronicle/jpeg.ts` walks the bytes: a JPEG
-  from start to end with at least one scan, holding only picture segments (tables,
-  frames, scans, restart interval, the JFIF header, an ICC profile, the Adobe
-  transform). EXIF, XMP, IPTC, comments and any other segment are refused, and so are
-  bytes after the end.
-- `MediaShelf.upload` refuses with 400 what that rule refuses.
-- The device strips by the same rule (`stripMetadata`, was `stripApp1`). WebKit's
-  encoder writes a Photoshop block besides its EXIF block; the old strip left it in,
-  and the first run of the new check in WebKit refused the device's own output.
-
-Verified:
-- `jpeg.test.ts` (5 tests, in Node.js, Chromium and WebKit): a picture-only file is
-  taken; PNG bytes, text and an empty file are not a JPEG; EXIF, IPTC and a comment
-  are metadata; trailing bytes, a cut file, a file with no scan and an overlong
-  segment are malformed; stuffed bytes and restart markers pass.
-- `imageEncode.browser.test.ts` in Chromium and WebKit: what each engine encodes
-  from a small and from a large image passes the Keep's rule and still decodes; the
-  input with EXIF is refused.
-- `media.test.ts`: text and a JPEG with an EXIF segment are refused and not filed.
-- In the evidence run that reached its report, a photograph drawn and posted in
-  Chromium was filed and served by the Keep (PROG-100 says why that run failed).
-
-Not verified: Firefox's encoder (the browser project for this test runs Chromium
-and WebKit) and the web views of the mobile shells.
-
 ## PROG-102 (2026-12-12) TASK-076: a daily backup that records its time
 
 Task: TASK-076, first criterion. Agent: Fable 5.2.
@@ -406,3 +377,20 @@ Tasks: TASK-081. Agent: Fable 5.2.
   public half; `order grant` wrote a file; a missing command prints the usage.
 - Not verified: the real key, a production Keep, and a browser showing the Keep tab
   to a member granted this way (the evidence run's own grant has the same shape).
+
+## PROG-116 (2026-12-13) TASK-082 built; the owner waives the gate (FACT-078)
+
+Tasks: TASK-082, TASK-012, TASK-024, TASK-073, TASK-074, TASK-075, TASK-078, TASK-081. Agent: Fable 5.2.
+
+- The Keep tab shows someone who holds no `manage_order` their named persona's code,
+  read from the device (`keepService.personaCode`, `KeepScreen.tsx`); DOC-019 names it.
+- The owner waived the gates (FACT-078): TASK-012 is cancelled, and TASK-024, TASK-073,
+  TASK-074, TASK-075, TASK-078 and TASK-081, whose criteria were all met, are done.
+  Tasks behind a criterion that needs a device, a server or the owner's key stay open.
+- Verified: `keepConsole.test.ts` (4 tests) reads the code a member would hand over.
+  `pnpm run check`: lint and type check clean; 231 of 233 files and 1,200 of 1,202
+  tests passed, the two failures being TEST-003 in Node.js and WebKit, timed out at a
+  load average of 20 to 30; `reduce.test.ts` then passed alone, 9 tests in 3 files.
+  Two earlier runs at a load above 100 failed 12 and 23 tests by timeouts.
+- Not verified: the Keep tab's new state in a browser; the evidence run was not rerun,
+  so TASK-082's criterion stays unchecked.

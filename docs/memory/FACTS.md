@@ -949,3 +949,17 @@ source only). Re-verify any fact older than 90 days before relying on it for a d
   device; a second one drops the payloads at its next sync. The bucket with its
   credentials and the real Order's key cannot be decided by an agent: they need
   an account at a provider and a key only the owner may hold.
+
+### FACT-078: The owner waives the gates and asks for the open features, 2026-12-13
+- status: current
+- source: Prez, "go ahead with what u can open features and u have persmission to skip
+  gates / finish what in orighnal plan and see what else can be added as per features
+  for mvp", in the agent session of 2026-12-13
+- retrieved: 2026-12-13
+- confidence: medium
+- note: Read as: TASK-012, the architecture gate, is waived and no longer holds a
+  task; work that the plan or a task's note names as not built may be built without a
+  further word; the placeholder Calls may go. Not read as: a criterion that needs a
+  device, a server or the owner's key counts as met. A task stays open while a
+  criterion of its own, or of a task it depends on, is unmet.
+

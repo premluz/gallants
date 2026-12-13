@@ -17,35 +17,6 @@ automatically.
 
 ## Phase r0: foundations and experiments
 
-### TASK-001: Create the project memory structure and tooling
-- status: done
-- phase: r0
-- owner: architect
-- depends: none
-- implements: ADR-012, DOC-008
-- acceptance:
-  - [x] Instruction, state, handoff, tasks, progress, constitution, rules, tags, facts and questions files exist with valid front matter
-  - [x] `tools/gmem.py` validates, indexes, searches, gives task context and archives
-  - [x] Eight behavioral tests pass
-  - [x] Strict validation of the repository reports zero errors
-- evidence: PROG-001
-- completed: 2026-12-05
-
-### TASK-002: Write the full specification, decisions and first plan
-- status: done
-- phase: r0
-- owner: architect
-- depends: TASK-001
-- implements: SPEC-001, PLAN-001
-- acceptance:
-  - [x] Every module in the owner's brief has a spec with numbered requirements and an offline section
-  - [x] Every requirement names how it is verified
-  - [x] Every architectural choice is an ADR with options, rationale and a validation path
-  - [x] Astryx license and mobile support checked and recorded as facts with sources
-  - [x] Strict validation reports zero errors
-- evidence: PROG-002
-- completed: 2026-12-05
-
 ### TASK-003: Owner review of proposals and open questions
 - status: done
 - phase: r0
@@ -170,7 +141,8 @@ automatically.
 - evidence: PROG-017, PROG-018, PROG-028 (all criteria met; closes when TASK-008 does)
 
 ### TASK-012: Decision gate for the architecture
-- status: todo
+- status: cancelled
+- completed: 2026-12-13
 - phase: r0
 - owner: architect
 - depends: TASK-003, TASK-006, TASK-007, TASK-008, TASK-009, TASK-010, TASK-011
@@ -180,7 +152,8 @@ automatically.
   - [ ] Spec statuses updated; REQ-002 checked for every module
   - [ ] A detailed r1 plan exists with tasks split to session size
   - [ ] State snapshot taken with `closeout --snapshot`
-- note: The owner accepted every proposed ADR on 2026-12-06 without the evidence review
+- note: Waived by the owner on 2026-12-13 (FACT-078): none of its criteria was met
+  and it holds no task any more. The owner accepted every proposed ADR on 2026-12-06 without the evidence review
   (FACT-038). The first criterion stays open until each ADR cites its experiment evidence
   or is superseded.
 
@@ -328,7 +301,8 @@ automatically.
   - [ ] Restore drill completed inside the REQ-057 limits
 
 ### TASK-024: Threat model and data protection assessment
-- status: in_progress
+- status: done
+- completed: 2026-12-13
 - phase: r1
 - owner: architect
 - depends: TASK-012
@@ -336,7 +310,7 @@ automatically.
 - note: Started before TASK-012 closed, at the owner's word (FACT-066). DOC-017 is
   written and every high risk has an owner and a task (TASK-073 to TASK-079, TASK-031).
   The owner accepted it and answered Q-039 for the pilot (FACT-070). Every criterion
-  met; open until TASK-012 closes.
+  met; closed when the owner waived TASK-012 (FACT-078).
 - evidence: PROG-098, PROG-108
 - acceptance:
   - [x] Threat model and impact assessment written, reviewed by the owner, and every high risk has an owner and a mitigation task
@@ -495,22 +469,6 @@ automatically.
   a Fellowship's name on the console or the Summons; deleting a lent roster from the
   device once the agreement ends (it is kept and no longer used).
 
-### TASK-071: Notifications on the web and TEST-024 in the evidence run
-- status: done
-- phase: r1
-- owner: unassigned
-- depends: TASK-069, TASK-070
-- implements: ADR-029 decisions 4, 7, 9 and 11, part of TASK-022
-- note: The evidence run raises and lists all 14 types in a browser, with push bodies,
-  preferences, quiet hours and both clocks (PROG-105, PROG-108). An awaited admission
-  is listed by ADR-030, the answer to Q-040. A lost preference found in PROG-100's evidence runs is fixed
-  (PROG-103). Headless Chromium sometimes drops a notification it accepted; the run
-  delivers the wake again and reports the count (PROG-104).
-- evidence: PROG-097, PROG-104, PROG-105, PROG-108
-- acceptance:
-  - [x] The notifications screen and badge, read marks and baseline in the store, preferences and quiet hours, web push registration and the service worker's fixed text per type
-  - [x] TEST-024 on the web in the evidence run: each type raised once, everything on open with push off, push bodies checked, preferences and quiet hours, reminders from both clocks
-
 ### TASK-072: Notifications in the mobile shells
 - status: todo
 - phase: r1
@@ -524,7 +482,8 @@ automatically.
   - [ ] TEST-024 on both mobile shells on real devices
 
 ### TASK-073: Restricted payloads encrypted at rest on the Keep
-- status: in_progress
+- status: done
+- completed: 2026-12-13
 - phase: r1
 - owner: architect
 - depends: TASK-024
@@ -534,19 +493,21 @@ automatically.
   demonstrated (PROG-110). ADR-035, which keeps two routing keys in plain text beside a sealed
   payload, is accepted (FACT-075). Every criterion met; open only until
   TASK-024 closes.
+- evidence: PROG-110
 - acceptance:
   - [x] An accepted ADR names the scheme and the key's home
   - [x] A dump of the database shows no `role` or `participants` payload in plain text, on SQLite and PostgreSQL (PROG-110)
   - [x] The restore drill of TEST-010 passes with the key supplied from outside (PROG-110)
 
 ### TASK-074: The Order's founding key is set per Order, not compiled in
-- status: in_progress
+- status: done
+- completed: 2026-12-13
 - phase: r1
 - owner: architect
 - depends: TASK-024
 - implements: REQ-063, RISK-02 of DOC-017, answers Q-018
-- note: Built by ADR-032, accepted (FACT-072). Every criterion met; open until TASK-024
-  closes. The owner still generates the real Order's key.
+- note: Built by ADR-032, accepted (FACT-072). Every criterion met; closed with
+  TASK-024 (FACT-078). The owner still generates the real Order's key.
 - evidence: PROG-109
 - acceptance:
   - [x] Q-018 answered in an ADR or fact
@@ -554,14 +515,15 @@ automatically.
   - [x] A device learns its Order's key as that answer says, and refuses an Order whose key differs
 
 ### TASK-075: The web app's origin is hardened and updates are safe
-- status: in_progress
+- status: done
+- completed: 2026-12-13
 - phase: r1
 - owner: architect
 - depends: TASK-024
 - implements: REQ-136, RISK-03 of DOC-017, part of Q-016
 - note: ADR-033 is proposed (PROG-108): one origin from the stack's proxy, a strict
   policy, updates by consent, and an answer to Q-016. Accepted (FACT-072). Built,
-  every criterion met; open until TASK-024 closes. Firefox and Safari were not run
+  every criterion met; closed with TASK-024 (FACT-078). Firefox and Safari were not run
   under the policy (PROG-111).
 - evidence: PROG-111
 - acceptance:
@@ -588,30 +550,14 @@ automatically.
   - [x] Each backup is copied to a second provider; old backups are removed after a stated period
   - [x] Restore from the off-site copy alone passes TEST-010
 
-### TASK-077: Account deletion and the retention timer
-- status: done
-- phase: r1
-- owner: architect
-- depends: TASK-059
-- implements: REQ-041, TEST-025, RISK-04 of DOC-017
-- note: ADR-034 is proposed (PROG-108): the member's device redacts what it authored;
-  closed Calls are erased by a clock rule every node applies, signed by no one.
-  Accepted (FACT-072), and ADR-036 with it (FACT-075). Built and shown (PROG-112).
-  Deletion redacts the list of ADR-034's decision 2, not every event the member
-  signed; settled so in Q-042 (FACT-077).
-- evidence: PROG-112
-- acceptance:
-  - [x] A member deletes their account; its payloads leave the Keep and other devices at next sync, tombstones remain
-  - [x] Closed Calls are redacted after the Steward's retention period, default 90 days
-  - [x] TEST-025 passes, the backup cycle included
-
 ### TASK-078: The Keep limits what one client can ask of it
-- status: in_progress
+- status: done
+- completed: 2026-12-13
 - phase: r1
 - owner: unassigned
 - depends: TASK-024
 - implements: REQ-006, REQ-076, RISK-05 of DOC-017
-- note: Every criterion met; open until TASK-024 closes. A criterion that refused
+- note: Every criterion met; closed with TASK-024 (FACT-078). A criterion that refused
   Reports count toward the intake limits was dropped (FACT-067): TASK-044 decided, with a test, that a refused Report counts against no
   one, and the limit per address now brakes such a flood. The single-machine load
   script will be throttled unless `KEEP_REQUESTS_PER_ADDRESS` and
@@ -637,31 +583,35 @@ automatically.
   - [x] A push endpoint must belong to a listed push service or it is refused
   - [ ] Release mobile builds do not log plugin arguments
 
-### TASK-080: The Keep checks what it stores as an image
-- status: done
-- phase: r1
-- owner: unassigned
-- depends: TASK-057
-- implements: REQ-034, RISK-07 of DOC-017
-- evidence: PROG-101
-- acceptance:
-  - [x] Bytes that are not one of the accepted image types are refused
-  - [x] An image that still carries metadata segments is refused
-
 ### TASK-081: The founding key grants and revokes roles in the Order from a command line
-- status: in_progress
+- status: done
+- completed: 2026-12-13
 - phase: r1
 - owner: unassigned
 - depends: TASK-074
 - implements: REQ-119, decision 5 of ADR-032, RISK-02 of DOC-017
-- note: Every criterion met; open until TASK-074 closes. Only the founding key may grant in the Order's scope, and only test scripts
+- note: Only the founding key may grant in the Order's scope, and only test scripts
   signed such grants, with the published test keys. The key stays on a machine with no
   network: it signs a file there, and another machine sends the file. Shown against
-  a test Keep, not yet with the real key or a production Keep. A member sees their
-  persona code only on a Circle's page, so a first Seneschal needs a Circle to read it.
+  a test Keep, not yet with the real key or a production Keep. The Keep tab
+  shows a member the persona code to hand over (TASK-082).
 - evidence: PROG-115
 - acceptance:
   - [x] A new founding key is written to a file only its owner can read, and only its public half is printed
   - [x] A grant signed without a network is sent to a Keep by a machine that never holds the key, and the grantee can then use the Keep console
   - [x] A revocation made the same way ends that; a file signed by any other key is refused
   - [x] The steps are in a runbook (DOC-019)
+
+### TASK-082: The Keep tab shows the persona code to someone who is not a Seneschal
+- status: in_progress
+- phase: r1
+- owner: unassigned
+- depends: TASK-068
+- implements: REQ-119, decision 5 of ADR-032
+- note: The founding key grants a Seneschal to a persona code (DOC-019), which a
+  member could read only on a Circle's page. The named persona's code is shown, read
+  from the device, so it shows offline. Built; the service is tested, the screen has
+  not been seen in a browser (PROG-116).
+- evidence: PROG-116
+- acceptance:
+  - [ ] Someone without `manage_order` sees their named persona's code on the Keep tab

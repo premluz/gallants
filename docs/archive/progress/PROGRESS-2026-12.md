@@ -2554,3 +2554,32 @@ Not done, not verified:
 - The limits are not measured under the REQ-006 load; that is TASK-023's load check.
 - Counters are per process and in memory.
 
+## PROG-101 (2026-12-12) TASK-080: the Keep checks what it stores as an image
+
+Task: TASK-080. Agent: Fable 5.2.
+
+- `jpegRefusal` in `packages/protocol/src/chronicle/jpeg.ts` walks the bytes: a JPEG
+  from start to end with at least one scan, holding only picture segments (tables,
+  frames, scans, restart interval, the JFIF header, an ICC profile, the Adobe
+  transform). EXIF, XMP, IPTC, comments and any other segment are refused, and so are
+  bytes after the end.
+- `MediaShelf.upload` refuses with 400 what that rule refuses.
+- The device strips by the same rule (`stripMetadata`, was `stripApp1`). WebKit's
+  encoder writes a Photoshop block besides its EXIF block; the old strip left it in,
+  and the first run of the new check in WebKit refused the device's own output.
+
+Verified:
+- `jpeg.test.ts` (5 tests, in Node.js, Chromium and WebKit): a picture-only file is
+  taken; PNG bytes, text and an empty file are not a JPEG; EXIF, IPTC and a comment
+  are metadata; trailing bytes, a cut file, a file with no scan and an overlong
+  segment are malformed; stuffed bytes and restart markers pass.
+- `imageEncode.browser.test.ts` in Chromium and WebKit: what each engine encodes
+  from a small and from a large image passes the Keep's rule and still decodes; the
+  input with EXIF is refused.
+- `media.test.ts`: text and a JPEG with an EXIF segment are refused and not filed.
+- In the evidence run that reached its report, a photograph drawn and posted in
+  Chromium was filed and served by the Keep (PROG-100 says why that run failed).
+
+Not verified: Firefox's encoder (the browser project for this test runs Chromium
+and WebKit) and the web views of the mobile shells.
+

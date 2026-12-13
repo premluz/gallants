@@ -16,7 +16,7 @@ Rewritten, not appended to, whenever the next action changes. Keep under 60 line
 
 ## Last session
 
-2026-12-13, Fable 5.2: TASK-081 built, every criterion met, open behind TASK-074: the founding key's command line (PROG-115, DOC-019). Opus 5.5: TASK-031 built and shown on simulators (PROG-114). Fable 5.2: TASK-077 done and TASK-076 built with a stand-in bucket (PROG-112, PROG-113); TASK-073 and TASK-075 built (PROG-110, PROG-111). Before: TASK-071 done with all 14 types in a browser (PROG-097 to PROG-108); TASK-024's threat model DOC-017 proposed with TASK-073 to TASK-080 and Q-039 (PROG-098, FACT-066); TASK-079's first criterion, logs without queries (PROG-099); limits on the Keep, image checks, daily backups (PROG-100 to PROG-102). Earlier sessions: see the progress log and its archive.
+2026-12-13, Fable 5.2: TASK-081 done, the founding key's command line (PROG-115, DOC-019). TASK-082 built and the gate waived (PROG-116, FACT-078); TASK-082 needs its screen seen in a browser. Opus 5.5: TASK-031 built and shown on simulators (PROG-114). Fable 5.2: TASK-077 done and TASK-076 built with a stand-in bucket (PROG-112, PROG-113); TASK-073 and TASK-075 built (PROG-110, PROG-111). Before: TASK-071 done with all 14 types in a browser (PROG-097 to PROG-108); TASK-024's threat model DOC-017 proposed with TASK-073 to TASK-080 and Q-039 (PROG-098, FACT-066); TASK-079's first criterion, logs without queries (PROG-099); limits on the Keep, image checks, daily backups (PROG-100 to PROG-102). Earlier sessions: see the progress log and its archive.
 
 ## Next concrete action
 

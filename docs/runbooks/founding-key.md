@@ -32,8 +32,8 @@ On the machine with no network, with this repository and its dependencies instal
 
 ## 2. Grant a role
 
-Ask the member for their persona code: 64 characters, shown on a Circle's page. Then,
-without a network:
+Ask the member for their persona code: 64 characters, shown on the Keep tab to anyone
+who is not a Seneschal yet, and on a Circle's page. Then, without a network:
 
     order grant --key-file <path> --grantee <persona code> --role seneschal --out <file>
 

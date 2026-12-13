@@ -8,6 +8,9 @@ export const KEEP_COPY = {
   failed: "This device could not open the Keep console",
   noAccount: "Make your coat of arms to use the Keep console.",
   none: "Only a Seneschal of the Order uses the Keep console.",
+  yourCode: "Your persona code",
+  yourCodeText:
+    "Whoever holds the Order's founding key needs this code to make you a Seneschal. It is read from this device, so it shows offline too.",
   waiting: (count: number) =>
     count === 1
       ? "1 change of yours waits for the Keep. It is sent on the next sync."
