@@ -29,6 +29,7 @@
     "exp005": "node src/portability/exp005.ts",
     "test:backup": "node src/portability/backup-check.ts",
     "test:erasure": "node src/portability/erasure-drill.ts",
+    "test:offsite": "node src/portability/offsite-drill.ts",
     "load": "node src/portability/load.ts",
     "test:safari": "node src/probe/safari-probe.ts",
     "phone:serve": "node src/probe/phone-serve.ts",

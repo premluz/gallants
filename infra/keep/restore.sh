@@ -2,7 +2,9 @@
 # Restores a Keep on this host from encrypted backups, then starts it (REQ-057):
 #   AGE_IDENTITY=<age secret key file> PAYLOAD_KEY=<payload key file> \
 #   <the up.sh variables> infra/keep/restore.sh <stamp>
-# Run on a host with no Keep yet; the backups must be in infra/keep/backups/. The
+# Run on a host with no Keep yet. The backups are taken from infra/keep/backups/, or
+# from the off-site bucket when they are not there and its settings are given as for
+# up.sh (REQ-056). The
 # restored database gets a new lineage, so devices re-push what the backup missed.
 # The backup holds sealed payloads and not their key (ADR-031): that comes from outside.
 set -euo pipefail
@@ -17,9 +19,6 @@ if [ -f payload.key ] && ! cmp -s "$PAYLOAD_KEY" payload.key; then
   echo "another payload.key is already here; move it away before restoring" >&2
   exit 1
 fi
-for part in "keep-$stamp.pgdump.age" "objects-$stamp.tar.age"; do
-  [ -f "backups/$part" ] || { echo "missing backups/$part" >&2; exit 1; }
-done
 ( umask 077; cp "$PAYLOAD_KEY" payload.key )
 # shellcheck source=env.sh
 . ./env.sh
@@ -29,12 +28,20 @@ if docker compose ps -q keep | grep -q .; then
   exit 1
 fi
 
+docker compose --profile backup build backup
+has_parts() { [ -f "backups/keep-$stamp.pgdump.age" ] && [ -f "backups/objects-$stamp.tar.age" ]; }
+if ! has_parts; then
+  [ -f offsite.env ] || { echo "backup $stamp is not in backups/ and no off-site bucket is set" >&2; exit 1; }
+  docker compose --profile backup run --rm -T --no-deps \
+    --entrypoint keep-offsite backup fetch "$stamp"
+  has_parts || { echo "backup $stamp did not arrive from the off-site bucket" >&2; exit 1; }
+fi
+
 decrypt() {
   docker compose --profile backup run --rm -T --no-deps \
     -v "$AGE_IDENTITY:/identity:ro" "$@"
 }
 
-docker compose --profile backup build backup
 docker compose up -d --build --wait db
 decrypt --entrypoint age backup -d -i /identity "/backups/keep-$stamp.pgdump.age" \
   | docker compose exec -T db pg_restore -U postgres -d keep --no-owner --exit-on-error

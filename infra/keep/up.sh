@@ -2,8 +2,11 @@
 # One command from a clean host with Docker to a working Keep with TLS (REQ-055):
 #   KEEP_ROOT=<root public key> KEEP_SITE=<domain or localhost:PORT> \
 #   BACKUP_RECIPIENT=<age public key> [KEEP_HTTPS_PORT=443] \
-#   [BACKUP_AT_UTC=02:30] [BACKUP_KEEP_DAYS=30] infra/keep/up.sh
-# A backup is then taken every day at BACKUP_AT_UTC and kept BACKUP_KEEP_DAYS days.
+#   [BACKUP_AT_UTC=02:30] [BACKUP_KEEP_DAYS=30] \
+#   [BACKUP_S3_BUCKET=<bucket> BACKUP_S3_ENDPOINT=<https address> BACKUP_S3_REGION=<region> \
+#    BACKUP_S3_ACCESS_KEY_ID=<id> BACKUP_S3_SECRET_ACCESS_KEY=<secret>] infra/keep/up.sh
+# A backup is then taken every day at BACKUP_AT_UTC, copied to the bucket, and kept
+# BACKUP_KEEP_DAYS days in both places. The bucket's settings are kept in offsite.env.
 # Safe to run again: secrets are written once, everything else converges.
 set -euo pipefail
 

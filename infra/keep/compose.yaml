@@ -103,6 +103,10 @@ services:
       PGPASSWORD: ${POSTGRES_PASSWORD}
       BACKUP_RECIPIENT: ${BACKUP_RECIPIENT:?set BACKUP_RECIPIENT to an age public key}
       BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-30}
+    # The off-site bucket's address and keys, written by env.sh when they are given.
+    env_file:
+      - path: ./offsite.env
+        required: false
     volumes:
       - ./backups:/backups
       - objects-meta:/objects/meta:ro
@@ -122,6 +126,10 @@ services:
       BACKUP_RECIPIENT: ${BACKUP_RECIPIENT:?set BACKUP_RECIPIENT to an age public key}
       BACKUP_AT_UTC: ${BACKUP_AT_UTC:-02:30}
       BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-30}
+    # The off-site bucket's address and keys, written by env.sh when they are given.
+    env_file:
+      - path: ./offsite.env
+        required: false
     volumes:
       - ./backups:/backups
       - objects-meta:/objects/meta:ro

@@ -7,5 +7,6 @@ dist/
 infra/keep/.env
 infra/keep/.env.next
 infra/keep/payload.key
+infra/keep/offsite.env
 infra/keep/backups/
 .exp005/

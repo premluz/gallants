@@ -25,6 +25,22 @@ printf 'KEEP_ROOT=%s\nKEEP_SITE=%s\nKEEP_HTTPS_PORT=%s\nBACKUP_RECIPIENT=%s\nBAC
 mv .env.next .env
 chmod 600 .env
 
+# The off-site bucket for backups (REQ-056): its address and keys are kept in their own
+# file, written when they are given and left alone when they are not.
+if [ -n "${BACKUP_S3_BUCKET:-}" ]; then
+  : "${BACKUP_S3_ENDPOINT:?set BACKUP_S3_ENDPOINT to the S3 address of the bucket provider}"
+  : "${BACKUP_S3_ACCESS_KEY_ID:?set BACKUP_S3_ACCESS_KEY_ID}"
+  : "${BACKUP_S3_SECRET_ACCESS_KEY:?set BACKUP_S3_SECRET_ACCESS_KEY}"
+  (
+    umask 077
+    printf 'BACKUP_S3_BUCKET=%s\nBACKUP_S3_ENDPOINT=%s\nBACKUP_S3_REGION=%s\nBACKUP_S3_ACCESS_KEY_ID=%s\nBACKUP_S3_SECRET_ACCESS_KEY=%s\n' \
+      "$BACKUP_S3_BUCKET" "$BACKUP_S3_ENDPOINT" "${BACKUP_S3_REGION:-}" \
+      "$BACKUP_S3_ACCESS_KEY_ID" "$BACKUP_S3_SECRET_ACCESS_KEY" > offsite.env
+  )
+elif [ ! -f offsite.env ]; then
+  echo "no off-site bucket is set: backups stay on this host only (set BACKUP_S3_BUCKET and its keys)" >&2
+fi
+
 # The key that seals restricted payloads (ADR-031): made once, kept beside the stack and
 # out of .env, the database and its backups. The owner copies it apart, like the age
 # secret; restore.sh takes it from outside. The Keep's container reads it as node.

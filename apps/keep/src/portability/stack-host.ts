@@ -1,18 +1,11 @@
 import { execFileSync } from "node:child_process";
 import { copyFileSync, mkdirSync, readdirSync, rmSync } from "node:fs";
 import { REPO_ROOT } from "../docker.ts";
+import type { StackSettings } from "./stack-settings.ts";
 
 const MAX_OUTPUT_BYTES = 64 * 1024 * 1024;
 const STACK = "infra/keep";
 const PAYLOAD_KEY = "payload.key";
-
-export type StackSettings = {
-  root: string;
-  recipient: string;
-  identityFile: string;
-  /** When the stack's daily backup runs, as HH:MM in UTC; the stack's default if absent. */
-  backupAt?: string;
-};
 
 /**
  * One host of EXP-005: a Colima virtual machine with its own Docker, and its own copy
@@ -186,6 +179,7 @@ export class StackHost {
           ...(this.settings.backupAt === undefined
             ? {}
             : { BACKUP_AT_UTC: this.settings.backupAt }),
+          ...this.settings.offsite,
           ...extra,
         },
       });
