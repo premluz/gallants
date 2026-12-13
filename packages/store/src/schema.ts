@@ -1,6 +1,7 @@
 import { AUDIT_TABLES } from "./audit.ts";
 import { ERASURES_TABLE } from "./erasure.ts";
 import { NOTICE_TABLES } from "./notices.ts";
+import { RETIRED_TABLE } from "./retention.ts";
 import type { SqlDriver } from "./sql.ts";
 
 export const SCHEMA_VERSION = 1;
@@ -48,6 +49,7 @@ const STATEMENTS: readonly string[] = [
      status text not null check (status in ('pending', 'sent'))
    )`,
   ERASURES_TABLE,
+  RETIRED_TABLE,
   ...AUDIT_TABLES,
   ...NOTICE_TABLES,
 ];

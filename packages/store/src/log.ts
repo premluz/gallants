@@ -1,5 +1,6 @@
 import { type Checked, parseEvent, type SignedEvent } from "@gallants/protocol";
 import { asFiled, honorErasure } from "./erasure.ts";
+import { asRetained } from "./retention.ts";
 import { optionalText, type SqlDriver, text } from "./sql.ts";
 import type { PushOutcome } from "./wire.ts";
 
@@ -31,7 +32,12 @@ function insert(
       header.author,
       header.lamport,
       header.created_at,
-      JSON.stringify(asFiled(db, event)),
+      // A late event for a retired entity arrives empty; this device's own waits whole.
+      JSON.stringify(
+        origin === "remote"
+          ? asRetained(db, asFiled(db, event))
+          : asFiled(db, event),
+      ),
       origin,
       status,
     ],

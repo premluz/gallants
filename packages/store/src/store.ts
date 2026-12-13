@@ -17,27 +17,23 @@ import {
   pendingMedia,
 } from "./media.ts";
 import { type DeviceNotices, deviceNotices } from "./notices.ts";
-import { drainOutbox, makeDue } from "./outbox.ts";
-import { type PullDeps, pullScope } from "./pull.ts";
+import { makeDue } from "./outbox.ts";
+import type { PullDeps } from "./pull.ts";
 import {
   circlesJoinedBy,
   countEntity,
   countEvents,
   type EntityHead,
   entityHead,
-  rejectedScopes,
   scopesHolding,
 } from "./queries.ts";
 import { ReadModels } from "./read-models.ts";
+import { retireDue } from "./retention.ts";
 import { migrate } from "./schema.ts";
 import type { SqlDriver } from "./sql.ts";
 import { isPending, type SyncStatus, syncStatus } from "./status.ts";
-import {
-  asError,
-  type Pass,
-  type SyncReport,
-  withoutRestart,
-} from "./sync-report.ts";
+import { syncPass } from "./sync-pass.ts";
+import { type SyncReport, withoutRestart } from "./sync-report.ts";
 import type { KeepTransport } from "./wire.ts";
 
 export type { SyncReport };
@@ -64,6 +60,7 @@ export class LocalStore {
     this.models = new ReadModels(db, root);
     this.now = now;
     this.deps = { db, models: this.models, verifier, now };
+    retireDue(db, this.models, now());
   }
 
   /** REQ-046: applied locally at once; the Keep hears about it on the next sync. */
@@ -163,36 +160,10 @@ export class LocalStore {
     scopes: readonly string[],
     pull: readonly string[] = scopes,
   ): Promise<SyncReport> {
-    const first = await this.syncPass(transport, scopes, pull);
-    if (!first.restart) return withoutRestart(first);
-    const second = await this.syncPass(transport, scopes, pull);
-    return { ...withoutRestart(second), replayed: first.replayed };
-  }
-
-  private async syncPass(
-    transport: KeepTransport,
-    scopes: readonly string[],
-    pull: readonly string[],
-  ): Promise<Pass> {
-    const pushed = await drainOutbox(this.db, transport, scopes, this.now);
-    this.models.invalidate(rejectedScopes(this.db));
-    const report: Pass = {
-      pushed,
-      pulled: [],
-      failed: pushed.failed,
-      replayed: 0,
-      restart: false,
-    };
-    if (pushed.failed !== null) return report;
-    for (const scope of pull) {
-      try {
-        await pullScope(this.deps, transport, scope, scopes, report);
-      } catch (error) {
-        report.failed = asError(error);
-        return report;
-      }
-      if (report.restart) return report;
-    }
-    return report;
+    const pass = () => syncPass(this.deps, transport, scopes, pull);
+    const first = await pass();
+    const last = first.restart ? await pass() : first;
+    retireDue(this.db, this.models, this.now());
+    return { ...withoutRestart(last), replayed: first.replayed };
   }
 }
