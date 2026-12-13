@@ -71,7 +71,7 @@ export function CirclePage({ scope, me, onBack }: CirclePageProps) {
     <VStack gap={6}>
       <HStack>{back}</HStack>
       <Charter view={view} />
-      <ChapterWork view={view} me={me} onOpen={setMode} />
+      <ChapterWork view={view} me={me} act={act} onOpen={setMode} />
       <CircleRoster view={view} me={me} act={act} />
       <Members view={view} scope={scope} me={me} act={act} />
       {isIn(view, me) && (

@@ -634,3 +634,20 @@ automatically.
   - [ ] A Warden passes a Report on from the console; the device writes `report.transferred` and the copy naming the reporter
   - [x] A code that is not a recognized Chapter, or the Report's own Chapter, is refused before anything is written
   - [x] A sync sends the copy to the receiving Chapter, which the Warden did not join
+
+### TASK-084: A member adds to or withdraws their own Report from the Chapter's page
+- status: in_progress
+- phase: r1
+- owner: unassigned
+- depends: TASK-045
+- implements: ADR-021 decision 8, REQ-075, REQ-081, part of TASK-016
+- note: Named in TASK-045's note as built by no task; taken at the owner's word
+  (FACT-078). Until now only a Visitor with a status link could answer a Warden's
+  question or withdraw; a member saw one line per Report. Built (PROG-118): the
+  service is tested; the page has not been opened in a browser, so the first
+  criterion is open.
+- evidence: PROG-118
+- acceptance:
+  - [ ] A member opens their own Report on the Chapter's page and reads its log, a Warden's question included
+  - [x] Information they add moves a Report that needs it back to review; a withdrawal ends it; both are kept on the device first
+  - [x] Another member's Report cannot be added to or withdrawn

@@ -17,7 +17,7 @@ import { ReportFeedback } from "./ReportFeedback.tsx";
 
 const copy = REPORT_COPY.status;
 /** The states a creator may still act in (ADR-021, decision 8). */
-const OPEN_STATES: ReadonlySet<string> = new Set([
+export const OPEN_STATES: ReadonlySet<string> = new Set([
   "submitted",
   "in_review",
   "needs_info",
@@ -33,7 +33,7 @@ function stepText(step: ReportStep): string {
     : `${what}: ${step.text}`;
 }
 
-function Log({ report }: { report: Followed }) {
+export function Log({ report }: { report: Pick<Followed, "steps"> }) {
   return (
     <VStack gap={2}>
       <Heading level={3}>{copy.log}</Heading>
@@ -56,7 +56,7 @@ interface ActionsProps {
   onWithdraw: () => void;
 }
 
-function Actions({ isSending, onAdd, onWithdraw }: ActionsProps) {
+export function Actions({ isSending, onAdd, onWithdraw }: ActionsProps) {
   const [info, setInfo] = useState("");
   const [showProblem, setShowProblem] = useState(false);
   const isEmpty = info.trim() === "";

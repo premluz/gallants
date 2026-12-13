@@ -132,6 +132,8 @@ export const REPORT_COPY = {
     submit: "Save the Report",
     cancel: "Back to the Chapter",
     yours: "Your Reports here",
+    backToYours: "Back to your Reports",
+    own: "It works offline: what you add, or a withdrawal, is kept on this device at once and sent when the device next syncs.",
     none: "You have written no Reports to this Chapter.",
     written:
       "Written. A Warden reads it once this device has synced with your Keep.",

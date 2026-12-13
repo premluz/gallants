@@ -5,12 +5,19 @@ import {
   type ReportForm,
   verifyEvent,
 } from "@gallants/protocol";
-import { CIRCLE, ROOT } from "@gallants/protocol/testing";
+import {
+  BRAN,
+  CIRCLE,
+  entityId,
+  makeEvent,
+  ROOT,
+} from "@gallants/protocol/testing";
 import { expect, test } from "vitest";
 import { NOW, service } from "../account/testing/fakes.ts";
 import { circleCode } from "../circles/circleEvents.ts";
+import { NotYourReport } from "./memberReports.ts";
 import { REPORT_STEP_VISIBILITY } from "./reportEvents.ts";
-import { CELL, SEED } from "./testing/chapterSeed.ts";
+import { CELL, SEED, warden } from "./testing/chapterSeed.ts";
 
 const FORM: ReportForm = {
   subject: "self",
@@ -83,4 +90,55 @@ test("a device that joined no Circle there cannot report as a member", async () 
   expect(
     device.events.some((e) => e.header.type === EVENT.reportSubmitted),
   ).toBe(false);
+});
+
+test("a member answers a Warden's question and withdraws; another member's Report is not theirs", async () => {
+  const device = await member();
+  const report = await device.reports.submit(CIRCLE, FORM);
+  const question = (type: string, lamport: number, fields = {}) =>
+    makeEvent({
+      type,
+      by: BRAN,
+      entity: report,
+      lamport,
+      auth: warden,
+      fields,
+    });
+  device.events.push(
+    question(EVENT.reportReviewStarted, 10),
+    question(EVENT.reportInfoRequested, 11, { question: "Which door?" }),
+  );
+  const shown = async () =>
+    (await device.circles.view(CIRCLE)).reports.find(
+      (r) => r.entity === report,
+    );
+  expect((await shown())?.status).toBe("needs_info");
+  expect((await shown())?.steps.at(-1)?.text).toBe("Which door?");
+
+  await device.reports.addInformation(CIRCLE, report, "The green one");
+  expect((await shown())?.status).toBe("in_review");
+  await device.reports.withdraw(CIRCLE, report);
+  expect((await shown())?.status).toBe("withdrawn");
+  const mine = device.events
+    .filter((e) => e.header.entity === report)
+    .slice(-2);
+  expect(mine.map((e) => e.header.type)).toEqual([
+    EVENT.reportInfoAdded,
+    EVENT.reportWithdrawn,
+  ]);
+  expect(mine.every((e) => verifyEvent(e).status === "valid")).toBe(true);
+  expect(
+    mine.every((e) => e.header.visibility === REPORT_STEP_VISIBILITY),
+  ).toBe(true);
+  expect(device.syncs).toEqual([]);
+
+  const before = device.events.length;
+  const theirs = entityId("someone-elses-report");
+  await expect(device.reports.withdraw(CIRCLE, theirs)).rejects.toThrow(
+    NotYourReport,
+  );
+  await expect(
+    device.reports.addInformation(CIRCLE, theirs, "Not mine to add"),
+  ).rejects.toThrow(NotYourReport);
+  expect(device.events).toHaveLength(before);
 });

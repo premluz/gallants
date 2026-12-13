@@ -2614,3 +2614,33 @@ Not verified:
 - The console's screen was not opened; TASK-068 showed it renders the status.
 - The off-site copy and the restore from it need the owner's second provider.
 
+## PROG-103 (2026-12-12) EXP-005 passes again; a lost preference fixed; TASK-078 built
+
+Tasks: TASK-076, TASK-078, TASK-071. Agent: Fable 5.2.
+
+- The second Colima machine's old data was deleted at the owner's word (FACT-067's
+  message). EXP-005 then failed at its first write: it recorded the founding on a
+  device, whose outbox does not send the Order's events before the Circle's, and the
+  Keep refused the Circle as unrecognized. That has been so since ADR-020. The drill
+  now pushes the founding to the Keep in order, counts the founding from the
+  fixtures, reports a failed cleanup step without hiding the drill's own error, and
+  deletes its machine with its data.
+- `pnpm --filter @gallants/keep run exp005` then exited 0, on the commit holding the
+  limits and the daily backup service: clean host up in 67.7 s, backup 0.5 s, restore
+  on the second host 8.1 s, refill 5.8 s; 1,308 events expected, 1,308 verified on
+  the restored Keep, both devices hold 1,308 and answer from the second host; the
+  restored stack runs `backup-nightly`.
+- Notification preferences: `changePrefs` applies a change to the record as stored,
+  one change at a time, and the cards send changes, not whole records. Before, two
+  quick changes from one drawn screen could lose the first. `notices.test.ts` shows
+  two changes made without waiting both hold.
+- TASK-078 has every criterion met and stays open behind TASK-024: its criterion on
+  refused Reports was dropped (FACT-067, low confidence).
+
+Verified: `pnpm run check` run alone exited 0: 215 files, 1146 tests.
+
+Not verified: the evidence run. It was run once more after the preference fix and
+stopped at "a notification for summons never happened", the worker's second wake;
+it has not passed since PROG-097. The cause is not known. Its regenerated images were
+discarded each time.
+

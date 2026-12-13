@@ -14,36 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-103 (2026-12-12) EXP-005 passes again; a lost preference fixed; TASK-078 built
-
-Tasks: TASK-076, TASK-078, TASK-071. Agent: Fable 5.2.
-
-- The second Colima machine's old data was deleted at the owner's word (FACT-067's
-  message). EXP-005 then failed at its first write: it recorded the founding on a
-  device, whose outbox does not send the Order's events before the Circle's, and the
-  Keep refused the Circle as unrecognized. That has been so since ADR-020. The drill
-  now pushes the founding to the Keep in order, counts the founding from the
-  fixtures, reports a failed cleanup step without hiding the drill's own error, and
-  deletes its machine with its data.
-- `pnpm --filter @gallants/keep run exp005` then exited 0, on the commit holding the
-  limits and the daily backup service: clean host up in 67.7 s, backup 0.5 s, restore
-  on the second host 8.1 s, refill 5.8 s; 1,308 events expected, 1,308 verified on
-  the restored Keep, both devices hold 1,308 and answer from the second host; the
-  restored stack runs `backup-nightly`.
-- Notification preferences: `changePrefs` applies a change to the record as stored,
-  one change at a time, and the cards send changes, not whole records. Before, two
-  quick changes from one drawn screen could lose the first. `notices.test.ts` shows
-  two changes made without waiting both hold.
-- TASK-078 has every criterion met and stays open behind TASK-024: its criterion on
-  refused Reports was dropped (FACT-067, low confidence).
-
-Verified: `pnpm run check` run alone exited 0: 215 files, 1146 tests.
-
-Not verified: the evidence run. It was run once more after the preference fix and
-stopped at "a notification for summons never happened", the worker's second wake;
-it has not passed since PROG-097. The cause is not known. Its regenerated images were
-discarded each time.
-
 ## PROG-104 (2026-12-12) The evidence run passes again; a dropped notification is redelivered
 
 Tasks: TASK-071. Agent: Fable 5.2.
@@ -388,3 +358,22 @@ Tasks: TASK-083. Agent: Fable 5.2.
 - Not verified: the step in a browser, and the copy's admission by a Keep after a
   device's own sync (the Keep's side is TASK-047's test; the evidence run still plays
   the transfer by script).
+
+## PROG-118 (2026-12-13) TASK-084: a member adds to or withdraws their own Report
+
+Tasks: TASK-084. Agent: Fable 5.2.
+
+- `memberReports.addInformation` and `withdraw` sign `report.info_added` and
+  `report.withdrawn` as the persona that joined the Chapter, for a Report that persona
+  created or is named the reporter of, and keep them on the device first. On the
+  Chapter's page a member's Report now opens (`MemberReport.tsx`): its state, its log
+  with a Warden's question, and both steps while no Warden has decided. The log and the
+  form are the status page's own, now exported.
+- Verified: `memberReports.test.ts` (4 tests; the new one: a Warden's question shows,
+  an answer moves `needs_info` to `in_review`, a withdrawal ends it, both events
+  verify, nothing is synced, and a Report that is not the member's is refused with
+  nothing written). Lint and type check clean. `pnpm run test`: 228 of 235 files and
+  1,195 of 1,200 tests passed; five files timed out at a load average of 85 to 280
+  (`storage-probe` in Firefox, `requestLimits`, `server`, `sync`, `reduce`) and passed
+  alone, 31 tests in 8 runs.
+- Not verified: the page in a browser; the evidence run was not rerun.
