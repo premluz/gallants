@@ -27,6 +27,8 @@ export interface IntakeSteps {
   qualify: () => void;
   merge: (into: string) => void;
   refer: (to: string) => void;
+  /** To the Chapter whose Circle code this is; its reporter follows it there. */
+  passOn: (code: string) => void;
   reject: (reason: string) => void;
 }
 
@@ -80,6 +82,12 @@ function Decisions(props: IntakeReportProps) {
         missing={copy.decide.referMissing}
         submit={copy.decide.refer}
         onSubmit={steps.refer}
+      />
+      <WrittenStep
+        label={copy.decide.passTo}
+        missing={copy.decide.passMissing}
+        submit={copy.decide.pass}
+        onSubmit={steps.passOn}
       />
       <WrittenStep
         label={copy.decide.reason}

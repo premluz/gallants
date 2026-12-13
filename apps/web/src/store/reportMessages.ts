@@ -17,6 +17,8 @@ export type ReportView = {
   entity: Hex;
   status: string;
   creator: Hex;
+  /** Whom a Report passed on from another Chapter names as its reporter. */
+  reporter: Hex | null;
   fields: { [field: string]: string };
   /** The reporter's clock when the Report was written; advisory. */
   written: number;
@@ -88,8 +90,9 @@ function parseMoved(value: unknown): ReportView["moved"] {
 
 export function parseReport(value: unknown): ReportView {
   if (!isRecord(value)) fail("Report");
-  const { entity, status, creator, written, steps } = value;
+  const { entity, status, creator, reporter, written, steps } = value;
   if (!isHex128(entity) || !isHex256(creator)) fail("Report");
+  if (reporter !== null && !isHex256(reporter)) fail("Report");
   if (typeof status !== "string" || typeof written !== "number") {
     fail("Report");
   }
@@ -98,6 +101,7 @@ export function parseReport(value: unknown): ReportView {
     entity,
     status,
     creator,
+    reporter,
     written,
     fields: texts(value.fields, "Report"),
     steps: steps.map(parseStep),

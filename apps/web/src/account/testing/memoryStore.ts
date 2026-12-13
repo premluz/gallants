@@ -17,6 +17,7 @@ import {
   type CircleSource,
   circleSummaries,
   circleView,
+  recognizedChapters,
   summonedElsewhere,
 } from "../../store/circleView.ts";
 import { keepConsoleView } from "../../store/keepConsoleView.ts";
@@ -110,6 +111,7 @@ export function memoryStore(now: () => number) {
       circleSummaries(sourceOf(events), persona, joinedBy(events, persona)),
     summoned: async (persona) =>
       summonedElsewhere(sourceOf(events), persona, joinedBy(events, persona)),
+    chapters: async () => recognizedChapters(sourceOf(events)),
     circle: async (scope) => circleView(sourceOf(events), scope),
     chronicle: async (personas) => {
       const source = sourceOf(events);

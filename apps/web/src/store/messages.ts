@@ -29,6 +29,7 @@ type Call =
   | { kind: "circles"; persona: Hex }
   /** Circles the persona never joined where a Summons names them. */
   | { kind: "summoned"; persona: Hex }
+  | { kind: "chapters" }
   | { kind: "chronicle"; personas: Hex[] }
   | { kind: "circle"; scope: string }
   | SyncCall
@@ -64,7 +65,9 @@ export type SyncSummary = {
 
 function parseCall(input: Record<string, unknown>): Call {
   const { kind, filename, root, event, scope, persona } = input;
-  if (kind === "close" || kind === "skills") return { kind };
+  if (kind === "close" || kind === "skills" || kind === "chapters") {
+    return { kind };
+  }
   if (kind === "open" && typeof filename === "string" && isHex256(root)) {
     return { kind, filename, root };
   }

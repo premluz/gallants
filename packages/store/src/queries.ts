@@ -26,6 +26,24 @@ export function circlesJoinedBy(db: SqlDriver, author: Hex): string[] {
     .map((row) => text(row, "scope"));
 }
 
+/**
+ * Scopes where an event of this type by `author` still waits for the Keep: a Report
+ * passed on waits in a Chapter its Warden never joined (ADR-022, decision 7).
+ */
+export function scopesAwaiting(
+  db: SqlDriver,
+  type: string,
+  author: Hex,
+): string[] {
+  return db
+    .all(
+      `select distinct e.scope from outbox o join events e on e.id = o.event_id
+       where e.type = ? and e.author = ? order by e.scope`,
+      [type, author],
+    )
+    .map((row) => text(row, "scope"));
+}
+
 /** Scopes holding an accepted event of this type, such as an agreement to assist. */
 export function scopesHolding(db: SqlDriver, type: string): string[] {
   return db

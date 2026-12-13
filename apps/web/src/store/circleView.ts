@@ -41,6 +41,14 @@ function foundingKey(scope: string): Hex {
 const kindIn = (source: CircleSource, scope: string) =>
   source.order().circles[foundingKey(scope)]?.kind ?? null;
 
+/** The founding keys of the Chapters the Order recognizes, as this device holds them. */
+export function recognizedChapters(source: CircleSource): Hex[] {
+  return Object.entries(source.order().circles)
+    .filter(([, { kind }]) => kind === "chapter")
+    .map(([key]) => key)
+    .sort();
+}
+
 export function circleSummaries(
   source: CircleSource,
   persona: Hex,

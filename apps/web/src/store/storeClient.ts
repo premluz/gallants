@@ -158,6 +158,9 @@ export async function openStoreClient(
     async summoned(persona) {
       return parseScopes(await send({ kind: "summoned", persona }));
     },
+    async chapters() {
+      return parseScopes(await send({ kind: "chapters" }));
+    },
     async circles(persona) {
       return parseCircles(await send({ kind: "circles", persona }));
     },

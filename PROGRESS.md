@@ -14,37 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-102 (2026-12-12) TASK-076: a daily backup that records its time
-
-Task: TASK-076, first criterion. Agent: Fable 5.2.
-
-- `infra/backup/backup.sh` records the time of a backup written whole in `keep_meta`
-  as `last_backup`, where the Keep's status reads it, and removes backups older than
-  `BACKUP_KEEP_DAYS` (30).
-- `infra/backup/nightly.sh` runs the backup once a day at `BACKUP_AT_UTC` (02:30). A
-  failed backup is reported and the next day's is still tried. The stack runs it as
-  the service `backup-nightly`; `up.sh` keeps both settings in `.env`.
-- `pnpm --filter @gallants/keep run test:backup` (`backup-check.ts`) is the check.
-
-Verified with `test:backup` on the Compose stack on the default Colima machine, from
-a checkout of the commit: the stack came up in 7.5 s with the daily time set six
-minutes ahead; no backup was recorded before it; at 21:33:00 UTC the service wrote
-one backup and recorded 1797111180000; a backup on demand moved the time to
-1797111207000; `GET /keep/status`, read by a Seneschal over the proxy, gave that
-same `lastBackup`. The first run of the check failed, and found that the Keep's
-health probe was refused by the new limit per address (PROG-100).
-
-Not verified:
-- EXP-005, the restore on a second host, was run once and failed before it reached
-  the backup: its second Colima machine still held volumes and a proxy container of
-  2026-12-06 with other secrets, so the Keep there could not sign in to its database.
-  `colima delete` keeps a machine's data. The drill's cleanup then failed too and hid
-  the first error. The stale data was left in place, the machine stopped, the Docker
-  context put back to `colima`. So restore with the daily service running is unshown.
-- Removal of old backups: no backup was old enough.
-- The console's screen was not opened; TASK-068 showed it renders the status.
-- The off-site copy and the restore from it need the owner's second provider.
-
 ## PROG-103 (2026-12-12) EXP-005 passes again; a lost preference fixed; TASK-078 built
 
 Tasks: TASK-076, TASK-078, TASK-071. Agent: Fable 5.2.
@@ -394,3 +363,28 @@ Tasks: TASK-082, TASK-012, TASK-024, TASK-073, TASK-074, TASK-075, TASK-078, TAS
   Two earlier runs at a load above 100 failed 12 and 23 tests by timeouts.
 - Not verified: the Keep tab's new state in a browser; the evidence run was not rerun,
   so TASK-082's criterion stays unchecked.
+
+## PROG-117 (2026-12-13) TASK-083: a Warden passes a Report on from the intake console
+
+Tasks: TASK-083. Agent: Fable 5.2.
+
+- `intakeService.passOn` takes the receiving Chapter's Circle code and writes
+  `report.transferred` and the copy in that Chapter's scope, signed by the same
+  persona, with the form as assessed (no marks, no note), `origin` and `reporter`. A
+  code that is not another Chapter the Order recognizes is refused first: the store
+  answers a new `chapters` call from the Order's recognitions. The console has the
+  step under "Decide". `ReportView` now carries `reporter`, so a copy passed on again
+  still names the first reporter.
+- Sync: `pushScopesOf` adds the scopes where a `report.submitted` by the session's own
+  persona still waits (`LocalStore.scopesAwaiting`). Before, the copy would never have
+  left the device: a session pushed only to scopes its persona had joined.
+- Verified: `intakePassOn.test.ts` (2 tests: the transfer and the copy, the three
+  refusals leaving nothing written), `pushScopes.test.ts` (1 test on a real store:
+  pushed to the receiving Chapter by its author only, and no longer once accepted),
+  `intakeService.test.ts` unchanged in what it asserts (5 tests). Lint and type check
+  clean. `pnpm run test`: 229 of 235 files passed; five timed out at a load average of
+  60 to 86 (`matrix`, `server`, `sync`, `recoveryBundle`, `reduce`) and passed alone,
+  161 tests.
+- Not verified: the step in a browser, and the copy's admission by a Keep after a
+  device's own sync (the Keep's side is TASK-047's test; the evidence run still plays
+  the transfer by script).

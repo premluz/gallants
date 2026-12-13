@@ -5,6 +5,7 @@ import type { HttpTransport, LocalStore } from "@gallants/store";
 import { keepTransport } from "../keepTransport.ts";
 import { uploadPending } from "./imageWorker.ts";
 import type { SyncSummary } from "./messages.ts";
+import { pushScopesOf } from "./pushScopes.ts";
 import type { SyncCall } from "./syncCall.ts";
 
 /**
@@ -22,7 +23,10 @@ export async function sync(
   // A Circle the Keep lists and the persona never joined is one a Summons or an
   // agreement to assist opened (ADR-023, decision 15); answers there are pushed too.
   const circles = new Set([...call.circles, ...listed.readable]);
-  const pushTo = [...call.scopes, ...circles];
+  const pushTo = pushScopesOf(store, call.identity.publicKey, [
+    ...call.scopes,
+    ...circles,
+  ]);
   try {
     await uploadPending(store, transport);
   } catch (error) {

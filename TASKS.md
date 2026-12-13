@@ -615,3 +615,22 @@ automatically.
 - evidence: PROG-116
 - acceptance:
   - [ ] Someone without `manage_order` sees their named persona's code on the Keep tab
+
+### TASK-083: A Warden passes a Report on to another Chapter from the intake console
+- status: in_progress
+- phase: r1
+- owner: unassigned
+- depends: TASK-048
+- implements: ADR-022 decision 7, REQ-114, part of TASK-017
+- note: Named in TASK-048's note as built by no task; taken at the owner's word
+  (FACT-078). The Warden names the receiving Chapter by its Circle code, which works
+  offline. A code the Order does not recognize as a Chapter is refused on the device:
+  a Report that stands `transferred` with a copy no Keep takes would be lost. Built
+  (PROG-117): the service and the sync rule are tested; the console's step has not
+  been used in a browser, so the first criterion is open. The copy carries the form
+  as assessed, without the Wardens' marks and note.
+- evidence: PROG-117
+- acceptance:
+  - [ ] A Warden passes a Report on from the console; the device writes `report.transferred` and the copy naming the reporter
+  - [x] A code that is not a recognized Chapter, or the Report's own Chapter, is refused before anything is written
+  - [x] A sync sends the copy to the receiving Chapter, which the Warden did not join

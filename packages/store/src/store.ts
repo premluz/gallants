@@ -26,6 +26,7 @@ import {
   countEvents,
   type EntityHead,
   entityHead,
+  scopesAwaiting,
   scopesHolding,
 } from "./queries.ts";
 import { ReadModels } from "./read-models.ts";
@@ -82,6 +83,11 @@ export class LocalStore {
   /** The Circles `author` has asked to join, which its sessions follow. */
   circlesJoinedBy(author: Hex): string[] {
     return circlesJoinedBy(this.db, author);
+  }
+
+  /** Scopes where an event of this type by `author` waits for the Keep. */
+  scopesAwaiting(type: string, author: Hex): string[] {
+    return scopesAwaiting(this.db, type, author);
   }
 
   /** Scopes holding an accepted event of this type. */

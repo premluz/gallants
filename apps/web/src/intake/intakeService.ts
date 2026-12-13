@@ -3,12 +3,16 @@
 // another Warden took first wins there (REQ-025).
 import {
   callFormOf,
+  circleScopeOf,
   EVENT,
   type Hex,
   isCallForm,
   type JsonObject,
+  REPORT_OPTIONAL,
+  REPORT_REQUIRED,
 } from "@gallants/protocol";
 import { randomId } from "../account/profileEvent.ts";
+import { parseCircleCode } from "../circles/circleEvents.ts";
 import {
   type CircleDeps,
   createCircleWriter,
@@ -29,6 +33,13 @@ export class IncompleteCall extends Error {
   }
 }
 
+export class NotAChapter extends Error {
+  constructor() {
+    super("Intake: that is not the code of another Chapter of the Order");
+    this.name = "NotAChapter";
+  }
+}
+
 export interface IntakeService {
   startReview(scope: string, report: Hex): Promise<void>;
   /** Corrections to form fields, urgency, the sensitive mark, crafts, count, a note. */
@@ -45,6 +56,8 @@ export interface IntakeService {
   refer(scope: string, report: Hex, to: string): Promise<void>;
   /** The reporter reads `reason` (ADR-021, decision 6). */
   reject(scope: string, report: Hex, reason: string): Promise<void>;
+  /** Passes the Report to the Chapter whose Circle code this is (decision 7). */
+  passOn(scope: string, report: Hex, code: string): Promise<void>;
 }
 
 type Act = ReturnType<typeof createCircleWriter>["act"];
@@ -75,8 +88,34 @@ async function callFieldsFor(deps: CircleDeps, scope: string, report: Hex) {
   return fields;
 }
 
+/**
+ * The receiving Chapter's founding key. A code the Order does not recognize as a
+ * Chapter is refused: the Report would stand `transferred` with a copy no Keep takes.
+ */
+async function receiverOf(deps: CircleDeps, scope: string, code: string) {
+  const to = parseCircleCode(code)?.foundingKey;
+  const chapters = await (await deps.store()).chapters();
+  if (to === undefined || !chapters.includes(to)) throw new NotAChapter();
+  if (circleScopeOf(to) === scope) throw new NotAChapter();
+  return to;
+}
+
+/**
+ * What the copy says: the form as assessed, without the Wardens' marks and note, which
+ * its reporter must not read and the receiving Wardens set themselves.
+ */
+function formOf(assessed: Readonly<Record<string, string>>): JsonObject {
+  const form: Record<string, string> = {};
+  for (const field of [...REPORT_REQUIRED, ...REPORT_OPTIONAL]) {
+    const value = assessed[field];
+    if (value !== undefined) form[field] = value;
+  }
+  return form;
+}
+
 export function createIntakeService(deps: CircleDeps): IntakeService {
-  const step = stepWith(createCircleWriter(deps).act);
+  const writer = createCircleWriter(deps);
+  const step = stepWith(writer.act);
 
   return {
     startReview: (scope, report) =>
@@ -111,5 +150,26 @@ export function createIntakeService(deps: CircleDeps): IntakeService {
       step(scope, report, EVENT.reportReferred, { to }),
     reject: (scope, report, reason) =>
       step(scope, report, EVENT.reportRejected, { reason }),
+    async passOn(scope, report, code) {
+      const to = await receiverOf(deps, scope, code);
+      const view = await (await deps.store()).circle(scope);
+      const original = view.reports.find((r) => r.entity === report);
+      if (original === undefined) throw new Error("Intake: no such Report");
+      const copy = randomId();
+      await step(scope, report, EVENT.reportTransferred, { to, as: copy });
+      // One author signs both, which is how the receiving Keep knows the copy.
+      const { by } = await writer.authority(scope, "qualify_reports");
+      const what = {
+        type: EVENT.reportSubmitted,
+        auth: null,
+        entity: copy,
+        visibility: REPORT_STEP_VISIBILITY,
+      };
+      await writer.record(by, circleScopeOf(to), what, {
+        fields: formOf(original.fields),
+        origin: `${scope}#${report}`,
+        reporter: original.reporter ?? original.creator,
+      });
+    },
   };
 }

@@ -26,6 +26,8 @@ export interface StoreClient {
   circles(persona: Hex): Promise<CircleSummary[]>;
   /** Circles the persona never joined where a Summons names them. */
   summoned(persona: Hex): Promise<string[]>;
+  /** The founding keys of the Chapters the Order recognizes, as this device holds them. */
+  chapters(): Promise<Hex[]>;
   /** The Order's and these personas' Circles' Chronicle (ADR-025). */
   chronicle(personas: readonly Hex[]): Promise<ChronicleView>;
   /** Quests and Musters in these personas' Circles (ADR-026). */

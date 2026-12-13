@@ -10,6 +10,7 @@ import {
   type CircleSource,
   circleSummaries,
   circleView,
+  recognizedChapters,
   summonedElsewhere,
 } from "./circleView.ts";
 import { answerImage } from "./imageWorker.ts";
@@ -104,6 +105,8 @@ async function answer(call: StoreCall): Promise<unknown> {
         call.persona,
         store().circlesJoinedBy(call.persona),
       );
+    case "chapters":
+      return recognizedChapters(source());
     case "circle":
       return circleView(source(), call.scope);
     case "sync":

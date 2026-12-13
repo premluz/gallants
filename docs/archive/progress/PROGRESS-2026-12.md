@@ -2583,3 +2583,34 @@ Verified:
 Not verified: Firefox's encoder (the browser project for this test runs Chromium
 and WebKit) and the web views of the mobile shells.
 
+## PROG-102 (2026-12-12) TASK-076: a daily backup that records its time
+
+Task: TASK-076, first criterion. Agent: Fable 5.2.
+
+- `infra/backup/backup.sh` records the time of a backup written whole in `keep_meta`
+  as `last_backup`, where the Keep's status reads it, and removes backups older than
+  `BACKUP_KEEP_DAYS` (30).
+- `infra/backup/nightly.sh` runs the backup once a day at `BACKUP_AT_UTC` (02:30). A
+  failed backup is reported and the next day's is still tried. The stack runs it as
+  the service `backup-nightly`; `up.sh` keeps both settings in `.env`.
+- `pnpm --filter @gallants/keep run test:backup` (`backup-check.ts`) is the check.
+
+Verified with `test:backup` on the Compose stack on the default Colima machine, from
+a checkout of the commit: the stack came up in 7.5 s with the daily time set six
+minutes ahead; no backup was recorded before it; at 21:33:00 UTC the service wrote
+one backup and recorded 1797111180000; a backup on demand moved the time to
+1797111207000; `GET /keep/status`, read by a Seneschal over the proxy, gave that
+same `lastBackup`. The first run of the check failed, and found that the Keep's
+health probe was refused by the new limit per address (PROG-100).
+
+Not verified:
+- EXP-005, the restore on a second host, was run once and failed before it reached
+  the backup: its second Colima machine still held volumes and a proxy container of
+  2026-12-06 with other secrets, so the Keep there could not sign in to its database.
+  `colima delete` keeps a machine's data. The drill's cleanup then failed too and hid
+  the first error. The stale data was left in place, the machine stopped, the Docker
+  context put back to `colima`. So restore with the daily service running is unshown.
+- Removal of old backups: no backup was old enough.
+- The console's screen was not opened; TASK-068 showed it renders the status.
+- The off-site copy and the restore from it need the owner's second provider.
+

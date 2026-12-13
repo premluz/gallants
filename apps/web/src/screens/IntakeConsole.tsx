@@ -53,6 +53,7 @@ function stepsFor(
     qualify: () => run(() => intake.qualify(scope, report)),
     merge: (into) => run(() => intake.merge(scope, report, into)),
     refer: (to) => run(() => intake.refer(scope, report, to)),
+    passOn: (code) => run(() => intake.passOn(scope, report, code)),
     reject: (reason) => run(() => intake.reject(scope, report, reason)),
   };
 }
