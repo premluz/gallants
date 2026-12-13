@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "evidence": "node scripts/evidence.ts",
     "evidence:notices": "node scripts/noticeOnly.ts",
-    "evidence:update": "node scripts/updateOnly.ts"
+    "evidence:update": "node scripts/updateOnly.ts",
+    "evidence:erasure": "node scripts/erasureOnly.ts"
   },
   "dependencies": {
     "@astryxdesign/core": "0.7.19",

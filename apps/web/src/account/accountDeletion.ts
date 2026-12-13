@@ -88,7 +88,7 @@ export function createAccountDeletion(deps: DeletionDeps): AccountDeletion {
     async finish() {
       const store = await deps.store();
       const keys = derivePersonaKeys(await deps.vault.open());
-      const options = { keep: deps.keepUrl, isRetry: true };
+      const options = { keep: deps.keepUrl, isRetry: true, isLeaving: true };
       const { waiting, failed } = await syncPersonas(store, keys, options);
       if (waiting > 0 || failed !== null) {
         return { isDone: false, waiting, reason: failed };

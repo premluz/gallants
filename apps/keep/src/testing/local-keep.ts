@@ -6,6 +6,7 @@ import { openNodeDriver } from "../node-driver.ts";
 import type { PushDevice } from "../push/devices.ts";
 import type { Herald } from "../push/herald.ts";
 import { createKeepServer } from "../server.ts";
+import type { KeepStorage } from "../storage/keep-storage.ts";
 import { sqliteStorage } from "../storage/sqlite-storage.ts";
 import { type Captured, CapturingSender } from "./capturing-sender.ts";
 import { TEST_PUSH_HOSTS } from "./pushDevices.ts";
@@ -18,6 +19,8 @@ export interface LocalKeep {
   log: readonly string[];
   /** Web push with a capturing sender, when asked for (ADR-029). */
   push: LocalPush | null;
+  /** Every event the Keep holds, as filed: what a dump of its database would show. */
+  filed(): Promise<string[]>;
   close(): void;
 }
 
@@ -38,7 +41,8 @@ export async function startLocalKeep(
   intake: IntakeConfig = DEFAULT_INTAKE,
   withPush = false,
 ): Promise<LocalKeep> {
-  const keep = await Keep.open(sqliteStorage(openNodeDriver(":memory:")), root);
+  const storage = sqliteStorage(openNodeDriver(":memory:"));
+  const keep = await Keep.open(storage, root);
   // What the Keep already holds when the first client arrives, such as the Order's
   // skill list. A seed the Keep does not accept is a broken test, not a detail.
   const refused = (await keep.push(seed)).filter(
@@ -74,11 +78,21 @@ export async function startLocalKeep(
     url: `http://${LOOPBACK}:${address.port}`,
     log,
     push: withPush ? localPush(keep, sender, heralds) : null,
+    filed: () => filedIn(storage),
     close: () => {
       server.close();
       server.closeAllConnections();
     },
   };
+}
+
+async function filedIn(storage: KeepStorage): Promise<string[]> {
+  const bodies: string[] = [];
+  for (const { scope } of await storage.scopeTotals()) {
+    const rows = await storage.page(scope, 0, Number.MAX_SAFE_INTEGER);
+    bodies.push(...rows.map((row) => row.body));
+  }
+  return bodies;
 }
 
 function localPush(

@@ -47,14 +47,17 @@ function combined(summaries: readonly SyncSummary[]): SyncSummary {
 async function recognizedCircles(
   store: StoreClient,
   persona: KeyPair,
+  isLeaving: boolean,
 ): Promise<{ circles: string[]; left: string[] }> {
+  // A device deleting its account sends to every Circle it wrote in, so that the
+  // Keep settles each event, and reads none of them again (ADR-034, decision 6).
   const recognized = (await store.circles(persona.publicKey)).filter(
-    (circle) => circle.kind !== null,
+    (circle) => isLeaving || circle.kind !== null,
   );
   return {
     circles: recognized.map((circle) => circle.scope),
     left: recognized
-      .filter((circle) => circle.status === "gone")
+      .filter((circle) => isLeaving || circle.status === "gone")
       .map((circle) => circle.scope),
   };
 }
@@ -68,8 +71,9 @@ async function recognizedCircles(
 export async function syncPersonas(
   store: StoreClient,
   keys: Readonly<Record<PersonaKind, KeyPair>>,
-  options: { keep: string; isRetry: boolean },
+  options: { keep: string; isRetry: boolean; isLeaving?: boolean },
 ): Promise<SyncSummary> {
+  const { keep, isRetry, isLeaving = false } = options;
   const summaries: SyncSummary[] = [];
   for (const kind of PERSONA_KINDS) {
     const identity = keys[kind];
@@ -77,10 +81,11 @@ export async function syncPersonas(
     const order = reader === identity.publicKey ? [ORDER_SCOPE] : [];
     summaries.push(
       await store.sync({
-        ...options,
+        keep,
+        isRetry,
         identity,
         scopes: [personaScopeOf(identity.publicKey), ...order],
-        ...(await recognizedCircles(store, identity)),
+        ...(await recognizedCircles(store, identity, isLeaving)),
       }),
     );
   }

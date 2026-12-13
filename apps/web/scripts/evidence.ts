@@ -12,6 +12,8 @@ import { isAvailabilityKept } from "./availabilityFlows.ts";
 import { bundleRestoreEvidence } from "./bundleFlows.ts";
 import { circleEvidence, circleProblems } from "./circleFlows.ts";
 import { ORDER_ROOT_KEY } from "./devOrder.ts";
+import { erasureProblems } from "./erasureChecks.ts";
+import { erasureEvidence } from "./erasureFlows.ts";
 import { headerProblems } from "./headerChecks.ts";
 import { restoreEvidence } from "./offlineFlows.ts";
 import { offlineStart } from "./offlineStart.ts";
@@ -66,6 +68,7 @@ async function main() {
       flow,
       keep.push,
     );
+    const erasure = await erasureEvidence(browser, url, keep, flow);
     const report = {
       url,
       viewport: VIEWPORT,
@@ -78,6 +81,7 @@ async function main() {
       bundleRestore,
       circles,
       reports,
+      erasure,
     };
     console.log(JSON.stringify(report, null, 2));
     const failures = scans.filter((s) => s.violations.length > 0);
@@ -87,6 +91,7 @@ async function main() {
       updateProblems(update).length > 0 ||
       circleProblems(circles).length > 0 ||
       reportProblems(reports).length > 0 ||
+      erasureProblems(erasure).length > 0 ||
       offline.installErrors.length > 0 ||
       !offline.startedOffline ||
       offline.offer.offersAfterReload !== 1 ||
@@ -125,7 +130,7 @@ async function main() {
       bundleRestore.violations.length > 0
     ) {
       throw new Error(
-        `EXP-001 evidence failed: ${failures.length} scans with violations, headers: ${headers.join("; ")}, update: ${updateProblems(update).join("; ")}, install errors [${offline.installErrors.join(", ")}], started offline: ${offline.startedOffline}, offer: ${JSON.stringify(offline.offer)}, registration: ${JSON.stringify(offline.registration)}, edit: ${JSON.stringify(offline.edit)}, availability: ${JSON.stringify(offline.availability)}, named: ${JSON.stringify(offline.named)}, sync: ${JSON.stringify(offline.sync)}, restore: ${JSON.stringify(restore)}, bundle: ${JSON.stringify(offline.bundle)}, bundle restore: ${JSON.stringify(bundleRestore)}, circles: ${circleProblems(circles).join(", ")}, reports: ${reportProblems(reports).join(", ")}, Keep log: ${JSON.stringify(keep.log)}`,
+        `EXP-001 evidence failed: ${failures.length} scans with violations, headers: ${headers.join("; ")}, update: ${updateProblems(update).join("; ")}, install errors [${offline.installErrors.join(", ")}], started offline: ${offline.startedOffline}, offer: ${JSON.stringify(offline.offer)}, registration: ${JSON.stringify(offline.registration)}, edit: ${JSON.stringify(offline.edit)}, availability: ${JSON.stringify(offline.availability)}, named: ${JSON.stringify(offline.named)}, sync: ${JSON.stringify(offline.sync)}, restore: ${JSON.stringify(restore)}, bundle: ${JSON.stringify(offline.bundle)}, bundle restore: ${JSON.stringify(bundleRestore)}, circles: ${circleProblems(circles).join(", ")}, reports: ${reportProblems(reports).join(", ")}, erasure: ${erasureProblems(erasure).join(", ")}, Keep log: ${JSON.stringify(keep.log)}`,
       );
     }
   } finally {

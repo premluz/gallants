@@ -35,18 +35,24 @@ async function departing() {
   });
   const keep = { owed: 0, failed: null as string | null, isReachable: true };
   const done: string[] = [];
+  /** The Circles each sync was asked to push to, and those it was told not to read. */
+  const asked: string[][] = [];
+  const report = () => ({
+    pushed: 0,
+    pulled: 0,
+    waiting: keep.owed,
+    failed: keep.failed,
+  });
   let isMarked = false;
   const client = await device.shared.store();
   const deletion = createAccountDeletion({
     ...device.shared,
     store: async () => ({
       ...client,
-      sync: async () => ({
-        pushed: 0,
-        pulled: 0,
-        waiting: keep.owed,
-        failed: keep.failed,
-      }),
+      sync: async (request) => {
+        asked.push(request.circles, request.left);
+        return report();
+      },
       wipe: async () => {
         done.push("store");
         await client.wipe();
@@ -71,7 +77,7 @@ async function departing() {
     },
   });
   const keys = derivePersonaKeys(rootSecret);
-  return { device, deletion, keys, circle, keep, done };
+  return { device, deletion, keys, circle, keep, done, asked };
 }
 
 test("starting redacts the member's own words and leaves each Circle, offline", async () => {
@@ -105,7 +111,7 @@ test("starting redacts the member's own words and leaves each Circle, offline", 
 });
 
 test("the device waits until the Keep has everything, then wipes", async () => {
-  const { device, deletion, keep, done } = await departing();
+  const { device, deletion, keep, done, asked, circle } = await departing();
   await deletion.start();
 
   keep.owed = 2;
@@ -115,6 +121,8 @@ test("the device waits until the Keep has everything, then wipes", async () => {
     waiting: 2,
     reason: "Keep out of reach",
   });
+  // The Circle no Seneschal recognized is sent to all the same, and not read again.
+  expect(asked).toEqual([[], [], [circle], [circle]]);
   keep.failed = null;
   expect(await deletion.finish()).toMatchObject({ isDone: false, waiting: 2 });
 

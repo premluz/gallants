@@ -8,10 +8,10 @@ import { namedShown } from "./personaFlows.ts";
 
 // Invented, like every person in the evidence; the recovery name is the alias.
 const OLD_PASSPHRASE = "copper kettle north meadow";
-const PASSPHRASE = "violet anchor quiet harbour";
+export const PASSPHRASE = "violet anchor quiet harbour";
 const STORED =
   "Stored on your Keep. Keep the recovery name and passphrase somewhere safe.";
-const NOT_FOUND = /Your Keep holds no bundle for this recovery name/;
+export const NOT_FOUND = /Your Keep holds no bundle for this recovery name/;
 
 const passphraseField = (page: Page) =>
   page.getByLabel("Passphrase", { exact: true });
