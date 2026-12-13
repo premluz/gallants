@@ -4,6 +4,7 @@ import { REPO_ROOT } from "../docker.ts";
 
 const MAX_OUTPUT_BYTES = 64 * 1024 * 1024;
 const STACK = "infra/keep";
+const PAYLOAD_KEY = "payload.key";
 
 export type StackSettings = {
   root: string;
@@ -57,16 +58,7 @@ export class StackHost {
   }
 
   backup(): string {
-    const out = this.run("docker", [
-      "compose",
-      "-f",
-      `${STACK}/compose.yaml`,
-      "--profile",
-      "backup",
-      "run",
-      "--rm",
-      "backup",
-    ]);
+    const out = this.compose("--profile", "backup", "run", "--rm", "backup");
     const stamp = out.trim().split("\n").at(-1);
     if (stamp === undefined || !/^\d{8}T\d{6}Z$/.test(stamp)) {
       throw new Error(`backup printed no stamp: ${out}`);
@@ -98,51 +90,41 @@ export class StackHost {
 
   /** What the database holds as the time of the last backup, in UTC milliseconds. */
   lastBackup(): number | null {
-    const value = this.run("docker", [
-      "compose",
-      "-f",
-      `${STACK}/compose.yaml`,
-      "exec",
-      "-T",
-      "db",
+    const value = this.database(
       "psql",
-      "-U",
-      "postgres",
-      "-d",
-      "keep",
       "-qtA",
       "-c",
       "select value from keep_meta where key = 'last_backup'",
-    ]).trim();
+    ).trim();
     return value === "" ? null : Number(value);
   }
 
-  restore(stamp: string): number {
-    return this.timed(() => this.run(`${STACK}/restore.sh`, [stamp]));
+  /** The database as plain SQL text: what a copy of it shows (ADR-031). */
+  dump(): string {
+    return this.database("pg_dump", "--data-only");
   }
 
-  /** Removes the stack and its data from this host; images stay cached. */
+  /** The file holding this host's payload key, which no backup holds (ADR-031). */
+  get payloadKeyFile(): string {
+    return `${this.dir}/${STACK}/${PAYLOAD_KEY}`;
+  }
+
+  /** Restores with the payload key of the lost Keep, supplied from outside. */
+  restore(stamp: string, payloadKey: string): number {
+    return this.timed(() =>
+      this.run(`${STACK}/restore.sh`, [stamp], { PAYLOAD_KEY: payloadKey }),
+    );
+  }
+
+  /** Removes the stack, its data and its payload key from this host; images stay. */
   wipe(): void {
-    this.run("docker", [
-      "compose",
-      "-f",
-      `${STACK}/compose.yaml`,
-      "down",
-      "-v",
-    ]);
+    this.compose("down", "-v");
+    rmSync(this.payloadKeyFile, { force: true });
   }
 
   authority(): string {
-    return this.run("docker", [
-      "compose",
-      "-f",
-      `${STACK}/compose.yaml`,
-      "exec",
-      "-T",
-      "proxy",
-      "cat",
-      "/data/caddy/pki/authorities/local/root.crt",
-    ]);
+    const root = "/data/caddy/pki/authorities/local/root.crt";
+    return this.compose("exec", "-T", "proxy", "cat", root);
   }
 
   /** Memory and CPU per container, as `docker stats` reports them once. */
@@ -163,7 +145,26 @@ export class StackHost {
     return Math.round(performance.now() - started);
   }
 
-  private run(command: string, args: readonly string[]): string {
+  /** One `docker compose` command on this host's stack. */
+  compose(...args: readonly string[]): string {
+    return this.run("docker", [
+      "compose",
+      "-f",
+      `${STACK}/compose.yaml`,
+      ...args,
+    ]);
+  }
+
+  private database(tool: string, ...args: readonly string[]): string {
+    const on = ["-U", "postgres", "-d", "keep"];
+    return this.compose("exec", "-T", "db", tool, ...on, ...args);
+  }
+
+  private run(
+    command: string,
+    args: readonly string[],
+    extra: Readonly<Record<string, string>> = {},
+  ): string {
     try {
       return execFileSync(command, args, {
         cwd: this.dir,
@@ -181,6 +182,7 @@ export class StackHost {
           ...(this.settings.backupAt === undefined
             ? {}
             : { BACKUP_AT_UTC: this.settings.backupAt }),
+          ...extra,
         },
       });
     } catch (error) {

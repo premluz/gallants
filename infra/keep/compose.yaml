@@ -38,6 +38,10 @@ services:
       KEEP_VAPID_PRIVATE: ${KEEP_VAPID_PRIVATE:-}
       KEEP_VAPID_SUBJECT: ${KEEP_VAPID_SUBJECT:-}
       KEEP_PUSH_HOSTS: ${KEEP_PUSH_HOSTS:-}
+      # Restricted payloads are sealed under this key (ADR-031); env.sh makes the file.
+      KEEP_PAYLOAD_KEY_FILE: /run/secrets/payload_key
+    secrets:
+      - payload_key
     depends_on:
       db:
         condition: service_healthy
@@ -116,6 +120,10 @@ services:
       db:
         condition: service_healthy
     restart: unless-stopped
+
+secrets:
+  payload_key:
+    file: ./payload.key
 
 volumes:
   db:

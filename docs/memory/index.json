@@ -1296,10 +1296,11 @@
     "TASK-073",
     "TEST-010",
     "DOC-017",
-    "FACT-070"
+    "FACT-070",
+    "ADR-035"
    ],
    "summary": "The Keep seals each restricted payload with AES-256-GCM under a key kept in a file outside the database; volumes sit on an encrypted disk.",
-   "sha256": "922e90ece19d71c16ff358e54d653d61547ecd66205cb2a9a2143dc7c50dd032",
+   "sha256": "83cc6c59fc5fa3446fdf8b3e8a4d50bb8d93797ac9ea2d5a4e12b2653135f4bb",
    "defines": [
     "ADR-031"
    ]
@@ -1409,6 +1410,37 @@
    "sha256": "363bb81aefc463695ad13b392bfce55b8e2c2a7c866d80981824e1fc1cf0d9a5",
    "defines": [
     "ADR-034"
+   ]
+  },
+  {
+   "path": "docs/adr/ADR-035-routing-keys-stay-beside-a-sealed-payload.md",
+   "id": "ADR-035",
+   "title": "ADR-035: Routing keys stay beside a sealed payload",
+   "type": "adr",
+   "status": "proposed",
+   "owner": "architect",
+   "date": "2026-12-13",
+   "updated": "",
+   "tags": [
+    "area/security",
+    "area/privacy",
+    "area/sync",
+    "phase/r1"
+   ],
+   "related": [
+    "ADR-031",
+    "ADR-009",
+    "ADR-021",
+    "ADR-022",
+    "REQ-042",
+    "REQ-043",
+    "TASK-073",
+    "DOC-017"
+   ],
+   "summary": "A sealed Report keeps its reporter's key and a sealed Summons its Gallant's key in plain text beside the sealed payload, because the Keep finds its readers by them in SQL.",
+   "sha256": "b935b88b6b627cb08da6fd1148f1e817769ab1e6f1527b97993f61e15f937f5c",
+   "defines": [
+    "ADR-035"
    ]
   },
   {
@@ -1977,6 +2009,36 @@
     "EXP-005",
     "EXP-006",
     "PLAN-001"
+   ]
+  },
+  {
+   "path": "docs/runbooks/keep-host.md",
+   "id": "DOC-018",
+   "title": "Hosting a Keep: encryption at rest",
+   "type": "reference",
+   "status": "active",
+   "owner": "prez",
+   "date": "2026-12-13",
+   "updated": "",
+   "tags": [
+    "area/hosting",
+    "area/security",
+    "area/privacy",
+    "phase/r1"
+   ],
+   "related": [
+    "ADR-031",
+    "ADR-035",
+    "TASK-073",
+    "REQ-042",
+    "REQ-055",
+    "REQ-057",
+    "TEST-010"
+   ],
+   "summary": "What the host of a Keep does about encryption at rest: the encrypted disk, the payload key and its copy, replacing the key, and restoring with it.",
+   "sha256": "d8e3ebe3f3649cdbe33923698405ea2c483bbe20829be6dd478e9f0f7f39bd28",
+   "defines": [
+    "DOC-018"
    ]
   },
   {

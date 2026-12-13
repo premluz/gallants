@@ -34,7 +34,7 @@ const post = (label: string) =>
     fields: { kind: "member", body: WORDS, media: [] },
   });
 
-const redaction = (by: KeyPair, target: SignedEvent, label: string) =>
+export const redaction = (by: KeyPair, target: SignedEvent, label: string) =>
   makeEvent({
     type: EVENT.redacted,
     by,

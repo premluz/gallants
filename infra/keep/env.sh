@@ -24,3 +24,13 @@ printf 'KEEP_ROOT=%s\nKEEP_SITE=%s\nKEEP_HTTPS_PORT=%s\nBACKUP_RECIPIENT=%s\nBAC
   "$KEEP_ROOT" "$KEEP_SITE" "$KEEP_HTTPS_PORT" "$BACKUP_RECIPIENT" "$BACKUP_AT_UTC" "$BACKUP_KEEP_DAYS" >> .env.next
 mv .env.next .env
 chmod 600 .env
+
+# The key that seals restricted payloads (ADR-031): made once, kept beside the stack and
+# out of .env, the database and its backups. The owner copies it apart, like the age
+# secret; restore.sh takes it from outside. The Keep's container reads it as node.
+KEEP_CONTAINER_UID=1000
+if [ ! -f payload.key ]; then
+  ( umask 077; secret > payload.key )
+fi
+chmod 600 payload.key
+if [ "$(id -u)" = "0" ]; then chown "$KEEP_CONTAINER_UID" payload.key; fi

@@ -6,5 +6,6 @@ dist/
 .vitest/
 infra/keep/.env
 infra/keep/.env.next
+infra/keep/payload.key
 infra/keep/backups/
 .exp005/

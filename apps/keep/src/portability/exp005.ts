@@ -8,6 +8,12 @@ import { syncUntilSettled } from "../testing/harness.ts";
 import { CIRCLE, founding, ROOT, report, roles } from "../testing/scenario.ts";
 import { fetchTrusting } from "./https-fetch.ts";
 import { operatorKeys } from "./operator.ts";
+import {
+  checkSealed,
+  keepPayloadKey,
+  replacePayloadKey,
+  sealedNeed,
+} from "./sealed-drill.ts";
 import { StackHost } from "./stack-host.ts";
 
 /**
@@ -94,17 +100,20 @@ async function disaster(hostA: StackHost, hostB: StackHost) {
   // Order's events must reach the Keep before the Circle's (ADR-020), which a device's
   // outbox does not promise, so they are pushed in their order; devices pull them.
   const founder = new HttpTransport(hostA.url, DARA, fetcher);
-  const outcomes = await founder.push([...founding, ...roles]);
+  const outcomes = await founder.push([...founding, ...roles, sealedNeed]);
   const refused = outcomes.filter((outcome) => outcome.status !== "accepted");
   if (refused.length > 0) {
     throw new Error(`host A refused the founding: ${JSON.stringify(refused)}`);
   }
+  checkSealed(hostA);
+  const payloadKey = keepPayloadKey(hostA);
   await write(devices, "before", BEFORE_BACKUP);
   const backup = timed(() => hostA.backup());
   hostA.sendBackup(backup.value, hostB);
   await write(devices, "gap", AFTER_BACKUP);
   hostA.wipe();
-  const restoreMs = hostB.restore(backup.value);
+  const restoreMs = hostB.restore(backup.value, payloadKey);
+  checkSealed(hostB);
   authorities.push(hostB.authority());
   const refill = performance.now();
   for (const d of devices)
@@ -164,7 +173,7 @@ async function main(): Promise<void> {
     hostA.up();
     authorities.push(hostA.authority());
     const { devices, ...timings } = await disaster(hostA, hostB);
-    const founded = [...founding, ...roles].filter(
+    const founded = [...founding, ...roles, sealedNeed].filter(
       (event) => event.header.scope === CIRCLE,
     ).length;
     const expected = founded + BEFORE_BACKUP + AFTER_BACKUP;
@@ -180,6 +189,9 @@ async function main(): Promise<void> {
     if (answering.some((url) => url !== hostB.url)) {
       throw new Error("a device did not fail over to the restored Keep");
     }
+    console.log(`EXP005 ${replacePayloadKey(hostB)}`);
+    if ((await verifiedOn(hostB)) !== expected)
+      throw new Error("events were lost when the payload key was replaced");
   } finally {
     cleanUp(hostA, context);
   }

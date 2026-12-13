@@ -6,7 +6,7 @@ owner: architect
 date: 2026-12-13
 summary: The Keep seals each restricted payload with AES-256-GCM under a key kept in a file outside the database; volumes sit on an encrypted disk.
 tags: [area/security, area/privacy, area/hosting, phase/r1]
-related: [ADR-009, ADR-016, ADR-018, ADR-019, REQ-042, REQ-043, TASK-073, TEST-010, DOC-017, FACT-070]
+related: [ADR-009, ADR-016, ADR-018, ADR-019, REQ-042, REQ-043, TASK-073, TEST-010, DOC-017, FACT-070, ADR-035]
 ---
 
 # ADR-031: Restricted payloads are sealed at rest on the Keep
@@ -16,6 +16,9 @@ related: [ADR-009, ADR-016, ADR-018, ADR-019, REQ-042, REQ-043, TASK-073, TEST-0
 Accepted on 2026-12-13 by the owner, "adrs accepted, go with recommendation"
 (FACT-072), which also settles the open points below as proposed. Drafted the same
 day by Fable 5.2 (FACT-070).
+
+ADR-035 (proposed) amends decision 3 and corrects the last paragraph of the context:
+two lookups do read a key inside a restricted payload.
 
 ## Context
 
