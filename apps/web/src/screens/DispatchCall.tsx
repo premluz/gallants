@@ -146,6 +146,14 @@ export function DispatchCall(props: DispatchCallProps) {
           onSummon={(gallant, fellowship) =>
             run(() => dispatch.summon(scope, call.entity, gallant, fellowship))
           }
+          onSummonSeveral={(who) =>
+            run(async () => {
+              // One after the other: each Summons takes the next clock value.
+              for (const { gallant, fellowship } of who) {
+                await dispatch.summon(scope, call.entity, gallant, fellowship);
+              }
+            })
+          }
         />
       )}
       {call.isOpen && (

@@ -21,8 +21,10 @@ import {
   withLent,
 } from "../dispatch/candidates.ts";
 import { DISPATCH_COPY } from "../dispatch/dispatchCopy.ts";
+import { unfilledPlaces } from "../dispatch/dispatchRules.ts";
 import type { CallView, CircleView } from "../store/circleMessages.ts";
 import { personaLabel } from "./CircleMembers.tsx";
+import { type Summoned, SummonFirst } from "./SummonFirst.tsx";
 
 const copy = DISPATCH_COPY.candidates;
 const RELAXABLE: readonly Relaxable[] = ["out_of_reach", "unavailable"];
@@ -51,6 +53,8 @@ interface CandidatesProps {
   me: Hex;
   now: number;
   onSummon: Summon;
+  /** Each is sent its own Summons, one after the other, in one step. */
+  onSummonSeveral: (who: readonly Summoned[]) => void;
 }
 
 /** `fellowship` is the assisting Fellowship's scope for a member lent by one. */
@@ -127,13 +131,15 @@ function Lent({ isSensitive, value, onChange }: LentProps) {
 
 /** The ranked candidates for one Call, from the roster this device holds. */
 export function DispatchCandidates(props: CandidatesProps) {
-  const { view, call, me, now, onSummon } = props;
+  const { view, call, me, now, onSummon, onSummonSeveral } = props;
   const crafts = useContext(CraftListContext);
   const [relax, setRelax] = useState<readonly Relaxable[]>([]);
   const [hasLent, setHasLent] = useState(false);
   const isSensitive = call.fields.sensitive === "yes";
   const matched = hasLent && !isSensitive ? withLent(view) : view;
   const match = candidatesOf(matched, call, regulatedIn(crafts), now, relax);
+  const from = fellowshipsOf(view);
+  const places = Math.min(unfilledPlaces(view, call, now), SHOWN);
   const toggle = (filter: Relaxable, isOn: boolean) =>
     setRelax(isOn ? [...relax, filter] : relax.filter((f) => f !== filter));
   return (
@@ -150,10 +156,15 @@ export function DispatchCandidates(props: CandidatesProps) {
       {view.lent.length > 0 && (
         <Lent isSensitive={isSensitive} value={hasLent} onChange={setHasLent} />
       )}
+      <SummonFirst
+        first={match.candidates.slice(0, places)}
+        from={from}
+        onSummonSeveral={onSummonSeveral}
+      />
       <Ranked
         candidates={match.candidates}
         me={me}
-        from={fellowshipsOf(view)}
+        from={from}
         onSummon={onSummon}
       />
       <LeftOut excluded={match.excluded} me={me} />

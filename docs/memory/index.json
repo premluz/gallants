@@ -59,7 +59,7 @@
     "DOC-003"
    ],
    "summary": "The next concrete action for whoever picks up the work, and what the last session left unfinished.",
-   "sha256": "3480c7b6fe88c8a619efa753414b49601a1520d382a4aa6b584c588b1786cb78",
+   "sha256": "8472b62f02797d63cc22f48049b736dc7f3fa102eb5b96d55c260f122b82366b",
    "defines": [
     "DOC-005"
    ]
@@ -81,11 +81,9 @@
     "DOC-008"
    ],
    "summary": "Append-only log of what was done and what was verified. Newest last. Older entries are archived automatically.",
-   "sha256": "2146b0ff34c394f7d558ed0419c662261ac9a0f9cc8e91931876242c33255069",
+   "sha256": "94de44e86994dde5e0570cfe69df40622b6bcc95b3617e8d540a164b1e1ec4a7",
    "defines": [
     "DOC-004",
-    "PROG-104",
-    "PROG-105",
     "PROG-106",
     "PROG-107",
     "PROG-108",
@@ -98,7 +96,9 @@
     "PROG-115",
     "PROG-116",
     "PROG-117",
-    "PROG-118"
+    "PROG-118",
+    "PROG-119",
+    "PROG-120"
    ]
   },
   {
@@ -170,7 +170,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "0e5bb9b28cdafd94cc776004e904a85d49877a5b1042b1232e927f2c13fa10c7",
+   "sha256": "f5b428235275c7aa297822e660f0bdceae7dc5e5cd452d3d0df6b6be863fd27e",
    "defines": [
     "DOC-003",
     "TASK-003",
@@ -215,7 +215,9 @@
     "TASK-081",
     "TASK-082",
     "TASK-083",
-    "TASK-084"
+    "TASK-084",
+    "TASK-085",
+    "TASK-086"
    ]
   },
   {
@@ -1532,7 +1534,7 @@
    ],
    "related": [],
    "summary": "Archived progress for 2026-12. Not loaded by default; search with --include-archive.",
-   "sha256": "07b5a5b7cdf48c00c4073e5bf4a6c8660031c15e7f788c20dbe04771cbf7b033",
+   "sha256": "feab65e1c3828502056b2766d35f40384a1414254f34d762298c7ce08499e1bb",
    "defines": [
     "PROG-001",
     "PROG-002",
@@ -1636,7 +1638,9 @@
     "PROG-100",
     "PROG-101",
     "PROG-102",
-    "PROG-103"
+    "PROG-103",
+    "PROG-104",
+    "PROG-105"
    ]
   },
   {
@@ -1847,7 +1851,7 @@
     "ADR-005"
    ],
    "summary": "Verified findings with source, retrieval date and confidence. Only facts with provenance belong here.",
-   "sha256": "dc6b1b095cca57379ee9cda020286c2eee3a6bf07357bc3831793719517960d0",
+   "sha256": "8def13e678c00c36f5f7e1b415ae40ac75004ca2bc7709a3bae5d595872cda16",
    "defines": [
     "DOC-010",
     "FACT-001",
@@ -1924,7 +1928,8 @@
     "FACT-075",
     "FACT-076",
     "FACT-077",
-    "FACT-078"
+    "FACT-078",
+    "FACT-079"
    ]
   },
   {
@@ -2087,14 +2092,16 @@
    ],
    "related": [
     "ADR-032",
+    "ADR-022",
     "TASK-081",
     "TASK-074",
+    "TASK-085",
     "REQ-119",
     "DOC-018",
     "Q-033"
    ],
    "summary": "What the holder of the Order's founding key does with it: making the key, granting and revoking roles in the Order from a machine with no network, and sending the signed files to a Keep.",
-   "sha256": "f1650ccdd4c170505e0b332c940ee9935944772ee99f1e10052a8aff54d3469a",
+   "sha256": "b273f04be600ddc9fd1e46b94c341126d2a3b1a309a6cf5a603093879f847652",
    "defines": [
     "DOC-019"
    ]

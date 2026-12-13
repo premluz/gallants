@@ -74,6 +74,9 @@ export const DISPATCH_COPY = {
     bands: ["same area", "neighbouring area", "further away"],
     signals: SIGNALS,
     summon: (name: string) => `Summon ${name}`,
+    summonFirst: (count: number) => `Summon the first ${count}`,
+    summonFirstHint:
+      "One Summons each, for the places nobody is summoned for yet. Kept on this device and sent at the next sync.",
     excluded: (count: number) => `${count} members left out`,
     excludedList: "Members left out",
     reasons: REASONS,

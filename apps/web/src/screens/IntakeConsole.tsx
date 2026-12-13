@@ -5,7 +5,7 @@ import { HStack } from "@astryxdesign/core/HStack";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import type { Hex } from "@gallants/protocol";
+import { type Hex, ORDER_SCOPE } from "@gallants/protocol";
 import { useState } from "react";
 import { intakeService } from "../account/service.ts";
 import { INTAKE_COPY } from "../intake/intakeCopy.ts";
@@ -15,15 +15,19 @@ import {
   queueOf,
   urgencyOf,
 } from "../intake/intakeQueue.ts";
-import type { CircleView, ReportView } from "../store/circleMessages.ts";
-import { IntakeReport, type IntakeSteps } from "./IntakeReport.tsx";
+import type { ReportView } from "../store/circleMessages.ts";
+import {
+  IntakeReport,
+  type IntakeSteps,
+  type IntakeView,
+} from "./IntakeReport.tsx";
 import { reportTitle } from "./IntakeReportParts.tsx";
 
 const copy = INTAKE_COPY;
 const NO_LOOKALIKES: readonly Lookalike[] = [];
 
 interface IntakeConsoleProps {
-  view: CircleView;
+  view: IntakeView;
   me: Hex;
   /** Runs a step, then reads the Chapter again; rejects when the step was not kept. */
   act: (work: () => Promise<unknown>) => Promise<void>;
@@ -59,7 +63,7 @@ function stepsFor(
 }
 
 interface QueueProps {
-  view: CircleView;
+  view: IntakeView;
   flags: ReadonlyMap<string, readonly Lookalike[]>;
   onOpen: (report: Hex) => void;
 }
@@ -103,6 +107,7 @@ export function IntakeConsole({ view, me, act, onBack }: IntakeConsoleProps) {
   const { failed, run } = useSteps(act);
   const flags = lookalikesOf(view.reports);
   const report = view.reports.find((r) => r.entity === open);
+  const words = view.scope === ORDER_SCOPE ? copy.order : copy;
   const problem =
     failed === null ? null : (
       <Banner status="error" title={copy.failedTitle} description={failed} />
@@ -127,10 +132,10 @@ export function IntakeConsole({ view, me, act, onBack }: IntakeConsoleProps) {
   return (
     <VStack gap={4}>
       <HStack>
-        <Button label={copy.back} variant="ghost" onClick={onBack} />
+        <Button label={words.back} variant="ghost" onClick={onBack} />
       </HStack>
-      <Heading level={2}>{copy.heading}</Heading>
-      <Text>{copy.intro}</Text>
+      <Heading level={2}>{words.heading}</Heading>
+      <Text>{words.intro}</Text>
       <Queue view={view} flags={flags} onOpen={setOpen} />
     </VStack>
   );

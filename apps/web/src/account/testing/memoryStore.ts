@@ -23,6 +23,7 @@ import {
 import { keepConsoleView } from "../../store/keepConsoleView.ts";
 import { moderationView } from "../../store/moderationView.ts";
 import { noticesView } from "../../store/noticeView.ts";
+import { orderQueueView } from "../../store/orderQueueView.ts";
 import { questsView } from "../../store/questView.ts";
 import type { StoreClient } from "../../store/storeClient.ts";
 import { unredacted } from "./memoryDeparture.ts";
@@ -144,6 +145,7 @@ export function memoryStore(now: () => number) {
       );
       return exportLines(held.sort(compareEvents), logOf(scope).headers);
     },
+    orderQueue: async (personas) => orderQueueView(sourceOf(events), personas),
     keepConsole: async (personas) =>
       keepConsoleView(sourceOf(events), personas, pending.size),
     keepStatus: async () => {

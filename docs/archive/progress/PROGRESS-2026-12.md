@@ -2644,3 +2644,50 @@ stopped at "a notification for summons never happened", the worker's second wake
 it has not passed since PROG-097. The cause is not known. Its regenerated images were
 discarded each time.
 
+## PROG-104 (2026-12-12) The evidence run passes again; a dropped notification is redelivered
+
+Tasks: TASK-071. Agent: Fable 5.2.
+
+- The run stopped at "a notification for summons never happened" in two runs of three.
+  Traced in the worker: the wake arrived, `showNotification` resolved, no click and no
+  close followed, and the registration then listed no notification. Headless Chromium
+  drops a notification it has accepted, more often when the machine is busy. The
+  product's worker is unchanged.
+- The harness (`apps/web/scripts/noticeWorker.ts`) now delivers a wake again when no
+  notification is listed within 5 s, up to 4 deliveries, fails loudly after that, and
+  reports the count as `deliveries` in the run's output, so a redelivery is never
+  silent.
+- `pnpm --filter @gallants/web run evidence:notices` (new, `scripts/noticeOnly.ts`)
+  runs TEST-024 alone in about 45 s. It passed 6 times of 6 with ten processes
+  loading the processors.
+- Verified: the full evidence run exited 0 twice in a row, each with deliveries 1 and
+  2 for its two wakes; `pnpm run check` alone, 215 files and 1,146 tests passed.
+- Not verified: why the roster's offline Craft filter failed in earlier full runs
+  (PROG-093); it did not fail in these two.
+
+## PROG-105 (2026-12-12) TEST-024 raises 13 of the 14 types in a browser; admissions are not listed
+
+Tasks: TASK-071. Agent: Fable 5.2.
+
+- The notifications part of the evidence run now raises every type for one Gallant.
+  Scripted members sign what others sign (a Summons confirmed and one withdrawn, a
+  Call opened 31 minutes ago, a question on the Gallant's Report, a Muster two hours
+  off and its edit, urgent news, a warning). The Gallant signs their own part in the
+  browser: accepts a Summons, writes a Report, answers a Muster, asks to join a
+  Fellowship. Files: `apps/web/scripts/noticeRaise.ts`, `noticeActs.ts`,
+  `noticeCircle.ts`, `noticeFellowship.ts`.
+- Listed with push off, and again after a reload: 13 types, each the expected number
+  of times (role 4, report_new 2, summons 3, the other ten once).
+- Not listed: `membership`. The Keep accepted the admission; the device then listed
+  later news from the same Fellowship (a one-off experiment, not kept in the run),
+  so the Circle was pulled and shown. The admission came in the first pull the Keep
+  allowed, which is the baseline. Recorded as Q-040; the run reports
+  `membershipOnAdmission: 0` and does not check it.
+- With three clocked types due at once the Keep sends one wake a device a window; the
+  run now expects the waiting Call's, as the herald picks it. Preferences are kept per
+  Circle, so the run sets them in both Circles before it checks that a type off
+  everywhere wakes no device.
+- Verified: `pnpm --filter @gallants/web run evidence:notices` exited 0 four times in
+  a row; the full evidence run exited 0 once with the counts above; `pnpm run check`
+  alone, 215 files and 1,146 tests passed.
+

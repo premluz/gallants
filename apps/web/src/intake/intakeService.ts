@@ -18,6 +18,8 @@ import {
   createCircleWriter,
 } from "../circles/circleWriter.ts";
 import { REPORT_STEP_VISIBILITY } from "../reports/reportEvents.ts";
+import type { OrderQueueView } from "../store/keepMessages.ts";
+import { type Desk, deskOf } from "./intakeDesk.ts";
 
 /** Corrections, marks and notes are for Wardens only (ADR-022, decision 1). */
 const ASSESSMENT_VISIBILITY = "role:warden";
@@ -58,31 +60,30 @@ export interface IntakeService {
   reject(scope: string, report: Hex, reason: string): Promise<void>;
   /** Passes the Report to the Chapter whose Circle code this is (decision 7). */
   passOn(scope: string, report: Hex, code: string): Promise<void>;
+  /** The Order's Reports, for a persona of this device that is a Warden there. */
+  orderQueue(): Promise<OrderQueueView>;
 }
 
-type Act = ReturnType<typeof createCircleWriter>["act"];
+type Writer = ReturnType<typeof createCircleWriter>;
 
 /** One Warden's step on an entity, read by Wardens and the reporter unless said. */
 const stepWith =
-  (act: Act) =>
-  (
+  (deps: CircleDeps, writer: Writer) =>
+  async (
     scope: string,
     entity: Hex,
     type: string,
     payload: JsonObject,
     visibility = REPORT_STEP_VISIBILITY,
-  ) =>
-    act(
-      scope,
-      "qualify_reports",
-      { type, auth: null, entity, visibility },
-      payload,
-    );
+  ) => {
+    const { by, grant } = await deskOf(deps, writer, scope);
+    const what = { type, auth: grant, entity, visibility };
+    await writer.record(by, scope, what, payload);
+  };
 
 /** The Call's fields from the Report as assessed; refuses before anything is written. */
-async function callFieldsFor(deps: CircleDeps, scope: string, report: Hex) {
-  const view = await (await deps.store()).circle(scope);
-  const assessed = view.reports.find((r) => r.entity === report);
+async function callFieldsFor(desk: Desk, report: Hex) {
+  const assessed = desk.reports.find((r) => r.entity === report);
   const fields = callFormOf(assessed?.fields ?? {});
   if (!isCallForm(fields)) throw new IncompleteCall();
   return fields;
@@ -115,7 +116,8 @@ function formOf(assessed: Readonly<Record<string, string>>): JsonObject {
 
 export function createIntakeService(deps: CircleDeps): IntakeService {
   const writer = createCircleWriter(deps);
-  const step = stepWith(writer.act);
+  const step = stepWith(deps, writer);
+  const desk = (scope: string) => deskOf(deps, writer, scope);
 
   return {
     startReview: (scope, report) =>
@@ -131,7 +133,7 @@ export function createIntakeService(deps: CircleDeps): IntakeService {
     ask: (scope, report, question) =>
       step(scope, report, EVENT.reportInfoRequested, { question }),
     async qualify(scope, report) {
-      const fields = await callFieldsFor(deps, scope, report);
+      const fields = await callFieldsFor(await desk(scope), report);
       const call = randomId();
       await step(
         scope,
@@ -150,15 +152,19 @@ export function createIntakeService(deps: CircleDeps): IntakeService {
       step(scope, report, EVENT.reportReferred, { to }),
     reject: (scope, report, reason) =>
       step(scope, report, EVENT.reportRejected, { reason }),
+    async orderQueue() {
+      const { named, masked } = await writer.personas();
+      const personas = [named.publicKey, masked.publicKey];
+      return (await deps.store()).orderQueue(personas);
+    },
     async passOn(scope, report, code) {
       const to = await receiverOf(deps, scope, code);
-      const view = await (await deps.store()).circle(scope);
-      const original = view.reports.find((r) => r.entity === report);
+      const { by, reports } = await desk(scope);
+      const original = reports.find((r) => r.entity === report);
       if (original === undefined) throw new Error("Intake: no such Report");
       const copy = randomId();
       await step(scope, report, EVENT.reportTransferred, { to, as: copy });
       // One author signs both, which is how the receiving Keep knows the copy.
-      const { by } = await writer.authority(scope, "qualify_reports");
       const what = {
         type: EVENT.reportSubmitted,
         auth: null,

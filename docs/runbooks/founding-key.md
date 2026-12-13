@@ -6,7 +6,7 @@ owner: prez
 date: 2026-12-13
 summary: What the holder of the Order's founding key does with it: making the key, granting and revoking roles in the Order from a machine with no network, and sending the signed files to a Keep.
 tags: [area/security, area/roles, area/admin, area/hosting, phase/r1]
-related: [ADR-032, TASK-081, TASK-074, REQ-119, DOC-018, Q-033]
+related: [ADR-032, ADR-022, TASK-081, TASK-074, TASK-085, REQ-119, DOC-018, Q-033]
 ---
 
 # The founding key: making it and granting roles in the Order
@@ -40,7 +40,9 @@ who is not a Seneschal yet, and on a Circle's page. Then, without a network:
 - The file holds the signed grant and no secret. Carry it to a machine with a network
   and keep a copy: a revocation needs it.
 - `--role` takes any role; in the Order's scope `seneschal`, `herald` and `steward`
-  mean something (Q-033).
+  mean something (Q-033), and `warden` works the Order's queue: Reports for places no
+  Chapter covers (ADR-022, decision 9). A pilot with one Chapter needs one such Warden,
+  or those Reports are read by nobody.
 
 ## 3. Send a file
 

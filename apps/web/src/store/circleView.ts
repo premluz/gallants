@@ -82,7 +82,7 @@ function grantsOf(state: ScopeState, readers: Readers): GrantView[] {
   return grants;
 }
 
-function reportsOf(state: ScopeState): ReportView[] {
+export function reportsOf(state: ScopeState): ReportView[] {
   return Object.entries(state.reports).flatMap(([entity, report]) => {
     const record = state.reportRecords[entity];
     if (report.removed || record === undefined) return [];

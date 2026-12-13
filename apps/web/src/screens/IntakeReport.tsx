@@ -4,7 +4,7 @@ import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import type { Hex } from "@gallants/protocol";
+import { foundingKeyOf, type Hex } from "@gallants/protocol";
 import { INTAKE_COPY } from "../intake/intakeCopy.ts";
 import type { Lookalike } from "../intake/intakeQueue.ts";
 import type { CircleView, ReportView } from "../store/circleMessages.ts";
@@ -19,6 +19,12 @@ const GONE: ReadonlySet<string> = new Set([
   "rejected",
   "transferred",
 ]);
+/** What the console reads: a Chapter, or the Order's queue, which has no Charter. */
+export type IntakeView = Pick<
+  CircleView,
+  "scope" | "reports" | "calls" | "charter"
+>;
+
 /** What a Warden may do to one Report; each is kept on the device at once. */
 export interface IntakeSteps {
   review: () => void;
@@ -33,7 +39,7 @@ export interface IntakeSteps {
 }
 
 interface IntakeReportProps {
-  view: CircleView;
+  view: IntakeView;
   report: ReportView;
   me: Hex;
   lookalikes: readonly Lookalike[];
@@ -43,7 +49,7 @@ interface IntakeReportProps {
 
 /** Reports this one may be merged into: lookalikes first, then the others that stand. */
 function mergeTargets(
-  view: CircleView,
+  view: IntakeView,
   report: ReportView,
   lookalikes: readonly Lookalike[],
 ) {
@@ -69,13 +75,16 @@ function Decisions(props: IntakeReportProps) {
         onSubmit={steps.ask}
       />
       <Heading level={3}>{copy.decide.heading}</Heading>
-      <HStack hAlign="end">
-        <Button
-          label={copy.decide.qualify}
-          variant="primary"
-          onClick={steps.qualify}
-        />
-      </HStack>
+      {/* A Call needs a Chapter to dispatch it (ADR-022, decision 9). */}
+      {foundingKeyOf(view.scope) !== null && (
+        <HStack hAlign="end">
+          <Button
+            label={copy.decide.qualify}
+            variant="primary"
+            onClick={steps.qualify}
+          />
+        </HStack>
+      )}
       <Merge targets={targets} onMerge={steps.merge} />
       <WrittenStep
         label={copy.decide.referTo}
@@ -100,7 +109,7 @@ function Decisions(props: IntakeReportProps) {
   );
 }
 
-function CallNote({ view, report }: { view: CircleView; report: ReportView }) {
+function CallNote({ view, report }: { view: IntakeView; report: ReportView }) {
   if (report.status !== "qualified") return null;
   const isOpen = view.calls.some((call) => call.entity === report.call);
   return (

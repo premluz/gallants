@@ -11,12 +11,19 @@ import {
 import { parseIdentity } from "./imageMessages.ts";
 import { isRecord } from "./messages.ts";
 import { fail, hex, list, num, orNull, str } from "./questMessages.ts";
+import { parseReport, type ReportView } from "./reportMessages.ts";
 import { parseSkills, type SkillsView } from "./skillMessages.ts";
 
 export type OrderRights = {
   persona: Hex;
-  /** The grant that allows `manage_order`, cited by recognitions and skills. */
+  /** The grant in the Order that allows the work, cited by each event of it. */
   grant: Hex;
+};
+
+/** The Order's Reports for a holder of `qualify_reports` there (ADR-022, decision 9). */
+export type OrderQueueView = {
+  rights: OrderRights | null;
+  reports: ReportView[];
 };
 
 export type Recognized = { foundingKey: Hex; kind: CircleKind };
@@ -46,11 +53,15 @@ export type KeepStatus = {
 
 export type KeepCall =
   | { kind: "keepConsole"; personas: Hex[] }
+  | { kind: "orderQueue"; personas: Hex[] }
   | { kind: "keepStatus"; keep: string; identity: KeyPair };
 
 export function parseKeepCall(input: Record<string, unknown>): KeepCall | null {
   const { kind, personas, keep } = input;
-  if (kind === "keepConsole" && Array.isArray(personas)) {
+  if (
+    (kind === "keepConsole" || kind === "orderQueue") &&
+    Array.isArray(personas)
+  ) {
     return personas.every(isHex256) ? { kind, personas } : null;
   }
   const identity = parseIdentity(input.identity);
@@ -66,6 +77,14 @@ const kindOf = (value: unknown): CircleKind =>
 function parseRights(value: unknown): OrderRights {
   if (!isRecord(value)) fail("Order rights");
   return { persona: hex(value.persona), grant: hex(value.grant) };
+}
+
+export function parseOrderQueue(value: unknown): OrderQueueView {
+  if (!isRecord(value)) fail("Order queue");
+  return {
+    rights: orNull(value.rights, parseRights),
+    reports: list(value.reports, "Reports").map(parseReport),
+  };
 }
 
 function parseRecognized(value: unknown): Recognized {

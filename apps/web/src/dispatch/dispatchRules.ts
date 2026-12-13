@@ -79,3 +79,27 @@ export function settlementsOf(view: CircleView, me: Hex): Settlement[] {
   }
   return steps;
 }
+
+/** A Summons in one of these states holds a place of its Call, or may yet take one. */
+const HOLDING: ReadonlySet<Shown> = new Set([
+  "sent",
+  "accepted",
+  "confirmed",
+  "done",
+]);
+
+/**
+ * The places of a Call nobody is summoned for: a Summons declined, withdrawn or left
+ * unanswered past its reply time frees its place again (REQ-088, REQ-090).
+ */
+export function unfilledPlaces(
+  view: Pick<CircleView, "summonses">,
+  call: CallView,
+  now: number,
+): number {
+  const holding = view.summonses.filter(
+    (summons) =>
+      summons.call === call.entity && HOLDING.has(shownAs(summons, call, now)),
+  );
+  return Math.max(0, placesOf(call.fields) - holding.length);
+}

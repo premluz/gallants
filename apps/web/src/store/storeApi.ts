@@ -5,7 +5,11 @@ import type { EntityHead, OwnPayload } from "@gallants/store";
 import type { AuditView } from "./auditMessages.ts";
 import type { ChronicleView } from "./chronicleMessages.ts";
 import type { CircleSummary, CircleView } from "./circleMessages.ts";
-import type { KeepConsoleView, KeepStatus } from "./keepMessages.ts";
+import type {
+  KeepConsoleView,
+  KeepStatus,
+  OrderQueueView,
+} from "./keepMessages.ts";
 import type { ProfileView, StoreCall, SyncSummary } from "./messages.ts";
 import type { ModerationView } from "./moderationMessages.ts";
 import type { NoticesView, PushMethod } from "./noticeMessages.ts";
@@ -42,6 +46,8 @@ export interface StoreClient {
   exportCircle(scope: string): Promise<string>;
   /** The Order as a holder of `manage_order` among these personas sees it (ADR-028). */
   keepConsole(personas: readonly Hex[]): Promise<KeepConsoleView>;
+  /** The Order's Reports as a Warden of the Order among these personas holds them. */
+  orderQueue(personas: readonly Hex[]): Promise<OrderQueueView>;
   /** The Keep's `GET /keep/status` as `identity`, which must hold `manage_order`. */
   keepStatus(keep: string, identity: KeyPair): Promise<KeepStatus>;
   /** The Keep's `GET /quests` as `identity`, with the address's filters. */

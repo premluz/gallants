@@ -5,7 +5,11 @@ import { parseChronicle } from "./chronicleMessages.ts";
 import { parseCircle, parseCircles } from "./circleMessages.ts";
 import { parseOwnPayloads } from "./departureCalls.ts";
 import { parseImage } from "./imageMessages.ts";
-import { parseKeepConsole, parseKeepStatus } from "./keepMessages.ts";
+import {
+  parseKeepConsole,
+  parseKeepStatus,
+  parseOrderQueue,
+} from "./keepMessages.ts";
 import {
   parseHead,
   parseProfile,
@@ -123,6 +127,10 @@ export async function openStoreClient(
     async keepConsole(personas) {
       const call = { kind: "keepConsole" as const, personas: [...personas] };
       return parseKeepConsole(await send(call));
+    },
+    async orderQueue(personas) {
+      const call = { kind: "orderQueue" as const, personas: [...personas] };
+      return parseOrderQueue(await send(call));
     },
     async keepStatus(keep, identity) {
       return parseKeepStatus(

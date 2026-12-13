@@ -5,6 +5,14 @@ export const INTAKE_COPY = {
   heading: "Intake console",
   intro:
     "Reports sent to this Chapter. It works offline: you read what this device has synced, and what you decide is kept here and sent when the device next syncs. If another Warden decided first, their step stands.",
+  order: {
+    open: (waiting: number) => `The Order's queue (${waiting} waiting)`,
+    heading: "The Order's queue",
+    intro:
+      "Reports for places no Chapter covers. Pass each on to a Chapter, refer it, or say why it cannot be taken; a Call is opened only by a Chapter. It works offline: you read what this device has synced, and what you decide is kept here and sent when the device next syncs.",
+    back: "Back to your Circles",
+    failed: "This device could not read the Order's queue",
+  },
   none: "No Reports have reached this device.",
   back: "Back to the Chapter",
   backToList: "All Reports",

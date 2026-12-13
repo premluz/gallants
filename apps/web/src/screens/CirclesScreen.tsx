@@ -13,6 +13,7 @@ import type { CircleEntry } from "../circles/circleService.ts";
 import { type CircleSync, useCircles } from "../circles/useCircles.ts";
 import { FoundForm, JoinForm } from "./CircleForms.tsx";
 import { CirclePage } from "./CirclePage.tsx";
+import { OrderQueue } from "./OrderQueue.tsx";
 
 const copy = CIRCLE_COPY;
 
@@ -96,6 +97,8 @@ export function CirclesScreen() {
         </List>
       )}
       {syncRow}
+      {/* A fresh queue per sync, so it reads what the sync brought. */}
+      <OrderQueue key={sync.status} />
       <FoundForm
         onFound={(founding) => void run(() => service.found(founding))}
       />

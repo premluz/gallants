@@ -963,3 +963,16 @@ source only). Re-verify any fact older than 90 days before relying on it for a d
   device, a server or the owner's key counts as met. A task stays open while a
   criterion of its own, or of a task it depends on, is unmet.
 
+### FACT-079: The owner has the pending work committed and asks for the distance filter, 2026-12-13
+- status: current
+- source: Prez, "Go ahead filter by travel ojk / commit / continue with build / you have
+  approval to skip gates", in the agent session of 2026-12-13, answering a report that
+  TASK-085 and TASK-086 were uncommitted because a browser speed test timed out on a
+  loaded machine
+- retrieved: 2026-12-13
+- confidence: medium
+- note: Read as: TASK-085 and TASK-086 are committed although `pnpm run test` was not
+  green in one run, with what failed written in the progress log; a Marshal's filter
+  by distance in the dispatch console is wanted. The agent had told the owner that
+  FACT-058 ruled a radius out; FACT-058 is about the Quest search only, and stands.
+

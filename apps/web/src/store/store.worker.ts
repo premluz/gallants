@@ -23,6 +23,7 @@ import {
 } from "./messages.ts";
 import { moderationView } from "./moderationView.ts";
 import { noticesView } from "./noticeView.ts";
+import { orderQueueView } from "./orderQueueView.ts";
 import { questsView } from "./questView.ts";
 import { sync } from "./syncWorker.ts";
 
@@ -125,6 +126,8 @@ async function answer(call: StoreCall): Promise<unknown> {
         },
         call,
       );
+    case "orderQueue":
+      return orderQueueView(source(), call.personas);
     case "keepConsole":
       return keepConsoleView(source(), call.personas, store().status().waiting);
     case "keepStatus":

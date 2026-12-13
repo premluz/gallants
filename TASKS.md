@@ -651,3 +651,37 @@ automatically.
   - [ ] A member opens their own Report on the Chapter's page and reads its log, a Warden's question included
   - [x] Information they add moves a Report that needs it back to review; a withdrawal ends it; both are kept on the device first
   - [x] Another member's Report cannot be added to or withdrawn
+
+### TASK-085: A Warden of the Order works the Order's queue of Reports
+- status: in_progress
+- phase: r1
+- owner: unassigned
+- depends: TASK-083
+- implements: ADR-022 decision 9, REQ-114, part of TASK-017
+- note: Named in TASK-048's note as built by no task; taken at the owner's word
+  (FACT-078). A Report for an area no Chapter covers goes to the Order's scope, and no
+  screen read it. A Warden of the Order is granted by the founding key (DOC-019).
+  Built (PROG-119), committed at the owner's word before a full run was green
+  (FACT-079): the service and the store view are tested; the
+  queue has not been opened in a browser, so the first criterion is open. The Keep
+  already took a Warden's steps in the Order (`qualification.test.ts`).
+- evidence: PROG-119
+- acceptance:
+  - [ ] A holder of `warden` in the Order sees the Order's Reports on the Circles tab; nobody else does
+  - [x] They review, ask, refer, reject and pass a Report on to a Chapter, each step citing their grant in the Order; no step qualifies
+
+### TASK-086: A Marshal summons for every unfilled place of a Call in one step
+- status: in_progress
+- phase: r1
+- owner: unassigned
+- depends: TASK-054
+- implements: REQ-088, REQ-090, part of TASK-018
+- note: Named in TASK-054's note as built by no task; taken at the owner's word
+  (FACT-078). Built, uncommitted (PROG-120): the rule is tested, the button has not
+  been used in a browser. Of that note's other two, the filter by distance follows
+  at the owner's word (FACT-079) and the mark on a Summons not yet sent is unbuilt.
+  Committed at the owner's word before a full run was green (FACT-079).
+- evidence: PROG-120
+- acceptance:
+  - [x] A Summons holds a place of its Call until it is declined, withdrawn or left unanswered past its reply time
+  - [ ] On a Call with two or more such places free, one tap sends a Summons to each of the first candidates
