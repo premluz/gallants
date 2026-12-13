@@ -1,4 +1,16 @@
+import type { IncomingHttpHeaders } from "node:http";
 import { request } from "node:https";
+
+/** The response's headers; a repeated one keeps every value. */
+function answered(raw: IncomingHttpHeaders): Headers {
+  const headers = new Headers();
+  for (const [name, value] of Object.entries(raw)) {
+    for (const each of [value].flat()) {
+      if (each !== undefined) headers.append(name, each);
+    }
+  }
+  return headers;
+}
 
 /**
  * A `fetch` for the device side of EXP-005 that trusts the given certificate
@@ -35,6 +47,7 @@ export function fetchTrusting(authorities: readonly string[]): typeof fetch {
             resolve(
               new Response(Buffer.concat(chunks), {
                 status: incoming.statusCode,
+                headers: answered(incoming.headers),
               }),
             );
           });
