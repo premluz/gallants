@@ -560,17 +560,20 @@ automatically.
   - [ ] TEST-024 on both mobile shells on real devices
 
 ### TASK-073: Restricted payloads encrypted at rest on the Keep
-- status: todo
+- status: in_progress
 - phase: r1
 - owner: architect
 - depends: TASK-024
 - implements: REQ-042, RISK-01 of DOC-017
 - note: ADR-031 is proposed (PROG-108): AES-256-GCM from Node's own crypto, a key file
-  outside the database, rotation by re-sealing. Accepted (FACT-072).
+  outside the database, rotation by re-sealing. Accepted (FACT-072). Built and
+  demonstrated (PROG-110). Open until the owner accepts or rejects ADR-035, which
+  keeps two routing keys in plain text beside a sealed payload, and until TASK-024
+  closes.
 - acceptance:
   - [x] An accepted ADR names the scheme and the key's home
-  - [ ] A dump of the database shows no `role` or `participants` payload in plain text, on SQLite and PostgreSQL
-  - [ ] The restore drill of TEST-010 passes with the key supplied from outside
+  - [x] A dump of the database shows no `role` or `participants` payload in plain text, on SQLite and PostgreSQL (PROG-110)
+  - [x] The restore drill of TEST-010 passes with the key supplied from outside (PROG-110)
 
 ### TASK-074: The Order's founding key is set per Order, not compiled in
 - status: in_progress

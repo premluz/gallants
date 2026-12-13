@@ -20,6 +20,7 @@
   },
   "scripts": {
     "reseal": "node src/reseal.ts",
+    "seal:cost": "node src/sealing/cost.ts",
     "start": "node src/main.ts",
     "compare:postgis": "node src/geo/compare-postgis.ts",
     "test:container": "node src/container/container-sync.ts",

@@ -865,3 +865,17 @@ source only). Re-verify any fact older than 90 days before relying on it for a d
   S3-compatible bucket, with a copy tool allowed in the backup image. The owner named
   no provider and gave no credentials, and did not say where the payload key file or
   the Order key's copies will live: those stay with the owner.
+
+### FACT-073: What sealing costs a pull, 2026-12-13
+- status: current
+- source: `pnpm --filter @gallants/keep run seal:cost`, three runs on the build
+  machine at the commit that adds it
+- retrieved: 2026-12-13
+- confidence: medium (in process, one machine; cloud cores are likely slower)
+- note: 2,400 restricted Reports, the size of the load script's Circle: sealing all
+  took 24 to 30 ms and opening all 18 to 19 ms, about 8 microseconds a payload. A
+  stored body grows from 909 to 1,089 bytes on average. Against FACT-036, where
+  verifying 2,000 signatures takes 849 ms on 4 threads, the cost does not change the
+  sizing. The load script itself writes `circle` Reports, which are not sealed, so it
+  cannot measure this.
+

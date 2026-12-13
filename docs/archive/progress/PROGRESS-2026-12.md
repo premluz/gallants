@@ -2328,3 +2328,39 @@ the implementation task:
 - a service worker cannot open the OPFS store;
 - the web push library and the Capacitor push plugin are current.
 
+## PROG-095 (2026-12-12) ADR-029 accepted; TASK-069: notifications in the protocol
+
+Tasks: TASK-022, split into TASK-069 to TASK-072; TASK-069. Agent: Opus 5.5.
+
+The owner approved ADR-029 (FACT-063, read as acceptance with its five points; medium
+confidence, stated in the reply). SPEC-016 records that email and SMS and native
+scheduled reminders are not built in r1. TASK-022 is split:
+- TASK-069: the protocol.
+- TASK-070: the Keep's wakes. It needs a web push library approved.
+- TASK-071: the web and TEST-024 in the evidence run.
+- TASK-072: the shells. It waits for TASK-007 and the owner's accounts.
+
+`packages/protocol/src/notifications/`:
+- `table.ts`: the 14 types and their urgency. It maps 22 event types to the types; a
+  pin raises one only when pinned and urgent. It also holds the constants: 15 minutes
+  before `reply_by`, a Call waiting 30 minutes, Muster leads of 24 hours and 1 hour.
+- `audience.ts`: `isAddressedTo` says whom each type is for, from the scope's state.
+  Never the author. The Keep can use it to decide whom to wake.
+- `derive.ts`: `notificationsFor` keys each notification by type and raising event.
+  Baseline events raise nothing, except an open unexpired Summons and an open info
+  request.
+- `clocked.ts`: Summons expiry, a waiting Call (Marshals only, until a Summons is
+  accepted), and Muster reminders per lead (not after it starts or once cancelled).
+
+Verified:
+- `notifications.test.ts` (6 tests) shows these cases:
+  - a new Report reaches the Warden only, its steps the reporter;
+  - a Summons reaches only its Gallant, then its confirmation;
+  - keys are unique and stable;
+  - on a first pull only the open Summons is raised, and none once expired;
+  - urgent pins reach members, plain pins nobody;
+  - roles granted and revoked, admission and a sanction reach the member.
+- `clocked.test.ts` (3 tests) checks the boundary of each clocked type.
+- `pnpm run check` passes: lint, type check, 1104 tests.
+- No event changed, so the vectors are unchanged.
+

@@ -14,42 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-095 (2026-12-12) ADR-029 accepted; TASK-069: notifications in the protocol
-
-Tasks: TASK-022, split into TASK-069 to TASK-072; TASK-069. Agent: Opus 5.5.
-
-The owner approved ADR-029 (FACT-063, read as acceptance with its five points; medium
-confidence, stated in the reply). SPEC-016 records that email and SMS and native
-scheduled reminders are not built in r1. TASK-022 is split:
-- TASK-069: the protocol.
-- TASK-070: the Keep's wakes. It needs a web push library approved.
-- TASK-071: the web and TEST-024 in the evidence run.
-- TASK-072: the shells. It waits for TASK-007 and the owner's accounts.
-
-`packages/protocol/src/notifications/`:
-- `table.ts`: the 14 types and their urgency. It maps 22 event types to the types; a
-  pin raises one only when pinned and urgent. It also holds the constants: 15 minutes
-  before `reply_by`, a Call waiting 30 minutes, Muster leads of 24 hours and 1 hour.
-- `audience.ts`: `isAddressedTo` says whom each type is for, from the scope's state.
-  Never the author. The Keep can use it to decide whom to wake.
-- `derive.ts`: `notificationsFor` keys each notification by type and raising event.
-  Baseline events raise nothing, except an open unexpired Summons and an open info
-  request.
-- `clocked.ts`: Summons expiry, a waiting Call (Marshals only, until a Summons is
-  accepted), and Muster reminders per lead (not after it starts or once cancelled).
-
-Verified:
-- `notifications.test.ts` (6 tests) shows these cases:
-  - a new Report reaches the Warden only, its steps the reporter;
-  - a Summons reaches only its Gallant, then its confirmation;
-  - keys are unique and stable;
-  - on a first pull only the open Summons is raised, and none once expired;
-  - urgent pins reach members, plain pins nobody;
-  - roles granted and revoked, admission and a sanction reach the member.
-- `clocked.test.ts` (3 tests) checks the boundary of each clocked type.
-- `pnpm run check` passes: lint, type check, 1104 tests.
-- No event changed, so the vectors are unchanged.
-
 ## PROG-096 (2026-12-12) TASK-070: the Keep wakes registered devices
 
 Task: TASK-070. Agent: Opus 5.5.
@@ -457,3 +421,41 @@ Tasks: TASK-074, TASK-073, TASK-075, TASK-076, TASK-077. Agent: Fable 5.2.
 - Not verified: the mobile shells, which are built from the same setting but were not
   built here. No real Order key exists yet; the owner generates it (ADR-032,
   decision 5).
+
+## PROG-110 (2026-12-13) TASK-073: restricted payloads are sealed at rest; ADR-035 proposed
+
+Tasks: TASK-073. Agent: Fable 5.2.
+
+- Built by ADR-031 in `apps/keep/src/sealing/`: a storage layer that seals on write
+  and opens on read, AES-256-GCM from `node:crypto`, the event id as associated data,
+  keys from the file `KEEP_PAYLOAD_KEY_FILE` names. A Keep with no key file says so in
+  its log and files plain text; one that finds a row sealed under a key it does not
+  hold does not start. `pnpm --filter @gallants/keep run reseal` moves every row to
+  the first key of the file.
+- The stack: `env.sh` makes `infra/keep/payload.key` once (mode 600, never
+  committed), Compose mounts it as a secret, and `restore.sh` takes it from outside
+  as `PAYLOAD_KEY`. DOC-018 is the host's runbook: the disk, the key's copy,
+  replacing the key, restoring.
+- Found while building: ADR-031's context is wrong. The Keep's SQL reads the
+  reporter's key in a passed-on Report and the Gallant's key in a Summons, both inside
+  restricted payloads. The build keeps those two keys in plain text beside the sealed
+  payload, and ADR-035 proposes that. It is not a decision until the owner accepts
+  it; TASK-073 stays open until then.
+- Verified by test: `seal.test.ts`, `sealedStorage.test.ts` and
+  `sealedScenarios.test.ts`, 11 tests. The Keep's intake, transfer and dispatch
+  scenarios pass over sealed SQLite storage, and every restricted row then holds no
+  payload key in plain text but its routing key; a sealed payload does not open on
+  another event or under another key; an erasure removes the sealed text; `pnpm run
+  check` alone, 220 files and 1,164 tests passed.
+- Verified on the stack, at commit 43dd884: `pnpm --filter @gallants/keep run
+  exp005` exited 0. A `pg_dump` of host A and of the restored host B held the
+  restricted Report's id and not its words; B was restored with the key supplied from
+  outside; the key was then replaced on B ("re-sealed 1 payloads") and all 1,309
+  events still verified. `restore.sh` with no `PAYLOAD_KEY`, and with one that names
+  no file, exited 1 before touching anything.
+- Measured (FACT-073): opening 2,400 sealed Reports takes about 18 ms in process.
+- Not verified: the drill seals one Report, since its other 1,300 are written with
+  `circle` visibility. The disk encryption of decision 8 is a host's step in DOC-018,
+  and the Keep's status does not yet show what the host stated. A real Linux host
+  where the stack runs as another user than the container's was not tried; `env.sh`
+  hands the key file to the container's user only when run as root.

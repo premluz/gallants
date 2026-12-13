@@ -81,10 +81,9 @@
     "DOC-008"
    ],
    "summary": "Append-only log of what was done and what was verified. Newest last. Older entries are archived automatically.",
-   "sha256": "93abec984d5c6cd5f41078ca473f797ad454c5637981d304de999db01175a79d",
+   "sha256": "880e79943e63a87223a9bbde4ffd752f0778bece28f363a707c949492588ff9c",
    "defines": [
     "DOC-004",
-    "PROG-095",
     "PROG-096",
     "PROG-097",
     "PROG-098",
@@ -98,7 +97,8 @@
     "PROG-106",
     "PROG-107",
     "PROG-108",
-    "PROG-109"
+    "PROG-109",
+    "PROG-110"
    ]
   },
   {
@@ -170,7 +170,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "601d711c6b0f4ea3673d0778f0a7198e555b71e1ad58c1a6e48a477da373a675",
+   "sha256": "1ce61df85cb6b70c07fbee653be4b2f69bbab3385be30a1c38f429407cb83223",
    "defines": [
     "DOC-003",
     "TASK-001",
@@ -1297,10 +1297,12 @@
     "TEST-010",
     "DOC-017",
     "FACT-070",
-    "ADR-035"
+    "ADR-035",
+    "DOC-018",
+    "FACT-073"
    ],
    "summary": "The Keep seals each restricted payload with AES-256-GCM under a key kept in a file outside the database; volumes sit on an encrypted disk.",
-   "sha256": "83cc6c59fc5fa3446fdf8b3e8a4d50bb8d93797ac9ea2d5a4e12b2653135f4bb",
+   "sha256": "365f9b7d2e2a91379dfed5440688367bfb5b8d7771123313f94bf4a2343e0ada",
    "defines": [
     "ADR-031"
    ]
@@ -1499,7 +1501,7 @@
    ],
    "related": [],
    "summary": "Archived progress for 2026-12. Not loaded by default; search with --include-archive.",
-   "sha256": "32a7c110caffeda7b7fa2ea6d47b3f9d2149e2cbf65a8b242112318fd461c627",
+   "sha256": "cd719916dd086cccd8f2b753d331770998531aae4d41e7f5f46cd15f1cb8155e",
    "defines": [
     "PROG-001",
     "PROG-002",
@@ -1594,7 +1596,8 @@
     "PROG-091",
     "PROG-092",
     "PROG-093",
-    "PROG-094"
+    "PROG-094",
+    "PROG-095"
    ]
   },
   {
@@ -1795,7 +1798,7 @@
     "ADR-005"
    ],
    "summary": "Verified findings with source, retrieval date and confidence. Only facts with provenance belong here.",
-   "sha256": "d7df7fed49ba332103b82075275980ff575daba01cd1172b6211c65b44d7bcf6",
+   "sha256": "41a3baf71d03e869800c6b3727b3bdce292a0c9b94bf313798d32c9f9d19bbd7",
    "defines": [
     "DOC-010",
     "FACT-001",
@@ -1866,7 +1869,8 @@
     "FACT-069",
     "FACT-070",
     "FACT-071",
-    "FACT-072"
+    "FACT-072",
+    "FACT-073"
    ]
   },
   {
