@@ -780,3 +780,42 @@ source only). Re-verify any fact older than 90 days before relying on it for a d
 - note: The first reply chose nothing between dropping and overturning, and the agent
   read it as dropping. Asked to confirm or overturn that reading, the owner answered
   "confirmed" on 2026-12-13. The criterion's text is in PROG-100.
+
+### FACT-068: The hosts of the four browser vendors' web push services
+- status: current
+- source: vendor pages read by a fetching agent: Mozilla's autopush documentation
+  (https://mozilla-services.github.io/autopush-rs/); Microsoft's firewall allow-list
+  for notifications
+  (https://learn.microsoft.com/en-us/windows/apps/design/shell/tiles-and-notifications/firewall-allowlist-config)
+  and its Edge push guide; WebKit's "Meet Web Push"
+  (https://webkit.org/blog/12945/meet-web-push/); Chrome's "Web Push Interoperability
+  Wins" (https://developer.chrome.com/blog/web-push-interop-wins)
+- retrieved: 2026-12-12 (Mozilla, Microsoft) and 2026-12-13 (Apple, Google)
+- confidence: medium
+- note:
+  - Mozilla: `updates.push.services.mozilla.com`. Microsoft: `*.notify.windows.com`.
+  - Apple: WebKit writes "be sure to allow URLs from any subdomain of push.apple.com".
+    Apple's own developer page returned only its title to the agent.
+  - Google: Chrome's page writes "if the origin is `fcm.googleapis.com`, it's
+    working", with the example `https://fcm.googleapis.com/fcm/send/...`. It also
+    names an older form on `android.googleapis.com`, which the Keep does not list.
+  - No page claims to list every host a vendor uses. A host can replace the list with
+    `KEEP_PUSH_HOSTS`. No real browser has registered against the list yet.
+
+### FACT-069: What the mobile shell's plugins write to the device log
+- status: current
+- source: the installed packages in `apps/mobile/node_modules`: `@capacitor/android`
+  and `@capacitor/ios` 8.3.7 (CapConfig.java, Logger.java, MessageHandler.java,
+  CAPInstanceDescriptor.swift), `@capacitor/cli` 8.3.7 (declarations.d.ts),
+  `@capacitor-community/sqlite` 8.1.1 (android and ios sources)
+- retrieved: 2026-12-13
+- confidence: medium
+- note:
+  - Capacitor's `loggingBehavior` defaults to `debug`: its own logger, and the
+    console lines the bridge forwards, write nothing in a release build. Its bridge
+    logs the plugin and method of a call, not the arguments.
+  - The SQLite plugin does not use that logger. It calls `android.util.Log` 72 times
+    and Swift's `print` 75 times with no check of the build, among them the database
+    path and SQLite error messages. No call that prints a statement's values was
+    found by grep; error messages were not traced to their text.
+  - Read from source only. No release build was made or its log read.

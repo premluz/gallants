@@ -37,6 +37,7 @@ services:
       KEEP_VAPID_PUBLIC: ${KEEP_VAPID_PUBLIC:-}
       KEEP_VAPID_PRIVATE: ${KEEP_VAPID_PRIVATE:-}
       KEEP_VAPID_SUBJECT: ${KEEP_VAPID_SUBJECT:-}
+      KEEP_PUSH_HOSTS: ${KEEP_PUSH_HOSTS:-}
     depends_on:
       db:
         condition: service_healthy

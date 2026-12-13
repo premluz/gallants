@@ -646,12 +646,14 @@ automatically.
 - owner: unassigned
 - depends: TASK-024
 - implements: REQ-017, RISK-06 of DOC-017, part of TASK-023
-- note: The list of push services needs each vendor's documentation checked and
-  recorded as a fact before it is written.
-- evidence: PROG-099
+- note: The list of push services is built from the vendors' pages (FACT-068). The
+  third criterion is open: Capacitor logs nothing in a release build, but the SQLite
+  plugin logs without asking the build (FACT-069). It needs a release build that
+  strips those calls and a device to read its log.
+- evidence: PROG-099, PROG-107
 - acceptance:
   - [x] A failed request is logged by method, path and status, never its query; a test holds a locator and a cell out of the log
-  - [ ] A push endpoint must belong to a listed push service or it is refused
+  - [x] A push endpoint must belong to a listed push service or it is refused
   - [ ] Release mobile builds do not log plugin arguments
 
 ### TASK-080: The Keep checks what it stores as an image

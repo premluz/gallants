@@ -23,6 +23,7 @@ import {
 import type { Keep } from "./keep.ts";
 import { MEDIA_ROUTES, mediaRoute } from "./mediaRoutes.ts";
 import { heraldOn } from "./push/herald.ts";
+import { DEFAULT_PUSH_HOSTS } from "./push/pushHosts.ts";
 import {
   DEVICE_ROUTES,
   deviceRoute,
@@ -46,6 +47,7 @@ type Context = {
   sessions: Sessions;
   now: () => number;
   gate: RequestGate;
+  pushHosts: readonly string[];
 } & AdminContext &
   BundleContext &
   IntakeContext;
@@ -133,6 +135,7 @@ export function createKeepServer(
     refusals: { count: 0 },
     version: options.version ?? null,
     senders: options.senders ?? [],
+    pushHosts: options.pushHosts ?? DEFAULT_PUSH_HOSTS,
     bundles: keep.bundles,
     lookups: lookupLimit(options.now),
     trustProxy: options.trustProxy ?? false,

@@ -15,6 +15,8 @@ export interface KeepServerOptions {
   version?: string;
   /** The push channels the host configured (ADR-029, decision 8); none by default. */
   senders?: readonly Sender[];
+  /** The hosts a web push endpoint may be on; defaults to DEFAULT_PUSH_HOSTS. */
+  pushHosts?: readonly string[];
   /** What one client may ask (TASK-078); defaults to DEFAULT_REQUEST_LIMITS. */
   limits?: RequestLimits;
   /** Hands over the herald, for a test or an evidence run to drive its clock. */

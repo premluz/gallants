@@ -22,7 +22,7 @@ import { callOf, dispatchRoles, summon } from "../testing/dispatchEvents.ts";
 import { found } from "../testing/harness.ts";
 import { bearer, json, session } from "../testing/httpSession.ts";
 import { pushScenario } from "../testing/push-scenario.ts";
-import { webDevice } from "../testing/pushDevices.ts";
+import { TEST_PUSH_HOSTS, webDevice } from "../testing/pushDevices.ts";
 
 const LOOPBACK = "127.0.0.1";
 const CALL = entityId("push-call");
@@ -42,7 +42,12 @@ beforeEach(async () => {
   await keep.push([...dispatchRoles, ...callOf(CALL)]);
   sender = new CapturingSender();
   const log = (line: string) => logged.push(line);
-  server = createKeepServer(keep, { log, now: Date.now, senders: [sender] });
+  server = createKeepServer(keep, {
+    log,
+    now: Date.now,
+    senders: [sender],
+    pushHosts: TEST_PUSH_HOSTS,
+  });
   server.listen(0, LOOPBACK);
   await once(server, "listening");
   const address = server.address();
@@ -73,6 +78,9 @@ test("a session registers and removes its device; the status names the sender", 
   expect((await put(unknown, alda)).status).toBe(STATUS.badRequest);
   const plain = { ...device, endpoint: "http://push.example.invalid/x" };
   expect((await put(plain, alda)).status).toBe(STATUS.badRequest);
+  // An address inside the host's network, which the Keep must never be made to call.
+  const inside = { ...device, endpoint: "https://169.254.169.254/latest" };
+  expect((await put(inside, alda)).status).toBe(STATUS.badRequest);
   expect((await put(device, alda)).status).toBe(STATUS.ok);
   expect(await keep.wakes.devices()).toEqual([
     { ...device, persona: ALDA.publicKey },

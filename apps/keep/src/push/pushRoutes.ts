@@ -12,6 +12,7 @@ import {
   DEVICE_LIMITS,
   parseRegistration,
 } from "./devices.ts";
+import { checkPushHost } from "./pushHosts.ts";
 import type { Sender } from "./senders.ts";
 import type { WakeDesk } from "./wakeDesk.ts";
 
@@ -25,7 +26,11 @@ export const DEVICE_ROUTES: ReadonlySet<string> = new Set([
 ]);
 
 /** What the device routes need of the server. */
-export type DeviceContext = { keep: Keep; senders: readonly Sender[] };
+export type DeviceContext = {
+  keep: Keep;
+  senders: readonly Sender[];
+  pushHosts: readonly string[];
+};
 
 /** Each configured platform's subscription key; a device subscribes to what is on. */
 function keys(senders: readonly Sender[]) {
@@ -36,9 +41,13 @@ async function register(
   desk: WakeDesk,
   request: IncomingMessage,
   persona: Hex,
+  hosts: readonly string[],
 ) {
   try {
     const registration = parseRegistration(await readJson(request));
+    if (registration.platform === "web") {
+      checkPushHost(registration.endpoint, hosts);
+    }
     await desk.register(persona, registration);
     return { registered: registration.device, types: registration.types };
   } catch (error) {
@@ -68,7 +77,9 @@ export function deviceRoute(
 ): Promise<unknown> {
   const desk = context.keep.wakes;
   if (where === KEY) return Promise.resolve(keys(context.senders));
-  if (where === REGISTER) return register(desk, request, persona);
+  if (where === REGISTER) {
+    return register(desk, request, persona, context.pushHosts);
+  }
   return remove(desk, url, persona);
 }
 

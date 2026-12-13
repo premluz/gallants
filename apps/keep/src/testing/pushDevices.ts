@@ -2,6 +2,9 @@
 import type { NotificationType } from "@gallants/protocol";
 import type { Registration } from "../push/devices.ts";
 
+/** The one host the tests' invented endpoints are on. */
+export const TEST_PUSH_HOSTS: readonly string[] = ["push.example.invalid"];
+
 export function webDevice(
   device: string,
   types: NotificationType[],

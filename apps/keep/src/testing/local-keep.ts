@@ -8,6 +8,7 @@ import type { Herald } from "../push/herald.ts";
 import { createKeepServer } from "../server.ts";
 import { sqliteStorage } from "../storage/sqlite-storage.ts";
 import { type Captured, CapturingSender } from "./capturing-sender.ts";
+import { TEST_PUSH_HOSTS } from "./pushDevices.ts";
 
 const LOOPBACK = "127.0.0.1";
 
@@ -56,7 +57,11 @@ export async function startLocalKeep(
     now: Date.now,
     intake,
     ...(withPush
-      ? { senders: [sender], onHerald: (h: Herald) => heralds.push(h) }
+      ? {
+          senders: [sender],
+          pushHosts: TEST_PUSH_HOSTS,
+          onHerald: (h: Herald) => heralds.push(h),
+        }
       : {}),
   });
   server.listen(0, LOOPBACK);

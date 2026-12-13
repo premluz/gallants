@@ -7,6 +7,7 @@ import {
 } from "./intake/intake.ts";
 import { Keep } from "./keep.ts";
 import { openNodeDriver } from "./node-driver.ts";
+import { pushHostsFrom } from "./push/pushHosts.ts";
 import { type Sender, WebPushSender } from "./push/senders.ts";
 import { requestLimitsFrom } from "./requestLimits.ts";
 import { createKeepServer } from "./server.ts";
@@ -102,5 +103,6 @@ const server = createKeepServer(keep, {
   limits: requestLimitsFrom(process.env),
   version: version(),
   senders: senders(),
+  pushHosts: pushHostsFrom(process.env),
 });
 server.listen(port, () => console.error(`Keep listening on port ${port}`));

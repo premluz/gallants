@@ -59,7 +59,7 @@
     "DOC-003"
    ],
    "summary": "The next concrete action for whoever picks up the work, and what the last session left unfinished.",
-   "sha256": "528ac35348d2811037907f61ba2751e269af621436812d457951484e2c720bb4",
+   "sha256": "8ae1c6705ed90d19be4b470c3a1e1e70de8547382b1b0a531e050bb12f5c0f92",
    "defines": [
     "DOC-005"
    ]
@@ -81,10 +81,9 @@
     "DOC-008"
    ],
    "summary": "Append-only log of what was done and what was verified. Newest last. Older entries are archived automatically.",
-   "sha256": "96eaa196976d3b5bad2bcdd62e563a3f951a6ebdcd75d3c7791f047ab937a834",
+   "sha256": "dc642889b954398c8c3cd2bd6546c7d61594377f40938fa06056401c75d51c09",
    "defines": [
     "DOC-004",
-    "PROG-092",
     "PROG-093",
     "PROG-094",
     "PROG-095",
@@ -98,7 +97,8 @@
     "PROG-103",
     "PROG-104",
     "PROG-105",
-    "PROG-106"
+    "PROG-106",
+    "PROG-107"
    ]
   },
   {
@@ -170,7 +170,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "54696cdaba69ea9ea0acff9f67b6a45aca5460ef3602bc4c647d6ac75f2157c9",
+   "sha256": "04fe77d4bec9d1585a98d11c1c22fb47a92ce8dbc818a1e11ff4f1ef8d510f9e",
    "defines": [
     "DOC-003",
     "TASK-001",
@@ -1297,7 +1297,7 @@
    ],
    "related": [],
    "summary": "Archived progress for 2026-12. Not loaded by default; search with --include-archive.",
-   "sha256": "413c1e8dc73ba3ec98164876a60ccae8a9373c789597e94a46ce19a36c81c036",
+   "sha256": "3cc8edf73b47b6faa5b87743002644d044620450dad37bef37a230edccadbc9e",
    "defines": [
     "PROG-001",
     "PROG-002",
@@ -1389,7 +1389,8 @@
     "PROG-088",
     "PROG-089",
     "PROG-090",
-    "PROG-091"
+    "PROG-091",
+    "PROG-092"
    ]
   },
   {
@@ -1586,7 +1587,7 @@
     "ADR-005"
    ],
    "summary": "Verified findings with source, retrieval date and confidence. Only facts with provenance belong here.",
-   "sha256": "01e2b25b1a26c27ffdb23d24da4374de8151719342a55d0f2d50a9bf8bb8bec4",
+   "sha256": "2398f66e7c5f8bf4947dfb22a38dbba353ca89b082e3fc76c378e11dc1657b1f",
    "defines": [
     "DOC-010",
     "FACT-001",
@@ -1652,7 +1653,9 @@
     "FACT-064",
     "FACT-065",
     "FACT-066",
-    "FACT-067"
+    "FACT-067",
+    "FACT-068",
+    "FACT-069"
    ]
   },
   {
