@@ -77,6 +77,7 @@ export {
   publicKeyOf,
   sha256HexOfBytes,
 } from "./crypto.ts";
+export { DEPARTURE_REASON, leavesWithAccount } from "./departure.ts";
 export * from "./dispatch/forms.ts";
 export * from "./dispatch/match.ts";
 export { type RosterEntry, rosterOf } from "./dispatch/roster.ts";

@@ -3,6 +3,7 @@ import { parseScopes } from "./assistMessages.ts";
 import { parseAudit } from "./auditMessages.ts";
 import { parseChronicle } from "./chronicleMessages.ts";
 import { parseCircle, parseCircles } from "./circleMessages.ts";
+import { parseOwnPayloads } from "./departureCalls.ts";
 import { parseImage } from "./imageMessages.ts";
 import { parseKeepConsole, parseKeepStatus } from "./keepMessages.ts";
 import {
@@ -165,6 +166,13 @@ export async function openStoreClient(
     },
     async sync(request) {
       return parseSyncSummary(await send({ kind: "sync", ...request }));
+    },
+    async ownPayloads(author) {
+      return parseOwnPayloads(await send({ kind: "ownPayloads", author }));
+    },
+    async wipe() {
+      await send({ kind: "wipe" });
+      worker.terminate();
     },
     async close() {
       await send({ kind: "close" });

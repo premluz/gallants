@@ -2,7 +2,7 @@
 // because the OPFS database needs synchronous file handles, which pages do not get.
 import { type Hex, ORDER_SCOPE } from "@gallants/protocol";
 import { LocalStore, type SqlDriver } from "@gallants/store";
-import { openOpfsDriver } from "@gallants/store/wasm";
+import { openOpfsDriver, removeOpfsFile } from "@gallants/store/wasm";
 import { keepTransport } from "../keepTransport.ts";
 import { answerAudit } from "./auditWorker.ts";
 import { chronicleView, membersOf } from "./chronicleView.ts";
@@ -34,7 +34,8 @@ type WorkerPort = {
 };
 const port: WorkerPort = globalThis;
 
-let opened: { driver: SqlDriver; store: LocalStore } | null = null;
+type Opened = { driver: SqlDriver; store: LocalStore; filename: string };
+let opened: Opened | null = null;
 
 function store(): LocalStore {
   if (opened === null) throw new Error("the store is not open");
@@ -56,7 +57,8 @@ async function answer(call: StoreCall): Promise<unknown> {
     case "open": {
       if (opened !== null) throw new Error("the store is already open");
       const driver = await openOpfsDriver(call.filename);
-      opened = { driver, store: new LocalStore(driver, call.root) };
+      const local = new LocalStore(driver, call.root);
+      opened = { driver, store: local, filename: call.filename };
       return null;
     }
     case "record":
@@ -142,6 +144,15 @@ async function answer(call: StoreCall): Promise<unknown> {
       return answerImage(store(), call, (keep, identity) =>
         keepTransport(keep, identity),
       );
+    case "ownPayloads":
+      return store().ownPayloads(call.author);
+    case "wipe": {
+      if (opened === null) throw new Error("the store is not open");
+      const { driver, filename } = opened;
+      driver.close();
+      opened = null;
+      return removeOpfsFile(filename);
+    }
     case "close":
       opened?.driver.close();
       opened = null;

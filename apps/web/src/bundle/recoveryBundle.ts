@@ -54,6 +54,8 @@ export interface RecoveryBundles {
   adopt(keys: BundleKeys): Promise<void>;
   /** Sends deletes still owed for replaced bundles; returns how many are still owed. */
   retryRetired(): Promise<number>;
+  /** Deletes every bundle of this device from the Keep; throws while one is left. */
+  forget(): Promise<void>;
 }
 
 export interface BundleDeps {
@@ -168,6 +170,14 @@ export function createRecoveryBundles(deps: BundleDeps): RecoveryBundles {
       // Called after every sync: with nothing owed, the vault is not written.
       if (known.retired.length === 0) return 0;
       return deleteRetired(known);
+    },
+    async forget() {
+      const { current, retired } = parseBundleRecord(await deps.record.read());
+      const all = current === null ? retired : [current, ...retired];
+      if (all.length === 0) return;
+      if ((await deleteRetired({ current: null, retired: all })) > 0) {
+        throw new Error("Keep: out of reach, so the bundle is still there");
+      }
     },
   };
 }

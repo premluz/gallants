@@ -157,6 +157,13 @@ export function createNoticeService(deps: NoticeDeps) {
         if (prefs.isPushOn || prefs.isRegistered) await settle(prefs);
       });
     },
+    /** Takes this device off the Keep's push list, if it was put there (ADR-034). */
+    forgetDevice(): Promise<void> {
+      return inTurn(async () => {
+        const prefs = await deps.prefs.read();
+        if (prefs.isRegistered) await settle({ ...prefs, isPushOn: false });
+      });
+    },
   };
 }
 

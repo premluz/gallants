@@ -18,6 +18,7 @@ import {
 } from "./media.ts";
 import { type DeviceNotices, deviceNotices } from "./notices.ts";
 import { makeDue } from "./outbox.ts";
+import { type OwnPayload, ownPayloads } from "./own-payloads.ts";
 import type { PullDeps } from "./pull.ts";
 import {
   circlesJoinedBy,
@@ -147,6 +148,11 @@ export class LocalStore {
 
   retryNow(): void {
     makeDue(this.db);
+  }
+
+  /** What account deletion redacts for this persona (ADR-034, decision 1). */
+  ownPayloads(author: Hex): OwnPayload[] {
+    return ownPayloads(this.db, author);
   }
 
   /**

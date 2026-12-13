@@ -17,6 +17,7 @@ import { MODERATION_COPY } from "./moderation/moderationCopy.ts";
 import { NOTICE_COPY } from "./notices/noticeCopy.ts";
 import { PUSH_OPENS } from "./notices/pushText.ts";
 import { useUnread } from "./notices/useUnread.ts";
+import { deletionMark } from "./platform/deviceWipe.ts";
 import { UpdateNotice } from "./platform/UpdateNotice.tsx";
 import { QUEST_COPY } from "./quests/questCopy.ts";
 import { isQuestRoute } from "./quests/questRoute.ts";
@@ -27,6 +28,7 @@ import { AuditScreen } from "./screens/AuditScreen.tsx";
 import { CallsScreen } from "./screens/CallsScreen.tsx";
 import { ChronicleScreen } from "./screens/ChronicleScreen.tsx";
 import { CirclesScreen } from "./screens/CirclesScreen.tsx";
+import { LeavingApp } from "./screens/DeletionWaiting.tsx";
 import { KeepScreen } from "./screens/KeepScreen.tsx";
 import { ModerationScreen } from "./screens/ModerationScreen.tsx";
 import { NotificationsScreen } from "./screens/NotificationsScreen.tsx";
@@ -93,7 +95,13 @@ function isScreenId(value: string): value is ScreenId {
   return (SCREEN_IDS as readonly string[]).includes(value);
 }
 
+/** A device deleting its account shows only that it is waiting (ADR-034, decision 6). */
 export function App() {
+  const [isLeaving] = useState(() => deletionMark(window.localStorage).isSet());
+  return isLeaving ? <LeavingApp width={READABLE_WIDTH} /> : <Tabs />;
+}
+
+function Tabs() {
   // A Quest search's address opens on its tab, filters and all (REQ-105).
   const [screen, setScreen] = useState<ScreenId>(() => firstScreen());
   const [mode, setMode] = useState<ColorMode>("system");

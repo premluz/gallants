@@ -1,6 +1,6 @@
 // The moderation, audit, Circle administration and Keep console services (ADR-028),
-// and notifications (ADR-029), one per page like the others in
-// service.ts, made from the same vault and store.
+// notifications (ADR-029) and account deletion (ADR-034), one per page like the
+// others in service.ts, made from the same vault and store.
 import {
   type AuditService,
   createAuditService,
@@ -21,7 +21,12 @@ import {
 } from "../notices/noticeService.ts";
 import { browserPush } from "../notices/pushPort.ts";
 import { keepUrl } from "../order.ts";
-import { sharedDeps } from "./service.ts";
+import { deletionMark, wipeDevice } from "../platform/deviceWipe.ts";
+import {
+  type AccountDeletion,
+  createAccountDeletion,
+} from "./accountDeletion.ts";
+import { recoveryBundles, sharedDeps } from "./service.ts";
 
 let moderation: ModerationService | null = null;
 let audit: AuditService | null = null;
@@ -60,4 +65,18 @@ export function noticeService(): NoticeService {
     push: browserPush(),
   });
   return notices;
+}
+
+let deletion: AccountDeletion | null = null;
+
+export function accountDeletion(): AccountDeletion {
+  deletion ??= createAccountDeletion({
+    ...sharedDeps(),
+    keepUrl: keepUrl(),
+    mark: deletionMark(window.localStorage),
+    forgetPush: () => noticeService().forgetDevice(),
+    forgetBundles: () => recoveryBundles().forget(),
+    wipeDevice: () => wipeDevice(indexedDB, window.localStorage),
+  });
+  return deletion;
 }

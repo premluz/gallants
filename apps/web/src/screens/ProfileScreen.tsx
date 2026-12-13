@@ -17,6 +17,7 @@ import { type SyncState, useAccount } from "../account/useAccount.ts";
 import { CraftListContext, useCraftList } from "../account/useCraftList.ts";
 import { COPY } from "../copy.ts";
 import type { SyncSummary } from "../store/messages.ts";
+import { DeleteAccountCard } from "./DeleteAccountCard.tsx";
 import { PersonaView } from "./PersonaView.tsx";
 import { RecoveryBundleCard } from "./RecoveryBundleCard.tsx";
 import { RegistrationFlow } from "./RegistrationFlow.tsx";
@@ -160,6 +161,7 @@ function Profile(props: ReturnType<typeof useAccount>) {
           syncLine={syncLine}
         />
         <RecoveryBundleCard alias={profile.alias} />
+        <DeleteAccountCard />
       </VStack>
     );
   }

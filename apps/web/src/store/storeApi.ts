@@ -1,7 +1,7 @@
 // What the page may ask of the store worker; storeClient.ts carries it over the worker
 // boundary, and the test fakes answer it in memory.
 import type { Hex, KeyPair, Listing, SignedEvent } from "@gallants/protocol";
-import type { EntityHead } from "@gallants/store";
+import type { EntityHead, OwnPayload } from "@gallants/store";
 import type { AuditView } from "./auditMessages.ts";
 import type { ChronicleView } from "./chronicleMessages.ts";
 import type { CircleSummary, CircleView } from "./circleMessages.ts";
@@ -71,5 +71,9 @@ export interface StoreClient {
    * be reached is reported in the summary, not thrown: the outbox keeps the events.
    */
   sync(request: SyncRequest): Promise<SyncSummary>;
+  /** What account deletion redacts for this persona (ADR-034, decision 1). */
+  ownPayloads(author: Hex): Promise<OwnPayload[]>;
+  /** Closes the store and deletes its file from the device; nothing can follow it. */
+  wipe(): Promise<void>;
   close(): Promise<void>;
 }

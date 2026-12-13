@@ -24,6 +24,7 @@ import { moderationView } from "../../store/moderationView.ts";
 import { noticesView } from "../../store/noticeView.ts";
 import { questsView } from "../../store/questView.ts";
 import type { StoreClient } from "../../store/storeClient.ts";
+import { unredacted } from "./memoryDeparture.ts";
 import { memoryNotices } from "./memoryNotices.ts";
 
 export function sourceOf(events: readonly SignedEvent[]): CircleSource {
@@ -176,6 +177,11 @@ export function memoryStore(now: () => number) {
         isRetry,
       });
       return { pushed: 0, pulled: 0, waiting: 0, failed: null };
+    },
+    ownPayloads: async (author) => unredacted(events, author),
+    wipe: async () => {
+      events.length = 0;
+      pending.clear();
     },
     close: async () => {},
   };
