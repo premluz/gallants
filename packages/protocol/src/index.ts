@@ -209,6 +209,13 @@ export {
   reportKeyFromCode,
 } from "./reports/reportKey.ts";
 export { reportAsServed, type ServedReport } from "./reports/served.ts";
+export {
+  dueEntities,
+  outlivesRetirement,
+  RETENTION_DAYS,
+  RETENTION_FIELD,
+  retentionDaysOf,
+} from "./retention.ts";
 export { EVENT, isKnownType } from "./schemas.ts";
 export {
   parseEvent,

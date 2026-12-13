@@ -10,6 +10,7 @@ import type {
 import { sqliteAudit } from "./sqlite-audit.ts";
 import { sqliteErasures } from "./sqlite-erasures.ts";
 import { sqlitePush } from "./sqlite-push.ts";
+import { sqliteRetired } from "./sqlite-retired.ts";
 import { SCHEMA } from "./sqlite-schema.ts";
 
 /** Keep storage on any SQLite driver: Node.js's for tests, WebAssembly in sync tests. */
@@ -18,6 +19,7 @@ export function sqliteStorage(db: SqlDriver): KeepStorage {
     ...sqliteErasures(db),
     ...sqliteAudit(db),
     ...sqlitePush(db),
+    ...sqliteRetired(db),
     migrate: async () => {
       db.transaction(() => {
         for (const statement of SCHEMA) db.run(statement);

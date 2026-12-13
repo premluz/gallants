@@ -7,6 +7,7 @@ import { mediaScenario } from "../testing/media-scenario.ts";
 import { moderationScenario } from "../testing/moderation-scenario.ts";
 import { pushScenario } from "../testing/push-scenario.ts";
 import { questScenario } from "../testing/quest-scenario.ts";
+import { retentionScenario } from "../testing/retention-scenario.ts";
 import { ROOT } from "../testing/scenario.ts";
 import { SCENARIOS } from "../testing/sync-scenarios.ts";
 import { postgresStorage } from "./postgres-storage.ts";
@@ -98,6 +99,25 @@ try {
     console.log(`POSTGRES moderation passed: ${result}`);
   } finally {
     await moderationKeep.close();
+  }
+  postgis.sql("create database retention");
+  const retaining = postgresStorage(`${base}/retention`);
+  const retentionClock = { now: 0 };
+  const retentionKeep = await Keep.open(
+    retaining,
+    ROOT.publicKey,
+    undefined,
+    () => retentionClock.now,
+  );
+  try {
+    const result = await retentionScenario(
+      retentionKeep,
+      retaining,
+      retentionClock,
+    );
+    console.log(`POSTGRES retention passed: ${result}`);
+  } finally {
+    await retentionKeep.close();
   }
   postgis.sql("create database push");
   const pushKeep = await Keep.open(

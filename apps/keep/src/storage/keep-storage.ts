@@ -104,6 +104,10 @@ export interface KeepStorage {
   removePushDevice(device: string, persona: string): Promise<void>;
   /** Every push registration, oldest device first (ADR-029, decision 5). */
   pushDevices(): Promise<StoredPushDevice[]>;
+  /** Lists entities of the scope as retired at `at` (ADR-036); known ones stay. */
+  retire(scope: string, entities: readonly string[], at: number): Promise<void>;
+  /** The scope's retired entities. */
+  retired(scope: string): Promise<string[]>;
   close(): Promise<void>;
 }
 

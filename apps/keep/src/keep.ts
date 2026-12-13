@@ -17,6 +17,7 @@ import { MediaShelf } from "./media.ts";
 import { pageAt } from "./paging.ts";
 import { WakeDesk } from "./push/wakeDesk.ts";
 import { idOf } from "./pushInputs.ts";
+import { Retention } from "./retention.ts";
 import type { KeepStorage } from "./storage/keep-storage.ts";
 
 const NO_STAMPS: ReadonlySet<string> = new Set();
@@ -46,6 +47,8 @@ export class Keep {
   readonly wakes: WakeDesk;
   /** The founding key of the Order this Keep serves (ADR-032, decision 4). */
   readonly root: Hex;
+  /** Erasure by the clock rule (ADR-034, decision 9). */
+  readonly retention: Retention;
 
   private constructor(
     storage: KeepStorage,
@@ -64,6 +67,8 @@ export class Keep {
     this.media = new MediaShelf(storage);
     this.audit = new AuditDesk(storage, this.rules.moderation, root);
     this.wakes = new WakeDesk(storage, this.rules, root);
+    const isRecognized = (scope: string) => this.rules.isRecognized(scope);
+    this.retention = new Retention(storage, root, now, isRecognized);
   }
 
   /** `verifier` defaults to the calling thread; main.ts passes a VerifierPool. */
@@ -129,6 +134,7 @@ export class Keep {
     cursor: string | null,
     reader: Hex,
   ): Promise<PullPage> {
+    await this.retention.current(scope);
     const page = await pageAt(this.storage, scope, cursor);
     const bodies = page.rows.map((row) => row.body);
     const events = await this.rules.visible(scope, reader, bodies);
@@ -193,7 +199,9 @@ export class Keep {
       type: event.header.type,
       entity: event.header.entity,
       author: event.header.author,
-      body: JSON.stringify(await asFiled(this.storage, event)),
+      body: JSON.stringify(
+        await this.retention.asFiled(await asFiled(this.storage, event)),
+      ),
     });
     await honorErasure(this.storage, event);
     await this.media.filed(event);

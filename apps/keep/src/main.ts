@@ -10,6 +10,7 @@ import { openNodeDriver } from "./node-driver.ts";
 import { pushHostsFrom } from "./push/pushHosts.ts";
 import { type Sender, WebPushSender } from "./push/senders.ts";
 import { requestLimitsFrom } from "./requestLimits.ts";
+import { dailyRetention } from "./retentionJob.ts";
 import { storageWith } from "./sealing/open.ts";
 import { payloadKeysOf } from "./sealing/payloadKeys.ts";
 import { createKeepServer } from "./server.ts";
@@ -99,6 +100,7 @@ const filed = await storageWith(storage(), payloadKeysOf(process.env), (line) =>
   console.error(line),
 );
 const keep = await Keep.open(filed, required("KEEP_ROOT"), verifier);
+dailyRetention(keep, (line) => console.error(line));
 const server = createKeepServer(keep, {
   log: (line) => console.error(line),
   now: Date.now,

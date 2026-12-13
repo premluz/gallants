@@ -15,6 +15,7 @@ import {
   postgresErasures,
 } from "./postgres-erasures.ts";
 import { PUSH_SCHEMA, postgresPush } from "./postgres-push.ts";
+import { postgresRetired, RETIRED_SCHEMA } from "./postgres-retired.ts";
 
 const SCHEMA: readonly string[] = [
   `create table if not exists keep_events (
@@ -41,6 +42,7 @@ const SCHEMA: readonly string[] = [
   AGREEMENT_SCHEMA,
   DELIVERY_SCHEMA,
   PUSH_SCHEMA,
+  RETIRED_SCHEMA,
 ];
 
 /**
@@ -61,6 +63,7 @@ export function postgresStorage(url: string): KeepStorage {
     ...postgresErasures(sql),
     ...postgresAudit(sql),
     ...postgresPush(sql),
+    ...postgresRetired(sql),
     migrate: async () => {
       await sql.begin(async (tx) => {
         for (const statement of SCHEMA) await tx.unsafe(statement);

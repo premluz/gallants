@@ -2,6 +2,7 @@
 import { DELIVERY_SCHEMA } from "./sqlite-audit.ts";
 import { AGREEMENT_SCHEMA, ERASURE_SCHEMA } from "./sqlite-erasures.ts";
 import { PUSH_SCHEMA } from "./sqlite-push.ts";
+import { RETIRED_SCHEMA } from "./sqlite-retired.ts";
 
 export const SCHEMA: readonly string[] = [
   `create table if not exists keep_events (
@@ -28,4 +29,5 @@ export const SCHEMA: readonly string[] = [
   AGREEMENT_SCHEMA,
   DELIVERY_SCHEMA,
   PUSH_SCHEMA,
+  RETIRED_SCHEMA,
 ];
