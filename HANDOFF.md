@@ -4,7 +4,7 @@ type: handoff
 status: active
 owner: architect
 date: 2026-12-05
-updated: 2026-12-12
+updated: 2026-12-13
 summary: The next concrete action for whoever picks up the work, and what the last session left unfinished.
 tags: [area/process, phase/r0]
 related: [DOC-002, DOC-003]

@@ -4,7 +4,7 @@ type: state
 status: active
 owner: prez
 date: 2026-12-05
-updated: 2026-12-12
+updated: 2026-12-13
 summary: Where Gallants is right now: phase, what exists, what is decided, what was accepted before the gate, risks and where to look next.
 tags: [area/process, area/product, phase/r0]
 related: [DOC-005, DOC-003, PLAN-001, SPEC-001]

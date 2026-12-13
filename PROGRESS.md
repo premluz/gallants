@@ -14,48 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-091 (2026-12-12) TASK-066: the audit log and overview on the web
-
-Tasks: TASK-066, part of TASK-021. Agent: Opus 5.5.
-
-ADR-028 decisions 7, 8, 12 and 14 now work on the device:
-- `packages/store/src/audit.ts` keeps a Circle's audit headers, delivery records and
-  cursor in their own tables, apart from the event log. `syncAudit` pages
-  `GET /audit` (new in `HttpTransport.audit`) from where it last stopped. It drops any
-  header that does not verify alone. `LocalStore.audit()` gives the log, the sync and
-  `readable` (events held with payloads, from `exportLog.ts`).
-- The worker answers `audit`, `auditSync` and `export` (`store/auditWorker.ts`).
-  `store/auditView.ts` lists, for each Circle where the persona holds
-  `view_audit_log`, every header with its author's name from the cards, and who the
-  Keep first delivered it to. It lists them newest first.
-- `store/overview.ts` counts Reports by latest step, the median time to first
-  assessment, Calls closed, and distinct Gallants with a Deed in 30 days. Counts go
-  through `shownCount`; a median from fewer than 5 cases is hidden too. The time from
-  Call to confirmed Summons, and Calls with a Deed, need Summons payloads a Steward
-  cannot read. The screen says so, and Q-038 asks who counts them.
-- An Audit log tab has per-Circle sync, export as newline-delimited JSON (events read
-  in full, then headers not among them) and the overview. Its log filters by who,
-  what, since and item, each event type with its name in the knightly convention.
-- Line budgets: the worker's sync moved to `store/syncWorker.ts`. The `StoreClient`
-  interface moved to `store/storeApi.ts`, re-exported. The moderation and audit
-  services moved to `account/consoleServices.ts`.
-
-Verified:
-- `pnpm run check` passes: lint, type check, 1064 tests. They include:
-  - `packages/store/src/audit.test.ts`: paging from the cursor, a forged header
-    dropped, nothing in the event log, the export without headers.
-  - `apps/web/src/audit/audit.test.ts`: a Steward's log with delivery names, a Gallant
-    reading none, small counts and a median hidden then shown, the 30-day Deed
-    window, the export.
-  - `auditMatrix.test.ts`: the view_audit_log cell for all 8 roles against SPEC-013.
-  - `auditRoutes.test.ts`: the device's transport syncs a real Keep's log into the
-    audit tables, and a non-Steward gets 403.
-- The first gate run timed out 10 unrelated tests while another job (ffmpeg at about
-  830% CPU, plus a Swift build) held the machine. Those files passed alone, then the
-  whole gate passed.
-- `pnpm exec astryx doctor --built .` passes. No browser run of the new screens yet;
-  TEST-021's evidence run is TASK-067.
-
 ## PROG-092 (2026-12-12) TASK-067: Circle administration on the web
 
 Tasks: TASK-067, part of TASK-021. Agent: Opus 5.5.
@@ -552,3 +510,12 @@ Tasks: TASK-071. Agent: Fable 5.2.
 - Verified: `pnpm --filter @gallants/web run evidence:notices` exited 0 four times in
   a row; the full evidence run exited 0 once with the counts above; `pnpm run check`
   alone, 215 files and 1,146 tests passed.
+
+## PROG-106 (2026-12-13) Stray recordings removed; FACT-067 confirmed
+
+Tasks: TASK-078. Agent: Fable 5.2.
+
+- Eight `page@*.webm` files in `docs/evidence/exp-001/`, tracked since TASK-035's
+  commit and written by no step of the evidence run, were removed at the owner's word.
+  Nothing in the scripts or documents names them (checked with grep).
+- The owner confirmed FACT-067: its confidence is now high.

@@ -776,7 +776,7 @@ source only). Re-verify any fact older than 90 days before relying on it for a d
   second Colima machine's data and rerun EXP-005; fix the lost notification
   preference; the load script's limits
 - retrieved: 2026-12-12
-- confidence: low
-- note: The reply chose nothing between dropping and overturning. The agent read it
-  as the option it had recommended, dropping, and said so in its report. Overturn it
-  with a new fact if the owner meant otherwise; the criterion's text is in PROG-100.
+- confidence: high
+- note: The first reply chose nothing between dropping and overturning, and the agent
+  read it as dropping. Asked to confirm or overturn that reading, the owner answered
+  "confirmed" on 2026-12-13. The criterion's text is in PROG-100.
