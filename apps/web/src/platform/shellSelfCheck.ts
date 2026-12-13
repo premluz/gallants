@@ -6,7 +6,10 @@
 import { BackgroundRunner } from "@capacitor/background-runner";
 import { Capacitor } from "@capacitor/core";
 import { CapacitorSQLite, SQLiteConnection } from "@capacitor-community/sqlite";
+import { generateRootSecret } from "@gallants/protocol";
 import { SecureStoragePlugin } from "capacitor-secure-storage-plugin";
+import { deviceVault } from "./deviceVault.ts";
+import type { RootSecretVault } from "./rootSecretVault.ts";
 
 const TAG = "[exp002]";
 const KEY_NAME = "exp002-test-key";
@@ -40,6 +43,26 @@ async function checkSecureStorage(): Promise<string> {
   const value = toHex(crypto.getRandomValues(new Uint8Array(KEY_BYTES)));
   await SecureStoragePlugin.set({ key: KEY_NAME, value });
   return `secure-storage created fingerprint=${await fingerprint(value)}`;
+}
+
+const wrongVault = (): never => {
+  throw new Error(`${TAG} the browser vault was chosen inside a shell`);
+};
+const NOT_IN_A_SHELL: RootSecretVault = {
+  hasSecret: async () => wrongVault(),
+  seal: async () => wrongVault(),
+  open: async () => wrongVault(),
+};
+
+// TASK-031: the app's own vault, chosen as the account service chooses it. On a
+// simulator only: it seals a fresh secret that no account was made from.
+async function checkVault(): Promise<string> {
+  const vault = deviceVault(NOT_IN_A_SHELL);
+  if (await vault.hasSecret()) {
+    return `vault found fingerprint=${await fingerprint(await vault.open())}`;
+  }
+  await vault.seal(generateRootSecret());
+  return `vault created fingerprint=${await fingerprint(await vault.open())}`;
 }
 
 function countFrom(rows: unknown): number {
@@ -98,6 +121,7 @@ export async function runShellSelfCheck(): Promise<void> {
   }
   console.info(`${TAG} platform=${platform}`);
   console.info(`${TAG} ${await checkSecureStorage()}`);
+  console.info(`${TAG} ${await checkVault()}`);
   console.info(`${TAG} ${await checkSqlite()}`);
   console.info(`${TAG} ${await checkBackgroundRunner()}`);
   console.info(`${TAG} done`);

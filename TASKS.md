@@ -369,13 +369,16 @@ automatically.
   when it does (r1).
 
 ### TASK-031: Vault in the mobile shell
-- status: todo
+- status: in_progress
 - phase: r1
 - owner: unassigned
 - depends: TASK-028, TASK-007
 - implements: REQ-030 (Keychain and Keystore), part of TASK-013
+- note: Built and shown on the iOS simulator and the Android emulator (PROG-114).
+  Every criterion met; open behind TASK-007, whose real devices are the owner's.
+- evidence: PROG-114
 - acceptance:
-  - [ ] The same vault interface keeps the root secret in Keychain on iOS and Keystore on Android across a restart
+  - [x] The same vault interface keeps the root secret in Keychain on iOS and Keystore on Android across a restart
 
 ### TASK-032: Recovery bundle and a second device
 - status: in_progress

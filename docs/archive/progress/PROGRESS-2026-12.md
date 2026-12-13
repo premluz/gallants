@@ -2492,3 +2492,25 @@ second review against the code before the beta.
 
 Not done: the owner's review. No mitigation is built by this entry.
 
+## PROG-099 (2026-12-12) TASK-079: failed requests are logged without their query
+
+Task: TASK-079, first criterion. Agent: Fable 5.2.
+
+- `failureLine` in `apps/keep/src/http-util.ts` writes the Keep's line for a failed
+  request: method, path and status. The query is never written. A path nobody serves
+  is written as `(no route)`. The reason is written only for the Keep's own faults
+  (status 500 and above); a refusal's reason can quote the client, who has it in the
+  answer.
+- Before, the line held the whole address and the reason, so bundle locators, cells,
+  image names and malformed cursors reached the log (RISK-06 of DOC-017).
+
+Verified:
+- `server.test.ts`: a refused pull with a locator and a cell in its query, and a
+  request to an unknown path holding the locator, log exactly `GET /pull -> 401` and
+  `GET (no route) -> 404`; the earlier log test now names its two lines.
+- `pnpm run check` run alone exited 0: 211 files, 1122 tests.
+
+Open in TASK-079: the list of push services, and release mobile builds that do not
+log plugin arguments. The reason of a 500 is still written and could quote data from
+a storage error; TASK-023's log audit should read real logs for that.
+

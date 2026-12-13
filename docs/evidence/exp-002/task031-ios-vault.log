@@ -1,0 +1,35 @@
+# TASK-031 iOS vault check, 2026-12-13T11:55:01Z
+# simulator: iPhone SE (3rd generation), iOS 17.5
+## uninstalled
+## installed
+## launch 1
+⚡️  [info] - [exp002] platform=ios
+⚡️  [info] - [exp002] secure-storage found fingerprint=4de388ea5739618c
+⚡️  [info] - [exp002] vault created fingerprint=1446b0dde5095205
+⚡️  [info] - [exp002] sqlite launches=1
+[org.gallants.exp002.sync-110963307] [INFO] [exp002] tick n=1 source=foreground
+⚡️  [info] - [exp002] background-runner dispatched n=1
+⚡️  [info] - [exp002] done
+## launch 2
+⚡️  [info] - [exp002] platform=ios
+⚡️  [info] - [exp002] secure-storage found fingerprint=4de388ea5739618c
+⚡️  [info] - [exp002] vault found fingerprint=1446b0dde5095205
+⚡️  [info] - [exp002] sqlite launches=2
+[org.gallants.exp002.sync-64917788] [INFO] [exp002] tick n=2 source=foreground
+⚡️  [info] - [exp002] background-runner dispatched n=2
+⚡️  [info] - [exp002] done
+## reinstalled with the self-check through the app's chooser
+## launch 3
+⚡️  [info] - [exp002] platform=ios
+⚡️  [info] - [exp002] secure-storage found fingerprint=4de388ea5739618c
+⚡️  [info] - [exp002] vault found fingerprint=1446b0dde5095205
+⚡️  [info] - [exp002] sqlite launches=3
+⚡️  [info] - [exp002] background-runner dispatched n=3
+⚡️  [info] - [exp002] done
+## launch 4
+⚡️  [info] - [exp002] platform=ios
+⚡️  [info] - [exp002] secure-storage found fingerprint=4de388ea5739618c
+⚡️  To Native ->  ⚡️  [info] - [exp002] vault found fingerprint=1446b0dde5095205
+⚡️  [info] - [exp002] sqlite launches=4
+⚡️  [info] - [exp002] background-runner dispatched n=4
+⚡️  [info] - [exp002] done

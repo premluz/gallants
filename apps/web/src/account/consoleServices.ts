@@ -21,6 +21,7 @@ import {
 } from "../notices/noticeService.ts";
 import { browserPush } from "../notices/pushPort.ts";
 import { keepUrl } from "../order.ts";
+import { forgetDeviceSecrets } from "../platform/deviceVault.ts";
 import { deletionMark, wipeDevice } from "../platform/deviceWipe.ts";
 import {
   type AccountDeletion,
@@ -76,7 +77,10 @@ export function accountDeletion(): AccountDeletion {
     mark: deletionMark(window.localStorage),
     forgetPush: () => noticeService().forgetDevice(),
     forgetBundles: () => recoveryBundles().forget(),
-    wipeDevice: () => wipeDevice(indexedDB, window.localStorage),
+    wipeDevice: async () => {
+      await forgetDeviceSecrets();
+      await wipeDevice(indexedDB, window.localStorage);
+    },
   });
   return deletion;
 }

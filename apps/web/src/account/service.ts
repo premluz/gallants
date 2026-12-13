@@ -29,6 +29,7 @@ import {
 } from "../intake/intakeService.ts";
 import { keepUrl, STORE_FILENAME } from "../order.ts";
 import { ORDER_ROOT_KEY } from "../orderKey.ts";
+import { deviceRecord, deviceVault } from "../platform/deviceVault.ts";
 import {
   createSealedRecord,
   createWebVault,
@@ -65,8 +66,9 @@ const vaultOptions = (): VaultOptions => ({
 });
 const BUNDLE_RECORD = "bundle";
 
+/** The browser's vault on the web, the system's secure storage in a shell (REQ-030). */
 const webVault = () => {
-  vault ??= createWebVault(vaultOptions());
+  vault ??= deviceVault(createWebVault(vaultOptions()));
   return vault;
 };
 
@@ -173,7 +175,10 @@ export function dispatchService(): DispatchService {
 export function recoveryBundles(): RecoveryBundles {
   bundles ??= createRecoveryBundles({
     vault: webVault(),
-    record: createSealedRecord(vaultOptions(), BUNDLE_RECORD),
+    record: deviceRecord(
+      createSealedRecord(vaultOptions(), BUNDLE_RECORD),
+      BUNDLE_RECORD,
+    ),
     keepUrl: keepUrl(),
     now: Date.now,
     derive: deriveInWorker,

@@ -1,0 +1,24 @@
+# TASK-031 Android vault check, 2026-12-13T12:02:40Z
+# emulator: Amble_Test_API34, Android 14, system WebView 113.0.5672.136
+# only the self-check's own lines: debug builds log plugin arguments (PROG-008)
+## installed fresh, launch 1
+[exp002] platform=android
+[exp002] secure-storage created fingerprint=58a42a21e4694d5e
+[exp002] vault created fingerprint=4cfc2875f616b34b
+[exp002] sqlite launches=1
+[exp002] background-runner dispatched n=1
+[exp002] done
+## launch 2, after the process was stopped
+[exp002] platform=android
+[exp002] secure-storage found fingerprint=58a42a21e4694d5e
+[exp002] vault found fingerprint=4cfc2875f616b34b
+[exp002] sqlite launches=2
+[exp002] background-runner dispatched n=2
+[exp002] done
+## launch 3, after the process was stopped
+[exp002] platform=android
+[exp002] secure-storage found fingerprint=58a42a21e4694d5e
+[exp002] vault found fingerprint=4cfc2875f616b34b
+[exp002] sqlite launches=3
+[exp002] background-runner dispatched n=3
+[exp002] done

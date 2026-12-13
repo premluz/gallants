@@ -14,28 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-099 (2026-12-12) TASK-079: failed requests are logged without their query
-
-Task: TASK-079, first criterion. Agent: Fable 5.2.
-
-- `failureLine` in `apps/keep/src/http-util.ts` writes the Keep's line for a failed
-  request: method, path and status. The query is never written. A path nobody serves
-  is written as `(no route)`. The reason is written only for the Keep's own faults
-  (status 500 and above); a refusal's reason can quote the client, who has it in the
-  answer.
-- Before, the line held the whole address and the reason, so bundle locators, cells,
-  image names and malformed cursors reached the log (RISK-06 of DOC-017).
-
-Verified:
-- `server.test.ts`: a refused pull with a locator and a cell in its query, and a
-  request to an unknown path holding the locator, log exactly `GET /pull -> 401` and
-  `GET (no route) -> 404`; the earlier log test now names its two lines.
-- `pnpm run check` run alone exited 0: 211 files, 1122 tests.
-
-Open in TASK-079: the list of push services, and release mobile builds that do not
-log plugin arguments. The reason of a 500 is still written and could quote data from
-a storage error; TASK-023's log audit should read real logs for that.
-
 ## PROG-100 (2026-12-12) TASK-078: the Keep limits what one client can ask
 
 Task: TASK-078. Agent: Fable 5.2.
@@ -423,3 +401,27 @@ Tasks: TASK-076. Agent: Fable 5.2.
   (FACT-075). Provider-side settings such as object lock or versioning, which would
   keep a backup past 30 days. A bucket reached over TLS: the stand-in speaks HTTP.
   The nightly service against a bucket; the drill runs the backup on demand.
+
+## PROG-114 (2026-12-13) TASK-031: the root secret in Keychain and Keystore in the mobile shells
+
+Tasks: TASK-031. Agent: Opus 5.5.
+
+- `apps/web/src/platform/nativeVault.ts` keeps the root secret, and the recovery
+  bundle's record, in the system's secure storage through the plugin already in the
+  shell (FACT-018), with the browser vault's rules: one secret, never overwritten,
+  checked when read. `deviceVault.ts` chooses it inside a shell and the browser vault
+  on the web; the shell's code is loaded only in a shell. Account deletion now also
+  removes what the app keeps in secure storage, which would otherwise outlive it.
+- Verified: `nativeVault.test.ts` (3 tests); `pnpm run check` alone, 232 files,
+  1,197 tests, exit 0 (two earlier runs timed out on TEST-003 while other apps held
+  the machine at a load of 20 to 48; it passes alone in 23 s); the evidence run, exit 0.
+- Verified on simulators with the self-check, which goes through the app's own
+  chooser: `docs/evidence/exp-002/task031-ios-vault.log` (iPhone SE 3rd generation,
+  iOS 17.5): sealed on the first launch, the same fingerprint on three more launches,
+  the last two through the chooser. `task031-android-vault.log` (Android 14 emulator,
+  WebView 113): sealed, then the same fingerprint after the process was stopped,
+  twice. Fingerprints only; the logs keep the self-check's own lines.
+- Not verified: real devices; a reinstall on Android, where the Keystore's entry goes
+  with the app; the app's registration screens in a shell. Debug builds still log
+  plugin arguments, the secret included (PROG-008): a release build must keep
+  Capacitor's logging off, which nothing checks yet.
