@@ -590,17 +590,20 @@ automatically.
   - [x] A device learns its Order's key as that answer says, and refuses an Order whose key differs
 
 ### TASK-075: The web app's origin is hardened and updates are safe
-- status: todo
+- status: in_progress
 - phase: r1
 - owner: architect
 - depends: TASK-024
 - implements: REQ-136, RISK-03 of DOC-017, part of Q-016
 - note: ADR-033 is proposed (PROG-108): one origin from the stack's proxy, a strict
-  policy, updates by consent, and an answer to Q-016. Accepted (FACT-072).
+  policy, updates by consent, and an answer to Q-016. Accepted (FACT-072). Built,
+  every criterion met; open until TASK-024 closes. Firefox and Safari were not run
+  under the policy (PROG-111).
+- evidence: PROG-111
 - acceptance:
-  - [ ] The served app carries a Content-Security-Policy with no inline or remote script, HSTS, and no framing; checked in the evidence run
-  - [ ] An update waits for the member's consent or an idle start, as REQ-136 says
-  - [ ] Q-016 names what still holds against page script and what does not
+  - [x] The served app carries a Content-Security-Policy with no inline or remote script, HSTS, and no framing; checked in the evidence run
+  - [x] An update waits for the member's consent or an idle start, as REQ-136 says
+  - [x] Q-016 names what still holds against page script and what does not
 
 ### TASK-076: Backups run nightly, leave the host, and are recorded
 - status: in_progress
@@ -628,7 +631,8 @@ automatically.
 - implements: REQ-041, TEST-025, RISK-04 of DOC-017
 - note: ADR-034 is proposed (PROG-108): the member's device redacts what it authored;
   closed Calls are erased by a clock rule every node applies, signed by no one.
-  Accepted (FACT-072).
+  Accepted (FACT-072). Not started: Q-041 and ADR-036 (proposed) add what
+  decision 8 lacks and should be decided first (PROG-111).
 - acceptance:
   - [ ] A member deletes their account; its payloads leave the Keep and other devices at next sync, tombstones remain
   - [ ] Closed Calls are redacted after the Steward's retention period, default 90 days

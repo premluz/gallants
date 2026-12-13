@@ -14,72 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-096 (2026-12-12) TASK-070: the Keep wakes registered devices
-
-Task: TASK-070. Agent: Opus 5.5.
-
-The owner approved the web push dependency (FACT-065). `web-push` 4.0.0 was checked
-against its tarball (FACT-064) and pinned exactly in `apps/keep`.
-
-What was built:
-- `apps/keep/src/push/`:
-  - `devices.ts` parses a registration: device id, platform, endpoint or token, web
-    keys, and types.
-  - `pushRoutes.ts` serves `PUT` and `DELETE /push` for the session's persona.
-    `POST /push`, the event push, moved there for `server.ts`'s size.
-  - `wakeDesk.ts` decides whom to wake for accepted events. A registered persona is
-    woken when it listed the type, did not author the event, is its audience
-    (`isAddressedTo` on the whole scope reduced, `scopeView.ts`), and may read the event
-    under the serving rules. That last check is `visible` with `record` false, so it
-    notes no delivery. The desk also finds the clocked wakes due at a time, in the
-    Circles each persona may pull.
-  - `herald.ts` sends at once for each push the Keep accepts, and on a minute clock.
-    - One wake per device per 30 s. The wake held to the window's end is the newest
-      high-urgency one, else the newest.
-    - A clocked notification wakes once while it stays due.
-    - A device a platform answers 404 or 410 for loses its registrations, with a log
-      line. A failed send is logged.
-  - `senders.ts` holds the `Sender` interface and `WebPushSender`. A wake is
-    `{t, n}`, with a 128-bit nonce. The web push topic is the type.
-  - `vapid-keys.ts` prints a key pair and subject. It runs as
-    `pnpm --filter @gallants/keep run vapid <https URL>`.
-- `keep_push_devices` exists in SQLite and PostgreSQL.
-- Arrivals now carry the accepted events (`arrivals.ts`).
-- `/keep/status` gains `push`, the configured platforms.
-- `main.ts` turns web push on when all of `KEEP_VAPID_PUBLIC`, `KEEP_VAPID_PRIVATE`
-  and `KEEP_VAPID_SUBJECT` are set, and fails to start on a partial set. Compose passes
-  them through, empty by default.
-- `CapturingSender` keeps each wake's exact body for tests.
-
-Verified:
-- `push.test.ts` (5 tests):
-  - Registration needs a session. An unknown type or a non-https endpoint gets 400.
-  - Register, then delete; the status shows `["web"]`.
-  - A Summons wakes only its Gallant, not a reader without access, not its author,
-    and not a device that did not list the type. The body's keys are exactly `n` and
-    `t`, and `n` is 32 hex digits.
-  - A role grant every member reads wakes only the grantee. This test fails with the
-    audience check removed; checked by mutation.
-  - A gone device is unregistered.
-  - The storage scenario passes.
-- `herald.test.ts` (2 tests):
-  - Under fake timers, the second and third wakes to one device wait the full 30 s,
-    and the Summons is the one sent.
-  - A waiting Call wakes its Marshal once over two ticks, and not a non-Marshal.
-- `pnpm run test:postgres`: every scenario passed, `POSTGRES push passed` included.
-- `main.ts` was started with no VAPID settings (listening), a partial set (refused
-  with the message) and a full set (listening).
-- `pnpm run check` exited 0: lint, type check, 208 files, 1111 tests.
-
-Open:
-- The device needs the VAPID public key to subscribe. There is no route for it yet;
-  TASK-071 adds one.
-- The herald reduces each touched scope whole, per accepted batch and per tick. That
-  is fine at r1 sizes; it needs measuring before large Circles.
-- A Keep restart wakes clocked notifications that are still due once more.
-- No real push service was called. The sender is shown only through its interface and
-  the library's documented contract.
-
 ## PROG-097 (2026-12-12) TASK-071: TEST-024 in the evidence run, in part
 
 Task: TASK-071. Agent: an earlier session built it (Opus 5.5 signed its first
@@ -459,3 +393,37 @@ Tasks: TASK-073. Agent: Fable 5.2.
   and the Keep's status does not yet show what the host stated. A real Linux host
   where the stack runs as another user than the container's was not tried; `env.sh`
   hands the key file to the container's user only when run as root.
+
+## PROG-111 (2026-12-13) TASK-075: one origin, a strict policy, updates that wait; ADR-036 proposed
+
+Tasks: TASK-075, TASK-077. Agent: Fable 5.2.
+
+- Built by ADR-033. `infra/keep/headers.caddy` is the one table of headers. The
+  stack's proxy imports it, serves the built web app at the site's root and the Keep
+  under `/keep` (`proxy.Dockerfile` builds the app for the Keep's own Order), and the
+  evidence run's preview server reads the same file (`@gallants/keep/site-headers`).
+- The policy refused three style sheets the component library writes at run time
+  (FACT-074). A build now compiles the two themes ahead of time
+  (`build/builtThemes.ts`) and serves the library's layer rules as a file
+  (`build/layerRules.ts`); the policy stays `style-src 'self'`.
+- Updates wait: the service worker is built with `prompt`, and
+  `src/platform/appUpdate.ts` with `UpdateNotice.tsx` show "An update is ready" and
+  apply it on the member's word. Offline: the new version is already on the device.
+- Q-016 now names what holds and what does not; TEST-004 is restated as ADR-033 says.
+- Verified in the evidence run, exit 0: every header of the table on `/`, `sw.js` and
+  the manifest; no refusal while each tab was opened; every other flow passed under
+  the policy. The update flow (`evidence:update` runs it alone): a next version was
+  only offered to two open pages, applied on consent with the account still there and
+  what waited then sent to the Keep, and applied unasked when the second device's app
+  was closed and started again.
+- Verified on the stack: `test:backup` at commit 5feeb05 exited 0 with the app (200)
+  and the Keep under `/keep` (200) each carrying every header; `exp005` at f0deb8a
+  exited 0 with devices on `https://localhost:9443/keep`, 1,309 events verified. A
+  first `test:backup` failed because the drills' fetch dropped response headers;
+  fixed. A release build of the proxy image with the development key exited 1.
+  `pnpm run check` alone: 220 files, 1,164 tests; `site-headers.test.ts` added after.
+- Not verified: Firefox and Safari under the policy (the evidence run is Chromium);
+  a refusal inside a worker, which the page's listener does not see (the flows would
+  fail instead); a real domain and certificate; the mobile shells.
+- For the owner to look at: `docs/evidence/exp-001/update-ready.png`, the notice.
+- TASK-077 not started. Planning it found Q-041; ADR-036 (proposed) answers it.

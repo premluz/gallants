@@ -879,3 +879,20 @@ source only). Re-verify any fact older than 90 days before relying on it for a d
   sizing. The load script itself writes `circle` Reports, which are not sealed, so it
   cannot measure this.
 
+### FACT-074: What the site's policy needs from the app and its library, 2026-12-13
+- status: current
+- source: the built app served under the headers of `infra/keep/headers.caddy` in
+  headless Chromium, with a listener for policy refusals; Astryx 0.7.19's
+  `dist/theme/defineTheme.js` and `dist/Layer/layerSlideRules.js`; `pnpm exec astryx
+  docs cli/api/functions/theme-build`
+- retrieved: 2026-12-13
+- confidence: high for Chromium; not tried in Firefox or Safari
+- note: With `style-src 'self'`, three `<style>` elements were refused: two from an
+  unbuilt theme, one with the library's layer rules. A theme compiled with
+  `themeBuild()` from `@astryxdesign/cli/api` only sets an attribute. The layer rules
+  are static and the library adds them only when no element with the id
+  `astryx-layer-slide-rules` exists, so a linked file under that id replaces them;
+  this rests on the library's internals and the evidence run fails if they change.
+  Without `'wasm-unsafe-eval'` Chromium refuses to compile SQLite's WebAssembly
+  ("violates the following Content Security policy directive"), so it stays.
+
