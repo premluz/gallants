@@ -7,6 +7,7 @@ import {
   JOIN_MODES,
   type JsonObject,
   QUESTS_DIRECT,
+  RETENTION_FIELD,
   SQUIRES_POST,
 } from "@gallants/protocol";
 
@@ -14,6 +15,12 @@ export const CHARTER_NO = "no";
 const YES_NO = [CHARTER_YES, CHARTER_NO] as const;
 /** Who may send this Chapter a Report (ADR-021): anyone, or its members only. */
 export const INTAKE_MODES = ["public", "members"] as const;
+
+/**
+ * Days after which a closed Call loses its personal payloads (ADR-034, decision 7),
+ * within the protocol's bounds. Unset, the protocol's 90 days hold.
+ */
+export const RETENTION_CHOICES = ["30", "60", "90", "180", "365"] as const;
 
 export const TEXT_SETTINGS = [
   "name",
@@ -29,6 +36,7 @@ export const CHOICE_SETTINGS = {
   [SQUIRES_POST]: YES_NO,
   [DEED_NOTICES]: YES_NO,
   [QUESTS_DIRECT]: YES_NO,
+  [RETENTION_FIELD]: RETENTION_CHOICES,
 } as const satisfies Readonly<Record<string, readonly string[]>>;
 
 export type TextSetting = (typeof TEXT_SETTINGS)[number];

@@ -2,6 +2,7 @@
 // the Charter, invites a list of people with one code, declines and removes members,
 // and grants roles; each member's record keeps roles and sanctions. Everything reaches
 // other devices through a sync. Everyone here is invented.
+import { retentionDaysOf } from "@gallants/protocol";
 import { CIRCLE } from "@gallants/protocol/testing";
 import { expect, test } from "vitest";
 import {
@@ -22,12 +23,18 @@ test("a Steward's settings reach members; nothing changed is refused", async () 
     name: "Invented Chapter of Millbrook",
     squires_post: "yes",
     intake: "",
+    retention_days: "60",
   });
   relay([steward, gallant]);
-  expect((await gallant.view()).charter).toMatchObject({
+  const { charter } = await gallant.view();
+  expect(charter).toMatchObject({
     name: "Invented Chapter of Millbrook",
     squires_post: "yes",
   });
+  expect(retentionDaysOf(charter)).toBe(60);
+  await expect(
+    steward.admin.settings(CIRCLE, { retention_days: "7" }),
+  ).rejects.toThrow("retention_days cannot be 7");
   await expect(
     steward.admin.settings(CIRCLE, { squires_post: "yes" }),
   ).rejects.toThrow(SettingsError);

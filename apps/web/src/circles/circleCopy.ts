@@ -127,6 +127,8 @@ export const CIRCLE_COPY = {
       squires_post: "Squires may post in the Chronicle",
       deed_notices: "Deeds are noticed in the Chronicle",
       quests_direct: "Quests list without a Steward's publication",
+      retention_days:
+        "Closed Calls and ended Reports lose their personal details after (90 days unless set)",
     } satisfies Record<TextSetting | ChoiceSetting, string>,
     choices: {
       open: "Anyone",
@@ -136,6 +138,11 @@ export const CIRCLE_COPY = {
       members: "Members only",
       yes: "Yes",
       no: "No",
+      "30": "30 days",
+      "60": "60 days",
+      "90": "90 days",
+      "180": "180 days",
+      "365": "365 days",
     } satisfies Record<Choice, string>,
   },
   roles: {
