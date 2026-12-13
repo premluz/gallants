@@ -48,7 +48,8 @@ function keepServing(served: SignedEvent[]): KeepTransport {
   return {
     keep: "test",
     persona: DARA.publicKey,
-    push: async () => [],
+    push: async (events) =>
+      events.map((event) => ({ id: event.id, status: "accepted" as const })),
     pull: async (_scope, cursor) => ({
       events: served.slice(cursor === null ? 0 : Number(cursor)),
       cursor: String(served.length),
@@ -80,4 +81,17 @@ test("a first pull raises nothing; later events raise once; reads are kept", asy
   );
   expect(again.every((n) => n.read)).toBe(true);
   expect(notices.list(CIRCLE, EDDA.publicKey)).toEqual([]);
+});
+
+test("an admission the device asked for is raised from its first pull (ADR-030)", async () => {
+  const asked = new LocalStore(await openMemoryDriver(), ROOT.publicKey);
+  asked.record(namedMember(DARA));
+  await asked.sync(keepServing([...founded]), [CIRCLE]);
+  const raised = asked.notices().list(CIRCLE, DARA.publicKey);
+  expect(raised.map((n) => n.type)).toEqual(["membership"]);
+  expect(asked.notices().list(CIRCLE, EDDA.publicKey)).toEqual([]);
+  // A second device of the same member never asked: its first pull stays quiet.
+  const second = new LocalStore(await openMemoryDriver(), ROOT.publicKey);
+  await second.sync(keepServing([...founded]), [CIRCLE]);
+  expect(second.notices().list(CIRCLE, DARA.publicKey)).toEqual([]);
 });

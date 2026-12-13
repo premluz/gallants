@@ -98,7 +98,9 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
   need a Steward's admission when the join sorts first.
 
 ### Q-040: Should an admission raise a notification on the admitted member's device?
-- status: open
+- status: answered
+- answered: 2026-12-13
+- resolution: ADR-030 (FACT-070): yes, on the device that asked to join
 - asked: 2026-12-12
 - context: ADR-029 lists `membership` among the 14 types, raised by an admission for
   the member admitted. Decision 3 says a first pull of a scope raises nothing, with
@@ -114,7 +116,11 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
   device lists as `membershipOnAdmission` (0), and checks the other 13 types.
 
 ### Q-039: Who is the controller, and on what legal basis are Reports processed?
-- status: open
+- status: answered
+- answered: 2026-12-13
+- resolution: FACT-070: the default below stands for the pilot. The legal basis, a
+  prior consultation and the notice's wording still need a lawyer before a real user
+  is invited.
 - asked: 2026-12-12
 - context: DOC-017 (threat model and impact assessment, TASK-024) cannot answer legal
   points. A Report can hold health and similar data about a person who has no account
@@ -246,30 +252,3 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
   design, for the architect and then the owner.
 - default: nothing more is built. A removed member's device keeps the Circle content it
   already held and is served nothing new.
-
-### Q-026: How does a member's profile reach the other members of their Circles?
-- status: answered
-- answered: 2026-12-10
-- resolution: ADR-023
-- asked: 2026-12-09
-- context: REQ-072 (roster search by craft, language and area) and REQ-115 (the roster)
-  need fellow members' `circle` profile fields, but profiles are written in the
-  persona's own scope (TASK-034) and the Keep serves a persona only the Order scope, its
-  own scope and its Circles (ADR-020 decision 9). So no member receives another's
-  profile; the Circle page shows key prefixes (PROG-050). Options include copying the
-  profile into each Circle's scope or serving a persona scope to co-members; each bears
-  on unlinkability (REQ-035, REQ-070, TEST-006) and on what a Keep learns. No profile
-  field holds a language yet. For the architect, then the owner.
-- default: TASK-014's roster search waits; no profile placement changes before a decision.
-
-### Q-024: May a Visitor read the Order scope?
-- status: answered
-- answered: 2026-12-11
-- resolution: ADR-025
-- asked: 2026-12-09
-- context: SPEC-013 says Visitors may not read the Order Chronicle or public Quests, but
-  the Keep lists the Order scope to every persona in `hello` and serves it (TASK-040),
-  and `public` visibility is open to all. Either Visitor means someone with no persona
-  at all, or the Keep must withhold Order content from personas without a Circle role.
-  For the architect, then the owner; it bears on TASK-019.
-- default: unchanged; the matrix test leaves `read_order_content` as a todo (PROG-051).

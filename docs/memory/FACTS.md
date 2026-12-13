@@ -819,3 +819,34 @@ source only). Re-verify any fact older than 90 days before relying on it for a d
     path and SQLite error messages. No call that prints a statement's values was
     found by grep; error messages were not traced to their text.
   - Read from source only. No release build was made or its log read.
+
+### FACT-070: The owner's answers of 2026-12-13
+- status: current
+- source: Prez, in the agent session of 2026-12-13, answering the agent's list of open
+  points: "q40 yes / 39 > go with recommendation / threat go with reocmm / 72
+  apporved / 76 go with recomm / draft adr"
+- retrieved: 2026-12-13
+- confidence: medium
+- note:
+  - Q-040: an admission notifies the admitted member. Recorded as ADR-030; the rule in
+    it is the architect's.
+  - Q-039: read as its stated default. The owner is the controller for the pilot and
+    the project acts as if an impact assessment is required. The legal basis, a prior
+    consultation and the notice's wording were not answered and still need a lawyer.
+  - DOC-017: read as reviewed and accepted as written, its risk table and task list
+    included.
+  - TASK-072: the Capacitor push plugin is approved. Its version is to be checked
+    against its documentation and recorded before it is added.
+  - TASK-076: the agent had recommended no second provider, so this answer chose
+    nothing. Asked again in the agent's report of 2026-12-13.
+  - ADRs for TASK-073, TASK-074, TASK-075 and TASK-077 are to be drafted as proposals.
+
+### FACT-071: The Capacitor push plugin's line for Capacitor 8 is 8.1.3
+- status: current
+- source: the npm registry, `npm view @capacitor/push-notifications` (version,
+  dist-tags, peerDependencies)
+- retrieved: 2026-12-13
+- confidence: medium
+- note: `latest` is 9.0.2 and needs `@capacitor/core` 9 or later. The tag `latest-8`
+  is 8.1.3; the mobile shells are on Capacitor 8.3.7. The plugin's documentation and
+  its peer range for 8.1.3 were not read: do that before adding it (TASK-072).

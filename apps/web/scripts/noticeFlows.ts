@@ -1,5 +1,5 @@
 // TEST-024 in a browser against a Keep (TASK-071): with push off, every notification
-// type is raised for one Gallant and all but `membership` are listed on opening the tab;
+// type is raised for one Gallant and listed on opening the tab;
 // read marks hold; a type set off is hidden; push registers both personas with the
 // types that may wake; the Keep wakes the device for an event and from its clock with
 // a type and a nonce only; the service worker shows the fixed text, quiet when asked.
@@ -29,15 +29,7 @@ import { CHAPTER } from "./reportHarness.ts";
 import { scanOpenPage } from "./screenScans.ts";
 
 const GALLANT = "Hester Quill";
-/**
- * The types the run expects listed: each but `membership`. The run has the Gallant
- * admitted to a Fellowship, but an admission arrives in the first pull the Keep allows
- * of that Circle, which is the baseline and raises nothing (Q-040). What the device
- * lists for it is reported as `membershipOnAdmission`, unchecked until that is decided.
- */
-export const LISTED: readonly NotificationType[] = NOTIFICATION_TYPES.filter(
-  (type) => type !== "membership",
-);
+export const LISTED: readonly NotificationType[] = NOTIFICATION_TYPES;
 
 /**
  * The clocked type the Keep wakes the device for. Three are due at once, and the Keep
@@ -62,8 +54,6 @@ async function listed(at: At, gallant: Gallant) {
   await openNotifications(page);
   for (const type of LISTED) await syncUntilListed(page, type);
   const onOpen = await counted(page, LISTED);
-  const membershipOnAdmission =
-    (await counted(page, ["membership"])).membership ?? 0;
   const badge = (await tab(page).textContent()) ?? "";
   await page.reload();
   await openNotifications(page);
@@ -74,7 +64,6 @@ async function listed(at: At, gallant: Gallant) {
   const seen = {
     beforeEvents,
     onOpen,
-    membershipOnAdmission,
     afterReload,
     badge,
     badgeAfterRead,

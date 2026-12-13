@@ -335,10 +335,11 @@ automatically.
 - implements: REQ-044, SPEC-004
 - note: Started before TASK-012 closed, at the owner's word (FACT-066). DOC-017 is
   written and every high risk has an owner and a task (TASK-073 to TASK-079, TASK-031).
-  Open for the owner's review and for Q-039.
-- evidence: PROG-098
+  The owner accepted it and answered Q-039 for the pilot (FACT-070). Every criterion
+  met; open until TASK-012 closes.
+- evidence: PROG-098, PROG-108
 - acceptance:
-  - [ ] Threat model and impact assessment written, reviewed by the owner, and every high risk has an owner and a mitigation task
+  - [x] Threat model and impact assessment written, reviewed by the owner, and every high risk has an owner and a mitigation task
 
 ### TASK-025: Verify pushed events on every core of the Keep
 - status: in_progress
@@ -531,22 +532,20 @@ automatically.
   - [x] Wakes on accepted events to registered readers who did not author them and listed the type, and from a minute clock for the clocked types; coalesced per device; senders behind one interface, a test sender capturing bodies of a type and a nonce only; configured senders in `/keep/status`
 
 ### TASK-071: Notifications on the web and TEST-024 in the evidence run
-- status: in_progress
+- status: done
 - phase: r1
 - owner: unassigned
 - depends: TASK-069, TASK-070
 - implements: ADR-029 decisions 4, 7, 9 and 11, part of TASK-022
-- note: The evidence run passes with 13 of the 14 types raised and listed in a browser,
-  push bodies, preferences, quiet hours and both clocks (PROG-105). The second
-  criterion says each type: `membership` is raised by a real admission and never
-  listed, because the admission arrives in the first pull (Q-040). It stays open until
-  Q-040 is answered. A lost preference found in PROG-100's evidence runs is fixed
+- note: The evidence run raises and lists all 14 types in a browser, with push bodies,
+  preferences, quiet hours and both clocks (PROG-105, PROG-108). An awaited admission
+  is listed by ADR-030, the answer to Q-040. A lost preference found in PROG-100's evidence runs is fixed
   (PROG-103). Headless Chromium sometimes drops a notification it accepted; the run
   delivers the wake again and reports the count (PROG-104).
-- evidence: PROG-097, PROG-104, PROG-105
+- evidence: PROG-097, PROG-104, PROG-105, PROG-108
 - acceptance:
   - [x] The notifications screen and badge, read marks and baseline in the store, preferences and quiet hours, web push registration and the service worker's fixed text per type
-  - [ ] TEST-024 on the web in the evidence run: each type raised once, everything on open with push off, push bodies checked, preferences and quiet hours, reminders from both clocks
+  - [x] TEST-024 on the web in the evidence run: each type raised once, everything on open with push off, push bodies checked, preferences and quiet hours, reminders from both clocks
 
 ### TASK-072: Notifications in the mobile shells
 - status: todo
@@ -554,8 +553,9 @@ automatically.
 - owner: unassigned
 - depends: TASK-071, TASK-007
 - implements: ADR-029 decisions 5 and 7, part of TASK-022
-- note: Needs the Capacitor push plugin (to be approved) and the owner's Apple signing
-  and Firebase project (TASK-007).
+- note: The Capacitor push plugin is approved (FACT-070): `@capacitor/push-notifications`
+  8.1.3 is the line for Capacitor 8 (FACT-071). Still needs the owner's Apple signing
+  and Firebase project (TASK-007) and two real devices.
 - acceptance:
   - [ ] TEST-024 on both mobile shells on real devices
 
@@ -565,8 +565,8 @@ automatically.
 - owner: architect
 - depends: TASK-024
 - implements: REQ-042, RISK-01 of DOC-017
-- note: Needs an ADR first: which audited library, where the key lives outside the
-  database, how it rotates. Volume encryption on the host belongs to the same task.
+- note: ADR-031 is proposed (PROG-108): AES-256-GCM from Node's own crypto, a key file
+  outside the database, rotation by re-sealing. Waits for the owner to accept it.
 - acceptance:
   - [ ] An accepted ADR names the scheme and the key's home
   - [ ] A dump of the database shows no `role` or `participants` payload in plain text, on SQLite and PostgreSQL
@@ -578,6 +578,8 @@ automatically.
 - owner: architect
 - depends: TASK-024
 - implements: REQ-063, RISK-02 of DOC-017, answers Q-018
+- note: ADR-032 is proposed (PROG-108): the key is a build setting with no default in
+  production, and the Keep states its key. Waits for the owner to accept it.
 - acceptance:
   - [ ] Q-018 answered in an ADR or fact
   - [ ] A production build holds no development key, and a test fails the build if it does
@@ -589,8 +591,8 @@ automatically.
 - owner: architect
 - depends: TASK-024
 - implements: REQ-136, RISK-03 of DOC-017, part of Q-016
-- note: Decides first where the web app is served from; the Compose stack serves only
-  the Keep today.
+- note: ADR-033 is proposed (PROG-108): one origin from the stack's proxy, a strict
+  policy, updates by consent, and an answer to Q-016. Waits for the owner to accept it.
 - acceptance:
   - [ ] The served app carries a Content-Security-Policy with no inline or remote script, HSTS, and no framing; checked in the evidence run
   - [ ] An update waits for the member's consent or an idle start, as REQ-136 says
@@ -602,7 +604,8 @@ automatically.
 - owner: prez
 - depends: TASK-010
 - implements: REQ-056, REQ-057, RISK-04 of DOC-017
-- note: Needs the owner's choice of a second provider and its credentials. Old backups
+- note: Needs the owner's choice of a second provider and its credentials; the answer
+  of 2026-12-13 chose none, as none had been recommended (FACT-070). Old backups
   are removed after `BACKUP_KEEP_DAYS` (30), built but not yet shown by a test. The
   restore drill passes with the daily service running (PROG-103).
 - evidence: PROG-102, PROG-103
@@ -617,8 +620,9 @@ automatically.
 - owner: architect
 - depends: TASK-059
 - implements: REQ-041, TEST-025, RISK-04 of DOC-017
-- note: Needs an ADR: what an account's deletion redacts, and who signs the redaction of
-  a closed Call after the retention period.
+- note: ADR-034 is proposed (PROG-108): the member's device redacts what it authored;
+  closed Calls are erased by a clock rule every node applies, signed by no one. Waits
+  for the owner to accept it.
 - acceptance:
   - [ ] A member deletes their account; its payloads leave the Keep and other devices at next sync, tombstones remain
   - [ ] Closed Calls are redacted after the Steward's retention period, default 90 days

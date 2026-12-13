@@ -14,77 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-093 (2026-12-12) TASK-068: the Keep console and TEST-021 on the web
-
-Tasks: TASK-068, which finishes TASK-021's criteria. Agent: Opus 5.5.
-
-The Keep console (ADR-028, decisions 13 and 15):
-- `HttpTransport.keepStatus()` calls `GET /keep/status`. The store worker answers two
-  new calls (`store/keepMessages.ts`, `store/keepConsoleView.ts`):
-  - `keepConsole` reads the `manage_order` grant to cite, the recognized Circles, the
-    Order's skill list, and how many of the device's events wait for the Keep.
-  - `keepStatus` passes the Keep's answer through. The page checks it.
-- `keep/keepService.ts` signs `circle.recognized` from a founder's recognition code and
-  `skill.set` from `keep/skillEntry.ts`. Both carry visibility `order`. A key must match
-  the protocol's skill key rule, now exported as `isSkillKey`.
-- The screen is `KeepScreen.tsx`, on a new Keep tab: status, approvals and skills cards.
-  Steps queue offline and show as waiting until the Keep accepts them. Only the
-  status needs a connection.
-
-TEST-021 in the evidence run (`scripts/adminFlows.ts` and its pages, checked by
-`adminChecks.ts`):
-- A Steward changes the Charter and makes one invite for two people. Both join, and
-  one is removed.
-- A second Steward flags a Squire's post and the Steward sanctions its author. The
-  author appeals, and the second Steward lifts the sanction.
-- A browser persona made Seneschal reads the status, approves a new founding and
-  adds a regulated skill.
-- The Steward's audit log names each action, and the export holds the changed
-  Charter.
-
-A Keep bug found and fixed on the way. Since TASK-064 the Keep refused every
-`report.merged` with `no_target`:
-- It reduced only the events related to a pushed event, and never followed `into`.
-- TASK-064 had made that skip a refusal.
-- `ruleTables.ts` now follows `into`.
-
-Verified:
-- `pnpm --filter @gallants/web run evidence` exits 0. Admin figures:
-  - The Keep holds the new rules. The invited member is "member", the removed one
-    "gone", with a removal.
-  - The author sees "Lifted".
-  - Status lists 4 hosted Circles, the approved one among them after the sync.
-  - The approval and the skill entry each showed as waiting before the sync. The Keep
-    holds the fellowship recognition and the skill with `regulated: yes`.
-  - The log rows include Charter changed, Asked to join, Removed from the Circle,
-    Flag raised, Sanction imposed, Sanction appealed and Appeal reviewed.
-  - The export has 145 lines with the rules. "fewer than 5" shows 9 times.
-  - No WCAG violations on the Keep, audit log or moderation screens in any of the 4
-    appearances.
-  - The intake merge now reaches the Keep (`isMergedIntoFirst: true`).
-- Tests:
-  - `keep/keepConsole.test.ts`: only a holder of `manage_order` uses the console; an
-    approval reaches the founder and waits until accepted; a skill entry reaches a
-    member's craft list; bad entries are refused; the status parser is checked.
-  - `qualification.test.ts`: a merge into a missing Report is refused, and one into a
-    standing Report is accepted. It failed before the fix.
-  - `auditRoutes.test.ts`: `keepStatus()` over HTTP, a non-holder refused with 403.
-- `pnpm run check`: lint and type check pass, tests 1076 of 1077 on the second run. No
-  run had every test green:
-  - The first run's two failures were timing budgets while another project's
-    Playwright run held load at 30 to 45. TEST-015 match speed took 1958 ms against
-    1000, and the TEST-003 permutation test hit its 60 s timeout. Both passed alone
-    afterwards.
-  - The second run's one failure: the TEST-003 permutation test on WebKit drew only 13
-    cases reaching `revokedGrants` against a floor of 20. The cases are random and
-    unseeded. The file passed on its rerun, on node, Chromium and WebKit.
-  - This change touches the protocol by one export.
-- `pnpm exec astryx doctor --built .` passes 13 of 13.
-- Not settled: in 4 of 9 full runs the roster's offline Craft filter timed out, its
-  option detached from the page. It failed with the Keep fix reverted too, and passed
-  in a run of intake then roster alone. It is not caused by this change; the cause is
-  unknown.
-
 ## PROG-094 (2026-12-12) ADR-029 proposed: notifications
 
 Tasks: TASK-022. Agent: Opus 5.5, at the owner's word (FACT-062).
@@ -499,3 +428,30 @@ Tasks: TASK-079. Agent: Fable 5.2.
   SQLite plugin logs without asking the build (FACT-069). Closing it needs a release
   build with those calls stripped and its log read on a device; neither `adb` nor an
   emulator is on this machine.
+
+## PROG-108 (2026-12-13) The owner's answers; an awaited admission is listed; four ADRs proposed
+
+Tasks: TASK-071, TASK-024, TASK-072 to TASK-077. Agent: Fable 5.2.
+
+- The owner answered the open points (FACT-070). Q-040 and Q-039 are answered; DOC-017
+  is accepted; the push plugin is approved (FACT-071 names its version for Capacitor 8).
+- ADR-030, accepted by the answer to Q-040: a device that asked to join lists the
+  admission it waited for. Built in `packages/store/src/notices.ts` and `pull.ts`: when
+  a pull begins and the device holds its persona's own request to join, that persona's
+  admission is kept out of the baseline. A first try in the shared derivation listed
+  an old admission on every first pull and was undone.
+- TEST-024 in the evidence run now expects all 14 types. Verified: `notices.test.ts`
+  (a device that asked lists its admission, a second device does not);
+  `evidence:notices` exited 0 twice; the full evidence run exited 0 with `membership`
+  listed once, before and after a reload; `pnpm run check` alone, 216 files and 1,150
+  tests passed. TASK-071 is done.
+- Proposed, not decisions: ADR-031 (restricted payloads sealed at rest), ADR-032 (the
+  Order's key per build), ADR-033 (one origin, strict headers, updates by consent;
+  answers Q-016 if accepted), ADR-034 (account deletion, retention by rule). Each
+  lists its open points for the owner. The facts under them were read from the code
+  by an agent and not rerun.
+- Seen and not changed: a Keep that answers a push with no outcome for a pending
+  event makes the device's sync repeat without end (a test's stand-in did; the real
+  Keep answers every event).
+- TASK-076 did not move: no second provider had been recommended, so the owner's
+  answer chose none.

@@ -59,7 +59,7 @@
     "DOC-003"
    ],
    "summary": "The next concrete action for whoever picks up the work, and what the last session left unfinished.",
-   "sha256": "8ae1c6705ed90d19be4b470c3a1e1e70de8547382b1b0a531e050bb12f5c0f92",
+   "sha256": "b72bfa8b020fe65776a2601ae9dba778e973720060df532f92aece0172157e08",
    "defines": [
     "DOC-005"
    ]
@@ -81,10 +81,9 @@
     "DOC-008"
    ],
    "summary": "Append-only log of what was done and what was verified. Newest last. Older entries are archived automatically.",
-   "sha256": "dc642889b954398c8c3cd2bd6546c7d61594377f40938fa06056401c75d51c09",
+   "sha256": "106403923525314fe552b174e435549f3f705ba730b887b19b792d26bcb64c4d",
    "defines": [
     "DOC-004",
-    "PROG-093",
     "PROG-094",
     "PROG-095",
     "PROG-096",
@@ -98,7 +97,8 @@
     "PROG-104",
     "PROG-105",
     "PROG-106",
-    "PROG-107"
+    "PROG-107",
+    "PROG-108"
    ]
   },
   {
@@ -122,7 +122,7 @@
     "SPEC-001"
    ],
    "summary": "Where Gallants is right now: phase, what exists, what is decided, what was accepted before the gate, risks and where to look next.",
-   "sha256": "a7cb351b7b46333dca39bf43ee4cc7d9e26fefa96f815032bf5eaf674deec4bd",
+   "sha256": "4441f55a8464a4926ccd7f094ca8ebcde75d456a624a1c7c60922e9661b122a0",
    "defines": [
     "DOC-002"
    ]
@@ -170,7 +170,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "04fe77d4bec9d1585a98d11c1c22fb47a92ce8dbc818a1e11ff4f1ef8d510f9e",
+   "sha256": "5c721cf58e6d9888345bb26ddcf1599efc3bee0f2843d614d277392763230530",
    "defines": [
     "DOC-003",
     "TASK-001",
@@ -1242,6 +1242,176 @@
    ]
   },
   {
+   "path": "docs/adr/ADR-030-an-awaited-admission-is-listed.md",
+   "id": "ADR-030",
+   "title": "ADR-030: An awaited admission is listed",
+   "type": "adr",
+   "status": "accepted",
+   "owner": "architect",
+   "date": "2026-12-13",
+   "updated": "",
+   "tags": [
+    "area/notifications",
+    "area/sync",
+    "area/offline",
+    "phase/r1"
+   ],
+   "related": [
+    "ADR-029",
+    "ADR-023",
+    "Q-040",
+    "Q-030",
+    "FACT-070",
+    "TASK-071",
+    "TEST-024"
+   ],
+   "summary": "A device that asked to join a Circle lists the admission it waited for, although that event always arrives in the first pull, which otherwise raises nothing.",
+   "sha256": "a1013db67b1549842f2656e3792f5b7d9cbb8afe1f0ed5757430cfad4360dbbf",
+   "defines": [
+    "ADR-030"
+   ]
+  },
+  {
+   "path": "docs/adr/ADR-031-restricted-payloads-sealed-at-rest.md",
+   "id": "ADR-031",
+   "title": "ADR-031: Restricted payloads are sealed at rest on the Keep",
+   "type": "adr",
+   "status": "proposed",
+   "owner": "architect",
+   "date": "2026-12-13",
+   "updated": "",
+   "tags": [
+    "area/security",
+    "area/privacy",
+    "area/hosting",
+    "phase/r1"
+   ],
+   "related": [
+    "ADR-009",
+    "ADR-016",
+    "ADR-018",
+    "ADR-019",
+    "REQ-042",
+    "REQ-043",
+    "TASK-073",
+    "TEST-010",
+    "DOC-017",
+    "FACT-070"
+   ],
+   "summary": "Proposed: the Keep seals each restricted payload with AES-256-GCM under a key kept in a file outside the database; volumes sit on an encrypted disk.",
+   "sha256": "db568821d1cfe73db983129980c662fb534bb28912d505cf1ca4cdb59722256a",
+   "defines": [
+    "ADR-031"
+   ]
+  },
+  {
+   "path": "docs/adr/ADR-032-the-orders-key-is-set-per-build.md",
+   "id": "ADR-032",
+   "title": "ADR-032: The Order's founding key is set per build",
+   "type": "adr",
+   "status": "proposed",
+   "owner": "architect",
+   "date": "2026-12-13",
+   "updated": "",
+   "tags": [
+    "area/security",
+    "area/identity",
+    "area/hosting",
+    "area/web",
+    "area/mobile",
+    "phase/r1"
+   ],
+   "related": [
+    "ADR-003",
+    "ADR-020",
+    "Q-018",
+    "REQ-063",
+    "REQ-065",
+    "TASK-074",
+    "TASK-023",
+    "DOC-017",
+    "FACT-070"
+   ],
+   "summary": "Proposed: an Order's founding key is a build setting with no default in production; a build holding a test key fails; the Keep states its key and a device refuses another Order's Keep.",
+   "sha256": "8d09280a7aee9d5a2c9b36d0e5ed6027769d1816c2b8745190b9b5a22e975904",
+   "defines": [
+    "ADR-032"
+   ]
+  },
+  {
+   "path": "docs/adr/ADR-033-one-origin-strict-headers-updates-by-consent.md",
+   "id": "ADR-033",
+   "title": "ADR-033: One origin, strict headers, and updates by consent",
+   "type": "adr",
+   "status": "proposed",
+   "owner": "architect",
+   "date": "2026-12-13",
+   "updated": "",
+   "tags": [
+    "area/security",
+    "area/web",
+    "area/hosting",
+    "area/offline",
+    "phase/r1"
+   ],
+   "related": [
+    "ADR-003",
+    "ADR-016",
+    "ADR-018",
+    "Q-016",
+    "REQ-136",
+    "TASK-075",
+    "TEST-004",
+    "TEST-023",
+    "DOC-017",
+    "FACT-070"
+   ],
+   "summary": "Proposed: the stack serves the web app and the Keep from one origin with a strict Content-Security-Policy; a new version waits for consent or an idle start; Q-016 is answered by naming what holds.",
+   "sha256": "85c314940ea05bcf88670b3cfe30c7d51f2d63838dfffec3618381c2d44fa52e",
+   "defines": [
+    "ADR-033"
+   ]
+  },
+  {
+   "path": "docs/adr/ADR-034-account-deletion-and-retention-by-rule.md",
+   "id": "ADR-034",
+   "title": "ADR-034: Account deletion, and retention by rule",
+   "type": "adr",
+   "status": "proposed",
+   "owner": "architect",
+   "date": "2026-12-13",
+   "updated": "",
+   "tags": [
+    "area/privacy",
+    "area/data-model",
+    "area/sync",
+    "area/dispatch",
+    "area/hosting",
+    "phase/r1"
+   ],
+   "related": [
+    "ADR-009",
+    "ADR-011",
+    "ADR-023",
+    "ADR-028",
+    "REQ-041",
+    "REQ-024",
+    "REQ-116",
+    "TASK-077",
+    "TASK-059",
+    "TASK-076",
+    "TEST-025",
+    "Q-030",
+    "DOC-017",
+    "FACT-070"
+   ],
+   "summary": "Proposed: a member's device redacts what it authored and leaves; closed Calls lose their personal payloads by a clock rule every node applies, from a retention period in the Charter.",
+   "sha256": "e78d99d709c2027dbcc7dd676747f38da88171c49ba57eb8451651eb399a81de",
+   "defines": [
+    "ADR-034"
+   ]
+  },
+  {
    "path": "docs/archive/README.md",
    "id": "DOC-014",
    "title": "Archive",
@@ -1297,7 +1467,7 @@
    ],
    "related": [],
    "summary": "Archived progress for 2026-12. Not loaded by default; search with --include-archive.",
-   "sha256": "3cc8edf73b47b6faa5b87743002644d044620450dad37bef37a230edccadbc9e",
+   "sha256": "86f30bd08a77816faeb9f2efa29d9a57d32cad325278880cdc09dae100158535",
    "defines": [
     "PROG-001",
     "PROG-002",
@@ -1390,7 +1560,8 @@
     "PROG-089",
     "PROG-090",
     "PROG-091",
-    "PROG-092"
+    "PROG-092",
+    "PROG-093"
    ]
   },
   {
@@ -1407,7 +1578,7 @@
    ],
    "related": [],
    "summary": "Archived questions for 2026. Not loaded by default; search with --include-archive.",
-   "sha256": "51774868aa324213b53784704893339fcbc9899d308fe7ca690529f73c40427a",
+   "sha256": "bc10c909351941230d60543574de60ddcff97cd8c20f3bcf0db9ea1bab52cbc4",
    "defines": [
     "Q-001",
     "Q-002",
@@ -1427,7 +1598,9 @@
     "Q-020",
     "Q-022",
     "Q-023",
+    "Q-024",
     "Q-025",
+    "Q-026",
     "Q-028",
     "Q-029"
    ]
@@ -1587,7 +1760,7 @@
     "ADR-005"
    ],
    "summary": "Verified findings with source, retrieval date and confidence. Only facts with provenance belong here.",
-   "sha256": "2398f66e7c5f8bf4947dfb22a38dbba353ca89b082e3fc76c378e11dc1657b1f",
+   "sha256": "21ffe2f04c0b97b550b36b5eab97ae9b84a28011bd1b9d04abde6570880d7d5b",
    "defines": [
     "DOC-010",
     "FACT-001",
@@ -1655,7 +1828,9 @@
     "FACT-066",
     "FACT-067",
     "FACT-068",
-    "FACT-069"
+    "FACT-069",
+    "FACT-070",
+    "FACT-071"
    ]
   },
   {
@@ -1701,7 +1876,7 @@
     "DOC-002"
    ],
    "summary": "Open questions for the owner, each with the default agents take until it is answered.",
-   "sha256": "802b3fbe27c45c21e60ac20ed4ede75e5fd54857eb47f6a0dad2ef5f72d8d11e",
+   "sha256": "41fc38f55ff34b552154134e3d5d187e4de353fc32467d0252a81706ced65dd5",
    "defines": [
     "DOC-011",
     "Q-015",
@@ -1709,8 +1884,6 @@
     "Q-018",
     "Q-019",
     "Q-021",
-    "Q-024",
-    "Q-026",
     "Q-027",
     "Q-030",
     "Q-031",
@@ -2506,10 +2679,10 @@
    "id": "DOC-017",
    "title": "Threat model and data protection impact assessment",
    "type": "reference",
-   "status": "proposed",
+   "status": "accepted",
    "owner": "architect",
    "date": "2026-12-12",
-   "updated": "",
+   "updated": "2026-12-13",
    "tags": [
     "area/security",
     "area/privacy",
@@ -2526,7 +2699,7 @@
     "Q-039"
    ],
    "summary": "Threat model and data protection impact assessment for the r1 beta: what is protected, from whom, what is built today, and the risks that must close before a real user is invited.",
-   "sha256": "c56c6dedb8d6b056cdf8666fd60e440bb3d749c6e0ce6793016ce8e052289c07",
+   "sha256": "4bf48f7975e2ba7415fec2a998068022b000db3a7ebdfc9831e2d79acb97113f",
    "defines": [
     "DOC-017"
    ]

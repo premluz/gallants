@@ -1,9 +1,10 @@
 ---
 id: DOC-017
 type: reference
-status: proposed
+status: accepted
 owner: architect
 date: 2026-12-12
+updated: 2026-12-13
 summary: Threat model and data protection impact assessment for the r1 beta: what is protected, from whom, what is built today, and the risks that must close before a real user is invited.
 tags: [area/security, area/privacy, area/hosting, phase/r1]
 related: [TASK-024, REQ-044, SPEC-004, SPEC-006, SPEC-008, TASK-023, Q-039]
@@ -11,7 +12,8 @@ related: [TASK-024, REQ-044, SPEC-004, SPEC-006, SPEC-008, TASK-023, Q-039]
 
 # Threat model and data protection impact assessment
 
-Written for TASK-024 (REQ-044). It is `proposed` until the owner has reviewed it. It
+Written for TASK-024 (REQ-044). The owner accepted it as written on 2026-12-13
+(FACT-070). It
 describes the code as it stood on 2026-12-12 (PROG-098); a control is called built only
 where the code was read. It does not replace legal advice: the legal points are Q-039.
 
@@ -194,7 +196,7 @@ Warden.
 ## 6. Before the beta opens
 
 1. TASK-073 to TASK-079 done, or each remaining one accepted by the owner in a fact.
-2. Q-039 answered.
+2. Q-039 answered: done for the pilot (FACT-070); its legal points still need a lawyer.
 3. The notice to users written from section 5 and shown before the form and at
    registration.
 4. This document reviewed again against the code, with TASK-023's log audit and load

@@ -3,6 +3,7 @@
 // only here: which events arrived in a first pull of their scope (the baseline), and
 // which notifications were read. Neither is synced.
 import {
+  EVENT,
   type Hex,
   type Notification,
   notificationsFor,
@@ -24,13 +25,40 @@ export type DeviceNotices = {
   markRead(keys: readonly string[]): void;
 };
 
-/** Events stored by a pull that began with no cursor raise nothing (decision 3). */
+/**
+ * Whether the device holds this persona's own request to join the scope. A persona
+ * who asked to join can pull the Circle only once admitted, so the admission it waits
+ * for always arrives in a first pull (ADR-030).
+ */
+export function awaitsAdmission(
+  db: SqlDriver,
+  scope: string,
+  persona: Hex,
+): boolean {
+  const held = db.all(
+    "select 1 from events where scope = ? and type = ? and author = ? limit 1",
+    [scope, EVENT.membershipJoined, persona],
+  );
+  return held.length > 0;
+}
+
+const isAdmissionOf = (event: SignedEvent, persona: Hex | null) =>
+  persona !== null &&
+  event.header.type === EVENT.membershipAdmitted &&
+  event.payload?.member === persona;
+
+/**
+ * Events stored by a pull that began with no cursor raise nothing (ADR-029, decision
+ * 3), but for the admission of `awaited`, the persona this device asked to join as.
+ */
 export function noteBaseline(
   db: SqlDriver,
   events: readonly SignedEvent[],
+  awaited: Hex | null,
 ): void {
   db.transaction(() => {
     for (const event of events) {
+      if (isAdmissionOf(event, awaited)) continue;
       db.run(
         "insert into notice_baseline (event) values (?) on conflict do nothing",
         [event.id],

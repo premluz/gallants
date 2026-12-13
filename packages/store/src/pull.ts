@@ -1,9 +1,9 @@
 // Pulling one scope from one Keep, page by page (SPEC-005, step 2).
-import type { Verifier } from "@gallants/protocol";
+import type { Hex, Verifier } from "@gallants/protocol";
 import { claimCursor } from "./cursorReader.ts";
 import { followLineage } from "./lineage.ts";
 import { cursorFor, ingest } from "./log.ts";
-import { noteBaseline } from "./notices.ts";
+import { awaitsAdmission, noteBaseline } from "./notices.ts";
 import type { ReadModels } from "./read-models.ts";
 import type { SqlDriver } from "./sql.ts";
 import { restand, type Session } from "./standing.ts";
@@ -17,6 +17,9 @@ export type PullDeps = {
   now: () => number;
 };
 
+/** `awaited` is the persona whose admission this device asked for, if it did. */
+type Flags = { mayRestart: boolean; baseline: boolean; awaited: Hex | null };
+
 /**
  * Stores a page; true when it changed the session's own standing and the scope's
  * cursor was dropped for it (ADR-023, decision 16).
@@ -26,7 +29,7 @@ async function take(
   session: Session,
   page: PullPage,
   report: Pass,
-  flags: { mayRestart: boolean; baseline: boolean },
+  flags: Flags,
 ): Promise<boolean> {
   const { db, models } = deps;
   const verdicts = await deps.verifier.check(page.events);
@@ -38,7 +41,7 @@ async function take(
   );
   models.invalidate(touched);
   report.pulled.push(result);
-  if (flags.baseline) noteBaseline(db, fresh);
+  if (flags.baseline) noteBaseline(db, fresh, flags.awaited);
   const readers = () => models.readers(session.scope);
   if (!flags.mayRestart || !restand(db, session, fresh, readers)) return false;
   models.invalidate([session.scope]);
@@ -57,9 +60,10 @@ export async function pullScope(
   claimCursor(deps.db, keep, scope, persona);
   // What a pull from no cursor brings is the baseline (ADR-029, decision 3), as is
   // what a restarted pull brings again once the standing changed.
-  const flags = {
+  const flags: Flags = {
     mayRestart: true,
     baseline: cursorFor(deps.db, keep, scope) === null,
+    awaited: awaitsAdmission(deps.db, scope, persona) ? persona : null,
   };
   // One restart a pull: a Keep serving what this device deletes must not spin it.
   for (let first = true; ; first = false) {

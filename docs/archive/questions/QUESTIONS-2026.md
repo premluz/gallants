@@ -259,3 +259,30 @@ Moved here by `tools/gmem.py archive`. IDs stay valid. Do not edit.
 - default: no change; a new Warden sees Reports written after the grant. Earlier
   Reports stay with the Wardens who already held the role.
 
+### Q-026: How does a member's profile reach the other members of their Circles?
+- status: answered
+- answered: 2026-12-10
+- resolution: ADR-023
+- asked: 2026-12-09
+- context: REQ-072 (roster search by craft, language and area) and REQ-115 (the roster)
+  need fellow members' `circle` profile fields, but profiles are written in the
+  persona's own scope (TASK-034) and the Keep serves a persona only the Order scope, its
+  own scope and its Circles (ADR-020 decision 9). So no member receives another's
+  profile; the Circle page shows key prefixes (PROG-050). Options include copying the
+  profile into each Circle's scope or serving a persona scope to co-members; each bears
+  on unlinkability (REQ-035, REQ-070, TEST-006) and on what a Keep learns. No profile
+  field holds a language yet. For the architect, then the owner.
+- default: TASK-014's roster search waits; no profile placement changes before a decision.
+
+### Q-024: May a Visitor read the Order scope?
+- status: answered
+- answered: 2026-12-11
+- resolution: ADR-025
+- asked: 2026-12-09
+- context: SPEC-013 says Visitors may not read the Order Chronicle or public Quests, but
+  the Keep lists the Order scope to every persona in `hello` and serves it (TASK-040),
+  and `public` visibility is open to all. Either Visitor means someone with no persona
+  at all, or the Keep must withhold Order content from personas without a Circle role.
+  For the architect, then the owner; it bears on TASK-019.
+- default: unchanged; the matrix test leaves `read_order_content` as a todo (PROG-051).
+
