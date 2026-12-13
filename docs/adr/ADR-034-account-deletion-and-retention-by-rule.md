@@ -17,7 +17,7 @@ Accepted on 2026-12-13 by the owner, "adrs accepted, go with recommendation"
 (FACT-072), which also settles the open points below as proposed. Drafted the same
 day by Fable 5.2 (FACT-070).
 
-ADR-036 (proposed) adds to decision 8: late events for an erased Call, and Reports
+ADR-036 (accepted) adds to decision 8: late events for an erased Call, and Reports
 that never became a Call (Q-041).
 
 ## Context

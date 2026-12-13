@@ -170,7 +170,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "9615723f365f619bfc0d45d5b3fb3430bc5b9b4f97ac33c1c78be45755d95caf",
+   "sha256": "5ebbd6fba539acf3b08f0980e7a62bd9ab7243b92fd4a307d9676514a3e6c668",
    "defines": [
     "DOC-003",
     "TASK-001",
@@ -207,9 +207,6 @@
     "TASK-048",
     "TASK-054",
     "TASK-055",
-    "TASK-068",
-    "TASK-069",
-    "TASK-070",
     "TASK-071",
     "TASK-072",
     "TASK-073",
@@ -1302,7 +1299,7 @@
     "FACT-073"
    ],
    "summary": "The Keep seals each restricted payload with AES-256-GCM under a key kept in a file outside the database; volumes sit on an encrypted disk.",
-   "sha256": "365f9b7d2e2a91379dfed5440688367bfb5b8d7771123313f94bf4a2343e0ada",
+   "sha256": "9046355f6ee0552f99c08c09a89d36e6cc7bbec47bef7a9f8ff72712d1381795",
    "defines": [
     "ADR-031"
    ]
@@ -1411,7 +1408,7 @@
     "Q-041"
    ],
    "summary": "A member's device redacts what it authored and leaves; closed Calls lose their personal payloads by a clock rule every node applies, from a retention period in the Charter.",
-   "sha256": "60401e5da133567a32f46ab6bf650d4e12aa4f8a0461c8fdad2fa9ad2e24a539",
+   "sha256": "65873ef3ff251133f10f81b970afef1ddeb8abd186c5c1fe8bfec6b4febf7185",
    "defines": [
     "ADR-034"
    ]
@@ -1421,7 +1418,7 @@
    "id": "ADR-035",
    "title": "ADR-035: Routing keys stay beside a sealed payload",
    "type": "adr",
-   "status": "proposed",
+   "status": "accepted",
    "owner": "architect",
    "date": "2026-12-13",
    "updated": "",
@@ -1442,7 +1439,7 @@
     "DOC-017"
    ],
    "summary": "A sealed Report keeps its reporter's key and a sealed Summons its Gallant's key in plain text beside the sealed payload, because the Keep finds its readers by them in SQL.",
-   "sha256": "b935b88b6b627cb08da6fd1148f1e817769ab1e6f1527b97993f61e15f937f5c",
+   "sha256": "0d25d6ad73fca0b258871e16af4829885af041c2430029e15dd56a90a22c279f",
    "defines": [
     "ADR-035"
    ]
@@ -1452,7 +1449,7 @@
    "id": "ADR-036",
    "title": "ADR-036: Retired entities, and Reports without a Call",
    "type": "adr",
-   "status": "proposed",
+   "status": "accepted",
    "owner": "architect",
    "date": "2026-12-13",
    "updated": "",
@@ -1475,7 +1472,7 @@
     "TEST-025"
    ],
    "summary": "A node lists the entities it retired so that late events for them are filed without payloads, and a Report that never became a Call falls due by the same retention period.",
-   "sha256": "c1381d7e7a6d0cf8ef4b699b103475ec5577f5adb9e1eb7892f099899171e625",
+   "sha256": "445f8a72b1f7f1d0fbe85f981090f98083e71bb74ee77584e3bb1b857a618de1",
    "defines": [
     "ADR-036"
    ]
@@ -1650,7 +1647,7 @@
    ],
    "related": [],
    "summary": "Archived questions for 2026. Not loaded by default; search with --include-archive.",
-   "sha256": "d678f49401b896de1cd19147b1cf8eefa31b9f45ab588a6e6ea214545a7d5e00",
+   "sha256": "a9808e424e9a11ba8146b435db4314286f6d8e765bf3d62bb1cface28d4a9b73",
    "defines": [
     "Q-001",
     "Q-002",
@@ -1675,6 +1672,7 @@
     "Q-026",
     "Q-028",
     "Q-029",
+    "Q-035",
     "Q-036",
     "Q-037"
    ]
@@ -1693,7 +1691,7 @@
    ],
    "related": [],
    "summary": "Archived tasks for 2026. Not loaded by default; search with --include-archive.",
-   "sha256": "e8fa045d8b7a1c1f8140f571493ec7ba572bf428053cc2096d76aa5fabdea6a3",
+   "sha256": "9b766945c83a9f5abc058dacd36fdf060cc5ba486c2d01711dc174f20620090b",
    "defines": [
     "TASK-027",
     "TASK-028",
@@ -1727,7 +1725,10 @@
     "TASK-064",
     "TASK-065",
     "TASK-066",
-    "TASK-067"
+    "TASK-067",
+    "TASK-068",
+    "TASK-069",
+    "TASK-070"
    ]
   },
   {
@@ -1834,7 +1835,7 @@
     "ADR-005"
    ],
    "summary": "Verified findings with source, retrieval date and confidence. Only facts with provenance belong here.",
-   "sha256": "e038010291248354dea3be005de2f52e7f31081f17a678dfcb5dec36d12476b6",
+   "sha256": "02040010ad7d8549e5b6d49310ccc059dd951a25e9e78104dffabbdd321c667d",
    "defines": [
     "DOC-010",
     "FACT-001",
@@ -1907,7 +1908,8 @@
     "FACT-071",
     "FACT-072",
     "FACT-073",
-    "FACT-074"
+    "FACT-074",
+    "FACT-075"
    ]
   },
   {
@@ -1953,7 +1955,7 @@
     "DOC-002"
    ],
    "summary": "Open questions for the owner, each with the default agents take until it is answered.",
-   "sha256": "9a6e887f267bdea8853e3896805ca68405b62f32300c426e219bcc3532e4ccf1",
+   "sha256": "c72e9da8adca287c5f882c48ed221ed1995b398f2c8659939ce727a5dc2dec0c",
    "defines": [
     "DOC-011",
     "Q-015",
@@ -1967,7 +1969,6 @@
     "Q-032",
     "Q-033",
     "Q-034",
-    "Q-035",
     "Q-038",
     "Q-039",
     "Q-040",

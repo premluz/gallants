@@ -109,7 +109,9 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
   need a Steward's admission when the join sorts first.
 
 ### Q-041: How does a node erase what arrives late for a Call it already erased, and what of Reports that never became a Call?
-- status: open
+- status: answered
+- answered: 2026-12-13
+- resolution: ADR-036 (FACT-075): a list of retired entities; Reports without a Call fall due by the same period
 - asked: 2026-12-13
 - context: ADR-034, decision 8, erases a due Call's `call.opened`, its Report's events
   and its Summonses' events. A node finds the Report through `report` in the payload of
@@ -176,25 +178,6 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
   Deeds every member is served. Its screen says the two others need the Keep. TASK-067
   could have `GET /keep/status`, or a per-Circle route for holders of
   `view_audit_log`, count them on the Keep, which holds the payloads.
-
-### Q-035: How does a member who gains a Muster place get a place set earlier?
-- status: answered
-- answered: 2026-12-12
-- resolution: ADR-027
-- asked: 2026-12-12
-- context: TASK-062's evidence run: a Steward set a Muster's place for attendees
-  (ADR-026, decision 7), then two Squires answered going. The one holding the place
-  was never shown it in six syncs. The Keep left the `muster.placed` event out when
-  that device first pulled past it, because the device was no attendee then, and a
-  cursor only moves forward. ADR-023, decision 16 restarts a scope's pull when an
-  event names the device's own persona. Gaining a place names no one, and the
-  device's own answer never arrives as a new event on its own device. Options: (a)
-  widen decision 16: restart the scope's pull when the persona's own going answer is
-  accepted, or a new answer or capacity edit arrives on a Muster it answered going
-  to; (b) the Keep serves an attendee the latest place of each Muster it attends.
-  For the architect, then the owner.
-- default: none taken. TEST-018's place-for-attendees check stays red and TASK-062
-  stays open. Recommended: (a), the pattern ADR-023 already accepts.
 
 ### Q-034: Are the Quest and Muster encodings the ones intended?
 - status: open

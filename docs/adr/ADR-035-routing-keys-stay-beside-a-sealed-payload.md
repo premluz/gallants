@@ -1,7 +1,7 @@
 ---
 id: ADR-035
 type: adr
-status: proposed
+status: accepted
 owner: architect
 date: 2026-12-13
 summary: A sealed Report keeps its reporter's key and a sealed Summons its Gallant's key in plain text beside the sealed payload, because the Keep finds its readers by them in SQL.
@@ -13,8 +13,9 @@ related: [ADR-031, ADR-009, ADR-021, ADR-022, REQ-042, REQ-043, TASK-073, DOC-01
 
 ## Status
 
-Proposed on 2026-12-13 by Fable 5.2 while building TASK-073. It amends decision 3 of
-ADR-031 and corrects a sentence of its context. The owner accepts or rejects it.
+Accepted on 2026-12-13 by the owner (FACT-075). Proposed the same day by Fable 5.2
+while building TASK-073. It amends decision 3 of ADR-031 and corrects a sentence of
+its context.
 
 ## Context
 

@@ -311,3 +311,22 @@ Moved here by `tools/gmem.py archive`. IDs stay valid. Do not edit.
 - default: no radius; results are ordered nearest first. TASK-020's TEST-018 criterion
   stays unchecked until this is answered.
 
+### Q-035: How does a member who gains a Muster place get a place set earlier?
+- status: answered
+- answered: 2026-12-12
+- resolution: ADR-027
+- asked: 2026-12-12
+- context: TASK-062's evidence run: a Steward set a Muster's place for attendees
+  (ADR-026, decision 7), then two Squires answered going. The one holding the place
+  was never shown it in six syncs. The Keep left the `muster.placed` event out when
+  that device first pulled past it, because the device was no attendee then, and a
+  cursor only moves forward. ADR-023, decision 16 restarts a scope's pull when an
+  event names the device's own persona. Gaining a place names no one, and the
+  device's own answer never arrives as a new event on its own device. Options: (a)
+  widen decision 16: restart the scope's pull when the persona's own going answer is
+  accepted, or a new answer or capacity edit arrives on a Muster it answered going
+  to; (b) the Keep serves an attendee the latest place of each Muster it attends.
+  For the architect, then the owner.
+- default: none taken. TEST-018's place-for-attendees check stays red and TASK-062
+  stays open. Recommended: (a), the pattern ADR-023 already accepts.
+

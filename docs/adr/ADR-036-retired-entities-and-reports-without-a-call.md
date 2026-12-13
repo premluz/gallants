@@ -1,7 +1,7 @@
 ---
 id: ADR-036
 type: adr
-status: proposed
+status: accepted
 owner: architect
 date: 2026-12-13
 summary: A node lists the entities it retired so that late events for them are filed without payloads, and a Report that never became a Call falls due by the same retention period.
@@ -13,8 +13,9 @@ related: [ADR-034, ADR-009, ADR-021, ADR-022, ADR-023, Q-041, REQ-041, TASK-077,
 
 ## Status
 
-Proposed on 2026-12-13 by Fable 5.2 while planning TASK-077. It adds to ADR-034 and
-answers Q-041 if accepted. Nothing of it is built. The owner accepts or rejects it.
+Accepted on 2026-12-13 by the owner (FACT-075), its open points as proposed: a
+rejection's reason goes with the form, and an undecided Report is kept. Proposed the
+same day by Fable 5.2 while planning TASK-077. It adds to ADR-034 and answers Q-041.
 
 ## Context
 

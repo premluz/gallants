@@ -896,3 +896,22 @@ source only). Re-verify any fact older than 90 days before relying on it for a d
   Without `'wasm-unsafe-eval'` Chromium refuses to compile SQLite's WebAssembly
   ("violates the following Content Security policy directive"), so it stays.
 
+### FACT-075: The owner accepts ADR-035 and ADR-036 and sets this round's rule, 2026-12-13
+- status: current
+- source: Prez, "acceptted / payload > go with recoom / bucket > go with recomm / push
+  and go with all aoteher task that you can go in this go without stopping / ignore
+  gates > that's my rule on this round only", in the agent session of 2026-12-13,
+  answering a report that asked: accept or reject ADR-035 and ADR-036; where the
+  payload key's copy will live; the bucket provider and its credentials; whether to push
+- retrieved: 2026-12-13
+- confidence: medium
+- note: Read as: ADR-035 and ADR-036 are accepted as written, open points as proposed.
+  The payload key file lives beside the stack and its copy is kept off the host with
+  the `age` secret, as DOC-018 says. The off-site copy goes to any S3-compatible bucket
+  at another company than the Keep's host; no provider was named and no credentials
+  were given, so TASK-076 is built against settings and shown with a stand-in bucket.
+  "Ignore gates", for this round only, is the agent's reading: work goes on without
+  stopping for sign-off, and a task may be built although the task it depends on is
+  open. Tests are still run, and the memory tool still keeps a task open behind an
+  open dependency.
+

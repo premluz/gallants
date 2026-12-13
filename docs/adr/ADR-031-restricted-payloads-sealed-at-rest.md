@@ -17,7 +17,7 @@ Accepted on 2026-12-13 by the owner, "adrs accepted, go with recommendation"
 (FACT-072), which also settles the open points below as proposed. Drafted the same
 day by Fable 5.2 (FACT-070).
 
-ADR-035 (proposed) amends decision 3 and corrects the last paragraph of the context:
+ADR-035 (accepted) amends decision 3 and corrects the last paragraph of the context:
 two lookups do read a key inside a restricted payload.
 
 ## Context

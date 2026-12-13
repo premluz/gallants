@@ -492,45 +492,6 @@ automatically.
   a Fellowship's name on the console or the Summons; deleting a lent roster from the
   device once the agreement ends (it is kept and no longer used).
 
-### TASK-068: The Keep console and TEST-021 on the web
-- status: done
-- phase: r1
-- owner: Opus 5.5
-- depends: TASK-067
-- implements: ADR-028 decisions 13 and 15, part of TASK-021
-- note: The evidence run found the Keep refusing every Report merge since TASK-064, fixed
-  here. The roster's offline filter step fails in some full runs and not alone; see
-  PROG-093. The Order-wide overview figures on `/keep/status` (decision 14) wait on Q-038.
-- evidence: PROG-093
-- acceptance:
-  - [x] The Keep console: `GET /keep/status`, founding approvals and the skill list, for holders of `manage_order`
-  - [x] TEST-021 passes in the evidence run
-
-### TASK-069: Notifications in the protocol
-- status: done
-- phase: r1
-- owner: Opus 5.5
-- depends: TASK-060
-- implements: ADR-029 decisions 1 to 3, part of TASK-022
-- evidence: PROG-095
-- acceptance:
-  - [x] One table in `packages/protocol` maps the events and clocked conditions of decision 2 to their types, urgencies and audiences, with the leads and the wait as constants
-  - [x] A pure function derives a persona's notifications from state, a clock and a first-pull baseline, once per type and entity, never for the persona's own events, with the first-pull exceptions of decision 3
-
-### TASK-070: The Keep wakes registered devices
-- status: done
-- phase: r1
-- owner: Opus 5.5
-- depends: TASK-069
-- implements: ADR-029 decisions 5, 6, 8 and 10, part of TASK-022
-- evidence: PROG-096
-- note: Uses `web-push` 4.0.0, approved by the owner (FACT-065) and checked (FACT-064).
-  The table is `keep_push_devices`. TASK-071 still needs a route that gives the device
-  the VAPID public key.
-- acceptance:
-  - [x] `PUT` and `DELETE /push` per persona session; `push_devices` in SQLite and PostgreSQL
-  - [x] Wakes on accepted events to registered readers who did not author them and listed the type, and from a minute clock for the clocked types; coalesced per device; senders behind one interface, a test sender capturing bodies of a type and a nonce only; configured senders in `/keep/status`
-
 ### TASK-071: Notifications on the web and TEST-024 in the evidence run
 - status: done
 - phase: r1
@@ -567,9 +528,9 @@ automatically.
 - implements: REQ-042, RISK-01 of DOC-017
 - note: ADR-031 is proposed (PROG-108): AES-256-GCM from Node's own crypto, a key file
   outside the database, rotation by re-sealing. Accepted (FACT-072). Built and
-  demonstrated (PROG-110). Open until the owner accepts or rejects ADR-035, which
-  keeps two routing keys in plain text beside a sealed payload, and until TASK-024
-  closes.
+  demonstrated (PROG-110). ADR-035, which keeps two routing keys in plain text beside a sealed
+  payload, is accepted (FACT-075). Every criterion met; open only until
+  TASK-024 closes.
 - acceptance:
   - [x] An accepted ADR names the scheme and the key's home
   - [x] A dump of the database shows no `role` or `participants` payload in plain text, on SQLite and PostgreSQL (PROG-110)
