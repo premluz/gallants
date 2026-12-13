@@ -14,46 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-100 (2026-12-12) TASK-078: the Keep limits what one client can ask
-
-Task: TASK-078. Agent: Fable 5.2.
-
-Built in `apps/keep/src`:
-- `requestLimits.ts`: a window counter per key, the limits and their defaults, and
-  the gate one server holds. Every request counts against its address (6,000 a
-  minute), every request with a session against the session (600), each sign-in
-  challenge asked against the address (1,200), bundle writes against the address
-  (10). A session holds at most 8 subscriptions and the Keep 5,000. The limits per
-  address are loose on purpose: a carrier puts many members behind one address.
-- `KEEP_REQUESTS_PER_ADDRESS` and `KEEP_SIGN_INS_PER_ADDRESS` set the two limits
-  per address; an unreadable value stops the Keep at start.
-- `Sessions` keeps at most 10,000 sign-in challenges and drops the oldest for a new one.
-- The bundle lookup limit now uses the same counter. `hello` and `pull` moved to
-  `syncRoutes.ts` for the size of `server.ts`.
-- A request with no forwarded address behind the proxy is counted under its socket
-  address. Without this the stack's health probe was refused and the Keep's container
-  never became healthy; the backup check on the stack found it (PROG-102).
-
-Verified:
-- `requestLimits.test.ts` (7 tests): the window; the host's settings; a full
-  challenge table drops its oldest and the newest still signs in; 300 requests from
-  a stranger's address are refused past the limit while a member's sync of 40 events
-  completes; sign-ins per address refuse and recover with the window; a third
-  subscription in a session is refused with 429 and a place comes back on close; an
-  in-stack caller is answered.
-- `pnpm run check` run alone exited 0: 215 files, 1145 tests.
-- The evidence run was started three times after these changes and failed each
-  time, at three places: the roster's offline Craft filter (the timeout PROG-093
-  records), a quiet wake shown loud, and a wake's notification never shown. The run
-  that reached its report listed that one problem only, and its Keep log was empty,
-  so no request of the run was refused by a limit. The last passing evidence run is
-  PROG-097's, before these changes.
-
-Not done, not verified:
-- TASK-078's second criterion (see the task's note).
-- The limits are not measured under the REQ-006 load; that is TASK-023's load check.
-- Counters are per process and in memory.
-
 ## PROG-101 (2026-12-12) TASK-080: the Keep checks what it stores as an image
 
 Task: TASK-080. Agent: Fable 5.2.
@@ -425,3 +385,24 @@ Tasks: TASK-031. Agent: Opus 5.5.
   with the app; the app's registration screens in a shell. Debug builds still log
   plugin arguments, the secret included (PROG-008): a release build must keep
   Capacitor's logging off, which nothing checks yet.
+
+## PROG-115 (2026-12-13) TASK-081: the founding key grants and revokes roles in the Order from a command line
+
+Tasks: TASK-081. Agent: Fable 5.2.
+
+- `apps/keep/src/founding/`: `order new-key` writes a founding key to an owner-only
+  file and prints its public half; `order grant` and `order revoke` sign a role event
+  in the Order's scope to a file, with no network; `order send` carries a file to a
+  Keep with a key made for the occasion, after asking the Keep which Order it serves;
+  `order clock` reads the clock value a revocation should use. The steps are DOC-019.
+  Before this only test scripts signed such grants, with the published test keys.
+- Verified: `founding.test.ts` (5 tests) against a Keep over HTTP: a stranger is
+  refused `GET /keep/status` (403), reads it after the grant's file is sent, and is
+  refused again after the revocation; a second send answers `duplicate`; a grant
+  signed by another key is stopped by the sender and rejected by the Keep; a key file
+  others can read, a second `new-key` on the same path, a revocation clocked at its
+  grant, and an altered file are refused. `pnpm run check`: 233 files, 1,202 tests,
+  exit 0. By hand: `order new-key` made a `-rw-------` file and printed only the
+  public half; `order grant` wrote a file; a missing command prints the usage.
+- Not verified: the real key, a production Keep, and a browser showing the Keep tab
+  to a member granted this way (the evidence run's own grant has the same shape).

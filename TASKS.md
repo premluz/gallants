@@ -647,3 +647,21 @@ automatically.
 - acceptance:
   - [x] Bytes that are not one of the accepted image types are refused
   - [x] An image that still carries metadata segments is refused
+
+### TASK-081: The founding key grants and revokes roles in the Order from a command line
+- status: in_progress
+- phase: r1
+- owner: unassigned
+- depends: TASK-074
+- implements: REQ-119, decision 5 of ADR-032, RISK-02 of DOC-017
+- note: Every criterion met; open until TASK-074 closes. Only the founding key may grant in the Order's scope, and only test scripts
+  signed such grants, with the published test keys. The key stays on a machine with no
+  network: it signs a file there, and another machine sends the file. Shown against
+  a test Keep, not yet with the real key or a production Keep. A member sees their
+  persona code only on a Circle's page, so a first Seneschal needs a Circle to read it.
+- evidence: PROG-115
+- acceptance:
+  - [x] A new founding key is written to a file only its owner can read, and only its public half is printed
+  - [x] A grant signed without a network is sent to a Keep by a machine that never holds the key, and the grantee can then use the Keep console
+  - [x] A revocation made the same way ends that; a file signed by any other key is refused
+  - [x] The steps are in a runbook (DOC-019)

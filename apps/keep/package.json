@@ -33,6 +33,7 @@
     "load": "node src/portability/load.ts",
     "test:safari": "node src/probe/safari-probe.ts",
     "phone:serve": "node src/probe/phone-serve.ts",
-    "vapid": "node src/push/vapid-keys.ts"
+    "vapid": "node src/push/vapid-keys.ts",
+    "order": "node src/founding/cli.ts"
   }
 }

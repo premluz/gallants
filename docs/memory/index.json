@@ -59,7 +59,7 @@
     "DOC-003"
    ],
    "summary": "The next concrete action for whoever picks up the work, and what the last session left unfinished.",
-   "sha256": "c99159936bc09e12538dc63172a6ffaae95b46b692031fa772219ffb75ffce8b",
+   "sha256": "1bf72655618b5f5d66363087e7a524765f2300f507a17a4e9a0db24879de6ede",
    "defines": [
     "DOC-005"
    ]
@@ -81,10 +81,9 @@
     "DOC-008"
    ],
    "summary": "Append-only log of what was done and what was verified. Newest last. Older entries are archived automatically.",
-   "sha256": "3bce639c9f502da650de03da119984f7525885a6e3a68355c44b13204cb72c7d",
+   "sha256": "5184d76dd711a3fdbbf6afc80801a82d52ab7438b5d2a62f4a402c735f5efbba",
    "defines": [
     "DOC-004",
-    "PROG-100",
     "PROG-101",
     "PROG-102",
     "PROG-103",
@@ -98,7 +97,8 @@
     "PROG-111",
     "PROG-112",
     "PROG-113",
-    "PROG-114"
+    "PROG-114",
+    "PROG-115"
    ]
   },
   {
@@ -122,7 +122,7 @@
     "SPEC-001"
    ],
    "summary": "Where Gallants is right now: phase, what exists, what is decided, what was accepted before the gate, risks and where to look next.",
-   "sha256": "39b7fd40c48620539c329de750d1a3f87e9e29695f6b34f7265413e6a3869ce8",
+   "sha256": "89c5589d329fd26b135f91d088c7a5532f9526e09c237ee9267ed7b47b4d6fcc",
    "defines": [
     "DOC-002"
    ]
@@ -170,7 +170,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "fac3f7335964b2b362536d5a51132afed4c6c7fd99f24eec7a3f2e90b79d3a56",
+   "sha256": "66d5c9a27b46a44252f3a24e6e3032c63534de266b2ff61c1f440be671964092",
    "defines": [
     "DOC-003",
     "TASK-001",
@@ -216,7 +216,8 @@
     "TASK-077",
     "TASK-078",
     "TASK-079",
-    "TASK-080"
+    "TASK-080",
+    "TASK-081"
    ]
   },
   {
@@ -1533,7 +1534,7 @@
    ],
    "related": [],
    "summary": "Archived progress for 2026-12. Not loaded by default; search with --include-archive.",
-   "sha256": "3f716983ba51ab0e5577129310e83d1ed8cea78524c34963f499f8b2a673d9a9",
+   "sha256": "eb2998f8f1abff0f946e10d36b32ba0bb66041d807a73e68ddc03462cd6f894a",
    "defines": [
     "PROG-001",
     "PROG-002",
@@ -1633,7 +1634,8 @@
     "PROG-096",
     "PROG-097",
     "PROG-098",
-    "PROG-099"
+    "PROG-099",
+    "PROG-100"
    ]
   },
   {
@@ -2058,6 +2060,36 @@
     "EXP-005",
     "EXP-006",
     "PLAN-001"
+   ]
+  },
+  {
+   "path": "docs/runbooks/founding-key.md",
+   "id": "DOC-019",
+   "title": "The founding key: making it and granting roles in the Order",
+   "type": "reference",
+   "status": "active",
+   "owner": "prez",
+   "date": "2026-12-13",
+   "updated": "",
+   "tags": [
+    "area/security",
+    "area/roles",
+    "area/admin",
+    "area/hosting",
+    "phase/r1"
+   ],
+   "related": [
+    "ADR-032",
+    "TASK-081",
+    "TASK-074",
+    "REQ-119",
+    "DOC-018",
+    "Q-033"
+   ],
+   "summary": "What the holder of the Order's founding key does with it: making the key, granting and revoking roles in the Order from a machine with no network, and sending the signed files to a Keep.",
+   "sha256": "d0d4b023db09a654ad33d93f7a9552d51ee32d6eac29b96c8207be5b6c814570",
+   "defines": [
+    "DOC-019"
    ]
   },
   {
