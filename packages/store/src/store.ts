@@ -25,6 +25,7 @@ import {
   countEntity,
   countEvents,
   type EntityHead,
+  entitiesAwaiting,
   entityHead,
   scopesAwaiting,
   scopesHolding,
@@ -88,6 +89,11 @@ export class LocalStore {
   /** Scopes where an event of this type by `author` waits for the Keep. */
   scopesAwaiting(type: string, author: Hex): string[] {
     return scopesAwaiting(this.db, type, author);
+  }
+
+  /** Entities in `scope` with an event recorded here that still waits for the Keep. */
+  entitiesAwaiting(scope: string): string[] {
+    return entitiesAwaiting(this.db, scope);
   }
 
   /** Scopes holding an accepted event of this type. */

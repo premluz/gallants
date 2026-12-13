@@ -44,6 +44,7 @@ function lineOf(summons: SummonsView, shown: Shown): string {
   if (summons.contact !== null) parts.push(copy.contact(summons.contact));
   if (summons.doneNote !== null) parts.push(copy.doneNote(summons.doneNote));
   if (summons.deed !== null) parts.push(copy.deed);
+  if (summons.isWaiting) parts.push(copy.waiting);
   return parts.join(" · ");
 }
 

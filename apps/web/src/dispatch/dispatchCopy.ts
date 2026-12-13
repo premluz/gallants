@@ -124,6 +124,7 @@ export const DISPATCH_COPY = {
     contact: (contact: string) => `released contact: ${contact}`,
     doneNote: (note: string) => `said: ${note}`,
     deed: "Deed recorded",
+    waiting: "not yet sent to the Keep; it goes when this device next syncs",
     withdraw: (name: string) => `Withdraw the Summons to ${name}`,
     confirm: (name: string) => `Confirm ${name}`,
     recordDeed: (name: string) => `Record the Deed of ${name}`,

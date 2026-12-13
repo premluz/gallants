@@ -54,6 +54,22 @@ test("only rejected events can be discarded", async () => {
   expect(store.countEvents(CIRCLE, EVENT.reportSubmitted)).toBe(1);
 });
 
+test("an entity waits for the Keep until its events are accepted there", async () => {
+  const store = new LocalStore(await openMemoryDriver(), ROOT.publicKey);
+  store.record(request);
+  expect(store.entitiesAwaiting(CIRCLE)).toEqual([request.header.entity]);
+  expect(store.entitiesAwaiting("circle:elsewhere")).toEqual([]);
+  const transport: KeepTransport = {
+    keep: "test",
+    persona: DARA.publicKey,
+    push: async (events) =>
+      events.map((event) => ({ id: event.id, status: "accepted" })),
+    pull: async () => ({ events: [], cursor: "0", more: false, lineage: "a" }),
+  };
+  await store.sync(transport, [CIRCLE]);
+  expect(store.entitiesAwaiting(CIRCLE)).toEqual([]);
+});
+
 test("recording the same local event twice is refused, not silently merged", async () => {
   const store = new LocalStore(await openMemoryDriver(), ROOT.publicKey);
   store.record(request);

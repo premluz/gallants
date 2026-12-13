@@ -64,7 +64,8 @@ async function atConsole(page: Page, name: string): Promise<Outcome> {
 
 async function byScript(keep: string, member: KeyPair, call: Hex) {
   const summons = await summonsOf(keep, member, call);
-  const view = { ...summons, subject: member.publicKey };
+  // Read from the Keep, so nothing of it waits on a device.
+  const view = { ...summons, subject: member.publicKey, isWaiting: false };
   const shown = shownAs(view, undefined, Date.now());
   return shown === "confirmed" || shown === "superseded" ? shown : "other";
 }

@@ -2700,3 +2700,24 @@ Tasks: TASK-078. Agent: Fable 5.2.
   Nothing in the scripts or documents names them (checked with grep).
 - The owner confirmed FACT-067: its confidence is now high.
 
+## PROG-107 (2026-12-13) TASK-079: a push endpoint must be on a listed push service
+
+Tasks: TASK-079. Agent: Fable 5.2.
+
+- `PUT /push` refuses a web push endpoint whose host is not listed, with a 400
+  (`apps/keep/src/push/pushHosts.ts`). The default list is the four vendors' hosts
+  (FACT-068); `KEEP_PUSH_HOSTS` replaces it and a malformed entry stops the Keep at
+  start. The Compose stack passes the setting through.
+- Verified: `pushHosts.test.ts` passes the four vendors' endpoints and refuses a
+  metadata address, localhost, an inside name, a look-alike host and a bare suffix;
+  `push.test.ts` gets a 400 over HTTP for `https://169.254.169.254/latest`.
+  `pnpm run check` alone: 216 files, 1,149 tests passed. The notifications evidence
+  (`evidence:notices`) exited 0 against the local Keep, which lists its test host.
+- Not verified: a real browser's subscription against the default list. Registrations
+  filed before the list are not checked again when a wake is sent; there are none on
+  any real Keep.
+- Third criterion, not met: Capacitor itself logs nothing in a release build, but the
+  SQLite plugin logs without asking the build (FACT-069). Closing it needs a release
+  build with those calls stripped and its log read on a device; neither `adb` nor an
+  emulator is on this machine.
+

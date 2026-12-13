@@ -701,3 +701,19 @@ automatically.
 - acceptance:
   - [x] The filter keeps the ranked order and only candidates no further than the band chosen
   - [ ] The dispatch console offers the three choices, says how many candidates it leaves out, and "Summon the first n" follows it
+
+### TASK-088: A Summons that has not reached the Keep yet is marked
+- status: in_progress
+- phase: r1
+- owner: unassigned
+- depends: TASK-054
+- implements: PRIN-002, part of TASK-018
+- note: The last item named in TASK-054's note. A Marshal who summons offline sees the
+  Summons at once; until the device has synced, the Gallant has not been asked. The
+  list says so, from the device's own outbox. Built (PROG-122); the mark has not been
+  seen in a browser.
+- evidence: PROG-122
+- acceptance:
+  - [x] The store names the entities of a scope whose events still wait for the Keep
+  - [x] A Summons is marked while any of its events waits, and no longer once the Keep has them
+  - [ ] The dispatch console shows the mark on the Summons

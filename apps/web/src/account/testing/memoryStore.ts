@@ -26,6 +26,7 @@ import { noticesView } from "../../store/noticeView.ts";
 import { orderQueueView } from "../../store/orderQueueView.ts";
 import { questsView } from "../../store/questView.ts";
 import type { StoreClient } from "../../store/storeClient.ts";
+import { awaitingIn } from "./memoryAwaiting.ts";
 import { unredacted } from "./memoryDeparture.ts";
 import { memoryNotices } from "./memoryNotices.ts";
 
@@ -113,7 +114,8 @@ export function memoryStore(now: () => number) {
     summoned: async (persona) =>
       summonedElsewhere(sourceOf(events), persona, joinedBy(events, persona)),
     chapters: async () => recognizedChapters(sourceOf(events)),
-    circle: async (scope) => circleView(sourceOf(events), scope),
+    circle: async (scope) =>
+      circleView(sourceOf(events), scope, awaitingIn(events, pending, scope)),
     chronicle: async (personas) => {
       const source = sourceOf(events);
       const joined = membersOf(source, personas, (p) => joinedBy(events, p));

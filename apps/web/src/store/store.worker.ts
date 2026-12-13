@@ -109,7 +109,11 @@ async function answer(call: StoreCall): Promise<unknown> {
     case "chapters":
       return recognizedChapters(source());
     case "circle":
-      return circleView(source(), call.scope);
+      return circleView(
+        source(),
+        call.scope,
+        new Set(store().entitiesAwaiting(call.scope)),
+      );
     case "sync":
       return sync(store(), call);
     case "audit":

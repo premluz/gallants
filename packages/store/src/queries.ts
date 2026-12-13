@@ -44,6 +44,17 @@ export function scopesAwaiting(
     .map((row) => text(row, "scope"));
 }
 
+/** Entities in a scope with an event this device recorded that the Keep lacks. */
+export function entitiesAwaiting(db: SqlDriver, scope: string): string[] {
+  return db
+    .all(
+      `select distinct e.entity from outbox o join events e on e.id = o.event_id
+       where e.scope = ? order by e.entity`,
+      [scope],
+    )
+    .map((row) => text(row, "entity"));
+}
+
 /** Scopes holding an accepted event of this type, such as an agreement to assist. */
 export function scopesHolding(db: SqlDriver, type: string): string[] {
   return db

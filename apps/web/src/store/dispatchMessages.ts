@@ -38,6 +38,8 @@ export type SummonsView = {
   notes: SummonsNote[];
   doneNote: string | null;
   deed: Hex | null;
+  /** An event of it recorded on this device has not reached the Keep yet. */
+  isWaiting: boolean;
 };
 
 const STATUSES: readonly SummonsStatus[] = [
@@ -86,7 +88,8 @@ export function parseSummons(value: unknown): SummonsView {
   if (typeof replyBy !== "number" || typeof sent !== "number") fail("Summons");
   if (turn !== null && typeof turn !== "number") fail("Summons turn");
   if (!Array.isArray(notes)) fail("Summons notes");
-  const { deed, brief } = value;
+  const { deed, brief, isWaiting } = value;
+  if (typeof isWaiting !== "boolean") fail("Summons waiting mark");
   return {
     entity,
     status: statusOf(value.status),
@@ -103,5 +106,6 @@ export function parseSummons(value: unknown): SummonsView {
     notes: notes.map(parseNote),
     doneNote: textOrNull(value.doneNote, "Summons done note"),
     deed: deed === null ? null : isHex128(deed) ? deed : fail("Deed id"),
+    isWaiting,
   };
 }

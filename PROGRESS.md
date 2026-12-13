@@ -14,27 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-107 (2026-12-13) TASK-079: a push endpoint must be on a listed push service
-
-Tasks: TASK-079. Agent: Fable 5.2.
-
-- `PUT /push` refuses a web push endpoint whose host is not listed, with a 400
-  (`apps/keep/src/push/pushHosts.ts`). The default list is the four vendors' hosts
-  (FACT-068); `KEEP_PUSH_HOSTS` replaces it and a malformed entry stops the Keep at
-  start. The Compose stack passes the setting through.
-- Verified: `pushHosts.test.ts` passes the four vendors' endpoints and refuses a
-  metadata address, localhost, an inside name, a look-alike host and a bare suffix;
-  `push.test.ts` gets a 400 over HTTP for `https://169.254.169.254/latest`.
-  `pnpm run check` alone: 216 files, 1,149 tests passed. The notifications evidence
-  (`evidence:notices`) exited 0 against the local Keep, which lists its test host.
-- Not verified: a real browser's subscription against the default list. Registrations
-  filed before the list are not checked again when a wake is sent; there are none on
-  any real Keep.
-- Third criterion, not met: Capacitor itself logs nothing in a release build, but the
-  SQLite plugin logs without asking the build (FACT-069). Closing it needs a release
-  build with those calls stripped and its log read on a device; neither `adb` nor an
-  emulator is on this machine.
-
 ## PROG-108 (2026-12-13) The owner's answers; an awaited admission is listed; four ADRs proposed
 
 Tasks: TASK-071, TASK-024, TASK-072 to TASK-077. Agent: Fable 5.2.
@@ -378,3 +357,23 @@ Tasks: TASK-087, TASK-085, TASK-086. Agent: Fable 5.2.
 - Not verified: the filter in a browser. The mark on a Summons not yet sent to the
   Keep, the last item of TASK-054's note, is not built: the Summons' state does not
   carry the id of the event that sent it, so the mark needs a store query by entity.
+
+## PROG-122 (2026-12-13) TASK-088: a Summons not yet sent to the Keep is marked
+
+Tasks: TASK-088. Agent: Fable 5.2.
+
+- `LocalStore.entitiesAwaiting(scope)` names the entities with an event still in the
+  outbox. The store worker hands them to `circleView`, which sets `isWaiting` on each
+  Summons; the dispatch console adds "not yet sent to the Keep; it goes when this
+  device next syncs" to its line. The mark covers every event of the Summons this
+  device recorded, a withdrawal or confirmation as well as the sending.
+- Verified: `store.test.ts` (an entity waits until a sync has its event accepted, and
+  another scope is not named); `summonsWaiting.test.ts` (marked when sent, cleared when
+  the Keep has it, and another device's answer does not clear it). All node tests of
+  `apps/web`: 46 files, 298 tests. Lint and type check clean.
+- A full run before this change: 11 tests in 9 files timed out with the machine's load
+  average above 50 (TEST-003, TEST-008, TEST-015, the recovery bundle, two Firefox
+  store tests, the Keep's matrix); each is a timeout, none an assertion.
+- Not verified: the mark in a browser, and the worker's path end to end (the store
+  query and the view are each tested; the worker line joining them is type-checked
+  only). `pnpm run check` is still owed on a quiet machine.

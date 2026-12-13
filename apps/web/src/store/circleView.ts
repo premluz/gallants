@@ -32,6 +32,9 @@ export type CircleSource = {
   holding(type: string): string[];
 };
 
+/** Entities of the scope with an event this device has not got to the Keep yet. */
+export type Awaiting = ReadonlySet<string>;
+
 function foundingKey(scope: string): Hex {
   const key = foundingKeyOf(scope);
   if (key === null) throw new Error(`${scope} is not a Circle's scope`);
@@ -107,10 +110,11 @@ function callsOf(state: ScopeState): CallView[] {
     }));
 }
 
-function summonsesOf(state: ScopeState): SummonsView[] {
+function summonsesOf(state: ScopeState, awaiting: Awaiting): SummonsView[] {
   return Object.entries(state.summonses).flatMap(([entity, summons]) => {
     const { subject, removed, ...rest } = summons;
-    return removed || subject === null ? [] : [{ entity, subject, ...rest }];
+    if (removed || subject === null) return [];
+    return [{ entity, subject, ...rest, isWaiting: awaiting.has(entity) }];
   });
 }
 
@@ -150,7 +154,11 @@ export function summonedElsewhere(
     );
 }
 
-export function circleView(source: CircleSource, scope: string): CircleView {
+export function circleView(
+  source: CircleSource,
+  scope: string,
+  awaiting: Awaiting,
+): CircleView {
   const state = source.state(scope);
   const members: MemberView[] = Object.entries(state.memberships).map(
     ([persona, membership]) => ({
@@ -170,7 +178,7 @@ export function circleView(source: CircleSource, scope: string): CircleView {
     records: recordsOf(state),
     reports: reportsOf(state),
     calls: callsOf(state),
-    summonses: summonsesOf(state),
+    summonses: summonsesOf(state, awaiting),
     roster: rosterIn(state),
     confirmations: Object.entries(state.confirmationEvents).map(
       ([id, confirmation]) => ({ id, ...confirmation }),
