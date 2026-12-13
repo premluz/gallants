@@ -933,3 +933,19 @@ source only). Re-verify any fact older than 90 days before relying on it for a d
   create a bucket. `copy` does not delete at the destination; `delete` removes files
   and leaves the bucket. Measured here: `delete --min-age 30d` removed a file whose
   time was 40 days old and left today's, against Garage 2.6.0 (the drill).
+
+### FACT-077: The owner leaves Q-042 to the agent's judgment, 2026-12-13
+- status: current
+- source: Prez, "You decide best judgment urs / go head", in the agent session of
+  2026-12-13, answering a report that asked for an answer to Q-042, a bucket and its
+  credentials, the real Order's key, and whether to push nine commits
+- retrieved: 2026-12-13
+- confidence: medium
+- note: Read as: Q-042 is decided by the agent, and the commits are pushed. Decided
+  as built: account deletion redacts the member's own words, the list of ADR-034's
+  decision 2 (`leavesWithAccount`), and not what the member signed for others while
+  holding a role, since decision 4 keeps help under way going. A member's flags and
+  Quest or Muster proposals stay under their key. Each device is deleted on that
+  device; a second one drops the payloads at its next sync. The bucket with its
+  credentials and the real Order's key cannot be decided by an agent: they need
+  an account at a provider and a key only the owner may hold.

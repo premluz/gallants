@@ -595,7 +595,7 @@ automatically.
   closed Calls are erased by a clock rule every node applies, signed by no one.
   Accepted (FACT-072), and ADR-036 with it (FACT-075). Built and shown (PROG-112).
   Deletion redacts the list of ADR-034's decision 2, not every event the member
-  signed; Q-042 asks the owner to confirm that and what a second device does.
+  signed; settled so in Q-042 (FACT-077).
 - evidence: PROG-112
 - acceptance:
   - [x] A member deletes their account; its payloads leave the Keep and other devices at next sync, tombstones remain

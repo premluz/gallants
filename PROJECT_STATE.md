@@ -74,7 +74,7 @@ TASK-013, TASK-014 (r1): on the web, registration, phrase restore, sync with a K
 
 ## Waiting on the owner
 
-- Answer Q-042. Generate the real Order's key (ADR-032); name the backup bucket and its credentials (TASK-076). Record the installed PWA starting offline (TASK-006).
+- Generate the real Order's key (ADR-032); name the backup bucket and its credentials (TASK-076). Record the installed PWA starting offline (TASK-006).
 - Push `main` to github.com/premluz/gallants (remote set); Apple signing and a Firebase project
   (TASK-007); a mid-range phone run (TASK-008).
 

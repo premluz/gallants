@@ -330,3 +330,27 @@ Moved here by `tools/gmem.py archive`. IDs stay valid. Do not edit.
 - default: none taken. TEST-018's place-for-attendees check stays red and TASK-062
   stays open. Recommended: (a), the pattern ADR-023 already accepts.
 
+### Q-016: Can TEST-004 hold while signing runs in page script?
+- status: answered
+- answered: 2026-12-13
+- resolution: ADR-033, decision 6 (FACT-072): names what holds against page script and what does not
+- holds: no script but the build's own runs on the app's origin, since the site's
+  policy allows no inline and no remote script (TASK-075); a copy of the browser's
+  storage cannot open the vault.
+- does not hold: the build's own script can open the vault, and so can a dependency
+  inside it, or whoever controls the host that serves it. Pinned dependencies and the
+  age gate answer the first; the mobile shells' secure storage and, in r2, signed
+  releases answer the second.
+- asked: 2026-12-06
+- context: TEST-004 says the stored key cannot be exported by page script. The protocol
+  core signs with a JavaScript library (ADR-016), which needs the raw persona key, and
+  both keys are derived from the root secret (ADR-003). TASK-028 therefore encrypts the
+  root secret at rest under a non-extractable WebCrypto key: a copy of the browser's
+  storage is useless, but script running on the origin can still ask the vault to open
+  it. Non-extractable Ed25519 keys in WebCrypto would close the gap for signing, but
+  cannot be derived from a root secret without exposing it once, and would change
+  ADR-003 and ADR-016. For the owner and the threat model (TASK-024).
+- default: Keep the root secret encrypted at rest as built, hold opened secrets only in
+  memory, and treat script injection as the threat TASK-024 must answer (content security
+  policy, no third-party script). TEST-004's second half stays unmet until this is decided.
+
