@@ -41,7 +41,8 @@ browser, shell and Keep runtimes. Covers REQ-010, REQ-011, REQ-023.
 
 ### TEST-004: Private keys stay on the device
 Network capture during registration and use shows no private key material; the stored key
-cannot be exported by page script. Covers REQ-030.
+cannot be exported by script that is not part of the build (ADR-033, decision 6, which
+answers Q-016). Covers REQ-030.
 
 ### TEST-005: Recovery on a new device
 With the recovery phrase, and separately with passphrase and Keep bundle, a new device

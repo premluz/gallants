@@ -1,6 +1,8 @@
 // TEST-024 on its own: the notifications flow of the evidence run against a fresh
 // local Keep, for working on that flow without the twenty minutes around it. Prints
 // the flow's report; throws (non-zero exit) on any problem. Run `pnpm run build` first.
+
+import { siteHeaders } from "@gallants/keep/site-headers";
 import { DEFAULT_INTAKE, startLocalKeep } from "@gallants/keep/testing";
 import { preview } from "vite";
 import { KEEP_PATH } from "../src/order.ts";
@@ -27,7 +29,12 @@ async function main() {
   };
   const server = await preview({
     root: APP_ROOT,
-    preview: { port: PORT, strictPort: true, proxy: { [KEEP_PATH]: toKeep } },
+    preview: {
+      port: PORT,
+      strictPort: true,
+      proxy: { [KEEP_PATH]: toKeep },
+      headers: siteHeaders(),
+    },
   });
   try {
     const url = server.resolvedUrls?.local[0];

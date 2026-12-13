@@ -1,0 +1,12 @@
+# The headers every response from the site carries (ADR-033, decisions 2 to 4). The
+# proxy imports this file and the evidence run's preview server reads the same lines,
+# so what is checked is what is served. One header per line: a name, then its value in
+# double quotes.
+header {
+	Content-Security-Policy "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+	Strict-Transport-Security "max-age=31536000; includeSubDomains"
+	X-Content-Type-Options "nosniff"
+	Referrer-Policy "no-referrer"
+	Cross-Origin-Opener-Policy "same-origin"
+	Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), bluetooth=(), serial=(), hid=(), display-capture=(), browsing-topics=()"
+}

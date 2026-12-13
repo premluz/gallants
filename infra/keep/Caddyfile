@@ -1,6 +1,15 @@
-# TLS in front of the Keep. A public domain gets a certificate automatically; for
-# localhost Caddy issues one from its own local authority (EXP-005 runs that way).
-# WebSocket upgrades for `subscribe` pass through reverse_proxy unchanged.
+# One origin (ADR-033): the built web app as static files, and the Keep under /keep,
+# both with the headers of headers.caddy. A public domain gets a certificate
+# automatically; for localhost Caddy issues one from its own local authority (EXP-005
+# runs that way). WebSocket upgrades for `subscribe` pass through reverse_proxy.
 {$KEEP_SITE} {
-	reverse_proxy keep:8080
+	import headers.caddy
+	handle_path /keep/* {
+		reverse_proxy keep:8080
+	}
+	handle {
+		root * /srv/app
+		try_files {path} /index.html
+		file_server
+	}
 }

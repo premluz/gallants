@@ -9,7 +9,8 @@
     "build:release": "vite build && node scripts/releaseCheck.ts",
     "preview": "vite preview",
     "evidence": "node scripts/evidence.ts",
-    "evidence:notices": "node scripts/noticeOnly.ts"
+    "evidence:notices": "node scripts/noticeOnly.ts",
+    "evidence:update": "node scripts/updateOnly.ts"
   },
   "dependencies": {
     "@astryxdesign/core": "0.7.19",

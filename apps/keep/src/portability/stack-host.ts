@@ -37,8 +37,14 @@ export class StackHost {
     this.dir = `${REPO_ROOT}.exp005/${name}`;
   }
 
-  get url(): string {
+  /** The site: the web app, with the Keep under it (ADR-033). */
+  get site(): string {
     return `https://localhost:${this.port}`;
+  }
+
+  /** The Keep's address. */
+  get url(): string {
+    return `${this.site}/keep`;
   }
 
   /** A fresh checkout of HEAD; anything from an earlier run is removed first. */
@@ -90,12 +96,8 @@ export class StackHost {
 
   /** What the database holds as the time of the last backup, in UTC milliseconds. */
   lastBackup(): number | null {
-    const value = this.database(
-      "psql",
-      "-qtA",
-      "-c",
-      "select value from keep_meta where key = 'last_backup'",
-    ).trim();
+    const query = "select value from keep_meta where key = 'last_backup'";
+    const value = this.database("psql", "-qtA", "-c", query).trim();
     return value === "" ? null : Number(value);
   }
 
@@ -177,6 +179,8 @@ export class StackHost {
           KEEP_ROOT: this.settings.root,
           KEEP_SITE: `localhost:${this.port}`,
           KEEP_HTTPS_PORT: String(this.port),
+          // The development Order's app; a release build refuses its key (ADR-032).
+          KEEP_APP_BUILD: "build",
           BACKUP_RECIPIENT: this.settings.recipient,
           AGE_IDENTITY: this.settings.identityFile,
           ...(this.settings.backupAt === undefined

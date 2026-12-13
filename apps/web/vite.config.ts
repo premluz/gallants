@@ -1,5 +1,7 @@
 import { defineConfig, type Plugin } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
+import { builtThemes } from "./build/builtThemes.ts";
+import { layerRules } from "./build/layerRules.ts";
 import { orderKey } from "./build/orderKey.ts";
 import { PUSH_WORKER_FILE, pushWorker } from "./build/pushWorker.ts";
 import { BRAND } from "./src/brand.ts";
@@ -36,10 +38,12 @@ export default defineConfig({
   oxc: { jsx: { runtime: "automatic" } },
   plugins: [
     orderKey(),
+    builtThemes(),
+    layerRules(),
     brandIcon(),
     pushWorker(),
     VitePWA({
-      registerType: "autoUpdate",
+      registerType: "prompt",
       injectRegister: "script",
       manifest: {
         name: BRAND.name,
@@ -58,7 +62,8 @@ export default defineConfig({
         ],
       },
       // clientsClaim lets the first visit be served offline next time without a second
-      // online reload. Safe updates that never lose the outbox are REQ-136's r1 work.
+      // online reload. A later version waits for the member (ADR-033, decision 5): the
+      // worker is built to wait, and src/platform/appUpdate.ts tells it when.
       // The push handler (ADR-029, decision 7) runs inside the generated worker.
       workbox: {
         globPatterns: [PRECACHE_GLOB],

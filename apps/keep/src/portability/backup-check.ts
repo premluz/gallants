@@ -3,13 +3,15 @@ import { HttpTransport } from "@gallants/store";
 import { ROOT, seneschal } from "../testing/scenario.ts";
 import { fetchTrusting } from "./https-fetch.ts";
 import { operatorKeys } from "./operator.ts";
+import { checkSite } from "./site-check.ts";
 import { StackHost } from "./stack-host.ts";
 
 /**
  * TASK-076 on one local host: the stack's daily backup runs at its set time without
  * anyone asking, a backup on demand moves its recorded time on, and the Keep's status
- * shows that time to its console. Runs the committed stack, as an operator would check it
- * out. Usage: test:backup.
+ * shows that time to its console; and TASK-075: the site serves the web app and the Keep
+ * from one origin under the table's headers. Runs the committed stack, as an operator
+ * would check it out. Usage: test:backup.
  */
 const PORT = 8443;
 const MINUTE_MS = 60_000;
@@ -72,6 +74,7 @@ async function main(): Promise<void> {
   host.checkout();
   try {
     const upMs = host.up();
+    const site = await checkSite(host, fetchTrusting([host.authority()]));
     if (Date.now() >= due) {
       throw new Error(`the stack took ${upMs} ms and missed ${backupAt}`);
     }
@@ -86,7 +89,7 @@ async function main(): Promise<void> {
       throw new Error(`the Keep's status shows ${String(shown)}, not ${after}`);
     }
     console.log(
-      `BACKUP-CHECK ${JSON.stringify({ upMs, backupAt, scheduled, stamps, asked, after, shown })}`,
+      `BACKUP-CHECK ${JSON.stringify({ upMs, site, backupAt, scheduled, stamps, asked, after, shown })}`,
     );
   } finally {
     host.wipe();

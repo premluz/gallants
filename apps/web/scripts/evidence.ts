@@ -3,6 +3,7 @@
 // app with the network off. Prints a JSON report; throws (non-zero exit) on any failure.
 // Run `pnpm run build` first.
 
+import { siteHeaders } from "@gallants/keep/site-headers";
 import { DEFAULT_INTAKE, startLocalKeep } from "@gallants/keep/testing";
 import { chromium } from "playwright";
 import { preview } from "vite";
@@ -11,12 +12,14 @@ import { isAvailabilityKept } from "./availabilityFlows.ts";
 import { bundleRestoreEvidence } from "./bundleFlows.ts";
 import { circleEvidence, circleProblems } from "./circleFlows.ts";
 import { ORDER_ROOT_KEY } from "./devOrder.ts";
+import { headerProblems } from "./headerChecks.ts";
 import { restoreEvidence } from "./offlineFlows.ts";
 import { offlineStart } from "./offlineStart.ts";
 import { orderSeed } from "./orderSeed.ts";
 import { reportProblems } from "./reportChecks.ts";
 import { reportEvidence } from "./reportFlows.ts";
 import { scanAll, VIEWPORT, WCAG_TAGS } from "./screenScans.ts";
+import { updateEvidence, updateProblems } from "./updateFlows.ts";
 
 const APP_ROOT = decodeURIComponent(new URL("..", import.meta.url).pathname);
 const PORT = 4173;
@@ -35,12 +38,19 @@ async function main() {
   };
   const server = await preview({
     root: APP_ROOT,
-    preview: { port: PORT, strictPort: true, proxy: { [KEEP_PATH]: toKeep } },
+    preview: {
+      port: PORT,
+      strictPort: true,
+      proxy: { [KEEP_PATH]: toKeep },
+      headers: siteHeaders(),
+    },
   });
   const url = server.resolvedUrls?.local[0];
   if (url === undefined) throw new Error("vite preview reported no local URL");
   const browser = await chromium.launch();
   try {
+    const headers = await headerProblems(browser, url);
+    const update = await updateEvidence(browser, keep.url);
     const scans = await scanAll(browser, url);
     // The phrase stays out of the printed report.
     const { phrase, ...offline } = await offlineStart(browser, url);
@@ -60,6 +70,8 @@ async function main() {
       url,
       viewport: VIEWPORT,
       wcagTags: WCAG_TAGS,
+      headers,
+      update,
       scans,
       offline,
       restore,
@@ -71,6 +83,8 @@ async function main() {
     const failures = scans.filter((s) => s.violations.length > 0);
     if (
       failures.length > 0 ||
+      headers.length > 0 ||
+      updateProblems(update).length > 0 ||
       circleProblems(circles).length > 0 ||
       reportProblems(reports).length > 0 ||
       offline.installErrors.length > 0 ||
@@ -111,7 +125,7 @@ async function main() {
       bundleRestore.violations.length > 0
     ) {
       throw new Error(
-        `EXP-001 evidence failed: ${failures.length} scans with violations, install errors [${offline.installErrors.join(", ")}], started offline: ${offline.startedOffline}, offer: ${JSON.stringify(offline.offer)}, registration: ${JSON.stringify(offline.registration)}, edit: ${JSON.stringify(offline.edit)}, availability: ${JSON.stringify(offline.availability)}, named: ${JSON.stringify(offline.named)}, sync: ${JSON.stringify(offline.sync)}, restore: ${JSON.stringify(restore)}, bundle: ${JSON.stringify(offline.bundle)}, bundle restore: ${JSON.stringify(bundleRestore)}, circles: ${circleProblems(circles).join(", ")}, reports: ${reportProblems(reports).join(", ")}, Keep log: ${JSON.stringify(keep.log)}`,
+        `EXP-001 evidence failed: ${failures.length} scans with violations, headers: ${headers.join("; ")}, update: ${updateProblems(update).join("; ")}, install errors [${offline.installErrors.join(", ")}], started offline: ${offline.startedOffline}, offer: ${JSON.stringify(offline.offer)}, registration: ${JSON.stringify(offline.registration)}, edit: ${JSON.stringify(offline.edit)}, availability: ${JSON.stringify(offline.availability)}, named: ${JSON.stringify(offline.named)}, sync: ${JSON.stringify(offline.sync)}, restore: ${JSON.stringify(restore)}, bundle: ${JSON.stringify(offline.bundle)}, bundle restore: ${JSON.stringify(bundleRestore)}, circles: ${circleProblems(circles).join(", ")}, reports: ${reportProblems(reports).join(", ")}, Keep log: ${JSON.stringify(keep.log)}`,
       );
     }
   } finally {

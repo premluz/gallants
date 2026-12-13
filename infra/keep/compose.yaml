@@ -70,14 +70,24 @@ services:
       retries: 60
     restart: unless-stopped
 
+  # Caddy with the web app built into it, for the Order this Keep serves (ADR-032,
+  # ADR-033). A release build refuses a published test key; the drills, which run the
+  # development Order, set KEEP_APP_BUILD=build.
   proxy:
-    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    build:
+      context: ../..
+      dockerfile: infra/keep/proxy.Dockerfile
+      args:
+        ORDER_ROOT_KEY: ${KEEP_ROOT:?set KEEP_ROOT to the Order's root public key}
+        APP_BUILD: ${KEEP_APP_BUILD:-build:release}
+    image: gallants-proxy:stack
     environment:
       KEEP_SITE: ${KEEP_SITE:?set KEEP_SITE to the Keep's domain, or localhost:PORT}
     ports:
       - "${KEEP_HTTPS_PORT:-443}:${KEEP_HTTPS_PORT:-443}"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./headers.caddy:/etc/caddy/headers.caddy:ro
       - caddy-data:/data
       - caddy-config:/config
     depends_on:

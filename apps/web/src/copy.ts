@@ -15,6 +15,12 @@ export const COPY = {
     system: "System",
     highContrast: "High contrast",
   },
+  update: {
+    ready: "An update is ready",
+    detail:
+      "It is already on this device, so it works offline. Nothing you have written is lost.",
+    now: "Update now",
+  },
   chronicle: { heading: "The Chronicle", postedBy: "Posted by" },
   profile: {
     loading: "Opening your coat of arms",

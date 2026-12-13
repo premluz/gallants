@@ -17,6 +17,7 @@ import { MODERATION_COPY } from "./moderation/moderationCopy.ts";
 import { NOTICE_COPY } from "./notices/noticeCopy.ts";
 import { PUSH_OPENS } from "./notices/pushText.ts";
 import { useUnread } from "./notices/useUnread.ts";
+import { UpdateNotice } from "./platform/UpdateNotice.tsx";
 import { QUEST_COPY } from "./quests/questCopy.ts";
 import { isQuestRoute } from "./quests/questRoute.ts";
 import { REPORT_COPY } from "./reports/reportCopy.ts";
@@ -131,6 +132,7 @@ export function App() {
           header={
             <LayoutHeader hasDivider label={COPY.appName}>
               <VStack gap={3}>
+                <UpdateNotice />
                 <HStack gap={3} vAlign="center" hAlign="between" wrap="wrap">
                   <Heading level={1}>{COPY.appName}</Heading>
                   <AppearanceControls

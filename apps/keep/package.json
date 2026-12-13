@@ -5,7 +5,8 @@
   "type": "module",
   "exports": {
     "./testing": "./src/testing/local-keep.ts",
-    "./spec-matrix": "./src/testing/specMatrix.ts"
+    "./spec-matrix": "./src/testing/specMatrix.ts",
+    "./site-headers": "./src/portability/site-headers.ts"
   },
   "dependencies": {
     "@gallants/protocol": "workspace:*",

@@ -1406,10 +1406,12 @@
     "TEST-025",
     "Q-030",
     "DOC-017",
-    "FACT-070"
+    "FACT-070",
+    "ADR-036",
+    "Q-041"
    ],
    "summary": "A member's device redacts what it authored and leaves; closed Calls lose their personal payloads by a clock rule every node applies, from a retention period in the Charter.",
-   "sha256": "363bb81aefc463695ad13b392bfce55b8e2c2a7c866d80981824e1fc1cf0d9a5",
+   "sha256": "60401e5da133567a32f46ab6bf650d4e12aa4f8a0461c8fdad2fa9ad2e24a539",
    "defines": [
     "ADR-034"
    ]
@@ -1443,6 +1445,39 @@
    "sha256": "b935b88b6b627cb08da6fd1148f1e817769ab1e6f1527b97993f61e15f937f5c",
    "defines": [
     "ADR-035"
+   ]
+  },
+  {
+   "path": "docs/adr/ADR-036-retired-entities-and-reports-without-a-call.md",
+   "id": "ADR-036",
+   "title": "ADR-036: Retired entities, and Reports without a Call",
+   "type": "adr",
+   "status": "proposed",
+   "owner": "architect",
+   "date": "2026-12-13",
+   "updated": "",
+   "tags": [
+    "area/privacy",
+    "area/intake",
+    "area/dispatch",
+    "area/sync",
+    "phase/r1"
+   ],
+   "related": [
+    "ADR-034",
+    "ADR-009",
+    "ADR-021",
+    "ADR-022",
+    "ADR-023",
+    "Q-041",
+    "REQ-041",
+    "TASK-077",
+    "TEST-025"
+   ],
+   "summary": "A node lists the entities it retired so that late events for them are filed without payloads, and a Report that never became a Call falls due by the same retention period.",
+   "sha256": "c1381d7e7a6d0cf8ef4b699b103475ec5577f5adb9e1eb7892f099899171e625",
+   "defines": [
+    "ADR-036"
    ]
   },
   {
@@ -1916,7 +1951,7 @@
     "DOC-002"
    ],
    "summary": "Open questions for the owner, each with the default agents take until it is answered.",
-   "sha256": "314f055861da7f004547dfb8d30ae997232e5b870ce3d1d7e50cf6c341a59b16",
+   "sha256": "9a6e887f267bdea8853e3896805ca68405b62f32300c426e219bcc3532e4ccf1",
    "defines": [
     "DOC-011",
     "Q-015",
@@ -1933,7 +1968,8 @@
     "Q-035",
     "Q-038",
     "Q-039",
-    "Q-040"
+    "Q-040",
+    "Q-041"
    ]
   },
   {
@@ -2708,7 +2744,7 @@
     "DOC-008"
    ],
    "summary": "Test strategy and the TEST scenarios that requirements cite. Each scenario names the observable result that proves it.",
-   "sha256": "8fa6d3ecd1a2f01e5779d4f72e37828bb56830ff832e23ddd98ff8570f568bad",
+   "sha256": "ad500ae40ca882dd331a37adf3cd7bf16acd50358dcedb9fa1b5ed668d8cfa75",
    "defines": [
     "SPEC-017",
     "TEST-001",

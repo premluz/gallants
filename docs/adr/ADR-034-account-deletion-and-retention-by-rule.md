@@ -6,7 +6,7 @@ owner: architect
 date: 2026-12-13
 summary: A member's device redacts what it authored and leaves; closed Calls lose their personal payloads by a clock rule every node applies, from a retention period in the Charter.
 tags: [area/privacy, area/data-model, area/sync, area/dispatch, area/hosting, phase/r1]
-related: [ADR-009, ADR-011, ADR-023, ADR-028, REQ-041, REQ-024, REQ-116, TASK-077, TASK-059, TASK-076, TEST-025, Q-030, DOC-017, FACT-070]
+related: [ADR-009, ADR-011, ADR-023, ADR-028, REQ-041, REQ-024, REQ-116, TASK-077, TASK-059, TASK-076, TEST-025, Q-030, DOC-017, FACT-070, ADR-036, Q-041]
 ---
 
 # ADR-034: Account deletion, and retention by rule
@@ -16,6 +16,9 @@ related: [ADR-009, ADR-011, ADR-023, ADR-028, REQ-041, REQ-024, REQ-116, TASK-07
 Accepted on 2026-12-13 by the owner, "adrs accepted, go with recommendation"
 (FACT-072), which also settles the open points below as proposed. Drafted the same
 day by Fable 5.2 (FACT-070).
+
+ADR-036 (proposed) adds to decision 8: late events for an erased Call, and Reports
+that never became a Call (Q-041).
 
 ## Context
 

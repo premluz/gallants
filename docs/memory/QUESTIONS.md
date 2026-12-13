@@ -32,6 +32,13 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
 - status: answered
 - answered: 2026-12-13
 - resolution: ADR-033, decision 6 (FACT-072): names what holds against page script and what does not
+- holds: no script but the build's own runs on the app's origin, since the site's
+  policy allows no inline and no remote script (TASK-075); a copy of the browser's
+  storage cannot open the vault.
+- does not hold: the build's own script can open the vault, and so can a dependency
+  inside it, or whoever controls the host that serves it. Pinned dependencies and the
+  age gate answer the first; the mobile shells' secure storage and, in r2, signed
+  releases answer the second.
 - asked: 2026-12-06
 - context: TEST-004 says the stored key cannot be exported by page script. The protocol
   core signs with a JavaScript library (ADR-016), which needs the raw persona key, and
@@ -100,6 +107,25 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
   for the architect, then the owner.
 - default: no change; the evidence run joins by invite. Open Circles joined by code
   need a Steward's admission when the join sorts first.
+
+### Q-041: How does a node erase what arrives late for a Call it already erased, and what of Reports that never became a Call?
+- status: open
+- asked: 2026-12-13
+- context: ADR-034, decision 8, erases a due Call's `call.opened`, its Report's events
+  and its Summonses' events. A node finds the Report through `report` in the payload of
+  `call.opened`, and the Summonses through `call` in the payload of `summons.sent`.
+  Once those payloads are erased the links are gone, so an event that arrives later
+  for the same Report or Summons (a reporter's feedback written offline, a late note)
+  cannot be recognised by the rule and keeps its payload. Second: the rule covers
+  closed Calls only. A Report that was rejected, referred, withdrawn or merged never
+  gets a `call.closed`, so its form, with a person's address and need, is kept without
+  limit. Found while planning TASK-077; nothing of it is built. For the architect,
+  then the owner.
+- default: none taken yet. Proposed for TASK-077: each node keeps a list of the entity
+  ids it retired (ids only), fills it when a Call falls due, and files or serves any
+  event of a listed entity without its payload; and a Report with a final decision
+  other than qualified falls due by the same period, counted from that decision. Both
+  are written up as ADR-036 (proposed), which answers this question if accepted.
 
 ### Q-040: Should an admission raise a notification on the admitted member's device?
 - status: answered
