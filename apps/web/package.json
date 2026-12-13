@@ -4,8 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
+    "dev": "vite --mode devorder",
+    "build": "vite build --mode devorder",
+    "build:release": "vite build && node scripts/releaseCheck.ts",
     "preview": "vite preview",
     "evidence": "node scripts/evidence.ts",
     "evidence:notices": "node scripts/noticeOnly.ts"

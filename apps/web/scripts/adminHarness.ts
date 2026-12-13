@@ -11,8 +11,8 @@ import {
 } from "@gallants/protocol";
 import { ALDA, entityId, ROOT } from "@gallants/protocol/testing";
 import { circleCode, foundingKeyPair } from "../src/circles/circleEvents.ts";
-import { ORDER_ROOT_KEY } from "../src/order.ts";
 import { push, signed } from "./circleHarness.ts";
+import { ORDER_ROOT_KEY } from "./devOrder.ts";
 import { readsOf, SCOPE, wardenReads } from "./reportHarness.ts";
 
 // Above the seed's and the recognitions' clocks; a grant needs no other order.

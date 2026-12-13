@@ -9,9 +9,9 @@ import {
   type SignedEvent,
 } from "@gallants/protocol";
 import type { Browser, Locator, Page } from "playwright";
-import { ORDER_ROOT_KEY } from "../src/order.ts";
 import { device, syncUntil } from "./circleFlows.ts";
 import { type Coat, choose, nameCoat } from "./coatFlows.ts";
+import { ORDER_ROOT_KEY } from "./devOrder.ts";
 import { grantWithStatus, joinedKeys } from "./intakeHarness.ts";
 import { join, syncOnce } from "./memberReportFlows.ts";
 import { openCoatOfArms } from "./offlineFlows.ts";

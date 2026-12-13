@@ -27,7 +27,8 @@ import {
   createIntakeService,
   type IntakeService,
 } from "../intake/intakeService.ts";
-import { keepUrl, ORDER_ROOT_KEY, STORE_FILENAME } from "../order.ts";
+import { keepUrl, STORE_FILENAME } from "../order.ts";
+import { ORDER_ROOT_KEY } from "../orderKey.ts";
 import {
   createSealedRecord,
   createWebVault,

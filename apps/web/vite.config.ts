@@ -1,5 +1,6 @@
 import { defineConfig, type Plugin } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
+import { orderKey } from "./build/orderKey.ts";
 import { PUSH_WORKER_FILE, pushWorker } from "./build/pushWorker.ts";
 import { BRAND } from "./src/brand.ts";
 
@@ -34,6 +35,7 @@ export default defineConfig({
   worker: { format: "es" },
   oxc: { jsx: { runtime: "automatic" } },
   plugins: [
+    orderKey(),
     brandIcon(),
     pushWorker(),
     VitePWA({

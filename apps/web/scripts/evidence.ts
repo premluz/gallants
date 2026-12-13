@@ -6,10 +6,11 @@
 import { DEFAULT_INTAKE, startLocalKeep } from "@gallants/keep/testing";
 import { chromium } from "playwright";
 import { preview } from "vite";
-import { KEEP_PATH, ORDER_ROOT_KEY } from "../src/order.ts";
+import { KEEP_PATH } from "../src/order.ts";
 import { isAvailabilityKept } from "./availabilityFlows.ts";
 import { bundleRestoreEvidence } from "./bundleFlows.ts";
 import { circleEvidence, circleProblems } from "./circleFlows.ts";
+import { ORDER_ROOT_KEY } from "./devOrder.ts";
 import { restoreEvidence } from "./offlineFlows.ts";
 import { offlineStart } from "./offlineStart.ts";
 import { orderSeed } from "./orderSeed.ts";

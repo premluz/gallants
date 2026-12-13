@@ -20,12 +20,12 @@ import { BRAN, entityId } from "@gallants/protocol/testing";
 import { HttpTransport } from "@gallants/store";
 import { randomId } from "../src/account/profileEvent.ts";
 import { CALL_VISIBILITY } from "../src/intake/intakeService.ts";
-import { ORDER_ROOT_KEY } from "../src/order.ts";
 import {
   REPORT_STEP_VISIBILITY,
   submittedEvent,
 } from "../src/reports/reportEvents.ts";
 import { push, signed } from "./circleHarness.ts";
+import { ORDER_ROOT_KEY } from "./devOrder.ts";
 import { reportOnKeep, scriptedForm, visitorReports } from "./intakeHarness.ts";
 import { chapterCell, SCOPE, wardenReads } from "./reportHarness.ts";
 

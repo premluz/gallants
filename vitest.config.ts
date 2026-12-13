@@ -1,5 +1,6 @@
 import { playwright } from "@vitest/browser-playwright";
 import { defineConfig } from "vitest/config";
+import { ROOT } from "./packages/protocol/src/testing/fixtures.ts";
 
 const TESTS = "**/src/**/*.test.ts";
 const BROWSER_TESTS = "**/src/**/*.browser.test.ts";
@@ -7,6 +8,9 @@ const BROWSER_TESTS_GLOB = "**/*.browser.test.ts";
 // Property tests sign thousands of events in pure JavaScript, about 0.6 ms each.
 const TEST_TIMEOUT_MS = 60_000;
 const SQLITE_WASM = "@sqlite.org/sqlite-wasm";
+// Tests run in the development Order (ADR-032, decision 2), named here as a build
+// names its Order: the web app reads it from its environment.
+process.env.VITE_ORDER_ROOT_KEY ??= ROOT.publicKey;
 
 type Engine = "chromium" | "firefox" | "webkit";
 

@@ -566,24 +566,25 @@ automatically.
 - depends: TASK-024
 - implements: REQ-042, RISK-01 of DOC-017
 - note: ADR-031 is proposed (PROG-108): AES-256-GCM from Node's own crypto, a key file
-  outside the database, rotation by re-sealing. Waits for the owner to accept it.
+  outside the database, rotation by re-sealing. Accepted (FACT-072).
 - acceptance:
-  - [ ] An accepted ADR names the scheme and the key's home
+  - [x] An accepted ADR names the scheme and the key's home
   - [ ] A dump of the database shows no `role` or `participants` payload in plain text, on SQLite and PostgreSQL
   - [ ] The restore drill of TEST-010 passes with the key supplied from outside
 
 ### TASK-074: The Order's founding key is set per Order, not compiled in
-- status: todo
+- status: in_progress
 - phase: r1
 - owner: architect
 - depends: TASK-024
 - implements: REQ-063, RISK-02 of DOC-017, answers Q-018
-- note: ADR-032 is proposed (PROG-108): the key is a build setting with no default in
-  production, and the Keep states its key. Waits for the owner to accept it.
+- note: Built by ADR-032, accepted (FACT-072). Every criterion met; open until TASK-024
+  closes. The owner still generates the real Order's key.
+- evidence: PROG-109
 - acceptance:
-  - [ ] Q-018 answered in an ADR or fact
-  - [ ] A production build holds no development key, and a test fails the build if it does
-  - [ ] A device learns its Order's key as that answer says, and refuses an Order whose key differs
+  - [x] Q-018 answered in an ADR or fact
+  - [x] A production build holds no development key, and a test fails the build if it does
+  - [x] A device learns its Order's key as that answer says, and refuses an Order whose key differs
 
 ### TASK-075: The web app's origin is hardened and updates are safe
 - status: todo
@@ -592,7 +593,7 @@ automatically.
 - depends: TASK-024
 - implements: REQ-136, RISK-03 of DOC-017, part of Q-016
 - note: ADR-033 is proposed (PROG-108): one origin from the stack's proxy, a strict
-  policy, updates by consent, and an answer to Q-016. Waits for the owner to accept it.
+  policy, updates by consent, and an answer to Q-016. Accepted (FACT-072).
 - acceptance:
   - [ ] The served app carries a Content-Security-Policy with no inline or remote script, HSTS, and no framing; checked in the evidence run
   - [ ] An update waits for the member's consent or an idle start, as REQ-136 says
@@ -605,7 +606,9 @@ automatically.
 - depends: TASK-010
 - implements: REQ-056, REQ-057, RISK-04 of DOC-017
 - note: Needs the owner's choice of a second provider and its credentials; the answer
-  of 2026-12-13 chose none, as none had been recommended (FACT-070). Old backups
+  of 2026-12-13 chose none, as none had been recommended (FACT-070). Then accepted: an
+  S3-compatible bucket at another company, with a copy tool in the backup image
+  (FACT-072); the provider and its credentials are still the owner's to give. Old backups
   are removed after `BACKUP_KEEP_DAYS` (30), built but not yet shown by a test. The
   restore drill passes with the daily service running (PROG-103).
 - evidence: PROG-102, PROG-103
@@ -621,8 +624,8 @@ automatically.
 - depends: TASK-059
 - implements: REQ-041, TEST-025, RISK-04 of DOC-017
 - note: ADR-034 is proposed (PROG-108): the member's device redacts what it authored;
-  closed Calls are erased by a clock rule every node applies, signed by no one. Waits
-  for the owner to accept it.
+  closed Calls are erased by a clock rule every node applies, signed by no one.
+  Accepted (FACT-072).
 - acceptance:
   - [ ] A member deletes their account; its payloads leave the Keep and other devices at next sync, tombstones remain
   - [ ] Closed Calls are redacted after the Steward's retention period, default 90 days

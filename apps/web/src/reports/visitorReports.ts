@@ -32,6 +32,8 @@ import type { StampRequest } from "./stampMessages.ts";
 export type VisitorDeps = {
   /** The Keep's base URL. */
   keep: string;
+  /** The Order the Keep must serve, or the Report is not sent to it (ADR-032). */
+  order: Hex;
   now: () => number;
   /** A fresh random 128-bit id, as hex. */
   id: () => Hex;
@@ -70,7 +72,7 @@ export async function submitVisitorReport(
   const event = submittedEvent(key, scope, form, fresh(deps));
   const { salt, bits } = await fetchStampChallenge(deps.keep);
   const stamp = await deps.work({ salt, eventId: event.id, bits });
-  const transport = new HttpTransport(deps.keep, key);
+  const transport = new HttpTransport(deps.keep, key, undefined, deps.order);
   return sentOrRefused(
     await transport.submitReport(event, stamp),
     reportCodeOf(key),
@@ -131,9 +133,9 @@ async function afterMoves(
 
 async function find(
   key: KeyPair,
-  keep: string,
+  { keep, order }: Pick<VisitorDeps, "keep" | "order">,
 ): Promise<{ transport: HttpTransport; followed: Followed } | null> {
-  const transport = new HttpTransport(keep, key);
+  const transport = new HttpTransport(keep, key, undefined, order);
   const scopes = (await transport.scopes()).filter(
     (scope) => !scope.startsWith(PERSONA_SCOPE),
   );
@@ -168,9 +170,9 @@ function keyOf(code: string): KeyPair {
 /** Null when the Keep holds no Report made with this code. */
 export async function followReport(
   code: string,
-  deps: Pick<VisitorDeps, "keep">,
+  deps: Pick<VisitorDeps, "keep" | "order">,
 ): Promise<Followed | null> {
-  return (await find(keyOf(code), deps.keep))?.followed ?? null;
+  return (await find(keyOf(code), deps))?.followed ?? null;
 }
 
 export async function followUp(
@@ -179,7 +181,7 @@ export async function followUp(
   make: (key: KeyPair, place: ReportPlace) => SignedEvent,
 ): Promise<Sent> {
   const key = keyOf(code);
-  const found = await find(key, deps.keep);
+  const found = await find(key, deps);
   if (found === null) return { kind: "refused", reason: "no_report" };
   const event = make(key, found.followed.place);
   const [outcome] = await found.transport.push([event]);

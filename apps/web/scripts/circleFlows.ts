@@ -8,13 +8,13 @@ import {
   scopeReaders,
 } from "@gallants/protocol";
 import type { Browser, Locator, Page } from "playwright";
-import { ORDER_ROOT_KEY } from "../src/order.ts";
 import {
   CATO_KEY,
   catoVouches,
   recognizeAndAskToJoin,
   untilKeep,
 } from "./circleHarness.ts";
+import { ORDER_ROOT_KEY } from "./devOrder.ts";
 import { registerOffline, violations } from "./offlineFlows.ts";
 import { OUT_DIR } from "./screenScans.ts";
 

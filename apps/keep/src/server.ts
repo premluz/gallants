@@ -41,6 +41,7 @@ import { attachSubscriptions } from "./subscribe.ts";
 import { hello, pull } from "./syncRoutes.ts";
 
 const BEARER = /^Bearer ([0-9a-f]+)$/;
+const ORDER_ROUTE = "GET /order";
 
 type Context = {
   keep: Keep;
@@ -77,6 +78,8 @@ async function route(
     return { challenge: context.sessions.challenge() };
   }
   if (where === "POST /hello") return hello(context, request);
+  // Public: a device checks the Order before it signs in (ADR-032, decision 4).
+  if (where === ORDER_ROUTE) return { root: context.keep.root };
   if (where === "GET /pull") {
     return pull(context.keep, url, sessionOf(context, request).persona);
   }

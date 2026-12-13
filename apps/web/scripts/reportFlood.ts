@@ -4,6 +4,7 @@ import {
   submitVisitorReport,
   type VisitorDeps,
 } from "../src/reports/visitorReports.ts";
+import { ORDER_ROOT_KEY } from "./devOrder.ts";
 import { chapterCell, SCOPE } from "./reportHarness.ts";
 
 const ID_BYTES = 16;
@@ -19,6 +20,7 @@ function randomId(): Hex {
 export function scriptDeps(keep: string): VisitorDeps {
   return {
     keep,
+    order: ORDER_ROOT_KEY,
     now: Date.now,
     id: randomId,
     work: async ({ salt, eventId, bits }) => workStamp(salt, eventId, bits),

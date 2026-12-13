@@ -850,3 +850,18 @@ source only). Re-verify any fact older than 90 days before relying on it for a d
 - note: `latest` is 9.0.2 and needs `@capacitor/core` 9 or later. The tag `latest-8`
   is 8.1.3; the mobile shells are on Capacitor 8.3.7. The plugin's documentation and
   its peer range for 8.1.3 were not read: do that before adding it (TASK-072).
+
+### FACT-072: The owner accepts ADR-031 to ADR-034 and the backup recommendation, 2026-12-13
+- status: current
+- source: Prez, "push, adrs accepted, go with recommendation, next tasks", in the agent
+  session of 2026-12-13, answering a report that asked: accept ADR-031 to ADR-034 or
+  change them; which second backup provider, with the recommendation "any
+  S3-compatible bucket at a different company from the Keep's host", needing a copy
+  tool in the backup image and credentials from the owner; whether to push
+- retrieved: 2026-12-13
+- confidence: medium
+- note: Read as: the four ADRs are accepted as written, their open points settled as
+  each proposed (the report had named ADR-034's three); TASK-076 copies backups to an
+  S3-compatible bucket, with a copy tool allowed in the backup image. The owner named
+  no provider and gave no credentials, and did not say where the payload key file or
+  the Order key's copies will live: those stay with the owner.

@@ -1,8 +1,9 @@
 // The device's local store (REQ-045) for the web app. It runs in a dedicated worker
 // because the OPFS database needs synchronous file handles, which pages do not get.
 import { type Hex, ORDER_SCOPE } from "@gallants/protocol";
-import { HttpTransport, LocalStore, type SqlDriver } from "@gallants/store";
+import { LocalStore, type SqlDriver } from "@gallants/store";
 import { openOpfsDriver } from "@gallants/store/wasm";
+import { keepTransport } from "../keepTransport.ts";
 import { answerAudit } from "./auditWorker.ts";
 import { chronicleView, membersOf } from "./chronicleView.ts";
 import {
@@ -92,7 +93,7 @@ async function answer(call: StoreCall): Promise<unknown> {
         (id) => store().isPending(id),
       );
     case "keepQuests":
-      return new HttpTransport(call.keep, call.identity).searchQuests(
+      return keepTransport(call.keep, call.identity).searchQuests(
         new URLSearchParams(call.query),
       );
     case "summoned":
@@ -114,7 +115,7 @@ async function answer(call: StoreCall): Promise<unknown> {
           source: source(),
           joined: (personas) =>
             membersOf(source(), personas, (p) => store().circlesJoinedBy(p)),
-          transportFor: (keep, identity) => new HttpTransport(keep, identity),
+          transportFor: (keep, identity) => keepTransport(keep, identity),
           now: Date.now(),
         },
         call,
@@ -122,7 +123,7 @@ async function answer(call: StoreCall): Promise<unknown> {
     case "keepConsole":
       return keepConsoleView(source(), call.personas, store().status().waiting);
     case "keepStatus":
-      return new HttpTransport(call.keep, call.identity).keepStatus();
+      return keepTransport(call.keep, call.identity).keepStatus();
     case "notices": {
       const joined = (p: Hex) => store().circlesJoinedBy(p);
       const list = store().notices().list;
@@ -132,16 +133,14 @@ async function answer(call: StoreCall): Promise<unknown> {
       store().notices().markRead(call.keys);
       return null;
     case "pushDevice": {
-      const transport = new HttpTransport(call.keep, call.identity);
+      const transport = keepTransport(call.keep, call.identity);
       const body = call.body ?? undefined;
       return transport.pushDevice(call.method, call.path, body);
     }
     case "keepImage":
     case "image":
-      return answerImage(
-        store(),
-        call,
-        (keep, identity) => new HttpTransport(keep, identity),
+      return answerImage(store(), call, (keep, identity) =>
+        keepTransport(keep, identity),
       );
     case "close":
       opened?.driver.close();

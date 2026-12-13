@@ -1,10 +1,10 @@
 ---
 id: ADR-032
 type: adr
-status: proposed
+status: accepted
 owner: architect
 date: 2026-12-13
-summary: Proposed: an Order's founding key is a build setting with no default in production; a build holding a test key fails; the Keep states its key and a device refuses another Order's Keep.
+summary: An Order's founding key is a build setting with no default in production; a build holding a test key fails; the Keep states its key and a device refuses another Order's Keep.
 tags: [area/security, area/identity, area/hosting, area/web, area/mobile, phase/r1]
 related: [ADR-003, ADR-020, Q-018, REQ-063, REQ-065, TASK-074, TASK-023, DOC-017, FACT-070]
 ---
@@ -13,8 +13,9 @@ related: [ADR-003, ADR-020, Q-018, REQ-063, REQ-065, TASK-074, TASK-023, DOC-017
 
 ## Status
 
-Proposed on 2026-12-13 by Fable 5.2, drafted at the owner's word (FACT-070). Not a
-decision until the owner accepts it. Nothing here is built.
+Accepted on 2026-12-13 by the owner, "adrs accepted, go with recommendation"
+(FACT-072), which also settles the open points below as proposed. Drafted the same
+day by Fable 5.2 (FACT-070).
 
 ## Context
 
@@ -65,7 +66,7 @@ before it has met any Keep.
 - Members of the development Order hold nothing that carries over: no real member
   has been invited under it.
 
-## Open points for the owner
+## Open points, settled as proposed (FACT-072)
 
 - Who keeps the two offline copies, and where.
 - The app identity for the real Order's mobile builds (today `org.gallants.exp002`).

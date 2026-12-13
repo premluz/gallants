@@ -29,7 +29,9 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
   grows with the events a device holds, which TASK-012 should weigh.
 
 ### Q-016: Can TEST-004 hold while signing runs in page script?
-- status: open
+- status: answered
+- answered: 2026-12-13
+- resolution: ADR-033, decision 6 (FACT-072): names what holds against page script and what does not
 - asked: 2026-12-06
 - context: TEST-004 says the stored key cannot be exported by page script. The protocol
   core signs with a JavaScript library (ADR-016), which needs the raw persona key, and
@@ -44,7 +46,9 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
   policy, no third-party script). TEST-004's second half stays unmet until this is decided.
 
 ### Q-018: How does a device learn the founding key of its Order?
-- status: open
+- status: answered
+- answered: 2026-12-13
+- resolution: ADR-032 (FACT-072): one Order per build, the key a build setting; built in TASK-074
 - asked: 2026-12-06
 - context: The local store needs the Order's founding key to judge role grants, and
   registration opens the store before the device has met any Keep (REQ-065 is offline).
@@ -146,31 +150,6 @@ proceeds on. To answer: record the answer in an ADR, fact or spec, then set
   Deeds every member is served. Its screen says the two others need the Keep. TASK-067
   could have `GET /keep/status`, or a per-Circle route for holders of
   `view_audit_log`, count them on the Keep, which holds the payloads.
-
-### Q-037: Are the moderation encodings the ones intended?
-- status: answered
-- answered: 2026-12-12
-- resolution: FACT-061
-- asked: 2026-12-12
-- context: TASK-063 encoded ADR-028 where its wording leaves room (SPEC-014, "Choices
-  made in TASK-063"): an expulsion stops grants and blocks admission until lifted, a
-  role read ignores a suspension unless the caller gives a time, removal also erases
-  edits and updates, and a review counts only after the appeal. For the owner.
-- default: built as described; TASK-064 and TASK-065 build on it.
-
-### Q-036: Does a Quest search need a radius?
-- status: answered
-- answered: 2026-12-12
-- resolution: FACT-058
-- asked: 2026-12-12
-- context: TEST-018 and REQ-104 ask for a search "with a radius". ADR-026, decision 9
-  filters by date, craft, Circle, kind, places and words, and orders by distance band
-  between coarse cells, with no radius filter. TASK-062's evidence shows the device
-  and the Keep agree on that order with filters in the address. A radius would be one
-  more optional filter (`within`, in distance bands) in the shared ranking function,
-  the address and `GET /quests`. For the owner.
-- default: no radius; results are ordered nearest first. TASK-020's TEST-018 criterion
-  stays unchecked until this is answered.
 
 ### Q-035: How does a member who gains a Muster place get a place set earlier?
 - status: answered

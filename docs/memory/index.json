@@ -59,7 +59,7 @@
     "DOC-003"
    ],
    "summary": "The next concrete action for whoever picks up the work, and what the last session left unfinished.",
-   "sha256": "b72bfa8b020fe65776a2601ae9dba778e973720060df532f92aece0172157e08",
+   "sha256": "a16194f57463b279b3ecf0d4f827ac62ad9071f5323c82326526df5145bd69ab",
    "defines": [
     "DOC-005"
    ]
@@ -81,10 +81,9 @@
     "DOC-008"
    ],
    "summary": "Append-only log of what was done and what was verified. Newest last. Older entries are archived automatically.",
-   "sha256": "106403923525314fe552b174e435549f3f705ba730b887b19b792d26bcb64c4d",
+   "sha256": "93abec984d5c6cd5f41078ca473f797ad454c5637981d304de999db01175a79d",
    "defines": [
     "DOC-004",
-    "PROG-094",
     "PROG-095",
     "PROG-096",
     "PROG-097",
@@ -98,7 +97,8 @@
     "PROG-105",
     "PROG-106",
     "PROG-107",
-    "PROG-108"
+    "PROG-108",
+    "PROG-109"
    ]
   },
   {
@@ -122,7 +122,7 @@
     "SPEC-001"
    ],
    "summary": "Where Gallants is right now: phase, what exists, what is decided, what was accepted before the gate, risks and where to look next.",
-   "sha256": "4441f55a8464a4926ccd7f094ca8ebcde75d456a624a1c7c60922e9661b122a0",
+   "sha256": "2c281fe35f01b76b4853392dacaa00b970e37970dd9d865a3b9273231b86063f",
    "defines": [
     "DOC-002"
    ]
@@ -170,7 +170,7 @@
     "DOC-008"
    ],
    "summary": "The only place task status lives. Each task has dependencies, the requirements it implements and observable acceptance criteria.",
-   "sha256": "5c721cf58e6d9888345bb26ddcf1599efc3bee0f2843d614d277392763230530",
+   "sha256": "601d711c6b0f4ea3673d0778f0a7198e555b71e1ad58c1a6e48a477da373a675",
    "defines": [
     "DOC-003",
     "TASK-001",
@@ -1276,7 +1276,7 @@
    "id": "ADR-031",
    "title": "ADR-031: Restricted payloads are sealed at rest on the Keep",
    "type": "adr",
-   "status": "proposed",
+   "status": "accepted",
    "owner": "architect",
    "date": "2026-12-13",
    "updated": "",
@@ -1298,8 +1298,8 @@
     "DOC-017",
     "FACT-070"
    ],
-   "summary": "Proposed: the Keep seals each restricted payload with AES-256-GCM under a key kept in a file outside the database; volumes sit on an encrypted disk.",
-   "sha256": "db568821d1cfe73db983129980c662fb534bb28912d505cf1ca4cdb59722256a",
+   "summary": "The Keep seals each restricted payload with AES-256-GCM under a key kept in a file outside the database; volumes sit on an encrypted disk.",
+   "sha256": "922e90ece19d71c16ff358e54d653d61547ecd66205cb2a9a2143dc7c50dd032",
    "defines": [
     "ADR-031"
    ]
@@ -1309,7 +1309,7 @@
    "id": "ADR-032",
    "title": "ADR-032: The Order's founding key is set per build",
    "type": "adr",
-   "status": "proposed",
+   "status": "accepted",
    "owner": "architect",
    "date": "2026-12-13",
    "updated": "",
@@ -1332,8 +1332,8 @@
     "DOC-017",
     "FACT-070"
    ],
-   "summary": "Proposed: an Order's founding key is a build setting with no default in production; a build holding a test key fails; the Keep states its key and a device refuses another Order's Keep.",
-   "sha256": "8d09280a7aee9d5a2c9b36d0e5ed6027769d1816c2b8745190b9b5a22e975904",
+   "summary": "An Order's founding key is a build setting with no default in production; a build holding a test key fails; the Keep states its key and a device refuses another Order's Keep.",
+   "sha256": "9c4ee2be2ce707f2321da6c60e04341377a8db25b4e64a8ec2d059b4b2b4b095",
    "defines": [
     "ADR-032"
    ]
@@ -1343,7 +1343,7 @@
    "id": "ADR-033",
    "title": "ADR-033: One origin, strict headers, and updates by consent",
    "type": "adr",
-   "status": "proposed",
+   "status": "accepted",
    "owner": "architect",
    "date": "2026-12-13",
    "updated": "",
@@ -1366,8 +1366,8 @@
     "DOC-017",
     "FACT-070"
    ],
-   "summary": "Proposed: the stack serves the web app and the Keep from one origin with a strict Content-Security-Policy; a new version waits for consent or an idle start; Q-016 is answered by naming what holds.",
-   "sha256": "85c314940ea05bcf88670b3cfe30c7d51f2d63838dfffec3618381c2d44fa52e",
+   "summary": "The stack serves the web app and the Keep from one origin with a strict Content-Security-Policy; a new version waits for consent or an idle start; Q-016 is answered by naming what holds.",
+   "sha256": "d1566486a76786c5b0cd016cb9427cdf31054140e5befbfdb0bcd6c8bfa53623",
    "defines": [
     "ADR-033"
    ]
@@ -1377,7 +1377,7 @@
    "id": "ADR-034",
    "title": "ADR-034: Account deletion, and retention by rule",
    "type": "adr",
-   "status": "proposed",
+   "status": "accepted",
    "owner": "architect",
    "date": "2026-12-13",
    "updated": "",
@@ -1405,8 +1405,8 @@
     "DOC-017",
     "FACT-070"
    ],
-   "summary": "Proposed: a member's device redacts what it authored and leaves; closed Calls lose their personal payloads by a clock rule every node applies, from a retention period in the Charter.",
-   "sha256": "e78d99d709c2027dbcc7dd676747f38da88171c49ba57eb8451651eb399a81de",
+   "summary": "A member's device redacts what it authored and leaves; closed Calls lose their personal payloads by a clock rule every node applies, from a retention period in the Charter.",
+   "sha256": "363bb81aefc463695ad13b392bfce55b8e2c2a7c866d80981824e1fc1cf0d9a5",
    "defines": [
     "ADR-034"
    ]
@@ -1467,7 +1467,7 @@
    ],
    "related": [],
    "summary": "Archived progress for 2026-12. Not loaded by default; search with --include-archive.",
-   "sha256": "86f30bd08a77816faeb9f2efa29d9a57d32cad325278880cdc09dae100158535",
+   "sha256": "32a7c110caffeda7b7fa2ea6d47b3f9d2149e2cbf65a8b242112318fd461c627",
    "defines": [
     "PROG-001",
     "PROG-002",
@@ -1561,7 +1561,8 @@
     "PROG-090",
     "PROG-091",
     "PROG-092",
-    "PROG-093"
+    "PROG-093",
+    "PROG-094"
    ]
   },
   {
@@ -1578,7 +1579,7 @@
    ],
    "related": [],
    "summary": "Archived questions for 2026. Not loaded by default; search with --include-archive.",
-   "sha256": "bc10c909351941230d60543574de60ddcff97cd8c20f3bcf0db9ea1bab52cbc4",
+   "sha256": "d678f49401b896de1cd19147b1cf8eefa31b9f45ab588a6e6ea214545a7d5e00",
    "defines": [
     "Q-001",
     "Q-002",
@@ -1602,7 +1603,9 @@
     "Q-025",
     "Q-026",
     "Q-028",
-    "Q-029"
+    "Q-029",
+    "Q-036",
+    "Q-037"
    ]
   },
   {
@@ -1760,7 +1763,7 @@
     "ADR-005"
    ],
    "summary": "Verified findings with source, retrieval date and confidence. Only facts with provenance belong here.",
-   "sha256": "21ffe2f04c0b97b550b36b5eab97ae9b84a28011bd1b9d04abde6570880d7d5b",
+   "sha256": "d7df7fed49ba332103b82075275980ff575daba01cd1172b6211c65b44d7bcf6",
    "defines": [
     "DOC-010",
     "FACT-001",
@@ -1830,7 +1833,8 @@
     "FACT-068",
     "FACT-069",
     "FACT-070",
-    "FACT-071"
+    "FACT-071",
+    "FACT-072"
    ]
   },
   {
@@ -1876,7 +1880,7 @@
     "DOC-002"
    ],
    "summary": "Open questions for the owner, each with the default agents take until it is answered.",
-   "sha256": "41fc38f55ff34b552154134e3d5d187e4de353fc32467d0252a81706ced65dd5",
+   "sha256": "314f055861da7f004547dfb8d30ae997232e5b870ce3d1d7e50cf6c341a59b16",
    "defines": [
     "DOC-011",
     "Q-015",
@@ -1891,8 +1895,6 @@
     "Q-033",
     "Q-034",
     "Q-035",
-    "Q-036",
-    "Q-037",
     "Q-038",
     "Q-039",
     "Q-040"

@@ -14,9 +14,9 @@ import {
   entityId,
   summonsFields,
 } from "@gallants/protocol/testing";
-import { ORDER_ROOT_KEY } from "../src/order.ts";
 import { isGrantTo, topOf } from "./chronicleHarness.ts";
 import { push, signed } from "./circleHarness.ts";
+import { ORDER_ROOT_KEY } from "./devOrder.ts";
 import { scriptedMember, servedTo } from "./dispatchHarness.ts";
 import { grantWithStatus } from "./intakeHarness.ts";
 import { SCOPE, wardenReads } from "./reportHarness.ts";

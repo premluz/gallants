@@ -1,10 +1,10 @@
 ---
 id: ADR-033
 type: adr
-status: proposed
+status: accepted
 owner: architect
 date: 2026-12-13
-summary: Proposed: the stack serves the web app and the Keep from one origin with a strict Content-Security-Policy; a new version waits for consent or an idle start; Q-016 is answered by naming what holds.
+summary: The stack serves the web app and the Keep from one origin with a strict Content-Security-Policy; a new version waits for consent or an idle start; Q-016 is answered by naming what holds.
 tags: [area/security, area/web, area/hosting, area/offline, phase/r1]
 related: [ADR-003, ADR-016, ADR-018, Q-016, REQ-136, TASK-075, TEST-004, TEST-023, DOC-017, FACT-070]
 ---
@@ -13,8 +13,9 @@ related: [ADR-003, ADR-016, ADR-018, Q-016, REQ-136, TASK-075, TEST-004, TEST-02
 
 ## Status
 
-Proposed on 2026-12-13 by Fable 5.2, drafted at the owner's word (FACT-070). Not a
-decision until the owner accepts it. Nothing here is built.
+Accepted on 2026-12-13 by the owner, "adrs accepted, go with recommendation"
+(FACT-072), which also settles the open points below as proposed. Drafted the same
+day by Fable 5.2 (FACT-070).
 
 ## Context
 
@@ -77,7 +78,7 @@ origin. Styles are compiled by StyleX into a stylesheet.
 - A member who never agrees and never closes the app stays on an old version. The
   Keep's protocol version check already tells an old client when it must update.
 
-## Open points for the owner
+## Open points, settled as proposed (FACT-072)
 
 - The site's name, and whether its subdomains may be bound by the transport rule.
 

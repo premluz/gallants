@@ -1,10 +1,10 @@
 ---
 id: ADR-031
 type: adr
-status: proposed
+status: accepted
 owner: architect
 date: 2026-12-13
-summary: Proposed: the Keep seals each restricted payload with AES-256-GCM under a key kept in a file outside the database; volumes sit on an encrypted disk.
+summary: The Keep seals each restricted payload with AES-256-GCM under a key kept in a file outside the database; volumes sit on an encrypted disk.
 tags: [area/security, area/privacy, area/hosting, phase/r1]
 related: [ADR-009, ADR-016, ADR-018, ADR-019, REQ-042, REQ-043, TASK-073, TEST-010, DOC-017, FACT-070]
 ---
@@ -13,8 +13,9 @@ related: [ADR-009, ADR-016, ADR-018, ADR-019, REQ-042, REQ-043, TASK-073, TEST-0
 
 ## Status
 
-Proposed on 2026-12-13 by Fable 5.2, drafted at the owner's word (FACT-070). Not a
-decision until the owner accepts it. Nothing here is built.
+Accepted on 2026-12-13 by the owner, "adrs accepted, go with recommendation"
+(FACT-072), which also settles the open points below as proposed. Drafted the same
+day by Fable 5.2 (FACT-070).
 
 ## Context
 
@@ -81,7 +82,7 @@ grants and memberships, which have `circle` visibility and stay in plain text.
 - A thief of the running host has the key and the database. This closes copies,
   dumps, backups of the database and discarded disks.
 
-## Open points for the owner
+## Open points, settled as proposed (FACT-072)
 
 - Where the key file lives on the real host: beside the stack, or in the provider's
   secret store.

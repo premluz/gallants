@@ -15,10 +15,10 @@ import {
 import { ALDA, BRAN, DARA, EDDA, entityId } from "@gallants/protocol/testing";
 import { HttpTransport } from "@gallants/store";
 import { isWaiting } from "../src/intake/intakeQueue.ts";
-import { ORDER_ROOT_KEY } from "../src/order.ts";
 import { REPORT_STEP_VISIBILITY } from "../src/reports/reportEvents.ts";
 import { submitVisitorReport } from "../src/reports/visitorReports.ts";
 import { push, signed } from "./circleHarness.ts";
+import { ORDER_ROOT_KEY } from "./devOrder.ts";
 import { orderSeed } from "./orderSeed.ts";
 import { scriptDeps } from "./reportFlood.ts";
 import { chapterCell, describes, SCOPE, wardenReads } from "./reportHarness.ts";

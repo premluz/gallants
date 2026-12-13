@@ -1,4 +1,5 @@
-import { DARA } from "@gallants/protocol/testing";
+import { DARA, EDDA, ROOT } from "@gallants/protocol/testing";
+import { HttpTransport, WrongOrder } from "@gallants/store";
 import { afterEach, describe, expect, test } from "vitest";
 import { allIds, syncUntilSettled } from "./testing/harness.ts";
 import { closeAll, httpFixture } from "./testing/http-fixture.ts";
@@ -97,5 +98,28 @@ describe("the Keep over HTTP", () => {
     expect(log.join()).not.toContain(locator);
     expect(log.join()).not.toContain("u3qcn");
     expect(log).toEqual(["GET /pull -> 401", "GET (no route) -> 404"]);
+  });
+
+  test("ADR-032: the Keep states its Order, and a device of another Order stays out", async () => {
+    const { transport } = await fixture(null);
+    const stated = await (await fetch(`${transport.keep}/order`)).json();
+    expect(stated).toEqual({ root: ROOT.publicKey });
+    const direct: typeof fetch = (input, init) => fetch(input, init);
+    const mine = new HttpTransport(
+      transport.keep,
+      DARA,
+      direct,
+      ROOT.publicKey,
+    );
+    expect(await mine.scopes()).toContain(CIRCLE);
+    const other = new HttpTransport(
+      transport.keep,
+      DARA,
+      direct,
+      EDDA.publicKey,
+    );
+    await expect(other.scopes()).rejects.toBeInstanceOf(WrongOrder);
+    // Refused again on the next try: nothing was signed in between.
+    await expect(other.push([])).rejects.toBeInstanceOf(WrongOrder);
   });
 });

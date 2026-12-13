@@ -286,3 +286,28 @@ Moved here by `tools/gmem.py archive`. IDs stay valid. Do not edit.
   For the architect, then the owner; it bears on TASK-019.
 - default: unchanged; the matrix test leaves `read_order_content` as a todo (PROG-051).
 
+### Q-037: Are the moderation encodings the ones intended?
+- status: answered
+- answered: 2026-12-12
+- resolution: FACT-061
+- asked: 2026-12-12
+- context: TASK-063 encoded ADR-028 where its wording leaves room (SPEC-014, "Choices
+  made in TASK-063"): an expulsion stops grants and blocks admission until lifted, a
+  role read ignores a suspension unless the caller gives a time, removal also erases
+  edits and updates, and a review counts only after the appeal. For the owner.
+- default: built as described; TASK-064 and TASK-065 build on it.
+
+### Q-036: Does a Quest search need a radius?
+- status: answered
+- answered: 2026-12-12
+- resolution: FACT-058
+- asked: 2026-12-12
+- context: TEST-018 and REQ-104 ask for a search "with a radius". ADR-026, decision 9
+  filters by date, craft, Circle, kind, places and words, and orders by distance band
+  between coarse cells, with no radius filter. TASK-062's evidence shows the device
+  and the Keep agree on that order with filters in the address. A radius would be one
+  more optional filter (`within`, in distance bands) in the shared ranking function,
+  the address and `GET /quests`. For the owner.
+- default: no radius; results are ordered nearest first. TASK-020's TEST-018 criterion
+  stays unchecked until this is answered.
+

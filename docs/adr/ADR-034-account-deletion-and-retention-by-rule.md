@@ -1,10 +1,10 @@
 ---
 id: ADR-034
 type: adr
-status: proposed
+status: accepted
 owner: architect
 date: 2026-12-13
-summary: Proposed: a member's device redacts what it authored and leaves; closed Calls lose their personal payloads by a clock rule every node applies, from a retention period in the Charter.
+summary: A member's device redacts what it authored and leaves; closed Calls lose their personal payloads by a clock rule every node applies, from a retention period in the Charter.
 tags: [area/privacy, area/data-model, area/sync, area/dispatch, area/hosting, phase/r1]
 related: [ADR-009, ADR-011, ADR-023, ADR-028, REQ-041, REQ-024, REQ-116, TASK-077, TASK-059, TASK-076, TEST-025, Q-030, DOC-017, FACT-070]
 ---
@@ -13,8 +13,9 @@ related: [ADR-009, ADR-011, ADR-023, ADR-028, REQ-041, REQ-024, REQ-116, TASK-07
 
 ## Status
 
-Proposed on 2026-12-13 by Fable 5.2, drafted at the owner's word (FACT-070). Not a
-decision until the owner accepts it. Nothing here is built.
+Accepted on 2026-12-13 by the owner, "adrs accepted, go with recommendation"
+(FACT-072), which also settles the open points below as proposed. Drafted the same
+day by Fable 5.2 (FACT-070).
 
 ## Context
 
@@ -95,7 +96,7 @@ notes.
 - Deleting an account does not remove what other members already copied or saw
   (RISK-09, Q-030).
 
-## Open points for the owner
+## Open points, settled as proposed (FACT-072)
 
 - The bounds of the period (30 to 365 days proposed) and whether an Order may set a
   ceiling for its Circles.

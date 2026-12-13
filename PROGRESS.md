@@ -14,28 +14,6 @@ related: [DOC-003, DOC-008]
 Append one entry per piece of meaningful work. Say what was verified and how, and what was
 not. Refer to other material by ID only.
 
-## PROG-094 (2026-12-12) ADR-029 proposed: notifications
-
-Tasks: TASK-022. Agent: Opus 5.5, at the owner's word (FACT-062).
-
-ADR-029 proposes how SPEC-016 is built:
-- Notifications are a read model on the device. One table in `packages/protocol` maps
-  events and three clocked conditions to 14 types and their audiences. The device uses
-  it to raise notifications and the Keep to decide whom to wake.
-- Push is a wake-up with a type and a random nonce only. The Keep sends it to devices
-  registered with `PUT /push`, after an accepted event or from a minute clock.
-- Browsers show a fixed text per type.
-- Preferences and quiet hours stay on the device.
-- One push token per device repeats D0's persona linkage, and the interface says so.
-- Email, SMS and native scheduled reminders stay out of r1.
-
-Verified: `python3 tools/gmem.py closeout` passes with ADR-029 and FACT-062. Nothing is
-built. Its platform premises are to be checked and recorded as facts with sources in
-the implementation task:
-- browsers require a visible notification for each web push;
-- a service worker cannot open the OPFS store;
-- the web push library and the Capacitor push plugin are current.
-
 ## PROG-095 (2026-12-12) ADR-029 accepted; TASK-069: notifications in the protocol
 
 Tasks: TASK-022, split into TASK-069 to TASK-072; TASK-069. Agent: Opus 5.5.
@@ -455,3 +433,27 @@ Tasks: TASK-071, TASK-024, TASK-072 to TASK-077. Agent: Fable 5.2.
   Keep answers every event).
 - TASK-076 did not move: no second provider had been recommended, so the owner's
   answer chose none.
+
+## PROG-109 (2026-12-13) ADR-031 to ADR-034 accepted; TASK-074: the Order's key is a build setting
+
+Tasks: TASK-074, TASK-073, TASK-075, TASK-076, TASK-077. Agent: Fable 5.2.
+
+- The owner accepted ADR-031 to ADR-034 with their open points as proposed, and the
+  backup recommendation (FACT-072).
+- TASK-074, by ADR-032. The web app reads its Order's founding key from
+  `VITE_ORDER_ROOT_KEY` (`apps/web/src/orderKey.ts`); no key is compiled in. `pnpm
+  --filter @gallants/web run build` and `dev` name the development Order by mode
+  (`.env.devorder`); `build:release` is the production build followed by a scan of
+  the built files. The Keep answers `GET /order` with its founding key, and the app's
+  transports ask it before the first sign-in. The evidence scripts take the
+  development key from `scripts/devOrder.ts`.
+- Verified by command, in `apps/web`: `vite build` with no setting exited 1 ("set
+  VITE_ORDER_ROOT_KEY"); with the development key exited 1 ("a published test key");
+  `build:release` with an invented key exited 0 ("no test key in the built app");
+  `scripts/releaseCheck.ts` on the development build exited 1 and named two files.
+- Verified by test: `server.test.ts`, a device built for another Order is refused
+  before any sign-in, twice; `releaseScan.test.ts`. The full evidence run exited 0
+  through the check; `pnpm run check` alone, 217 files and 1,153 tests passed.
+- Not verified: the mobile shells, which are built from the same setting but were not
+  built here. No real Order key exists yet; the owner generates it (ADR-032,
+  decision 5).

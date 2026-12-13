@@ -1,6 +1,6 @@
 // The Keep's answers over HTTP, and the `hello` that opens a session (SPEC-005), apart
 // from the transport for its size.
-import { type KeyPair, signHello } from "@gallants/protocol";
+import { type Hex, type KeyPair, signHello } from "@gallants/protocol";
 import {
   type HelloSession,
   parseChallenge,
@@ -40,6 +40,26 @@ export async function answer(
     );
   }
   return response.json();
+}
+
+/** A Keep that serves another Order than this build's, or does not say (ADR-032). */
+export class WrongOrder extends Error {}
+
+/** Asks the Keep which Order it serves and refuses any but `order`. */
+export async function checkOrder(
+  fetcher: typeof fetch,
+  keep: string,
+  order: Hex,
+): Promise<void> {
+  const signal = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
+  const response = await fetcher(`${keep}/order`, { signal });
+  if (response.status === NOT_FOUND) {
+    throw new WrongOrder("this Keep does not say which Order it serves");
+  }
+  const root = field(await answer(response, "order"), "root");
+  if (root !== order) {
+    throw new WrongOrder("this Keep serves another Order than this app's");
+  }
 }
 
 /** Says `hello` with the persona's key and returns the session it opens. */

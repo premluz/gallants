@@ -11,6 +11,7 @@ export {
   HttpTransport,
   KeepAnswered,
   REQUEST_TIMEOUT_MS,
+  WrongOrder,
 } from "./http-transport.ts";
 export {
   type ChapterListing,

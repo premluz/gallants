@@ -3,7 +3,8 @@
 // the flow's report; throws (non-zero exit) on any problem. Run `pnpm run build` first.
 import { DEFAULT_INTAKE, startLocalKeep } from "@gallants/keep/testing";
 import { preview } from "vite";
-import { KEEP_PATH, ORDER_ROOT_KEY } from "../src/order.ts";
+import { KEEP_PATH } from "../src/order.ts";
+import { ORDER_ROOT_KEY } from "./devOrder.ts";
 import { noticeProblems } from "./noticeChecks.ts";
 import { noticeEvidence } from "./noticeFlows.ts";
 import { orderSeed } from "./orderSeed.ts";

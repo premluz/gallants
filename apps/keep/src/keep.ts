@@ -44,6 +44,8 @@ export class Keep {
   readonly audit: AuditDesk;
   /** Push registrations and whom to wake (ADR-029, decision 5). */
   readonly wakes: WakeDesk;
+  /** The founding key of the Order this Keep serves (ADR-032, decision 4). */
+  readonly root: Hex;
 
   private constructor(
     storage: KeepStorage,
@@ -52,6 +54,7 @@ export class Keep {
     verifier: Verifier,
     now: () => number,
   ) {
+    this.root = root;
     this.storage = storage;
     this.rules = new CircleRules(storage, root, now);
     this.chapters = new Chapters(storage, root);

@@ -1,7 +1,8 @@
 // The worker's side of a sync (SPEC-005): images, then push, then pull of what the
 // Keep lets this persona read.
 import { foundingKeyOf } from "@gallants/protocol";
-import { HttpTransport, type LocalStore } from "@gallants/store";
+import type { HttpTransport, LocalStore } from "@gallants/store";
+import { keepTransport } from "../keepTransport.ts";
 import { uploadPending } from "./imageWorker.ts";
 import type { SyncSummary } from "./messages.ts";
 import type { SyncCall } from "./syncCall.ts";
@@ -15,7 +16,7 @@ export async function sync(
   store: LocalStore,
   call: SyncCall,
 ): Promise<SyncSummary> {
-  const transport = new HttpTransport(call.keep, call.identity);
+  const transport = keepTransport(call.keep, call.identity);
   if (call.isRetry) store.retryNow();
   const listed = await readableOf(transport, call);
   // A Circle the Keep lists and the persona never joined is one a Summons or an

@@ -7,12 +7,14 @@ import {
 } from "@gallants/protocol";
 import {
   answer,
+  checkOrder,
   field,
   KeepAnswered,
   NOT_FOUND,
   REQUEST_TIMEOUT_MS,
   sayHello,
   UNAUTHORIZED,
+  WrongOrder,
 } from "./keepAnswer.ts";
 import {
   type HelloSession,
@@ -23,7 +25,7 @@ import {
   parsePushOutcomes,
 } from "./wire.ts";
 
-export { KeepAnswered, REQUEST_TIMEOUT_MS };
+export { KeepAnswered, REQUEST_TIMEOUT_MS, WrongOrder };
 
 /**
  * The SPEC-005 endpoints over HTTPS. Says `hello` with the persona's key before the
@@ -36,13 +38,17 @@ export class HttpTransport implements KeepTransport {
   private readonly identity: KeyPair;
   private readonly fetcher: typeof fetch;
   private session: HelloSession | null = null;
+  /** The Order the Keep must serve, until it has said so; null asks nothing. */
+  private order: Hex | null;
 
   constructor(
     baseUrl: string,
     identity: KeyPair,
     // Browsers refuse `fetch` called as a method of another object, so it is wrapped.
     fetcher: typeof fetch = (input, init) => fetch(input, init),
+    order: Hex | null = null,
   ) {
+    this.order = order;
     this.keep = baseUrl.replace(/\/$/, "");
     this.identity = identity;
     this.persona = identity.publicKey;
@@ -144,6 +150,10 @@ export class HttpTransport implements KeepTransport {
   }
 
   private async hello(): Promise<HelloSession> {
+    if (this.order !== null) {
+      await checkOrder(this.fetcher, this.keep, this.order);
+      this.order = null;
+    }
     this.session ??= await sayHello(this.fetcher, this.keep, this.identity);
     return this.session;
   }

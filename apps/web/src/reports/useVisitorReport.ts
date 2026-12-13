@@ -58,7 +58,7 @@ export function useFollowedReport(code: string) {
 
   const reload = useCallback(async () => {
     try {
-      const report = await followReport(code, { keep: keepUrl() });
+      const report = await followReport(code, visitorDeps());
       setState(
         report === null ? { status: "not_found" } : { status: "found", report },
       );

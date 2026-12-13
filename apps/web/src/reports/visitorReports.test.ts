@@ -74,6 +74,7 @@ async function setup(): Promise<VisitorDeps> {
   };
   return {
     keep: keep.url,
+    order: ROOT.publicKey,
     now: () => NOW,
     id,
     work: async ({ salt, eventId, bits }) => workStamp(salt, eventId, bits),

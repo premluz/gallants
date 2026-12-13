@@ -2306,3 +2306,25 @@ Verified:
   in a run of intake then roster alone. It is not caused by this change; the cause is
   unknown.
 
+## PROG-094 (2026-12-12) ADR-029 proposed: notifications
+
+Tasks: TASK-022. Agent: Opus 5.5, at the owner's word (FACT-062).
+
+ADR-029 proposes how SPEC-016 is built:
+- Notifications are a read model on the device. One table in `packages/protocol` maps
+  events and three clocked conditions to 14 types and their audiences. The device uses
+  it to raise notifications and the Keep to decide whom to wake.
+- Push is a wake-up with a type and a random nonce only. The Keep sends it to devices
+  registered with `PUT /push`, after an accepted event or from a minute clock.
+- Browsers show a fixed text per type.
+- Preferences and quiet hours stay on the device.
+- One push token per device repeats D0's persona linkage, and the interface says so.
+- Email, SMS and native scheduled reminders stay out of r1.
+
+Verified: `python3 tools/gmem.py closeout` passes with ADR-029 and FACT-062. Nothing is
+built. Its platform premises are to be checked and recorded as facts with sources in
+the implementation task:
+- browsers require a visible notification for each web push;
+- a service worker cannot open the OPFS store;
+- the web push library and the Capacitor push plugin are current.
+
